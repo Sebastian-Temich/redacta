@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // W aplikacji tę wartość ustawia apps/panel/vite.config.ts.
+  define: { __PROBA__: 'true' },
   test: {
     environment: 'node',
     include: [

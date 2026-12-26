@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import { Start } from './ekrany/start/Start.tsx';
 
 export interface Ekran {
@@ -9,4 +9,16 @@ export interface Ekran {
 }
 
 /** Ekrany panelu i zarazem pozycje nawigacji. Kolejne zadania dopisują tu swoje; pierwszy jest domyślny. */
-export const ekrany: [Ekran, ...Ekran[]] = [{ sciezka: '/', etykieta: 'Start', Widok: Start }];
+export const ekrany: [Ekran, ...Ekran[]] = [
+  { sciezka: '/', etykieta: 'Start', Widok: Start },
+  // Przy __PROBA__ równym false Vite usuwa ten import, więc ekranu nie ma w zwykłym buildzie.
+  ...(__PROBA__
+    ? [
+        {
+          sciezka: '/proba',
+          etykieta: 'Próba',
+          Widok: lazy(async () => ({ default: (await import('./ekrany/proba/Proba.tsx')).Proba })),
+        },
+      ]
+    : []),
+];

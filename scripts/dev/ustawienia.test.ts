@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { czytajUstawienia, REPO } from './ustawienia.ts';
+import { czytajUstawienia, REPO, srodowiskoBudowania } from './ustawienia.ts';
 
 const czytaj = (plik: string) => readFileSync(path.join(REPO, plik), 'utf8');
 
@@ -22,6 +22,18 @@ describe('ustawienia serwera', () => {
     expect(u).toMatchObject({ siec: true, zbudowane: true, nazwa: 'imac-iskt.local' });
     expect(czytajUstawienia(['--siec'], {}, 'imac.dom.lan').nazwa).toBe('imac.local');
     expect(czytajUstawienia(['--siec'], { REDACTA_NAZWA_SIECI: 'inny' }).nazwa).toBe('inny.local');
+  });
+
+  it('ekran Próba budują tylko pnpm proba (localhost) i pnpm proba:siec (NAZWA.local)', () => {
+    const { scripts } = JSON.parse(czytaj('package.json')) as { scripts: Record<string, string> };
+    const dla = (nazwa: string) => czytajUstawienia(scripts[nazwa]?.split(' ').slice(2) ?? [], {}, 'imac.local');
+    expect(dla('proba')).toMatchObject({ proba: true, zbudowane: true, siec: false, nazwa: 'localhost' });
+    expect(dla('proba:siec')).toMatchObject({ proba: true, zbudowane: true, siec: true, nazwa: 'imac.local' });
+    for (const nazwa of ['proba', 'proba:siec']) {
+      expect(srodowiskoBudowania(dla(nazwa), { PATH: '/bin' })).toEqual({ PATH: '/bin', REDACTA_PROBA: '1' });
+    }
+    // Zmienna z powłoki albo .env.local nie włącza ekranu w trybie sieci do pokazów.
+    expect(srodowiskoBudowania(dla('dev:siec'), { REDACTA_PROBA: '1' }).REDACTA_PROBA).toBe('');
   });
 
   it('odrzuca niepoprawny port', () => {

@@ -8,6 +8,8 @@ export const PORT_DOMYSLNY = 3443;
 export interface Ustawienia {
   siec: boolean;
   zbudowane: boolean;
+  /** Wersja z ekranem „Próba” (W-01). */
+  proba: boolean;
   /** Nazwa hosta w certyfikacie, manifeście i adresie. */
   nazwa: string;
   port: number;
@@ -25,6 +27,11 @@ export function wczytajEnvLocal() {
   }
 }
 
+/** Zmienne dla `pnpm build`. REDACTA_PROBA zależy tylko od polecenia, a nie od powłoki ani .env.local. */
+export function srodowiskoBudowania<T extends Record<string, string | undefined>>(u: Ustawienia, env: T) {
+  return { ...env, REDACTA_PROBA: u.proba ? '1' : '' };
+}
+
 export function czytajUstawienia(
   argumenty: string[],
   env: Record<string, string | undefined>,
@@ -35,6 +42,7 @@ export function czytajUstawienia(
     options: {
       siec: { type: 'boolean', default: false },
       zbudowane: { type: 'boolean', default: false },
+      proba: { type: 'boolean', default: false },
       nazwa: { type: 'string' },
       port: { type: 'string' },
       certyfikaty: { type: 'string' },
@@ -50,7 +58,8 @@ export function czytajUstawienia(
   }
   return {
     siec: values.siec,
-    zbudowane: values.zbudowane || values.siec,
+    zbudowane: values.zbudowane || values.siec || values.proba,
+    proba: values.proba,
     nazwa,
     port,
     katalogCertyfikatow:
