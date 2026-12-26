@@ -33,6 +33,8 @@ modele:
 # review:
 #   zwykle: {silnik: codex, model: gpt-6-astra, effort: medium}
 #   gdy_limit: drugi_silnik
+review:
+  gdy_limit: drugi_silnik
 hosting:
   aplikacja: lokalnie
   baza: supabase-lokalnie
