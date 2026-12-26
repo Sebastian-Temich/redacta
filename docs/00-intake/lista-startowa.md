@@ -14,7 +14,7 @@ Format pozycji: `- [ ] CO, PO CO (W-NN), JAK: kroki dla właściciela; GDZIE wpi
 
 ## Konta i dostępy
 
-- [ ] Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (W-01, W-15), JAK: Word → O programie Word;
+- [-] Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (nie dotyczy startu: właściciel sprawdzi później, termin przed próbą w Wordzie po T2) (W-01, W-15), JAK: Word → O programie Word;
   na iMacu jest wersja 16.66.1 (26 grudnia 2026); GDZIE: potwierdzenie w rozmowie, bez haseł; sprawdzimy: podajesz
   numer wersji Worda i systemu macOS
 - [-] Supabase, projekt testowy w chmurze (nie dotyczy: baza działa lokalnie przez `shctl db`)

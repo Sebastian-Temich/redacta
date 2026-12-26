@@ -4,10 +4,10 @@ tryb: M
 etap_opis: "Rozpisanie zadań"
 postep_etapy: "2/5"
 postep_zadania: "0/0"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Lista startowa: Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (W-01, W-15), JAK: Word → O programie Word;"
-ostatnia_synchronizacja: 2026-12-26T21:37:02Z
+nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-26T21:41:04Z
 ---
 
 # redacta
@@ -18,13 +18,12 @@ ostatnia_synchronizacja: 2026-12-26T21:37:02Z
 
 - **Etap:** Rozpisanie zadań
 - **Postęp:** Etapy 2/5 · Zadania 0/0
-- **Co się dzieje:** etap rozpisanie zadań w przygotowaniu
-- **Następny krok:** Twoja odpowiedź: Lista startowa: Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (W-01, W-15), JAK: Word → O programie Word;
+- **Co się dzieje:** etap rozpisanie zadań w review
+- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
-1. Lista startowa: Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (W-01, W-15), JAK: Word → O programie Word; (czeka 1 h 31 min)  
-   Wpisz orkiestratorowi: `gotowe: Drugi Mac z Wordem co najmniej 16.76`
+Nic. Agenci pracują sami.
 
 ## Zadania
 

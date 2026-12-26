@@ -30,3 +30,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-26 | plan | ADR-004: testy list uruchamia serwer, a wynik jest związany ze skrótem treści | nie da się opublikować niesprawdzonej treści (PR #3). Cofnięcie: zmiana ADR-004 |
 | 2026-12-26 | plan | ADR-006: dokument rozpoznaje skrót z kluczem organizacji, bez zapisu w pliku | odczyt nie zmienia dokumentu (PR #3). Cofnięcie: identyfikator w dokumencie |
 | 2026-12-26 | plan | ADR-005: manifest z WordApi 1.1 i sprawdzenie WordApi 1.6 przy starcie panelu | starszy Word pokazuje wyjaśnienie zamiast braku wtyczki (PR #3). Cofnięcie: zmiana ADR-005 |
+| 2026-12-26 | wlasciciel | Wersję Worda na drugim Macu właściciel sprawdzi później; budowa rusza bez tego | polecenie właściciela w rozmowie: sprawdzę później Worda, teraz działaj; T1 i T2 powstają z atrapą Worda, wersja jest potrzebna przed próbą. Cofnięcie: przywrócenie pozycji na liście startowej |
