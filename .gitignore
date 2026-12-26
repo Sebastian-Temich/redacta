@@ -2,6 +2,15 @@
 .env*
 !.env.example
 
+# Klucze i certyfikaty (domyślnie są poza repo, w ~/.redacta)
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+
 # Claude Code
 .claude/settings.local.json
 
@@ -11,6 +20,7 @@ node_modules/
 .venv/
 __pycache__/
 .next/
+.astro/
 .vercel/
 dist/
 build/

@@ -1,0 +1,40 @@
+{
+  "name": "redacta",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "node scripts/dev/dev.ts",
+    "dev:siec": "node scripts/dev/dev.ts --siec",
+    "podglad": "node scripts/dev/dev.ts --zbudowane",
+    "lint": "eslint .",
+    "typecheck": "pnpm run \"/^typecheck:.*/\"",
+    "typecheck:pakiety": "pnpm -r run typecheck",
+    "typecheck:skrypty": "tsc -p scripts/dev/tsconfig.json",
+    "typecheck:api": "tsc -p supabase/functions/tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "build": "pnpm -r run build",
+    "manifest:waliduj": "office-addin-manifest validate apps/panel/manifest/redacta.xml"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.61.1",
+    "@types/node": "^26.0.0",
+    "astro": "catalog:",
+    "eslint": "^10.0.0",
+    "eslint-plugin-astro": "^3.0.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "fast-xml-parser": "^5.0.0",
+    "globals": "^17.0.0",
+    "hono": "5.0.4",
+    "office-addin-manifest": "^3.0.0",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.70.0",
+    "vite": "catalog:",
+    "vitest": "^5.0.0"
+  }
+}

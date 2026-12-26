@@ -1,0 +1,13 @@
+/** Umowa między API a aplikacjami: ścieżki i kształt odpowiedzi. */
+export const SCIEZKA_ZDROWIA = '/api/health';
+
+export interface OdpowiedzZdrowia {
+  status: 'ok';
+  usluga: 'redacta-api';
+}
+
+export function czyOdpowiedzZdrowia(dane: unknown): dane is OdpowiedzZdrowia {
+  if (typeof dane !== 'object' || dane === null) return false;
+  const d = dane as Record<string, unknown>;
+  return d.status === 'ok' && d.usluga === 'redacta-api';
+}

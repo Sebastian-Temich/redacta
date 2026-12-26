@@ -1,0 +1,38 @@
+---
+import { nawigacja } from '../nawigacja';
+import '../styles/serwis.css';
+
+interface Props {
+  tytul: string;
+}
+
+const { tytul } = Astro.props;
+const biezacy = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tytul}</title>
+    <link rel="icon" type="image/svg+xml" href="/ikona.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="/logo.svg" alt="Redacta" />
+      <nav aria-label="Główna">
+        {
+          nawigacja.map(({ adres, etykieta }) => (
+            <a href={adres} aria-current={adres === biezacy ? 'page' : undefined}>
+              {etykieta}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

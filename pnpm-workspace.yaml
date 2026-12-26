@@ -1,3 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Jedna wersja narzędzi wspólnych dla aplikacji i skryptów z katalogu głównego.
+catalog:
+  "@types/react": ^19.2.0
+  "@types/react-dom": ^19.2.0
+  "@vitejs/plugin-react": ^6.0.0
+  astro: ^7.0.0
+  react: ^19.2.0
+  react-dom: ^19.2.0
+  typescript: ~6.0.3
+  vite: ^8.0.0
+
 # pnpm 11+ uruchamia skrypty budowania zależności (postinstall) tylko z tej listy. Bez wpisu
 # `pnpm install` pomija build pakietu albo kończy się błędem (iskt-www T-5). Zadanie szkieletu
 # dopisuje pakiety z natywnymi binarkami swojego stacku (true: buduj, false: pomiń bez ostrzeżenia).

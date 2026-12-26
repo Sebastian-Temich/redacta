@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "hono": "npm:hono@5.0.4"
+  }
+}
