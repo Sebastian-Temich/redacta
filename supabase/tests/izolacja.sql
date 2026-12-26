@@ -1,0 +1,156 @@
+-- W-14/K1: osoba widzi swoje dane, a nic z danych innej organizacji. Każda tabela schematu redacta.
+begin;
+select * from no_plan();
+
+-- Konto z sesją; identyfikator sesji jest taki sam jak konta.
+create function pg_temp.konto(p_email text, p_aal text default 'aal1') returns uuid language plpgsql as $$
+declare
+  v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, email, encrypted_password, email_confirmed_at) values (v_id, p_email, 'x', now());
+  insert into auth.sessions (id, user_id, created_at, aal) values (v_id, v_id, now(), p_aal::auth.aal_level);
+  return v_id;
+end;
+$$;
+create function pg_temp.jako(p_email text) returns void language sql as $$
+  select set_config('request.jwt.claims', jsonb_build_object(
+      'sub', u.id, 'session_id', s.id, 'aal', s.aal, 'role', 'authenticated')::text, true),
+    set_config('role', 'authenticated', true)
+  from auth.users u join auth.sessions s on s.user_id = u.id where u.email = p_email;
+$$;
+
+insert into redacta.organizacje (id, nazwa, nip, typ) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'Organizacja A', '3333333333', 'firma'),
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'Organizacja B', '4444444444', 'firma');
+insert into redacta.jednostki (id, organizacja_id, nazwa) values
+  ('aaaaaaaa-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'A1'),
+  ('aaaaaaaa-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', 'A2'),
+  ('bbbbbbbb-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', 'B1');
+insert into redacta.licencje (organizacja_id) select id from redacta.organizacje where nazwa like 'Organizacja _';
+insert into redacta.blokady (organizacja_id, powod)
+  select id, 'powód przykładowy' from redacta.organizacje where nazwa like 'Organizacja _';
+insert into redacta.osoby (organizacja_id, jednostka_id, imie_nazwisko, email, rola, stan) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000002', 'Osoba A', 'a@a.example', 'iod', 'zaproszona'),
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000003', 'Osoba A2', 'a2@a.example', 'iod', 'zaproszona'),
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002', 'Osoba B', 'b@b.example', 'iod', 'zaproszona');
+insert into redacta.zaproszenia (osoba_id, token_skrot)
+  select id, encode(sha256(email::bytea), 'hex') from redacta.osoby where email like '%@_.example';
+
+select pg_temp.konto('a@a.example');
+select pg_temp.konto('a2@a.example');
+select pg_temp.konto('b@b.example');
+select pg_temp.konto('admin@iskt.example', 'aal2');
+select pg_temp.konto('admin-bez-kodu@iskt.example', 'aal1');
+select pg_temp.konto('ekspert@iskt.example', 'aal2');
+
+insert into redacta.konta (user_id, imie_nazwisko) select id, 'Osoba Przykładowa' from auth.users where encrypted_password = 'x';
+insert into redacta.akceptacje_regulaminu (user_id, wersja) select id, '1' from auth.users where encrypted_password = 'x';
+insert into redacta.urzadzenia (user_id, znacznik_skrot, kod_skrot)
+  select id, repeat('a', 64), 'skrot' from auth.users where encrypted_password = 'x';
+insert into redacta.role_iskt (user_id, rola)
+  select id, case when email like 'ekspert%' then 'ekspert' else 'administrator' end
+  from auth.users where email like '%@iskt.example';
+insert into redacta.proby_logowania (adres_skrot, rodzaj, bledne) values (repeat('b', 64), 'haslo', 1);
+insert into redacta.dziennik (kto, zdarzenie, organizacja_id)
+  select null, 'test', id from redacta.organizacje where nazwa like 'Organizacja _';
+
+-- Co widzi rola: liczba wierszy własnych i cudzych w każdej tabeli. Kolumna wlasny mówi, czy wiersz
+-- należy do osoby A (jej organizacji, jednostki albo konta).
+create temporary table wlasnosc (tabela text primary key, warunek text not null);
+insert into wlasnosc values
+  ('organizacje', $$id = 'aaaaaaaa-0000-4000-8000-000000000001'$$),
+  ('jednostki', $$id = 'aaaaaaaa-0000-4000-8000-000000000002'$$),
+  ('licencje', $$organizacja_id = 'aaaaaaaa-0000-4000-8000-000000000001'$$),
+  ('blokady', 'false'),
+  ('osoby', 'user_id = auth.uid()'),
+  ('zaproszenia', 'false'),
+  ('konta', 'user_id = auth.uid()'),
+  ('akceptacje_regulaminu', 'user_id = auth.uid()'),
+  ('role_iskt', 'user_id = auth.uid()'),
+  ('urzadzenia', 'user_id = auth.uid()'),
+  ('proby_logowania', 'false'),
+  ('dziennik', 'false');
+grant select on wlasnosc to authenticated, anon;
+
+select set_eq(
+  $$select relname::text from pg_catalog.pg_class where relnamespace = 'redacta'::regnamespace and relkind in ('r', 'p')$$,
+  'select tabela from wlasnosc',
+  'test izolacji obejmuje każdą tabelę: nową dopisz do listy wlasnosc'
+);
+
+-- Zlicza wiersze w bieżącej roli; NULL oznacza brak uprawnień do tabeli.
+create function public.test_zlicz(p_tabela text, p_warunek text) returns bigint language plpgsql as $$
+declare
+  v_ile bigint;
+begin
+  execute format('select count(*) from redacta.%I where %s', p_tabela, p_warunek) into v_ile;
+  return v_ile;
+exception
+  when insufficient_privilege then return null;
+end;
+$$;
+grant execute on function public.test_zlicz(text, text) to authenticated, anon;
+
+select pg_temp.jako('a@a.example');
+select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), case when tabela = 'proby_logowania' then null else 0 end::bigint,
+  'osoba A nie widzi cudzych danych: ' || tabela) from wlasnosc;
+select is(public.test_zlicz(tabela, warunek), 1::bigint, 'osoba A widzi swoje dane: ' || tabela)
+from wlasnosc where warunek <> 'false' and tabela <> 'role_iskt';
+select results_eq('select imie_nazwisko from redacta.osoby', array['Osoba A'], 'osoba A nie widzi kolegi z organizacji');
+select throws_ok('select token_skrot from redacta.zaproszenia', '42501', null, 'skrót zaproszenia jest niedostępny');
+select throws_ok('select kod_skrot from redacta.urzadzenia', '42501', null, 'skrót kodu urządzenia jest niedostępny');
+select throws_ok($$update redacta.osoby set rola = 'iod'$$, '42501', null, 'osoba nie zmienia tabel bezpośrednio');
+select throws_ok(
+  $$insert into redacta.role_iskt (user_id, rola) values (auth.uid(), 'administrator')$$, '42501', null,
+  'osoba nie nadaje sobie roli ISKT'
+);
+select is(redacta.stan_licencji('bbbbbbbb-0000-4000-8000-000000000001'), null, 'osoba A nie pozna stanu licencji B');
+select is(redacta.moja_organizacja(), 'aaaaaaaa-0000-4000-8000-000000000001', 'moja_organizacja osoby A');
+select is(redacta.moja_jednostka(), 'aaaaaaaa-0000-4000-8000-000000000002', 'moja_jednostka osoby A');
+reset role;
+
+-- Cofnięta osoba traci też odczyt danych organizacji.
+update redacta.osoby set stan = 'cofnieta' where email = 'b@b.example';
+select pg_temp.jako('b@b.example');
+select is_empty('select 1 from redacta.organizacje', 'cofnięta osoba nie widzi organizacji');
+select is_empty('select 1 from redacta.licencje', 'cofnięta osoba nie widzi licencji');
+reset role;
+
+select pg_temp.jako('admin@iskt.example');
+select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 2::bigint, 'administrator widzi wszystkich klientów: ' || tabela)
+from wlasnosc where tabela not in ('akceptacje_regulaminu', 'urzadzenia', 'proby_logowania');
+select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), 0::bigint, 'administrator nie widzi cudzych: ' || tabela)
+from wlasnosc where tabela in ('akceptacje_regulaminu', 'urzadzenia');
+select ok(redacta.ma_role_iskt('administrator') and not redacta.ma_role_iskt('ekspert'), 'ma_role_iskt rozróżnia role');
+select is(redacta.stan_licencji('bbbbbbbb-0000-4000-8000-000000000001'), 'zablokowana', 'administrator zna stan licencji');
+reset role;
+
+select pg_temp.jako('admin-bez-kodu@iskt.example');
+select is_empty('select 1 from redacta.organizacje', 'administrator bez drugiego składnika nie widzi klientów');
+select is_empty('select 1 from redacta.dziennik', 'administrator bez drugiego składnika nie widzi dziennika');
+-- Sam wpis aal2 w tokenie nie wystarcza, liczy się sesja w bazie.
+select set_config('request.jwt.claims', jsonb_set(auth.jwt(), '{aal}', '"aal2"')::text, true);
+select is_empty('select 1 from redacta.organizacje', 'podmieniony poziom w tokenie nic nie daje');
+reset role;
+
+select pg_temp.jako('ekspert@iskt.example');
+select is_empty('select 1 from redacta.organizacje', 'ekspert nie widzi klientów');
+select is_empty('select 1 from redacta.osoby', 'ekspert nie widzi osób');
+reset role;
+
+-- Bez sesji w bazie (wylogowanie) administrator traci dostęp mimo ważnego tokenu.
+select pg_temp.jako('admin@iskt.example');
+reset role;
+delete from auth.sessions where user_id = (select id from auth.users where email = 'admin@iskt.example');
+set local role authenticated;
+select is_empty('select 1 from redacta.organizacje', 'wylogowany administrator nie widzi klientów');
+select is(redacta.sesja_aktywna(), false, 'sesja_aktywna po wylogowaniu');
+reset role;
+
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+set local role anon;
+select is(public.test_zlicz(tabela, 'true'), null, 'anon nie widzi nic: ' || tabela) from wlasnosc;
+reset role;
+
+select * from finish();
+rollback;

@@ -1,0 +1,223 @@
+/**
+ * Stanowisko testów API: prawdziwe migracje w Postgresie działającym w procesie (PGlite) i Supabase Auth
+ * udawane na poziomie HTTP. Dzięki temu testy API sprawdzają RLS i funkcje SQL bez Dockera, także w CI.
+ */
+import { createHash, randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import { NAGLOWEK_URZADZENIA } from '../../../../packages/kontrakt/src/index.ts';
+import { utworzApi } from '../app.ts';
+import { utworzAuth } from '../auth.ts';
+import { utworzBaze, type Zapytanie } from '../baza.ts';
+
+/** Limit czasu beforeAll: start Postgresa trwa kilka sekund, a na obciążonej maszynie ponad domyślne 10. */
+export const CZAS_STARTU = 60_000;
+
+export const HASLO ='przykladowe-haslo-1';
+export const KOD_TOTP = '654321';
+export const KOD_REJESTRACJI = '246802';
+
+// Tylko to, z czego korzystają migracje; kształt jak w Supabase Auth.
+const SCHEMAT_AUTH = `
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  create schema extensions; grant usage on schema extensions to authenticated, service_role;
+  create schema auth; grant usage on schema auth to authenticated, service_role;
+  create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
+  create table auth.users (
+    id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text,
+    email_confirmed_at timestamptz, confirmation_sent_at timestamptz
+  );
+  create table auth.sessions (
+    id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade,
+    created_at timestamptz default now(), not_after timestamptz, aal auth.aal_level default 'aal1'
+  );
+  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
+  create function auth.uid() returns uuid language sql stable as
+    $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+`;
+
+const SUPABASE = fileURLToPath(new URL('../../../', import.meta.url));
+
+interface Skladnik {
+  id: string;
+  factor_type: string;
+  status: string;
+}
+
+export async function utworzStanowisko() {
+  const pg = await PGlite.create({ extensions: { pgcrypto } });
+  await pg.exec(SCHEMAT_AUTH);
+  for (const plik of readdirSync(`${SUPABASE}migrations`).sort()) {
+    await pg.exec(readFileSync(`${SUPABASE}migrations/${plik}`, 'utf8'));
+  }
+  await pg.exec(readFileSync(`${SUPABASE}seed.sql`, 'utf8'));
+
+  const sql = async <W = Record<string, unknown>>(tresc: string, parametry: unknown[] = []) =>
+    (await pg.query<W>(tresc, parametry)).rows;
+  const baza = utworzBaze((praca) =>
+    pg.transaction((tx) =>
+      praca((async (tresc: string, parametry: unknown[] = []) =>
+        (await tx.query(tresc, parametry)).rows) as Zapytanie),
+    ),
+  );
+
+  // Supabase Auth -------------------------------------------------------------------------------------
+  const odnowienia = new Map<string, string>();
+  const skladniki = new Map<string, Skladnik[]>();
+  const awaria = { wlaczona: false };
+  let wywolania = 0;
+
+  const token = (sub: string, sesja: string, aal: string) => {
+    const czesc = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    return `${czesc({ alg: 'HS256' })}.${czesc({ sub, session_id: sesja, aal, role: 'authenticated' })}.podpis`;
+  };
+  const tokeny = (sub: string, sesja: string, aal: string) => {
+    const refresh_token = randomUUID();
+    odnowienia.set(refresh_token, sesja);
+    return Response.json({ access_token: token(sub, sesja, aal), refresh_token, expires_in: 3600, token_type: 'bearer' });
+  };
+  const nowaSesja = async (sub: string) => {
+    const [s] = await sql<{ id: string }>('insert into auth.sessions (user_id) values ($1) returning id', [sub]);
+    return tokeny(sub, s!.id, 'aal1');
+  };
+  const odmowa = (status: number, error_code: string) => Response.json({ code: status, error_code }, { status });
+
+  const udawanyAuth = async (adres: string, opcje: RequestInit): Promise<Response> => {
+    wywolania += 1;
+    if (awaria.wlaczona) return new Response('awaria', { status: 502 });
+    const url = new URL(adres);
+    const trasa = `${opcje.method} ${url.pathname.replace('/auth/v1', '')}`;
+    const tresc = opcje.body ? (JSON.parse(opcje.body as string) as Record<string, string>) : {};
+
+    if (trasa === 'POST /token' && url.searchParams.get('grant_type') === 'password') {
+      const [u] = await sql<{ id: string; encrypted_password: string; email_confirmed_at: Date | null }>(
+        'select * from auth.users where email = $1',
+        [tresc.email],
+      );
+      if (!u || u.encrypted_password !== tresc.password) return odmowa(400, 'invalid_credentials');
+      if (!u.email_confirmed_at) return odmowa(400, 'email_not_confirmed');
+      return nowaSesja(u.id);
+    }
+    if (trasa === 'POST /token') {
+      const sesja = odnowienia.get(tresc.refresh_token ?? '');
+      const [s] = await sql<{ user_id: string; aal: string }>('select * from auth.sessions where id = $1', [sesja]);
+      if (!sesja || !s) return odmowa(400, 'refresh_token_not_found');
+      odnowienia.delete(tresc.refresh_token!);
+      return tokeny(s.user_id, sesja, s.aal);
+    }
+    if (trasa === 'POST /verify') {
+      const [u] = await sql<{ id: string }>(
+        'update auth.users set email_confirmed_at = now() where email = $1 and $2 = $3 returning id',
+        [tresc.email, tresc.token, KOD_REJESTRACJI],
+      );
+      return u ? nowaSesja(u.id) : odmowa(403, 'otp_expired');
+    }
+
+    // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
+    const [, srodek, podpis] = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '').split('.');
+    if (podpis !== 'podpis') return odmowa(403, 'bad_jwt');
+    const pola = JSON.parse(Buffer.from(srodek!, 'base64url').toString()) as { sub: string; session_id: string };
+    const moje = skladniki.get(pola.sub) ?? [];
+
+    if (trasa === 'GET /user') {
+      const [u] = await sql<{ id: string; email: string }>('select id, email from auth.users where id = $1', [pola.sub]);
+      return u ? Response.json({ ...u, ...(moje.length ? { factors: moje } : {}) }) : odmowa(403, 'user_not_found');
+    }
+    if (trasa === 'POST /logout') {
+      await sql('delete from auth.sessions where id = $1', [pola.session_id]);
+      return new Response(null, { status: 204 });
+    }
+    if (trasa === 'POST /factors') {
+      if (moje.length) return odmowa(422, 'mfa_factor_name_conflict');
+      const nowy = { id: randomUUID(), factor_type: 'totp', status: 'unverified' };
+      skladniki.set(pola.sub, [nowy]);
+      return Response.json({ id: nowy.id, totp: { qr_code: '<svg></svg>', secret: 'SEKRET', uri: 'otpauth://totp/x' } });
+    }
+    const id = url.pathname.split('/')[4];
+    const skladnik = moje.find((s) => s.id === id);
+    if (!skladnik) return odmowa(404, 'mfa_factor_not_found');
+    if (opcje.method === 'DELETE') {
+      skladniki.set(pola.sub, moje.filter((s) => s !== skladnik));
+      return Response.json({ id });
+    }
+    if (trasa.endsWith('/challenge')) return Response.json({ id: randomUUID() });
+    if (tresc.code !== KOD_TOTP) return odmowa(422, 'mfa_verification_failed');
+    skladnik.status = 'verified';
+    await sql("update auth.sessions set aal = 'aal2' where id = $1", [pola.session_id]);
+    return tokeny(pola.sub, pola.session_id, 'aal2');
+  };
+
+  const auth = utworzAuth('http://auth.test', 'klucz-testowy', ((adres: string, opcje: RequestInit) =>
+    udawanyAuth(adres, opcje)) as typeof fetch);
+  const api = utworzApi({ auth, baza });
+
+  // Pomocnicze -----------------------------------------------------------------------------------------
+  const wyslij = (
+    metoda: string,
+    sciezka: string,
+    { tresc, token: t, urzadzenie }: { tresc?: unknown; token?: string; urzadzenie?: string } = {},
+  ) =>
+    api.request(sciezka, {
+      method: metoda,
+      headers: {
+        ...(tresc === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(t ? { authorization: `Bearer ${t}` } : {}),
+        ...(urzadzenie ? { [NAGLOWEK_URZADZENIA]: urzadzenie } : {}),
+      },
+      ...(tresc === undefined ? {} : { body: JSON.stringify(tresc) }),
+    });
+
+  let numer = 0;
+  /** Konto z potwierdzonym adresem, domyślnie na liście osób Gminy Przykładowej (licencja aktywna). */
+  const konto = async (opcje: { jednostka?: string | null; potwierdzone?: boolean } = {}) => {
+    numer += 1;
+    const email = `osoba-${numer}@gmina.example`;
+    const jednostka = opcje.jednostka === undefined ? JEDNOSTKA_A : opcje.jednostka;
+    if (jednostka) {
+      await sql('update redacta.jednostki set stanowiska = 1000 where id = $1', [jednostka]);
+      await sql(
+        `insert into redacta.osoby (organizacja_id, jednostka_id, imie_nazwisko, email, rola, stan)
+         select organizacja_id, id, 'Osoba Przykładowa', $2, 'uzytkownik', 'zaproszona'
+         from redacta.jednostki where id = $1`,
+        [jednostka, email],
+      );
+    }
+    const [u] = await sql<{ id: string }>(
+      `insert into auth.users (email, encrypted_password, email_confirmed_at, confirmation_sent_at)
+       values ($1, $2, case when $3 then now() end, now()) returning id`,
+      [email, HASLO, opcje.potwierdzone ?? true],
+    );
+    return { id: u!.id, email };
+  };
+
+  /** Konto zalogowane na potwierdzonym urządzeniu. */
+  const zalogowany = async (opcje?: Parameters<typeof konto>[0]) => {
+    const k = await konto(opcje);
+    const urzadzenie = randomUUID();
+    await sql('insert into redacta.urzadzenia (user_id, znacznik_skrot, potwierdzono) values ($1, $2, now())', [
+      k.id,
+      createHash('sha256').update(urzadzenie).digest('hex'),
+    ]);
+    const o = await wyslij('POST', '/api/sesja/zaloguj', { tresc: { email: k.email, haslo: HASLO }, urzadzenie });
+    const dane = (await o.json()) as { token: string; token_odnowienia: string };
+    return { ...k, urzadzenie, token: dane.token, tokenOdnowienia: dane.token_odnowienia };
+  };
+
+  return {
+    api, auth, baza, sql, wyslij, konto, zalogowany, awaria,
+    wywolaniaAuth: () => wywolania,
+    zamknij: () => pg.close(),
+  };
+}
+
+export type Stanowisko = Awaited<ReturnType<typeof utworzStanowisko>>;
+
+// Identyfikatory z supabase/seed.sql.
+export const ORGANIZACJA_A = '00000000-0000-4000-8000-000000000001';
+export const JEDNOSTKA_A = '00000000-0000-4000-8000-000000000011';
+export const ORGANIZACJA_B = '00000000-0000-4000-8000-000000000002';
+export const JEDNOSTKA_B = '00000000-0000-4000-8000-000000000021';
