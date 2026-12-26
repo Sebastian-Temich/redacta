@@ -5,7 +5,11 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-(brak)
+2026-12-26T21:42Z: `shctl doctor` ok, 0 błędów, 52 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia. PR #4 z zadaniami w review. Lista startowa bez otwartych pozycji.
+
+- Autoryzacja: plan PR #3 i zgoda właściciela na kamień 2 przed próbą w Wordzie (`decyzje.md`).
+- Następny krok: merge PR #4, issue z `zadania.yaml`, dispatch T1 (sam), potem T2, QA kamienia 1 i T3.
+- Na później u właściciela: próba w Wordzie po T2, treść listy i umów testowych przed QA kamienia 3.
 
 ## Dziennik etapów
 
