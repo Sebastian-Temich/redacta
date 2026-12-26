@@ -1,0 +1,256 @@
+/**
+ * Atrapa Office.js: tyle API Worda, ile używa apps/panel/src/word/office.ts. Podstawia ją e2e zamiast skryptu
+ * z serwera Microsoftu, a test jednostkowy office.test.ts wczytuje ten sam plik.
+ *
+ * Jak prawdziwy Office.js: polecenia działają dopiero po sync(), a właściwości trzeba przedtem wczytać
+ * przez load(). Dokument i ustawienia są w globalThis.atrapaWorda.
+ */
+(() => {
+  const stan = {
+    akapity: [],
+    pakiet: '',
+    platforma: 'OfficeOnline',
+    wersja: '16.0.przyklad',
+    wordApi: 9,
+    tryb: 'Off',
+    tryby: [],
+    zmiany: [],
+    komentarze: [],
+    podkreslenia: [],
+    zaznaczenie: undefined,
+    zakladki: {},
+    kopie: [],
+    zamkniete: 0,
+    /** Nazwa polecenia, po którym sync() ma zakończyć się błędem. */
+    psuj: undefined,
+    /** Word wstawia tekst, ale mimo włączonego trybu nie oznacza go jako śledzonej zmiany. */
+    niesledz: false,
+    ...globalThis.atrapaWorda,
+  };
+  globalThis.atrapaWorda = stan;
+
+  const blad = (code) => Object.assign(new Error(`Atrapa: ${code}`), { name: 'RichApi.Error', code });
+
+  class Kontekst {
+    kolejka = [];
+    document = new Dokument(this);
+    application = {
+      createDocument: (base64) => ({ open: () => this.zlec('open', () => stan.kopie.push(base64)) }),
+    };
+    zlec(nazwa, praca) {
+      this.kolejka.push([nazwa, praca]);
+    }
+    async sync() {
+      const kolejka = this.kolejka;
+      this.kolejka = [];
+      for (const [nazwa, praca] of kolejka) {
+        if (stan.psuj === nazwa) throw blad('GeneralException');
+        praca();
+      }
+    }
+  }
+
+  /** Obiekt z właściwościami dostępnymi dopiero po load() i sync(). */
+  class Obiekt {
+    #wczytane = {};
+    constructor(kontekst, wlasciwosci) {
+      this.context = kontekst;
+      for (const [nazwa, odczyt] of Object.entries(wlasciwosci)) {
+        Object.defineProperty(this, nazwa, {
+          configurable: true,
+          get: () => {
+            if (!(nazwa in this.#wczytane)) throw blad('PropertyNotLoaded');
+            return this.#wczytane[nazwa];
+          },
+          set: (w) => {
+            kontekst.zlec(nazwa, () => this.ustaw(nazwa, w));
+          },
+        });
+        this[`_${nazwa}`] = odczyt;
+      }
+    }
+    ustaw() {
+      throw blad('ReadOnly');
+    }
+    load(nazwy) {
+      this.context.zlec('load', () => {
+        for (const n of nazwy.split(',')) {
+          const [pierwsza, druga] = n.split('/');
+          this.#wczytane[pierwsza] ??= this[`_${pierwsza}`]();
+          if (druga) for (const e of this.#wczytane.items) e.wczytajTeraz(druga);
+        }
+      });
+    }
+    wczytajTeraz(nazwa) {
+      this.#wczytane[nazwa] = this[`_${nazwa}`]();
+    }
+  }
+
+  const kolekcja = (kontekst, elementy) => new Obiekt(kontekst, { items: elementy });
+
+  /** Fragment akapitu; położenie jest znane dopiero po wykonaniu kolejki. */
+  class Zakres extends Obiekt {
+    constructor(kontekst, miejsce) {
+      super(kontekst, { isNullObject: () => !miejsce(), text: () => this.tekst() });
+      this.miejsce = miejsce;
+    }
+    tekst() {
+      const { akapit, start, dlugosc } = this.miejsce();
+      return stan.akapity[akapit].slice(start, start + dlugosc);
+    }
+    select() {
+      this.context.zlec('select', () => (stan.zaznaczenie = this.tekst()));
+    }
+    get paragraphs() {
+      return {
+        getFirst: () =>
+          new Akapit(this.context, () => {
+            const { akapit } = this.miejsce();
+            return { akapit, start: 0, dlugosc: stan.akapity[akapit].length };
+          }),
+      };
+    }
+    insertText(tekst, gdzie) {
+      let nowe;
+      this.context.zlec('insertText', () => {
+        const { akapit, start, dlugosc } = this.miejsce();
+        const a = stan.akapity[akapit];
+        const od = gdzie === 'After' ? start + dlugosc : start;
+        stan.akapity[akapit] = a.slice(0, od) + tekst + a.slice(start + dlugosc);
+        nowe = { akapit, start: od, dlugosc: tekst.length };
+        if (stan.tryb !== 'Off' && !stan.niesledz) stan.zmiany.push({ type: 'Added', ...nowe, text: tekst });
+      });
+      return new Zakres(this.context, () => nowe);
+    }
+    delete() {
+      this.context.zlec('delete', () => {
+        const { akapit, start, dlugosc } = this.miejsce();
+        const a = stan.akapity[akapit];
+        // Przy włączonym śledzeniu Word tylko oznacza tekst jako usunięty.
+        if (stan.tryb === 'Off') stan.akapity[akapit] = a.slice(0, start) + a.slice(start + dlugosc);
+        else stan.zmiany.push({ type: 'Deleted', akapit, start, dlugosc, text: this.tekst() });
+      });
+    }
+    insertBookmark(nazwa) {
+      this.context.zlec('insertBookmark', () => (stan.zakladki[nazwa] = this.miejsce()));
+    }
+    insertComment(content) {
+      this.context.zlec('insertComment', () => stan.komentarze.push({ content, tekst: this.tekst() }));
+    }
+    getTrackedChanges() {
+      return kolekcja(this.context, () => {
+        const m = this.miejsce();
+        // Word oddaje też zmiany, które tylko stykają się z zakresem.
+        return stan.zmiany
+          .filter((z) => z.akapit === m.akapit && z.start <= m.start + m.dlugosc && z.start + z.dlugosc >= m.start)
+          .map((z) => new Zmiana(this.context, z));
+      });
+    }
+  }
+
+  class Akapit extends Zakres {
+    insertAnnotations({ critiques }) {
+      this.context.zlec('insertAnnotations', () => {
+        const tekst = this.tekst();
+        for (const c of critiques) stan.podkreslenia.push(tekst.slice(c.start, c.start + c.length));
+      });
+    }
+  }
+
+  class Zmiana extends Obiekt {
+    constructor(kontekst, zmiana) {
+      super(kontekst, { type: () => zmiana.type, text: () => zmiana.text });
+      this.reject = () =>
+        kontekst.zlec('reject', () => {
+          const a = stan.akapity[zmiana.akapit];
+          stan.akapity[zmiana.akapit] = a.slice(0, zmiana.start) + a.slice(zmiana.start + zmiana.dlugosc);
+          stan.zmiany = stan.zmiany.filter((z) => z !== zmiana);
+        });
+    }
+  }
+
+  class Komentarz extends Obiekt {
+    constructor(kontekst, komentarz) {
+      super(kontekst, { content: () => komentarz.content });
+      this.delete = () =>
+        kontekst.zlec('delete', () => (stan.komentarze = stan.komentarze.filter((k) => k !== komentarz)));
+    }
+  }
+
+  class Tresc extends Obiekt {
+    constructor(kontekst) {
+      super(kontekst, {});
+      this.paragraphs = kolekcja(kontekst, () =>
+        stan.akapity.map((a, akapit) => new Akapit(kontekst, () => ({ akapit, start: 0, dlugosc: a.length }))),
+      );
+    }
+    search(szukany) {
+      return kolekcja(this.context, () =>
+        stan.akapity.flatMap((a, akapit) => {
+          const start = a.indexOf(szukany);
+          const miejsce = { akapit, start, dlugosc: szukany.length };
+          return start < 0 ? [] : [new Zakres(this.context, () => miejsce)];
+        }),
+      );
+    }
+    getComments() {
+      return kolekcja(this.context, () => stan.komentarze.map((k) => new Komentarz(this.context, k)));
+    }
+  }
+
+  class Dokument extends Obiekt {
+    constructor(kontekst) {
+      super(kontekst, { changeTrackingMode: () => stan.tryb });
+      this.body = new Tresc(kontekst);
+    }
+    ustaw(nazwa, wartosc) {
+      stan.tryb = wartosc;
+      stan.tryby.push(wartosc);
+    }
+    getBookmarkRangeOrNullObject(nazwa) {
+      return new Zakres(this.context, () => stan.zakladki[nazwa]);
+    }
+    deleteBookmark(nazwa) {
+      this.context.zlec('deleteBookmark', () => delete stan.zakladki[nazwa]);
+    }
+  }
+
+  const sukces = (value) => ({ status: 'succeeded', value });
+  globalThis.Word = { run: (praca) => praca(new Kontekst()) };
+  globalThis.Office = {
+    onReady: () => Promise.resolve({ host: 'Word', platform: stan.platforma }),
+    AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
+    FileType: { Compressed: 'compressed' },
+    context: {
+      partitionKey: 'partycja-',
+      diagnostics: { host: 'Word', platform: stan.platforma, version: stan.wersja },
+      requirements: {
+        isSetSupported: (zestaw, wersja) => zestaw === 'WordApi' && Number(wersja.split('.')[1]) <= stan.wordApi,
+      },
+      document: {
+        getFileAsync: (_typ, { sliceSize }, gotowe) => {
+          const dane = Array.from(atob(stan.pakiet), (z) => z.charCodeAt(0));
+          // Mniejsze fragmenty niż w Wordzie, żeby odczyt składał plik z wielu części.
+          const rozmiar = Math.min(sliceSize, 10_000);
+          const plik = {
+            size: dane.length,
+            sliceCount: Math.ceil(dane.length / rozmiar),
+            getSliceAsync: (i, wynik) => {
+              if (stan.psuj === 'getSliceAsync') {
+                wynik({ status: 'failed', error: { name: 'Internal Error', code: 5001, message: 'Atrapa: 5001' } });
+                return;
+              }
+              const data = dane.slice(i * rozmiar, (i + 1) * rozmiar);
+              wynik(sukces({ data, index: i, size: data.length }));
+            },
+            closeAsync: (wynik) => {
+              stan.zamkniete++;
+              wynik(sukces(undefined));
+            },
+          };
+          gotowe(sukces(plik));
+        },
+      },
+    },
+  };
+})();

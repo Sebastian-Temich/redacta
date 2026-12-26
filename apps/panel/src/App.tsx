@@ -1,5 +1,5 @@
 import { FluentProvider } from '@fluentui/react-components';
-import { useSyncExternalStore } from 'react';
+import { Suspense, useSyncExternalStore } from 'react';
 import { ekrany as wszystkieEkrany, type Ekran } from './ekrany.tsx';
 import { motyw } from './motyw.ts';
 
@@ -8,7 +8,18 @@ function sluchajAdresu(zmiana: () => void) {
   return () => window.removeEventListener('hashchange', zmiana);
 }
 
-const adresPoHash = () => window.location.hash.slice(1) || '/';
+/**
+ * Ekran z adresu po #, a bez niego z ?ekran=. Przyciski na karcie Worda używają ?ekran=, bo Word dopisuje
+ * do adresu własne parametry i przy samym # nie wiadomo, po której stronie się znajdą.
+ */
+export function sciezkaZAdresu({ hash, search }: Pick<Location, 'hash' | 'search'>): string {
+  const poHash = hash.slice(1).split('?')[0];
+  if (poHash) return poHash;
+  const ekran = new URLSearchParams(search).get('ekran');
+  return ekran ? `/${ekran}` : '/';
+}
+
+const adresPoHash = () => sciezkaZAdresu(window.location);
 
 export function Powloka({ ekrany, sciezka }: { ekrany: [Ekran, ...Ekran[]]; sciezka: string }) {
   const biezacy = ekrany.find((e) => e.sciezka === sciezka) ?? ekrany[0];
@@ -25,7 +36,9 @@ export function Powloka({ ekrany, sciezka }: { ekrany: [Ekran, ...Ekran[]]; scie
         </nav>
       </header>
       <main>
-        <biezacy.Widok />
+        <Suspense fallback="Wczytywanie…">
+          <biezacy.Widok />
+        </Suspense>
       </main>
     </FluentProvider>
   );

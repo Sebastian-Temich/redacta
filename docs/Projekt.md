@@ -1,13 +1,13 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Realizacja, kamień 1 Szkielet i próba w Wordzie"
+etap_opis: "Realizacja, kamień 2 Konto i dostęp"
 postep_etapy: "3/5"
-postep_zadania: "1/14"
+postep_zadania: "2/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #6, #7"
-ostatnia_synchronizacja: 2026-12-26T22:22:55Z
+nastepny_krok: "Dokończenie #7"
+ostatnia_synchronizacja: 2026-12-26T23:03:02Z
 ---
 
 # redacta
@@ -16,11 +16,11 @@ ostatnia_synchronizacja: 2026-12-26T22:22:55Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 1 Szkielet i próba w Wordzie
-- **Postęp:** Etapy 3/5 · Zadania 1/14
-- **Co się dzieje:** #6 Próba możliwości Worda (worker, od 0 min); #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, od 0 min)
-- **Następny krok:** Dokończenie #6, #7
-- **Szacowany czas:** ok. 2 h 30 min pracy agentów (13 zadań, średnio 30 min na zadanie, 3 równolegle; orientacyjnie)
+- **Etap:** Realizacja, kamień 2 Konto i dostęp
+- **Postęp:** Etapy 3/5 · Zadania 2/14
+- **Co się dzieje:** #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, iteracja 2, od 40 min)
+- **Następny krok:** Dokończenie #7
+- **Szacowany czas:** ok. 2 h 16 min pracy agentów (12 zadań, średnio 34 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,12 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | worker | 1 | - | - | 0 min |
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 2 | #21 | pass | 40 min |
 
 ### Zaplanowane (11)
 
@@ -49,12 +48,13 @@ Nic. Agenci pracują sami.
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (2)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 |
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 |
 
 ## Eskalacje i pytania

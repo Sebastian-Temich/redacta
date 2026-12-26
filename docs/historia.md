@@ -25,13 +25,15 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-26 `06-zadania`: review
 - 2026-12-26 `06-zadania`: iteracja 2 (FAIL review PR #4)
 - 2026-12-26 `06-zadania`: done
+- 2026-12-27 `08-qa`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (1)
+## Wszystkie zadania zrobione (2)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 | 2026-12-26 |
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 | 2026-12-26 |
 <!-- historia:end -->

@@ -87,6 +87,21 @@ describe('manifest wtyczki', () => {
     expect(zasob(wszystkie(akcja!, 'SourceLocation')[0]?.atrybuty.resid)).toBe(`${ADRES_W_REPO}/panel/`);
   });
 
+  it('przycisk Próba jest tylko w manifeście wersji z tym ekranem', async () => {
+    const etykiety = (tresc: string) => {
+      const korzen = drzewo(tresc);
+      const teksty = new Map(wszystkie(korzen, 'bt:String').map((s) => [s.atrybuty.id, s.atrybuty.DefaultValue]));
+      return wszystkie(korzen, 'Control').map((p) => teksty.get(wszystkie(p, 'Label')[0]?.atrybuty.resid));
+    };
+    const zwykly = await manifestDlaAdresu('https://imac.local:3443');
+    const zProba = await manifestDlaAdresu('https://imac.local:3443', { proba: true });
+    expect(etykiety(zwykly)).toEqual(['Sprawdź zgodność']);
+    expect(zwykly).not.toMatch(/resid="Proba|id="Proba|ekran=proba/);
+    expect(etykiety(zProba)).toEqual(['Sprawdź zgodność', 'Próba']);
+    expect(zProba).toContain('https://imac.local:3443/panel/?ekran=proba');
+    expect(XMLValidator.validate(zwykly)).toBe(true);
+  });
+
   it('każda ikona z manifestu istnieje w aplikacji', () => {
     const ikony = [...xml.matchAll(/https:\/\/localhost:3443\/panel\/([^"]+\.png)/g)].map((m) => m[1] ?? '');
     expect(ikony.length).toBeGreaterThan(0);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Wzór dla https://localhost:3443. `pnpm dev` i `pnpm dev:siec` zapisują kopię z właściwym adresem obok certyfikatu. -->
+<!-- Wzór dla https://localhost:3443. `pnpm dev` i `pnpm dev:siec` zapisują kopię z właściwym adresem obok certyfikatu.
+     Fragmenty proba:start–proba:koniec zostają tylko w wersjach z ekranem „Próba” (scripts/dev/manifest.ts). -->
 <OfficeApp
   xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -60,6 +61,24 @@
                     <SourceLocation resid="Panel.Url"/>
                   </Action>
                 </Control>
+                <!-- proba:start -->
+                <Control xsi:type="Button" id="Redacta.Proba">
+                  <Label resid="Proba.Etykieta"/>
+                  <Supertip>
+                    <Title resid="Proba.Etykieta"/>
+                    <Description resid="Proba.Opis"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ikona.16"/>
+                    <bt:Image size="32" resid="Ikona.32"/>
+                    <bt:Image size="80" resid="Ikona.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Redacta.PanelProby</TaskpaneId>
+                    <SourceLocation resid="Proba.Url"/>
+                  </Action>
+                </Control>
+                <!-- proba:koniec -->
               </Group>
               <Label resid="Karta.Etykieta"/>
             </CustomTab>
@@ -76,16 +95,25 @@
       <bt:Urls>
         <bt:Url id="Panel.Url" DefaultValue="https://localhost:3443/panel/"/>
         <bt:Url id="Serwis.Url" DefaultValue="https://localhost:3443/"/>
+        <!-- proba:start -->
+        <bt:Url id="Proba.Url" DefaultValue="https://localhost:3443/panel/?ekran=proba"/>
+        <!-- proba:koniec -->
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Karta.Etykieta" DefaultValue="Redacta"/>
         <bt:String id="Grupa.Etykieta" DefaultValue="Umowa"/>
         <bt:String id="Sprawdz.Etykieta" DefaultValue="Sprawdź zgodność"/>
         <bt:String id="Start.Tytul" DefaultValue="Redacta jest gotowa"/>
+        <!-- proba:start -->
+        <bt:String id="Proba.Etykieta" DefaultValue="Próba"/>
+        <!-- proba:koniec -->
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="Sprawdz.Opis" DefaultValue="Otwiera panel Redacty obok dokumentu."/>
         <bt:String id="Start.Opis" DefaultValue="Otwórz kartę Redacta i wybierz Sprawdź zgodność."/>
+        <!-- proba:start -->
+        <bt:String id="Proba.Opis" DefaultValue="Otwiera listę prób technicznych. Tylko na dokumentach przykładowych."/>
+        <!-- proba:koniec -->
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
