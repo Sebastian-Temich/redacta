@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 1 Szkielet i próba w Wordzie"
 postep_etapy: "3/5"
-postep_zadania: "0/14"
+postep_zadania: "1/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #5"
-ostatnia_synchronizacja: 2026-12-26T22:15:28Z
+nastepny_krok: "Start #6"
+ostatnia_synchronizacja: 2026-12-26T22:21:42Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-26T22:15:28Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 1 Szkielet i próba w Wordzie
-- **Postęp:** Etapy 3/5 · Zadania 0/14
-- **Co się dzieje:** #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI (worker, iteracja 2, od 24 min)
-- **Następny krok:** Dokończenie #5
-- **Szacowany czas:** brak danych (pierwsze zadania)
+- **Postęp:** Etapy 3/5 · Zadania 1/14
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #6
+- **Szacowany czas:** ok. 2 h 30 min pracy agentów (13 zadań, średnio 30 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,17 +28,16 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | worker | 2 | #19 | pass | 24 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #5 ✓ |
 
-### Zaplanowane (13)
+### Zaplanowane (12)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #5 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #6 |
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #7 |
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #7 |
@@ -50,11 +49,13 @@ Nic. Agenci pracują sami.
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #5, #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
 
-### Zrobione w bieżącym zleceniu (0)
+### Zrobione w bieżącym zleceniu (1)
 
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 |
 
 ## Eskalacje i pytania
 

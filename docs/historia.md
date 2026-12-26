@@ -29,7 +29,9 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (0)
+## Wszystkie zadania zrobione (1)
 
-Jeszcze nic.
+| Zadanie | Kamień | PR | Zamknięte |
+|---|---|---|---|
+| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 | 2026-12-26 |
 <!-- historia:end -->
