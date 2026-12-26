@@ -55,6 +55,13 @@ jobs:
         run: bash scripts/ci-zakres.sh
       - name: DoD etapów
         run: bash scripts/check-dod.sh
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Tu, a nie w jobie test: umowa albo certyfikat może trafić do repo w PR z samą dokumentacją.
+      - name: Dane w publicznym repo (W-14/K3)
+        run: node scripts/dev/dane-w-repo.ts
       - name: Instalacja gitleaks (push)
         if: github.event_name == 'push'
         env:
