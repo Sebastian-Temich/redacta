@@ -78,7 +78,7 @@ Odstępstwa tego projektu od drogi na produkcję z `proces-v1.md`: QA i odbiór 
 
 | Nr | Kamień milowy | Rezultat | Wymagania | Warunek startu |
 |---|---|---|---|---|
-| 1 | Szkielet i próba w Wordzie | Aplikacja startuje jednym poleceniem, CI jest zielone, a tabela mówi, co Word na iMacu naprawdę potrafi | W-01 | Plan zaakceptowany, Word co najmniej 16.76 |
+| 1 | Szkielet i próba w Wordzie | Aplikacja startuje jednym poleceniem, CI jest zielone, a tabela mówi, co Word na iMacu naprawdę potrafi | W-01 | Plan zaakceptowany, lista startowa bez otwartych pozycji |
 | 2 | Konto i dostęp | ISKT zakłada organizację i osobę, a ta osoba zakłada konto i loguje się w Wordzie | W-02, W-03, W-04, W-05, W-14 | Decyzja właściciela po próbie w Wordzie |
 | 3 | Sprawdzenie umowy | ISKT publikuje przetestowaną listę, a użytkownik widzi w Wordzie braki w umowie | W-06, W-07, W-08 | QA kamienia 2 |
 | 4 | Decyzje, raport i wydanie | Użytkownik przechodzi od umowy do raportu PDF bez pomocy; dokumentacja wydania gotowa | W-11, W-12, W-13, W-15 | QA kamienia 3 |
@@ -112,8 +112,8 @@ Podgląd dla właściciela. Wiążący podział z kryteriami powstanie w etapie 
 | Aktualizacja Worda do co najmniej 16.76, najlepiej do najnowszej | kamieniem 1 | Word → Pomoc → Sprawdź aktualizacje; 26 grudnia była 16.66.1 |
 | Zaufanie lokalnemu certyfikatowi i instalacja wtyczki | próbą w T2 | Gotowe komendy do Terminala poda T2; agent nie zmienia pęku kluczy |
 | Próba w Wordzie i decyzja: dalej, zmiana zakresu albo stop | kamieniem 2 | Według listy kroków z T2, ok. 1 godziny |
-| Zatwierdzenie 12 punktów listy „Umowa powierzenia” | QA kamienia 3 | Szkic może przygotować Claude, poza repo; właściciel zatwierdza treść prawną |
-| Zatwierdzenie co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem | QA kamienia 3 | Szkic może przygotować Claude, poza repo |
+| Zatwierdzenie 12 punktów listy „Umowa powierzenia” | startem budowy; propozycja: QA kamienia 3 | Szkic może przygotować Claude, poza repo; właściciel zatwierdza treść prawną |
+| Zatwierdzenie co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem | startem budowy; propozycja: QA kamienia 3 | Szkic może przygotować Claude, poza repo |
 | Wprowadzenie i publikacja prawdziwej listy w panelu ISKT | QA kamienia 3 | Import z pliku poza repo, potem publikacja przez właściciela |
 | Adres ISKT dla próśb o dostęp | odbiorem | Do tego czasu adres przykładowy |
 | Konta prod i staging, DNS, `STAGING_DB_URL`, zmienne w Vercel | zleceniem z chmurą | Teraz nie dotyczą: wszystko działa lokalnie |
@@ -128,7 +128,7 @@ Podgląd dla właściciela. Wiążący podział z kryteriami powstanie w etapie 
 | Obcy widzi dane klienta | Naruszenie danych | RLS i testy każdej tabeli, ADR-003 | worker i reviewer |
 | Przejęcie konta albo ominięcie kodu | Obcy dostęp | Kontrola sesji i urządzenia przy każdym zapytaniu, ADR-002 | worker i reviewer |
 | Treść list trafia do publicznego repo | Utrata wartości list | Tylko dane przykładowe, ADR-004 | orkiestrator |
-| Treść prawna nie jest gotowa na czas | Nie da się odebrać kamienia 3 | Szkic równolegle z kamieniami 1 i 2, zatwierdza właściciel | właściciel |
+| Treść prawna nie jest gotowa na czas | Wstrzymany start, a po przyjęciu propozycji odbiór kamienia 3 | Szkic przygotowany wcześnie, zatwierdza właściciel | właściciel |
 | Wyniki tylko z Worda na Macu | Inne wersje mogą działać inaczej | Brak obietnic obsługi, próby w osobnym zleceniu | właściciel |
 
 ## Scenariusze odbioru
@@ -154,7 +154,7 @@ Po akceptacji orkiestrator zapisuje go w `decyzje.md` przez `shctl decision add 
 
 - Na co: kamienie milowe 1–4
 - Zakres: wymagania W-01–W-08 i W-11–W-15, praca lokalna na iMacu, publiczne repo projektu; bez płatnych usług i kont w chmurze
-- Lista startowa: start budowy wymaga tylko aktualnego Worda. Treść listy i umowy testowe mają termin „przed QA kamienia 3”
+- Propozycja do osobnej decyzji: treść listy i umowy testowe potrzebne dopiero przed QA kamienia 3, a nie przed startem. Ten plan nie zmienia listy startowej. Po zgodzie właściciela orkiestrator zapisuje decyzję i aktualizuje listę oraz specyfikację na `main`; bez niej start czeka na wszystkie pozycje
 - Do kiedy: do odbioru zlecenia
 - Wymaga nowej decyzji właściciela: start kamienia 2 po próbie w Wordzie, zmiana zakresu, płatna usługa, chmura, ocena AI, prawdziwe dane klientów
 

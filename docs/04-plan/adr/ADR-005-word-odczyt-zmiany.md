@@ -9,7 +9,7 @@ Redacta ma przeczytać cały dokument, wskazać miejsce, wstawić śledzoną zmi
 
 ## Decyzja
 
-- Klasyczny manifest XML z wymaganiem WordApi 1.6, czyli Word na Maca od 16.76. Starszy Word dostaje ekran z wyjaśnieniem.
+- Klasyczny manifest XML wymaga tylko WordApi 1.1, żeby panel uruchomił się także w starszym Wordzie. Redacta potrzebuje WordApi 1.6, czyli Worda na Maca od 16.76, i sprawdza to przy starcie przez `Office.context.requirements.isSetSupported`, przed logowaniem i przed użyciem nowszych funkcji. Gdy zestawu brakuje, panel pokazuje ekran „Za stary Word”.
 - Tekst i położenia czyta Office.js. Pakiet .docx, pobrany przez Office.js i rozpakowany w panelu przez fflate, służy do wykrycia śledzonych zmian, pól tekstowych, ukrytego tekstu, załączników i metadanych.
 - Limity rozpakowania chronią panel przed plikiem o nadmiernym rozmiarze.
 - Wstawienie zapamiętuje tryb śledzenia, włącza go, wstawia zapis i przywraca tryb także po błędzie. „Cofnij” odrzuca wyłącznie zmianę wstawioną przez Redactę.
@@ -33,4 +33,5 @@ Minimalne dowody w zadaniach:
 - tabela W-01 z wersją Worda i systemu, czasem odczytu 60 stron i wynikiem każdej czynności;
 - test na pliku z tabelą, stopką, przypisem i komentarzem oraz z każdą pomijaną częścią;
 - test atrapy: przywrócenie trybu śledzenia po sukcesie i po błędzie, jedno wstawienie po podwójnym kliknięciu;
-- test uszkodzonego i zbyt dużego pakietu .docx.
+- test uszkodzonego i zbyt dużego pakietu .docx;
+- test manifestu: wymaganie nie wyższe niż WordApi 1.1; test atrapy bez WordApi 1.6: ekran „Za stary Word” i żadnego wywołania nowszych funkcji (W-03/K6).
