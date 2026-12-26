@@ -5,7 +5,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 <!-- sync-status:start -->
 | Zadanie | Tytuł | Status | Iteracja | Kamień milowy | PR | CI |
 |---|---|---|---|---|---|---|
-| #5 | Szkielet repo z lokalnym HTTPS, bazą, testami i CI | todo | 0 | 1 Szkielet i próba w Wordzie | - | - |
+| #5 | Szkielet repo z lokalnym HTTPS, bazą, testami i CI | in-progress | 0 | 1 Szkielet i próba w Wordzie | - | - |
 | #6 | Próba możliwości Worda | todo | 0 | 1 Szkielet i próba w Wordzie | - | - |
 | #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | todo | 0 | 2 Konto i dostęp | - | - |
 | #8 | Panel ISKT, klienci, osoby i licencje | todo | 0 | 2 Konto i dostęp | - | - |

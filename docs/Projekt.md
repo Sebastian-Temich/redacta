@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "0/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #5"
-ostatnia_synchronizacja: 2026-12-26T21:50:30Z
+nastepny_krok: "Dokończenie #5"
+ostatnia_synchronizacja: 2026-12-26T21:51:04Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-26T21:50:30Z
 
 - **Etap:** Realizacja, kamień 1 Szkielet i próba w Wordzie
 - **Postęp:** Etapy 3/5 · Zadania 0/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #5
+- **Co się dzieje:** #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI (worker, od 0 min)
+- **Następny krok:** Dokończenie #5
 - **Szacowany czas:** brak danych (pierwsze zadania)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (13)
 
