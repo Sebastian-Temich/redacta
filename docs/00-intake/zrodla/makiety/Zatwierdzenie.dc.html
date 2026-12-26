@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Panel: Ukrycie danych przed wysłaniem</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Tinos:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B4F4A}a:hover{color:#07322F}
+</style>
+</helmet>
+<div style="width:372px;height:800px"><dc-import name="Panel" view="ident" named="{{ true }}" phase="local" hint-size="372px,800px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 372, "height": 800}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

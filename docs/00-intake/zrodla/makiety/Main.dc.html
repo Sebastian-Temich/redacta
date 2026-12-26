@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Wtyczka w Wordzie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Tinos:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B4F4A}a:hover{color:#07322F}
+</style>
+</helmet>
+<div style="width:1440px;height:960px;box-sizing:border-box;background:#E4E8E8;display:flex;flex-direction:column;font-family:'Source Sans 3','Segoe UI',sans-serif;overflow:hidden">
+<div style="height:40px;flex:none;background:#2A3837;color:#fff;display:flex;align-items:center;justify-content:center;font:500 14px/1 'Source Sans 3','Segoe UI',sans-serif">{{ fileName }}</div>
+<div style="flex:none;background:#F7F9F9;border-bottom:1px solid #C9D2D1;padding:0 20px"><div style="display:flex;gap:22px"><span style="padding:9px 2px;font:400 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid transparent">Plik</span><span style="padding:9px 2px;font:400 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid transparent">Narzędzia główne</span><span style="padding:9px 2px;font:400 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid transparent">Wstawianie</span><span style="padding:9px 2px;font:400 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid transparent">Układ</span><span style="padding:9px 2px;font:400 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid transparent">Recenzja</span><span style="padding:9px 2px;font:600 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;border-bottom:3px solid #0B4F4A">Redacta</span></div>
+<div style="display:flex;gap:4px;padding:6px 0"><button type="button" onClick="{{ rStart }}" style="border:0;background:transparent;border-radius:6px;padding:8px 12px;min-width:96px;display:flex;flex-direction:column;gap:6px;align-items:center;font:500 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;cursor:pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B4F4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path><path d="M9 14l2 2 4-4"></path></svg>Sprawdź zgodność</button><button type="button" onClick="{{ rSafe }}" style="border:0;background:transparent;border-radius:6px;padding:8px 12px;min-width:96px;display:flex;flex-direction:column;gap:6px;align-items:center;font:500 14px/1.2 'Source Sans 3','Segoe UI',sans-serif;color:#1F2B2A;cursor:pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B4F4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path><path d="M9 12h6M9 16h3"></path></svg>Przygotuj do AI</button></div></div>
+<div style="flex:1 1 0;min-height:0;display:flex"><div style="flex:1 1 0;min-width:0;overflow-y:auto;padding:28px 0;display:flex;flex-direction:column;align-items:center" ref="{{ docRef }}"><sc-if value="{{ isUmowa }}" hint-placeholder-val="{{ true }}"><div style="width:720px;box-sizing:border-box;background:#fff;box-shadow:0 1px 4px rgba(20,32,31,.25);padding:56px 72px 64px;display:flex;flex-direction:column;gap:10px"><h1 style="margin:0 0 6px;font:700 20px/1.35 Tinos,'Times New Roman',serif;color:#111;text-align:center">Umowa powierzenia przetwarzania danych osobowych</h1><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">zawarta pomiędzy Gminą Przykładową, reprezentowaną przez: <a href="#os1" onClick="{{ k.os1.pick }}" style="color:inherit;text-decoration:none;cursor:{{ k.os1.cur }};background:{{ k.os1.bg }}">{{ k.os1.t }}</a>, zwaną „Administratorem”, a Przykładowymi Systemami sp. z o.o., NIP <span style="background:{{ k.nip.bg }}">{{ k.nip.t }}</span>, reprezentowanymi przez: <a href="#os2" onClick="{{ k.os2.pick }}" style="color:inherit;text-decoration:none;cursor:{{ k.os2.cur }};background:{{ k.os2.bg }}">{{ k.os2.t }}</a>, zwanymi „Podmiotem przetwarzającym”.</p><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 1. Przedmiot i czas trwania</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">Administrator powierza dane mieszkańców (imię i nazwisko, adres, numer telefonu) w celu utrzymania systemu obiegu dokumentów, na czas obowiązywania umowy głównej.</p><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 2. Obowiązki Podmiotu przetwarzającego</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">1. Podmiot przetwarzający przetwarza dane wyłącznie na udokumentowane polecenie Administratora, a osoby upoważnione zobowiązał do zachowania tajemnicy.</p><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">2. Podmiot przetwarzający <a data-f="srodki" href="#srodki" onClick="{{ m.srodki.open }}" style="color:inherit;text-decoration:{{ m.srodki.deco }};background:{{ m.srodki.bg }};outline:{{ m.srodki.ol }};box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0">stosuje odpowiednie środki techniczne i organizacyjne.</a><sc-if value="{{ m.srodki.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.srodki.prop }}</span></sc-if><sc-if value="{{ m.srodki.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">3. <a data-f="podpow" href="#podpow" onClick="{{ m.podpow.open }}" style="color:inherit;text-decoration:{{ m.podpow.deco }};background:{{ m.podpow.bg }};outline:{{ m.podpow.ol }};box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0">Podmiot przetwarzający może korzystać z usług podwykonawców.</a><sc-if value="{{ m.podpow.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.podpow.prop }}</span></sc-if><sc-if value="{{ m.podpow.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">4. Podmiot przetwarzający <a data-f="narusz" href="#narusz" onClick="{{ m.narusz.open }}" style="color:inherit;text-decoration:{{ m.narusz.deco }};background:{{ m.narusz.bg }};outline:{{ m.narusz.ol }};box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0">zawiadamia Administratora o naruszeniu w rozsądnym terminie.</a><sc-if value="{{ m.narusz.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.narusz.prop }}</span></sc-if><sc-if value="{{ m.narusz.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p><sc-if value="{{ m.prawa.any }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111"><sc-if value="{{ m.prawa.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.prawa.prop }}</span></sc-if><sc-if value="{{ m.prawa.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p></sc-if><sc-if value="{{ m.prawa.gap }}" hint-placeholder-val="{{ true }}"><p data-f="prawa" style="margin:0;padding:8px 10px;border:2px dashed #A3271F;font:600 15px/1.4 'Source Sans 3','Segoe UI',sans-serif;color:#7E1D17;background:#FFF1EE">Tu trafi brakujący zapis</p></sc-if><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 3. Kontrola</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111"><a data-f="audyt" href="#audyt" onClick="{{ m.audyt.open }}" style="color:inherit;text-decoration:{{ m.audyt.deco }};background:{{ m.audyt.bg }};outline:{{ m.audyt.ol }};box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0">Administrator może żądać informacji o sposobie przetwarzania danych.</a><sc-if value="{{ m.audyt.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.audyt.prop }}</span></sc-if><sc-if value="{{ m.audyt.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 4. Postanowienia końcowe</h2><sc-if value="{{ m.usun.any }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111"><sc-if value="{{ m.usun.ins }}" hint-placeholder-val="{{ true }}"> <span style="color:#A3271F;text-decoration:underline">{{ m.usun.prop }}</span></sc-if><sc-if value="{{ m.usun.com }}" hint-placeholder-val="{{ true }}"> <span style="font:600 13px/1.4 'Source Sans 3','Segoe UI',sans-serif;background:#E3EFED;color:#0B4F4A;border-radius:4px;padding:2px 6px">Komentarz</span></sc-if></p></sc-if><sc-if value="{{ m.usun.gap }}" hint-placeholder-val="{{ true }}"><p data-f="usun" style="margin:0;padding:8px 10px;border:2px dashed #A3271F;font:600 15px/1.4 'Source Sans 3','Segoe UI',sans-serif;color:#7E1D17;background:#FFF1EE">Tu trafi brakujący zapis</p></sc-if><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">Kontakt w sprawach ochrony danych: <span style="background:{{ k.mail.bg }}">{{ k.mail.t }}</span>, tel. <span style="background:{{ k.tel.bg }}">{{ k.tel.t }}</span>. Umowę sporządzono w formie pisemnej.</p></div></sc-if><sc-if value="{{ isAi }}" hint-placeholder-val="{{ true }}"><div style="width:720px;box-sizing:border-box;background:#fff;box-shadow:0 1px 4px rgba(20,32,31,.25);padding:56px 72px 64px;display:flex;flex-direction:column;gap:10px"><h1 style="margin:0 0 6px;font:700 20px/1.35 Tinos,'Times New Roman',serif;color:#111;text-align:center">Polityka korzystania z narzędzi AI w Urzędzie Gminy</h1><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 1. Zakres</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">Polityka dotyczy wszystkich pracowników, którzy używają narzędzi AI w pracy.</p><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 2. Zasady</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">1. <span style="background:#FFE58A">Pracownicy mogą korzystać z narzędzi AI zaakceptowanych przez Wójta.</span></p><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">2. Do narzędzi publicznych nie wprowadza się danych osobowych.</p><sc-if value="{{ aiIns }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111"><span style="color:#A3271F;text-decoration:underline">3. Pracownik sprawdza każdy wynik narzędzia AI przed użyciem i odpowiada za ostateczną treść pisma.</span></p></sc-if><h2 style="margin:10px 0 0;font:700 16px/1.4 Tinos,'Times New Roman',serif;color:#111;text-align:center">§ 3. Postanowienia końcowe</h2><p style="margin:0;font:400 16px/1.5 Tinos,'Times New Roman',serif;color:#111">Polityka wchodzi w życie z dniem podpisania.</p></div></sc-if></div>
+<div style="flex:none;width:372px;height:804px"><dc-import name="Panel" h="804px" on-sync="{{ sync }}" focus-n="{{ focusN }}" focus-to="{{ focusTo }}" hint-size="372px,804px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 960}}'>
+const F=[
+{
+"id": "usun",
+"t": "Usunięcie lub zwrot danych",
+"s": "brak",
+"w": "Krytyczny",
+"p": "wysoka",
+"ev": "Nie znaleźliśmy zapisu o usunięciu ani zwrocie danych.",
+"base": "Art. 28 ust. 3 lit. g RODO",
+"rec": "Dodaj zapis, co dzieje się z danymi i kopiami po zakończeniu usługi.",
+"prop": "Po zakończeniu świadczenia usług Podmiot przetwarzający, zależnie od decyzji Administratora, usuwa lub zwraca mu wszelkie dane osobowe oraz usuwa ich istniejące kopie, chyba że przepisy prawa nakazują przechowywanie danych."
+},
+{
+"id": "podpow",
+"t": "Zgoda na dalsze powierzenie",
+"s": "czesc",
+"w": "Krytyczny",
+"p": "wysoka",
+"ev": "„Podmiot przetwarzający może korzystać z usług podwykonawców.”",
+"base": "Art. 28 ust. 2 i ust. 3 lit. d RODO",
+"rec": "Uzależnij korzystanie z podwykonawców od pisemnej zgody administratora.",
+"prop": "Podmiot przetwarzający korzysta z usług innego podmiotu przetwarzającego wyłącznie za uprzednią pisemną zgodą Administratora i nakłada na niego te same obowiązki ochrony danych."
+},
+{
+"id": "prawa",
+"t": "Pomoc w realizacji praw osób",
+"s": "brak",
+"w": "Istotny",
+"p": "wysoka",
+"ev": "Nie znaleźliśmy zapisu o pomocy przy żądaniach osób.",
+"base": "Art. 28 ust. 3 lit. e RODO",
+"rec": "Dodaj obowiązek pomocy przy odpowiadaniu na żądania osób, których dane dotyczą.",
+"prop": "Podmiot przetwarzający pomaga Administratorowi, przez odpowiednie środki techniczne i organizacyjne, odpowiadać na żądania osób, których dane dotyczą."
+},
+{
+"id": "narusz",
+"t": "Termin zgłaszania naruszeń",
+"s": "czesc",
+"w": "Istotny",
+"p": "wysoka",
+"ev": "„zawiadamia Administratora o naruszeniu w rozsądnym terminie.”",
+"base": "Art. 28 ust. 3 lit. f i art. 33 ust. 2 RODO",
+"rec": "Zastąp „rozsądny termin” zgłoszeniem bez zbędnej zwłoki i ustal limit godzin.",
+"prop": "zgłasza Administratorowi naruszenie bez zbędnej zwłoki po jego stwierdzeniu, nie później niż w ciągu [liczba] godzin."
+},
+{
+"id": "srodki",
+"t": "Środki bezpieczeństwa",
+"s": "czesc",
+"w": "Istotny",
+"p": "średnia",
+"ev": "„stosuje odpowiednie środki techniczne i organizacyjne.”",
+"base": "Art. 28 ust. 3 lit. c i art. 32 RODO",
+"rec": "Odwołaj się do art. 32 RODO i opisz środki w załączniku.",
+"prop": "stosuje środki wymagane na mocy art. 32 RODO, opisane w załączniku nr [numer] do umowy."
+},
+{
+"id": "audyt",
+"t": "Prawo do audytu",
+"s": "weryf",
+"w": "Istotny",
+"p": "niska",
+"ev": "„Administrator może żądać informacji o sposobie przetwarzania danych.”",
+"base": "Art. 28 ust. 3 lit. h RODO",
+"rec": "Oceń, czy strony chciały objąć tym także audyty i inspekcje. Jeśli tak, zapisz to wprost.",
+"prop": "Podmiot przetwarzający udostępnia Administratorowi informacje niezbędne do wykazania spełnienia obowiązków oraz umożliwia przeprowadzanie audytów, w tym inspekcji."
+}
+];
+const IDS=[{"id": "os1", "v": "Jan Testowy", "src": "Zaznaczone ręcznie", "tag": "OSOBA_1"}, {"id": "os2", "v": "Anna Wzorcowa", "src": "Zaznaczone ręcznie", "tag": "OSOBA_2"}, {"id": "nip", "v": "123-456-32-18", "src": "NIP", "tag": "NIP_1"}, {"id": "mail", "v": "iod@gmina.example", "src": "E-mail", "tag": "EMAIL_1"}, {"id": "tel", "v": "32 000 00 00", "src": "Telefon", "tag": "TELEFON_1"}];
+const HL={brak:'#FFD5CE',czesc:'#FFE58A',weryf:'#CFE2FA'};
+class Component extends DCLogic {
+  constructor(props){super(props);this.state={view:'start',list:'umowa',sel:'usun',dec:{},off:{},names:{os1:false,os2:false},marking:false,phase:'local',made:false,ai:false,focusN:0,focusTo:null};this.box=null;this.docRef=e=>{this.box=e;};this.seen='';}
+  push(p){this.setState(s=>({focusN:s.focusN+1,focusTo:p}));}
+  componentDidUpdate(){const s=this.state,key=s.view==='szczegol'?s.sel:'';if(key===this.seen)return;this.seen=key;if(!key||!this.box)return;const e=this.box.querySelector('[data-f="'+key+'"]');if(!e)return;const a=e.getBoundingClientRect(),b=this.box.getBoundingClientRect(),z=b.height/this.box.clientHeight||1;this.box.scrollTop+=((a.top-b.top)-b.height/2)/z;}
+  renderVals(){
+    const s=this.state;
+    const show=['wyniki','szczegol','raport'].includes(s.view)&&s.list!=='ai';
+    const m={};F.forEach(f=>{const d=s.dec[f.id],a=d==='zaakceptowano',c=d==='komentarz',on=show&&s.view==='szczegol'&&s.sel===f.id;
+      m[f.id]={bg:show&&!d?(s.phase==='full'?HL[f.s]:'#DCE4E3'):'transparent',ol:on?'2px solid #14201F':'none',deco:a?'line-through':'none',ins:a,com:c,any:a||c,gap:on&&!d&&f.s==='brak',prop:f.prop,open:e=>{e.preventDefault();if(show)this.push({view:'szczegol',sel:f.id,skip:'',whyErr:false});}};});
+    const k={},act=s.view==='ident'||s.view==='kopia';
+    IDS.forEach(x=>{const isN=x.id in s.names,on=!s.off[x.id]&&(!isN||s.names[x.id]);k[x.id]={t:s.made&&on?x.tag:x.v,bg:act&&on?(s.made?'#D3E8E4':'#FFE45C'):'transparent',cur:act&&s.marking?'pointer':'text',
+      pick:e=>{e.preventDefault();if(act&&s.marking&&!s.names[x.id])this.push({names:{...this.state.names,[x.id]:true},nameErr:false});}};});
+    return{m,k,docRef:this.docRef,isUmowa:s.list!=='ai',isAi:s.list==='ai',aiIns:s.ai,focusN:s.focusN,focusTo:s.focusTo,sync:p=>this.setState(p),
+      fileName:s.list==='ai'?'Polityka AI.docx':s.made?'Umowa powierzenia, bezpieczna kopia.docx':'Umowa powierzenia.docx',
+      rStart:()=>this.push({view:'start',made:false,marking:false}),rSafe:()=>this.push({view:'kopia',made:false,list:'umowa',nameErr:false})};
+  }
+}
+</script>
+</body>
+</html>

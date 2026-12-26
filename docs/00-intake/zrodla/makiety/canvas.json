@@ -1,0 +1,476 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-21T22:01:51Z"
+ },
+ "title": "Widoki wtyczki do Worda i serwisu www",
+ "launch": {
+  "view": "canvas",
+  "page": "word"
+ },
+ "pages": [
+  {
+   "id": "word",
+   "name": "Wtyczka w Wordzie"
+  },
+  {
+   "id": "www",
+   "name": "Serwis www"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Wtyczka w Wordzie, klikalna",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Logowanie.dc.html": {
+   "x": 0,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Logowanie",
+   "page": "word",
+   "is_interactive": true
+  },
+  "KontoCzeka.dc.html": {
+   "x": 452,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Konto bez dostępu",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Panel.dc.html": {
+   "x": 904,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Start",
+   "page": "word",
+   "is_interactive": true
+  },
+  "WynikiWstepne.dc.html": {
+   "x": 1356,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Pierwszy wynik, bez wysyłania",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Zatwierdzenie.dc.html": {
+   "x": 1808,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Ukrycie danych przed wysłaniem",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Oczekiwanie.dc.html": {
+   "x": 2260,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Oczekiwanie na ocenę",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Wyniki.dc.html": {
+   "x": 2712,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Pełne wyniki",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Szczegol.dc.html": {
+   "x": 3164,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Jeden wynik",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Pominiecie.dc.html": {
+   "x": 3616,
+   "y": 1420,
+   "w": 372,
+   "h": 800,
+   "title": "Pominięcie krytycznego wyniku",
+   "page": "word",
+   "is_interactive": true
+  },
+  "PytaniaAI.dc.html": {
+   "x": 0,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Pytania przed listą AI",
+   "page": "word",
+   "is_interactive": true
+  },
+  "WynikAI.dc.html": {
+   "x": 452,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Wynik polityki AI",
+   "page": "word",
+   "is_interactive": true
+  },
+  "BezpiecznaKopia.dc.html": {
+   "x": 904,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Przygotuj do AI, kopia gotowa",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Raport.dc.html": {
+   "x": 1356,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Raport",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Konto.dc.html": {
+   "x": 1808,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Moje konto",
+   "page": "word",
+   "is_interactive": true
+  },
+  "BrakInternetu.dc.html": {
+   "x": 2260,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Brak internetu",
+   "page": "word",
+   "is_interactive": true
+  },
+  "LicencjaWygasla.dc.html": {
+   "x": 2712,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Licencja wygasła",
+   "page": "word",
+   "is_interactive": true
+  },
+  "KontoOsoby.dc.html": {
+   "x": 3164,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Moje konto w trybie demo",
+   "page": "word",
+   "is_interactive": true
+  },
+  "DemoKoniec.dc.html": {
+   "x": 3616,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Koniec trybu demo",
+   "page": "word",
+   "is_interactive": true
+  },
+  "KopiaPrzegladarka.dc.html": {
+   "x": 4068,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Kopia gotowa, Word w przeglądarce",
+   "page": "word",
+   "is_interactive": true
+  },
+  "PlatnoscOsoby.dc.html": {
+   "x": 4520,
+   "y": 2650,
+   "w": 372,
+   "h": 800,
+   "title": "Później: nieudana płatność",
+   "page": "word",
+   "is_interactive": true
+  },
+  "Strona.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4660,
+   "title": "Strona publiczna",
+   "page": "www",
+   "expand": "fill"
+  },
+  "PanelOrganizacje.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Panel ISKT: klienci i licencje",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PanelListy.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Panel ISKT: listy kontrolne",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Serwis.dc.html": {
+   "x": 0,
+   "y": 5200,
+   "w": 1440,
+   "h": 900,
+   "title": "Rejestracja",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PotwierdzenieEmail.dc.html": {
+   "x": 1520,
+   "y": 5200,
+   "w": 1440,
+   "h": 900,
+   "title": "Potwierdzenie e-maila",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "KontoGotowe.dc.html": {
+   "x": 3040,
+   "y": 5200,
+   "w": 1440,
+   "h": 900,
+   "title": "Konto z dostępem",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "KontoBezDostepu.dc.html": {
+   "x": 0,
+   "y": 6300,
+   "w": 1440,
+   "h": 900,
+   "title": "Konto czeka na dostęp",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LogowanieWww.dc.html": {
+   "x": 1520,
+   "y": 6300,
+   "w": 1440,
+   "h": 900,
+   "title": "Logowanie w serwisie",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "NoweHaslo.dc.html": {
+   "x": 3040,
+   "y": 6300,
+   "w": 1440,
+   "h": 900,
+   "title": "Nie pamiętam hasła",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WyborDostepu.dc.html": {
+   "x": 0,
+   "y": 7880,
+   "w": 1440,
+   "h": 900,
+   "title": "Wybór po rejestracji",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Instalacja.dc.html": {
+   "x": 1520,
+   "y": 7880,
+   "w": 1440,
+   "h": 900,
+   "title": "Najpierw instalacja z Marketplace",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Demo.dc.html": {
+   "x": 3040,
+   "y": 7880,
+   "w": 1440,
+   "h": 900,
+   "title": "Włączenie trybu demo",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DemoAktywne.dc.html": {
+   "x": 0,
+   "y": 8980,
+   "w": 1440,
+   "h": 900,
+   "title": "Tryb demo włączony",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "KontoDemo.dc.html": {
+   "x": 1520,
+   "y": 8980,
+   "w": 1440,
+   "h": 900,
+   "title": "Konto w trybie demo",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Zakup.dc.html": {
+   "x": 0,
+   "y": 10560,
+   "w": 1440,
+   "h": 900,
+   "title": "Później: zakup",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PlatnoscNieudana.dc.html": {
+   "x": 1520,
+   "y": 10560,
+   "w": 1440,
+   "h": 900,
+   "title": "Później: nieudana płatność",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Kupione.dc.html": {
+   "x": 3040,
+   "y": 10560,
+   "w": 1440,
+   "h": 900,
+   "title": "Później: po zakupie",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "KontoIndywidualne.dc.html": {
+   "x": 0,
+   "y": 11660,
+   "w": 1440,
+   "h": 900,
+   "title": "Później: konto z planem",
+   "page": "www",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Logowanie.dc.html",
+  "KontoCzeka.dc.html",
+  "Panel.dc.html",
+  "WynikiWstepne.dc.html",
+  "Zatwierdzenie.dc.html",
+  "Oczekiwanie.dc.html",
+  "Wyniki.dc.html",
+  "Szczegol.dc.html",
+  "Pominiecie.dc.html",
+  "PytaniaAI.dc.html",
+  "WynikAI.dc.html",
+  "BezpiecznaKopia.dc.html",
+  "Raport.dc.html",
+  "Konto.dc.html",
+  "BrakInternetu.dc.html",
+  "LicencjaWygasla.dc.html",
+  "KontoOsoby.dc.html",
+  "DemoKoniec.dc.html",
+  "KopiaPrzegladarka.dc.html",
+  "PlatnoscOsoby.dc.html",
+  "Strona.dc.html",
+  "PanelOrganizacje.dc.html",
+  "PanelListy.dc.html",
+  "Serwis.dc.html",
+  "PotwierdzenieEmail.dc.html",
+  "KontoGotowe.dc.html",
+  "KontoBezDostepu.dc.html",
+  "LogowanieWww.dc.html",
+  "NoweHaslo.dc.html",
+  "WyborDostepu.dc.html",
+  "Instalacja.dc.html",
+  "Demo.dc.html",
+  "DemoAktywne.dc.html",
+  "KontoDemo.dc.html",
+  "Zakup.dc.html",
+  "PlatnoscNieudana.dc.html",
+  "Kupione.dc.html",
+  "KontoIndywidualne.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": 1130,
+   "text": "Umowa powierzenia krok po kroku",
+   "kind": "title1",
+   "maxW": 3500,
+   "page": "word"
+  },
+  "t2": {
+   "x": 0,
+   "y": 2360,
+   "text": "Polityka AI, bezpieczna kopia i sytuacje szczególne",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "word"
+  },
+  "t3": {
+   "x": 0,
+   "y": 4700,
+   "text": "Konto użytkownika w serwisie",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "www"
+  },
+  "t4": {
+   "x": 0,
+   "y": 7320,
+   "text": "Osoba indywidualna: instalacja i tryb demo",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "www"
+  },
+  "t5": {
+   "x": 0,
+   "y": 10000,
+   "text": "Później: płatność przez Easytools",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "www"
+  }
+ },
+ "designSystems": []
+}
