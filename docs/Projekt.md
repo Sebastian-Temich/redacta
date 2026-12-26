@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 2 Konto i dostęp"
 postep_etapy: "3/5"
-postep_zadania: "2/14"
+postep_zadania: "3/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #7"
-ostatnia_synchronizacja: 2026-12-26T23:03:02Z
+nastepny_krok: "Start #8, #9"
+ostatnia_synchronizacja: 2026-12-26T23:25:15Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-26T23:03:02Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
-- **Postęp:** Etapy 3/5 · Zadania 2/14
-- **Co się dzieje:** #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, iteracja 2, od 40 min)
-- **Następny krok:** Dokończenie #7
-- **Szacowany czas:** ok. 2 h 16 min pracy agentów (12 zadań, średnio 34 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 3/14
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #8, #9
+- **Szacowany czas:** ok. 2 h 52 min pracy agentów (11 zadań, średnio 43 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,18 +28,17 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (2)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 2 | #21 | pass | 40 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #7 ✓ |
+| #9 Konto w serwisie Redacty | 2 Konto i dostęp | #7 ✓ |
 
-### Zaplanowane (11)
+### Zaplanowane (9)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #7 |
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | #7 |
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #8, #9 |
 | #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #10 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #11 |
@@ -48,12 +47,13 @@ Nic. Agenci pracują sami.
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
 
-### Zrobione w bieżącym zleceniu (2)
+### Zrobione w bieżącym zleceniu (3)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 |
 | #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 |
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 |
 
@@ -67,5 +67,6 @@ Otwartych brak.
 - [Lista startowa](00-intake/lista-startowa.md)
 - [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
+- [Raport QA M1](08-qa/raport-M1.md)
 - Karty funkcji: [W-02](00-intake/funkcje/W-02.md), [W-03](00-intake/funkcje/W-03.md), [W-04](00-intake/funkcje/W-04.md), [W-05](00-intake/funkcje/W-05.md), [W-06](00-intake/funkcje/W-06.md), [W-07](00-intake/funkcje/W-07.md), [W-08](00-intake/funkcje/W-08.md), [W-11](00-intake/funkcje/W-11.md), [W-12](00-intake/funkcje/W-12.md), [W-13](00-intake/funkcje/W-13.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

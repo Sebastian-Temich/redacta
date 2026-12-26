@@ -6,6 +6,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 |---|---|---|---|---|---|---|
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | M | 30min | 1 | 2 | 0 | PR #19 |
 | #6 Próba możliwości Worda | M | 38min | 1 | 2 | 0 | PR #20 |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | M | 1h 2min | 1 | 2 | 0 | PR #21 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -19,3 +20,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #19 (#5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI) | 0 | 6 | 2 | 0 | 0 |
 | review PR #20 (#6 Próba możliwości Worda) | 0 | 4 | 0 | 0 | 0 |
 | QA M1 | 0 | 0 | 1 | 0 | 0 |
+| review PR #21 (#7 Baza klientów, ról i licencji oraz kontrola dostępu w API) | 1 | 5 | 0 | 0 | 0 |

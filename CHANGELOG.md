@@ -6,3 +6,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 
 - #5: Szkielet repo z lokalnym HTTPS, bazą, testami i CI (PR #19)
 - #6: Próba możliwości Worda (PR #20)
+- #7: Baza klientów, ról i licencji oraz kontrola dostępu w API (PR #21)
