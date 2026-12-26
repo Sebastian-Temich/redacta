@@ -50,6 +50,9 @@
     }
   }
 
+  /** Miejsca znalezione przez search(). Jak w Wordzie przesuwają się, gdy zmienia się tekst przed nimi. */
+  const znalezione = [];
+
   /** Obiekt z właściwościami dostępnymi dopiero po load() i sync(). */
   class Obiekt {
     #wczytane = {};
@@ -117,6 +120,8 @@
         const a = stan.akapity[akapit];
         const od = gdzie === 'After' ? start + dlugosc : start;
         stan.akapity[akapit] = a.slice(0, od) + tekst + a.slice(start + dlugosc);
+        for (const m of znalezione)
+          if (m.akapit === akapit && m.start >= start + dlugosc) m.start += od + tekst.length - (start + dlugosc);
         nowe = { akapit, start: od, dlugosc: tekst.length };
         if (stan.tryb !== 'Off' && !stan.niesledz) stan.zmiany.push({ type: 'Added', ...nowe, text: tekst });
       });
@@ -189,7 +194,9 @@
         stan.akapity.flatMap((a, akapit) => {
           const start = a.indexOf(szukany);
           const miejsce = { akapit, start, dlugosc: szukany.length };
-          return start < 0 ? [] : [new Zakres(this.context, () => miejsce)];
+          if (start < 0) return [];
+          znalezione.push(miejsce);
+          return [new Zakres(this.context, () => miejsce)];
         }),
       );
     }
