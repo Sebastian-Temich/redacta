@@ -1,5 +1,5 @@
 ---
-projekt: NAZWA
+projekt: redacta
 tryb: M
 etap_opis: "Specyfikacja"
 postep_etapy: "0/5"
@@ -7,10 +7,10 @@ postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Start etapu specyfikacja"
-ostatnia_synchronizacja: brak
+ostatnia_synchronizacja: 2026-12-26T20:05:31Z
 ---
 
-# NAZWA
+# redacta
 
 <!-- Plik generuje scripts/sync-status.sh przy każdej zmianie stanu. Nie edytuj go ręcznie. -->
 

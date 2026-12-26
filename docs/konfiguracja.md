@@ -39,6 +39,8 @@ hosting:
   region: eu
   konta: klient
   zaakceptowany: false
+data: "2026-12-26"
+blok_portow: 55621-55629
 ---
 
 # Konfiguracja projektu
