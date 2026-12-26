@@ -54,12 +54,48 @@ refresh_token_reuse_interval = 10
 enable_signup = true
 enable_anonymous_sign_ins = false
 enable_manual_linking = false
+minimum_password_length = 12
+
+# Sesja najwyżej 30 dni (ADR-002). API sprawdza to samo przy każdym zapytaniu.
+[auth.sessions]
+timebox = "720h"
+
+# Wszystkie zapytania do Auth wysyła API, więc limit na adres IP byłby wspólny dla wszystkich osób.
+# Próby logowania i kodów liczy baza osobno dla każdego adresu e-mail (redacta.proba_rozpocznij).
+[auth.rate_limit]
+sign_in_sign_ups = 1000
+token_verifications = 1000
+token_refresh = 1000
 
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
 max_frequency = "1s"
+otp_length = 6
+# Godzina dla linku do zmiany hasła. Krótszą ważność kodu, 15 minut, sprawdza API (kody.ts).
+otp_expiry = 3600
+
+# Ścieżki szablonów są względem katalogu nad supabase/.
+[auth.email.template.confirmation]
+subject = "Kod do Redacty"
+content_path = "./supabase/templates/kod.html"
+
+[auth.email.template.magic_link]
+subject = "Kod do Redacty"
+content_path = "./supabase/templates/kod.html"
+
+[auth.email.template.recovery]
+subject = "Zmiana hasła w Redakcie"
+content_path = "./supabase/templates/haslo.html"
+
+[auth.email.template.invite]
+subject = "Zaproszenie do Redacty"
+content_path = "./supabase/templates/zaproszenie.html"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
 
 [edge_runtime]
 enabled = true

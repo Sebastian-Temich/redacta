@@ -1,4 +1,6 @@
 /** Umowa między API a aplikacjami: ścieżki i kształt odpowiedzi. */
+export * from './dostep.ts';
+
 export const SCIEZKA_ZDROWIA = '/api/health';
 
 export interface OdpowiedzZdrowia {

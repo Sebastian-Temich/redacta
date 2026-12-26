@@ -1,15 +1,36 @@
 import { Hono } from 'hono';
+import { BladApi } from './bledy.ts';
+import type { Srodowisko, Zaleznosci } from './srodowisko.ts';
+import { trasyAdmina } from './trasy/admin.ts';
+import { trasyKonta } from './trasy/konto.ts';
+import { trasySesji } from './trasy/sesja.ts';
+import { trasyUprawnien } from './trasy/uprawnienia.ts';
+import { trasyUrzadzen } from './trasy/urzadzenia.ts';
 
 /** Całe API. Kolejne zadania dodają trasy przez `api.route('/nazwa', trasy)`. */
-export function utworzApi() {
-  const api = new Hono().basePath('/api');
+export function utworzApi(z: Zaleznosci) {
+  const api = new Hono<Srodowisko>().basePath('/api');
+
+  api.use('*', async (c, next) => {
+    c.set('id', crypto.randomUUID());
+    await next();
+    // Odpowiedzi zależą od sesji, więc nie mogą zostać w pamięci przeglądarki ani pośrednika.
+    c.header('cache-control', 'no-store');
+  });
 
   api.get('/health', (c) => c.json({ status: 'ok', usluga: 'redacta-api' }));
+
+  api.route('/sesja', trasySesji(z));
+  api.route('/uprawnienia', trasyUprawnien(z));
+  api.route('/konto', trasyKonta(z));
+  api.route('/urzadzenia', trasyUrzadzen(z));
+  api.route('/admin', trasyAdmina(z));
 
   api.notFound((c) => c.json({ kod: 'nie_znaleziono' }, 404));
 
   api.onError((blad, c) => {
-    const id = crypto.randomUUID();
+    if (blad instanceof BladApi) return c.json(blad.tresc, blad.status);
+    const id = c.get('id');
     // Bez treści błędu i adresu: mogą zawierać dane osobowe albo tekst użytkownika.
     console.error(JSON.stringify({ zdarzenie: 'blad_serwera', id, rodzaj: blad.name }));
     return c.json({ kod: 'blad_serwera', id }, 500);
