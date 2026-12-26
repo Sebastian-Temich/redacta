@@ -7,7 +7,7 @@ postep_zadania: "1/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #6, #7"
-ostatnia_synchronizacja: 2026-12-26T22:22:55Z
+ostatnia_synchronizacja: 2026-12-26T22:49:26Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-26T22:22:55Z
 
 - **Etap:** Realizacja, kamień 1 Szkielet i próba w Wordzie
 - **Postęp:** Etapy 3/5 · Zadania 1/14
-- **Co się dzieje:** #6 Próba możliwości Worda (worker, od 0 min); #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, od 0 min)
+- **Co się dzieje:** #6 Próba możliwości Worda (worker, iteracja 2, od 27 min); #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, od 26 min)
 - **Następny krok:** Dokończenie #6, #7
 - **Szacowany czas:** ok. 2 h 30 min pracy agentów (13 zadań, średnio 30 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,8 +32,8 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | worker | 1 | - | - | 0 min |
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
+| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | worker | 2 | #20 | pass | 27 min |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 1 | - | - | 26 min |
 
 ### Zaplanowane (11)
 
