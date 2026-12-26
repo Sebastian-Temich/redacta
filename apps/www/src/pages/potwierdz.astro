@@ -1,0 +1,67 @@
+---
+import Pole from '../components/Pole.astro';
+import Konto from '../layouts/Konto.astro';
+---
+
+<Konto tytul="Potwierdź e-mail">
+  <form method="post" novalidate hidden>
+    <p>Wysłaliśmy 6-cyfrowy kod na adres <strong id="adres"></strong>. Kod jest ważny 15 minut.</p>
+    <Pole nazwa="kod" etykieta="Kod z wiadomości" autocomplete="one-time-code" inputmode="numeric" />
+    <p id="blad" class="blad" role="alert"></p>
+    <p id="status" class="sukces" role="status"></p>
+    <button type="submit" class="przycisk">Potwierdź</button>
+    <div class="odnosniki">
+      <button type="button" class="odnosnik" id="nowy-kod">Wyślij nowy kod</button>
+      <a class="odnosnik" href="/rejestracja">Zmień e-mail</a>
+    </div>
+  </form>
+  <aside class="ramka" slot="ramka">
+    <h2>Nie widzisz wiadomości?</h2>
+    <p>
+      Sprawdź folder ze spamem. Jeśli po kilku minutach nadal jej nie ma, wyślij nowy kod albo popraw adres.
+    </p>
+  </aside>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA, type OdpowiedzSesji } from '@redacta/kontrakt';
+  import { pamiecRejestracji, wyslij, zapiszSesje } from '../konto/api.ts';
+  import { element, jednoNaRaz, tekstPola, uruchomFormularz } from '../konto/formularz.ts';
+  import { komunikatBledu } from '../konto/komunikaty.ts';
+  import { bladKodu } from '../konto/walidacja.ts';
+
+  const rejestracja = pamiecRejestracji.czytaj();
+  if (!rejestracja) {
+    location.replace('/rejestracja');
+  } else {
+    const { email, klucz } = rejestracja;
+    const status = element('#status');
+    element('#adres').textContent = email;
+
+    const formularz = uruchomFormularz({
+      wTrakcie: 'Sprawdzamy kod…',
+      sprawdz(pola) {
+        status.textContent = '';
+        return bladKodu(tekstPola(pola, 'kod'));
+      },
+      async wyslij(pola) {
+        const tresc = { email, klucz, kod: tekstPola(pola, 'kod').replace(/\s/g, '') };
+        const wynik = await wyslij<OdpowiedzSesji>('POST', SCIEZKI_KONTA.potwierdz, { tresc });
+        if (!wynik.ok) return { komunikat: komunikatBledu(wynik), pola: wynik.status === 400 ? ['kod'] : [] };
+        zapiszSesje(wynik.dane);
+        pamiecRejestracji.usun();
+        return '/konto';
+      },
+    });
+
+    const nowyKod = jednoNaRaz(async () => {
+      formularz.wyczysc();
+      status.textContent = '';
+      const wynik = await wyslij('POST', SCIEZKI_KONTA.kod, { tresc: { email } });
+      if (wynik.ok) status.textContent = 'Wysłaliśmy nowy kod. Poprzedni już nie działa.';
+      else formularz.pokaz({ komunikat: komunikatBledu(wynik), pola: [] });
+      return false;
+    });
+    element('#nowy-kod').addEventListener('click', () => void nowyKod.uruchom());
+  }
+</script>

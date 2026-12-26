@@ -27,8 +27,6 @@ it('nieznana trasa daje 404 z kodem', async () => {
 });
 
 it.each([
-  ['POST', '/api/konto'],
-  ['POST', '/api/konto/rejestracja'],
   ['POST', '/api/urzadzenia'],
   ['POST', '/api/urzadzenia/kod'],
   ['GET', '/api/admin'],

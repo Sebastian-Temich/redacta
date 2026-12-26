@@ -1,0 +1,342 @@
+/** Konto w serwisie (W-02) przez prawdziwe Supabase Auth i lokalną skrzynkę. */
+import { randomUUID } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+const HASLO = 'przykladowe-haslo-1';
+const NOWE_HASLO = 'nowe-przykladowe-haslo-2';
+const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
+const STRONY = ['/', '/rejestracja', '/logowanie', '/haslo', '/haslo/nowe#token=x', '/regulamin', '/informacja-o-danych'];
+
+/** Osoby z supabase/seed.sql. Każda przeglądarka ma własną, bo baza jest wspólna dla całego przebiegu. */
+const Z_LISTY: Record<string, string> = {
+  chromium: 'jan.testowy@gmina.example',
+  webkit: 'anna.wzorcowa@gmina.example',
+};
+
+const nowyAdres = () => `osoba-${randomUUID()}@example.com`;
+const alert = (page: Page) => page.getByRole('main').getByRole('alert').filter({ visible: true });
+const przycisk = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true });
+const odnosnik = (page: Page, name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
+
+test.beforeAll(async ({ request }) => {
+  // Pierwsze wywołanie funkcji pobiera jej zależności.
+  expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
+});
+
+async function wiadomosci(request: APIRequestContext, adres: string) {
+  const o = await request.get(`${SKRZYNKA}/search`, { params: { query: `to:${adres}` } });
+  return ((await o.json()) as { messages: { ID: string }[] }).messages;
+}
+
+/** Czeka na `ile` wiadomości i zwraca treść najnowszej. */
+async function najnowsza(request: APIRequestContext, adres: string, ile: number) {
+  await expect.poll(async () => (await wiadomosci(request, adres)).length).toBe(ile);
+  const [pierwsza] = await wiadomosci(request, adres);
+  return (await (await request.get(`${SKRZYNKA}/message/${pierwsza!.ID}`)).json()) as { Text: string; HTML: string };
+}
+
+async function kodZeSkrzynki(request: APIRequestContext, adres: string, ile = 1) {
+  const kod = /\b\d{6}\b/.exec((await najnowsza(request, adres, ile)).Text)?.[0];
+  expect(kod, 'kod w wiadomości').toBeTruthy();
+  return kod!;
+}
+
+/** Auth pomija drugą wiadomość na ten sam adres w tej samej sekundzie, więc prośbę trzeba czasem powtórzyć. */
+async function doDrugiejWiadomosci(request: APIRequestContext, adres: string, popros: () => Promise<void>) {
+  await expect(async () => {
+    await popros();
+    await expect.poll(async () => (await wiadomosci(request, adres)).length, { timeout: 2_000 }).toBe(2);
+  }).toPass({ timeout: 20_000 });
+}
+
+async function wypelnijRejestracje(page: Page, email: string, haslo = HASLO) {
+  await page.getByLabel('Imię i nazwisko').fill('Jan Testowy');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Hasło').fill(haslo);
+  await page.getByLabel('Akceptuję regulamin').check();
+}
+
+async function zalozKonto(page: Page, email: string) {
+  await page.goto('/');
+  await odnosnik(page, 'Załóż konto').click();
+  await expect(page).toHaveURL('/rejestracja');
+  await wypelnijRejestracje(page, email);
+  await przycisk(page, 'Załóż konto').click();
+  await expect(page).toHaveURL('/potwierdz');
+}
+
+async function potwierdz(page: Page, kod: string) {
+  await page.getByLabel('Kod z wiadomości').fill(kod);
+  await przycisk(page, 'Potwierdź').click();
+}
+
+async function zaloguj(page: Page, email: string, haslo: string) {
+  await page.getByLabel('E-mail służbowy').fill(email);
+  await page.getByLabel('Hasło').fill(haslo);
+  await przycisk(page, 'Zaloguj się').click();
+}
+
+test('W-02/K1: osoba z listy zakłada konto z kodem ze skrzynki, widzi dostęp Aktywny i loguje się ponownie', async ({
+  page,
+  request,
+}, info) => {
+  const email = Z_LISTY[info.project.name]!;
+  await zalozKonto(page, email);
+  const kod = await kodZeSkrzynki(request, email);
+
+  await page.reload();
+  await expect(page.getByText(`Wysłaliśmy 6-cyfrowy kod na adres ${email}.`)).toBeVisible();
+  await potwierdz(page, kod === '000000' ? '000001' : '000000');
+  await expect(alert(page)).toHaveText('Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.');
+  await expect(page.getByLabel('Kod z wiadomości')).toBeFocused();
+  await potwierdz(page, `${kod.slice(0, 3)} ${kod.slice(3)}`);
+
+  await expect(page).toHaveURL('/konto');
+  await expect(page.getByRole('heading', { level: 1, name: 'Twoje konto' })).toBeVisible();
+  const dane = page.getByRole('main').locator('dl');
+  await expect(dane).toContainText('Gmina Przykładowa');
+  await expect(dane).toContainText(email);
+  await expect(page.locator('#dostep')).toHaveText('Aktywny');
+  await expect(page.getByRole('heading', { name: 'Otwórz Redactę w Wordzie' })).toBeVisible();
+
+  await przycisk(page, 'Wyloguj').click();
+  await expect(page).toHaveURL('/logowanie');
+  await page.goto('/konto');
+  await expect(page).toHaveURL('/logowanie');
+
+  await page.goto('/');
+  await odnosnik(page, 'Zaloguj się').click();
+  await zaloguj(page, email, HASLO);
+  await expect(page.locator('#dostep')).toHaveText('Aktywny');
+});
+
+test('W-02/K2, K5, K6: konto spoza listy czeka na dostęp, zmienia hasło linkiem i usuwa konto', async ({
+  page,
+  request,
+  browser,
+}) => {
+  const email = nowyAdres();
+  await zalozKonto(page, email);
+  await kodZeSkrzynki(request, email);
+  await doDrugiejWiadomosci(request, email, async () => {
+    await przycisk(page, 'Wyślij nowy kod').click();
+    await expect(page.getByText('Wysłaliśmy nowy kod. Poprzedni już nie działa.')).toBeVisible();
+  });
+  await potwierdz(page, await kodZeSkrzynki(request, email, 2));
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Konto czeka na dostęp' })).toBeVisible();
+  await expect(
+    page.getByText('E-mail jest potwierdzony. Twoje konto nie jest jeszcze przypisane do licencji organizacji.'),
+  ).toBeVisible();
+  await expect(page.locator('#dostep')).toHaveText('Brak');
+  await expect(odnosnik(page, 'Poproś o dostęp')).toHaveAttribute('href', /^mailto:.+subject=.+body=/);
+
+  const token = await page.evaluate(() => (JSON.parse(sessionStorage.getItem('redacta.sesja')!) as { token: string }).token);
+  for (const sciezka of ['/api/uprawnienia', '/api/listy', '/api/wzory/1']) {
+    const o = await request.get(sciezka, { headers: { authorization: `Bearer ${token}` } });
+    expect(o.status(), sciezka).toBeGreaterThanOrEqual(400);
+  }
+
+  // Drugi komputer zmienia hasło.
+  const drugi = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: new URL(page.url()).origin });
+  const strona2 = await drugi.newPage();
+  await strona2.goto('/logowanie');
+  await odnosnik(strona2, 'Nie pamiętam hasła').click();
+  await strona2.getByLabel('E-mail służbowy').fill(email);
+  await przycisk(strona2, 'Wyślij link').click();
+  await expect(strona2.getByText('Jeśli mamy konto z tym adresem, link jest już w drodze.')).toBeVisible();
+  const link = /href="([^"]*\/haslo\/nowe#token=[^"]+)"/.exec((await najnowsza(request, email, 3)).HTML)?.[1];
+  expect(link, 'link w wiadomości').toBeTruthy();
+  const { pathname, hash } = new URL(link!);
+  await strona2.goto(`${pathname}${hash}`);
+  await strona2.getByLabel('Nowe hasło').fill('za-krotkie1');
+  await przycisk(strona2, 'Zapisz hasło').click();
+  await expect(alert(strona2)).toHaveText('Hasło musi mieć co najmniej 12 znaków.');
+  await strona2.getByLabel('Nowe hasło').fill(NOWE_HASLO);
+  await przycisk(strona2, 'Zapisz hasło').click();
+  await expect(strona2).toHaveURL('/logowanie#haslo');
+
+  // Link działa tylko raz.
+  const trzecia = await drugi.newPage();
+  await trzecia.goto(`${pathname}${hash}`);
+  await trzecia.getByLabel('Nowe hasło').fill(NOWE_HASLO);
+  await przycisk(trzecia, 'Zapisz hasło').click();
+  await expect(alert(trzecia)).toHaveText('Link wygasł albo był już użyty. Wyślij nowy link.');
+  await expect(odnosnik(trzecia, 'Wyślij nowy link')).toHaveAttribute('href', '/haslo');
+
+  // Pierwszy komputer jest wylogowany, a stare hasło nie działa.
+  await page.reload();
+  await expect(page).toHaveURL('/logowanie');
+  await zaloguj(page, email, HASLO);
+  await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
+  await zaloguj(page, email, NOWE_HASLO);
+  await expect(page).toHaveURL('/konto');
+
+  await przycisk(page, 'Usuń konto').click();
+  await przycisk(page, 'Zostaw konto').click();
+  await expect(przycisk(page, 'Usuń konto na stałe')).toBeHidden();
+  await przycisk(page, 'Usuń konto').click();
+  await przycisk(page, 'Usuń konto na stałe').click();
+  await expect(page).toHaveURL('/logowanie#usuniete');
+  await expect(page.getByText('Konto zostało usunięte.')).toBeVisible();
+  await zaloguj(page, email, NOWE_HASLO);
+  await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
+  await drugi.close();
+});
+
+test('W-02/K4: rejestracja istniejącego adresu wygląda tak samo i nie zmienia hasła', async ({ page, request }) => {
+  const email = nowyAdres();
+  const rejestracja = () => page.waitForResponse('**/api/konto/rejestracja');
+  const [nowa] = await Promise.all([rejestracja(), zalozKonto(page, email)]);
+  const wynikNowej = { status: nowa.status(), tresc: await nowa.text() };
+  await potwierdz(page, await kodZeSkrzynki(request, email));
+  await expect(page).toHaveURL('/konto');
+
+  await page.goto('/rejestracja');
+  await wypelnijRejestracje(page, email, 'haslo-obcej-osoby');
+  const [powtorna] = await Promise.all([rejestracja(), przycisk(page, 'Załóż konto').click()]);
+  expect({ status: powtorna.status(), tresc: await powtorna.text() }).toEqual(wynikNowej);
+  await expect(page).toHaveURL('/potwierdz');
+
+  await page.goto('/logowanie');
+  await zaloguj(page, email, 'haslo-obcej-osoby');
+  await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
+  await zaloguj(page, email, HASLO);
+  await expect(page).toHaveURL('/konto');
+});
+
+test('logowanie przed potwierdzeniem adresu wysyła nowy kod, a hasło zostaje', async ({ page, request }) => {
+  const email = nowyAdres();
+  await zalozKonto(page, email);
+  await kodZeSkrzynki(request, email);
+  await page.evaluate(() => sessionStorage.clear());
+  await doDrugiejWiadomosci(request, email, async () => {
+    await page.goto('/logowanie');
+    await zaloguj(page, email, HASLO);
+    await expect(page).toHaveURL('/potwierdz');
+  });
+  await potwierdz(page, await kodZeSkrzynki(request, email, 2));
+  await expect(page).toHaveURL('/konto');
+  await przycisk(page, 'Wyloguj').click();
+  await expect(page).toHaveURL('/logowanie');
+  await zaloguj(page, email, HASLO);
+  await expect(page).toHaveURL('/konto');
+});
+
+test('W-02/K3 i błędy formularza: treść z karty, fokus na błędnym polu, nic nie jest wysyłane', async ({ page }) => {
+  const wyslane: string[] = [];
+  page.on('request', (z) => {
+    if (z.method() !== 'GET') wyslane.push(z.url());
+  });
+  await page.goto('/rejestracja');
+  await expect(page.getByText('Co najmniej 12 znaków.')).toBeVisible();
+  await przycisk(page, 'Załóż konto').click();
+  await expect(alert(page)).toHaveText('Wpisz imię i nazwisko, poprawny e-mail i hasło.');
+  await expect(page.getByLabel('Imię i nazwisko')).toBeFocused();
+  await expect(page.getByLabel('Imię i nazwisko')).toHaveAttribute('aria-describedby', 'blad');
+
+  await wypelnijRejestracje(page, nowyAdres(), 'a'.repeat(11));
+  await przycisk(page, 'Załóż konto').click();
+  await expect(alert(page)).toHaveText('Hasło musi mieć co najmniej 12 znaków.');
+  await expect(page.getByLabel('Hasło')).toBeFocused();
+
+  await page.getByLabel('Hasło').fill('a'.repeat(73));
+  await przycisk(page, 'Załóż konto').click();
+  await expect(alert(page)).toHaveText(/^Hasło jest za długie\./);
+
+  await page.getByLabel('Hasło').fill(HASLO);
+  await page.getByLabel('Akceptuję regulamin').uncheck();
+  await przycisk(page, 'Załóż konto').click();
+  await expect(alert(page)).toHaveText('Zaakceptuj regulamin, aby założyć konto.');
+  expect(wyslane).toEqual([]);
+  expect(new URL(page.url()).search, 'dane nie trafiają do adresu').toBe('');
+});
+
+test('podwójne kliknięcie zakłada jedno konto i wysyła jeden kod', async ({ page, request }) => {
+  const email = nowyAdres();
+  let zapytania = 0;
+  await page.route('**/api/konto/rejestracja', async (trasa) => {
+    zapytania += 1;
+    await trasa.continue();
+  });
+  await page.goto('/rejestracja');
+  await wypelnijRejestracje(page, email);
+  await przycisk(page, 'Załóż konto').dblclick();
+  await expect(page).toHaveURL('/potwierdz');
+  await kodZeSkrzynki(request, email);
+  expect(zapytania).toBe(1);
+});
+
+test('wysyłanie, awaria i za dużo prób mają treść z karty, a wpisane dane zostają', async ({ page }) => {
+  const email = nowyAdres();
+  await page.goto('/rejestracja');
+  await wypelnijRejestracje(page, email);
+
+  let pusc = () => {};
+  const czekaj = new Promise<void>((ok) => (pusc = ok));
+  await page.route('**/api/konto/rejestracja', async (trasa) => {
+    await czekaj;
+    await trasa.abort();
+  });
+  await przycisk(page, 'Załóż konto').click();
+  await expect(przycisk(page, 'Zakładamy konto…')).toBeDisabled();
+  pusc();
+  await expect(alert(page)).toHaveText(
+    'Nie udało się połączyć z serwisem. Wpisane dane zostały. Spróbuj ponownie za chwilę.',
+  );
+  await expect(page.getByLabel('E-mail')).toHaveValue(email);
+  await expect(page.getByLabel('Hasło')).toHaveValue(HASLO);
+
+  await page.goto('/logowanie');
+  for (let i = 0; i < 5; i += 1) {
+    await zaloguj(page, email, HASLO);
+    await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
+  }
+  await zaloguj(page, email, HASLO);
+  await expect(alert(page)).toHaveText('Za dużo prób. Spróbuj ponownie za 15 minut.');
+});
+
+test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page }) => {
+  await page.goto('/rejestracja');
+  for (const nazwa of ['przeczytaj regulamin w nowej karcie', 'Informacja o przetwarzaniu danych']) {
+    const [karta] = await Promise.all([page.waitForEvent('popup'), odnosnik(page, nazwa).click()]);
+    await expect(karta.getByText('Wersja robocza', { exact: true })).toBeVisible();
+    await karta.close();
+  }
+});
+
+test('bez JavaScriptu strony konta mówią, że jest wymagany, i nie pokazują formularza', async ({ browser, baseURL }) => {
+  const kontekst = await browser.newContext({ javaScriptEnabled: false, ignoreHTTPSErrors: true, baseURL });
+  const page = await kontekst.newPage();
+  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto']) {
+    await page.goto(adres);
+    await expect(page.getByText('Ta strona wymaga JavaScriptu.'), adres).toBeVisible();
+    await expect(page.locator('form'), adres).toBeHidden();
+  }
+  await kontekst.close();
+});
+
+test('strony są dostępne (axe) i mieszczą się na 375, 768 i 1440 px', async ({ page, request }) => {
+  const sprawdz = async (adres: string) => {
+    for (const width of [375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const nadmiar = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(nadmiar, `${adres} przy ${width} px`).toBeLessThanOrEqual(0);
+    }
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const powazne = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(powazne.map((v) => v.id), adres).toEqual([]);
+  };
+  for (const adres of STRONY) {
+    await page.goto(adres);
+    await sprawdz(adres);
+  }
+  const email = nowyAdres();
+  await zalozKonto(page, email);
+  await sprawdz('/potwierdz');
+  await potwierdz(page, await kodZeSkrzynki(request, email));
+  await expect(page.locator('#dostep')).toBeVisible();
+  await przycisk(page, 'Usuń konto').click();
+  await sprawdz('/konto');
+});

@@ -10,6 +10,9 @@ export interface UzytkownikAuth {
   id: string;
   email: string;
   factors: { id: string; factor_type: string; status: string }[];
+  email_confirmed_at?: string | null;
+  /** Zmienia je tylko API kluczem serwisowym, nigdy sam użytkownik. */
+  app_metadata?: { rejestracja?: string };
 }
 
 export type WynikAuth<W> = { ok: true; dane: W } | { ok: false; status: number; kod: string };
@@ -21,7 +24,17 @@ export interface Auth {
   wyloguj(token: string): Promise<WynikAuth<unknown>>;
   /** Sprawdza podpis i ważność tokenu. */
   uzytkownik(token: string): Promise<WynikAuth<UzytkownikAuth>>;
+  /**
+   * Zakłada konto i wysyła kod. Niepotwierdzone konto dostaje tylko nowy kod, bez zmiany hasła, a dla
+   * potwierdzonego Auth nic nie wysyła i zwraca zmyślony identyfikator.
+   */
+  zarejestruj(email: string, haslo: string): Promise<WynikAuth<{ id: string }>>;
+  wyslijKod(email: string): Promise<WynikAuth<unknown>>;
+  wyslijLink(email: string): Promise<WynikAuth<unknown>>;
   potwierdzRejestracje(email: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
+  potwierdzLink(rodzaj: 'recovery' | 'invite', token: string): Promise<WynikAuth<TokenyAuth>>;
+  /** Kluczem serwisowym. `rejestracja` to skrót klucza przeglądarki, która podała to hasło. */
+  ustawHaslo(id: string, haslo: string, rejestracja?: string): Promise<WynikAuth<UzytkownikAuth>>;
   dodajTotp(token: string): Promise<WynikAuth<{ id: string; totp: { qr_code: string; secret: string; uri: string } }>>;
   usunSkladnik(token: string, id: string): Promise<WynikAuth<unknown>>;
   potwierdzTotp(token: string, id: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
@@ -30,7 +43,12 @@ export interface Auth {
 const LIMIT_CZASU_MS = 10_000;
 
 /** Klient REST: potrzebujemy kilku wywołań, więc bez pakietu supabase-js i jego pamięci sesji. */
-export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch = fetch): Auth {
+export function utworzAuth(
+  adres: string,
+  klucz: string,
+  kluczSerwisowy: string,
+  pobierz: typeof fetch = fetch,
+): Auth {
   async function wywolaj<W>(metoda: string, sciezka: string, tresc?: object, token?: string): Promise<WynikAuth<W>> {
     let odpowiedz: Response;
     let dane: unknown;
@@ -68,7 +86,18 @@ export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch =
       // Auth pomija pole, gdy konto nie ma żadnego składnika.
       return wynik.ok ? { ok: true, dane: { ...wynik.dane, factors: wynik.dane.factors ?? [] } } : wynik;
     },
+    zarejestruj: (email, haslo) => wywolaj('POST', '/signup', { email, password: haslo }),
+    wyslijKod: (email) => wywolaj('POST', '/resend', { type: 'signup', email }),
+    wyslijLink: (email) => wywolaj('POST', '/recover', { email }),
     potwierdzRejestracje: (email, kod) => wywolaj('POST', '/verify', { type: 'signup', email, token: kod }),
+    potwierdzLink: (type, token_hash) => wywolaj('POST', '/verify', { type, token_hash }),
+    ustawHaslo: (id, haslo, rejestracja) =>
+      wywolaj(
+        'PUT',
+        `/admin/users/${encodeURIComponent(id)}`,
+        { password: haslo, ...(rejestracja ? { app_metadata: { rejestracja } } : {}) },
+        kluczSerwisowy,
+      ),
     dodajTotp: (token) =>
       wywolaj('POST', '/factors', { factor_type: 'totp', friendly_name: 'Redacta', issuer: 'Redacta' }, token),
     usunSkladnik: (token, id) => wywolaj('DELETE', `/factors/${encodeURIComponent(id)}`, undefined, token),

@@ -1,0 +1,180 @@
+---
+import Konto from '../layouts/Konto.astro';
+import { wiadomoscDoIskt } from '../konto/dostep.ts';
+
+// Adres przykładowy do czasu, aż właściciel poda prawdziwy (plan.md, „Zadania właściciela”).
+const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
+---
+
+<Konto tytul="Twoje konto">
+  <p id="wczytywanie" role="status"></p>
+  <div id="awaria" class="kolumna" hidden>
+    <p class="blad" role="alert"></p>
+    <button type="button" class="przycisk" id="ponow">Spróbuj ponownie</button>
+  </div>
+  <div id="dane" class="kolumna" data-adres-iskt={adresIskt} hidden>
+    <p data-widok="czeka">
+      E-mail jest potwierdzony. Twoje konto nie jest jeszcze przypisane do licencji organizacji.
+    </p>
+    <dl>
+      <div><dt>Imię i nazwisko</dt><dd id="imie"></dd></div>
+      <div><dt>E-mail</dt><dd id="email"></dd></div>
+      <div><dt>Organizacja</dt><dd id="organizacja"></dd></div>
+      <div><dt>Dostęp do Redacty</dt><dd id="dostep"></dd></div>
+    </dl>
+    <p id="uwaga" class="blad"></p>
+    <div data-widok="czeka" class="kolumna">
+      <a class="przycisk" id="popros" href={wiadomoscDoIskt(adresIskt, 'Prośba o dostęp do Redacty')}>
+        Poproś o dostęp
+      </a>
+      <p id="poproszono" class="sukces" role="status"></p>
+    </div>
+    <div class="stopka">
+      <div class="odnosniki">
+        <a class="odnosnik" href="/haslo">Zmień hasło</a>
+        <button type="button" class="odnosnik" id="usun">Usuń konto</button>
+        <button type="button" class="odnosnik" id="wyloguj">Wyloguj</button>
+      </div>
+      <p id="blad" class="blad" role="alert"></p>
+      <div id="potwierdzenie" class="ostrzezenie" role="group" aria-labelledby="ostrzezenie" tabindex="-1" hidden>
+        <p id="ostrzezenie">
+          Usunięcie konta odbierze Ci dostęp do Redacty w Wordzie. Dokumenty i zapisane raporty zostaną na Twoim
+          komputerze.
+        </p>
+        <div class="akcje">
+          <button type="button" class="przycisk" id="usun-na-stale">Usuń konto na stałe</button>
+          <button type="button" class="przycisk przycisk--drugi" id="zostaw">Zostaw konto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="ramka">
+    <aside class="ramka" data-widok="konto" hidden>
+      <h2>Otwórz Redactę w Wordzie</h2>
+      <ol>
+        <li>Otwórz dokument w Wordzie.</li>
+        <li>Na wstążce wybierz kartę „Redacta”, a potem „Sprawdź zgodność”.</li>
+        <li>Zaloguj się tym samym e-mailem i hasłem.</li>
+      </ol>
+      <p>Nie widzisz karty „Redacta”? Poproś informatyka w swojej organizacji o udostępnienie wtyczki.</p>
+    </aside>
+    <aside class="ramka" data-widok="czeka" hidden>
+      <h2>Jak dostać dostęp</h2>
+      <ol>
+        <li>Wyślij prośbę do ISKT.</li>
+        <li>Potwierdzimy ją z osobą, która w Twojej organizacji odpowiada za Redactę.</li>
+        <li>Gdy przypiszemy Twój adres do licencji, wyślemy Ci wiadomość.</li>
+      </ol>
+      <p>
+        Twoja organizacja nie ma jeszcze Redacty?
+        <a href={wiadomoscDoIskt(adresIskt, 'Prezentacja Redacty')}>Umów prezentację</a>
+      </p>
+    </aside>
+  </Fragment>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA, type DaneKonta } from '@redacta/kontrakt';
+  import { pamiecSesji, wyloguj, wyslijZSesja } from '../konto/api.ts';
+  import { wiadomoscDoIskt, widokKonta } from '../konto/dostep.ts';
+  import { element, jednoNaRaz } from '../konto/formularz.ts';
+  import { komunikatBledu, KOMUNIKATY } from '../konto/komunikaty.ts';
+
+  const wczytywanie = element('#wczytywanie');
+  const awaria = element('#awaria');
+  const dane = element('#dane');
+  const blad = element('#blad');
+  const potwierdzenie = element('#potwierdzenie');
+  const usun = element('#usun');
+
+  function pokaz(konto: DaneKonta) {
+    const { widok, dostep, organizacja, uwaga = '' } = widokKonta(konto);
+    for (const e of document.querySelectorAll<HTMLElement>('[data-widok]')) e.hidden = e.dataset.widok !== widok;
+    if (widok === 'czeka') {
+      element('h1').textContent = 'Konto czeka na dostęp';
+      document.title = 'Konto czeka na dostęp – Redacta';
+    }
+    const wiersze = { imie: konto.imie_nazwisko, email: konto.email, organizacja, dostep };
+    for (const [id, wartosc] of Object.entries(wiersze)) {
+      const e = element(`#${id}`);
+      e.textContent = wartosc;
+      e.parentElement!.hidden = !wartosc;
+    }
+    element('#uwaga').textContent = uwaga;
+    element<HTMLAnchorElement>('#popros').href = wiadomoscDoIskt(
+      dane.dataset.adresIskt!,
+      'Prośba o dostęp do Redacty',
+      `Proszę o dostęp do Redacty dla konta ${konto.email}.`,
+    );
+    dane.hidden = false;
+  }
+
+  const wczytaj = jednoNaRaz(async () => {
+    awaria.hidden = true;
+    wczytywanie.textContent = 'Wczytujemy dane konta…';
+    const wynik = await wyslijZSesja<DaneKonta>('GET', SCIEZKI_KONTA.konto);
+    if (!wynik.ok && wynik.status === 401) {
+      location.replace('/logowanie');
+      return true;
+    }
+    wczytywanie.textContent = '';
+    if (wynik.ok) {
+      pokaz(wynik.dane);
+    } else {
+      awaria.hidden = false;
+      element('#awaria [role="alert"]').textContent = KOMUNIKATY.wczytanie;
+    }
+    return false;
+  });
+  element('#ponow').addEventListener('click', () => void wczytaj.uruchom());
+  // Po „Wstecz” z pamięci przeglądarki dane mogą należeć do wylogowanej osoby.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+  void wczytaj.uruchom();
+
+  element('#popros').addEventListener('click', () => {
+    element('#poproszono').textContent = 'Otworzyliśmy nową wiadomość w Twojej poczcie.';
+  });
+
+  usun.addEventListener('click', () => {
+    potwierdzenie.hidden = false;
+    potwierdzenie.focus();
+  });
+  element('#zostaw').addEventListener('click', () => {
+    potwierdzenie.hidden = true;
+    usun.focus();
+  });
+
+  // Jedna blokada dla obu czynności: wylogowanie w trakcie usuwania nie ma sensu.
+  let czynnosc: () => Promise<boolean>;
+  const blokada = jednoNaRaz(() => {
+    blad.textContent = '';
+    return czynnosc();
+  });
+  element('#usun-na-stale').addEventListener('click', () => {
+    czynnosc = async () => {
+      const wynik = await wyslijZSesja('DELETE', SCIEZKI_KONTA.konto);
+      if (wynik.ok) {
+        pamiecSesji.usun();
+        location.replace('/logowanie#usuniete');
+      } else if (wynik.status === 401) {
+        location.replace('/logowanie');
+      } else {
+        blad.textContent = komunikatBledu(wynik);
+        return false;
+      }
+      return true;
+    };
+    void blokada.uruchom();
+  });
+  element('#wyloguj').addEventListener('click', () => {
+    czynnosc = async () => {
+      const wynik = await wyloguj();
+      if (wynik.ok) location.replace('/logowanie');
+      else blad.textContent = komunikatBledu(wynik);
+      return wynik.ok;
+    };
+    void blokada.uruchom();
+  });
+</script>

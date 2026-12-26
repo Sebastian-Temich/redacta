@@ -1,0 +1,23 @@
+---
+/** Strony konta: treść po lewej, wyjaśnienie w ramce obok (Serwis.dc.html). */
+import Uklad from './Uklad.astro';
+
+interface Props {
+  tytul: string;
+}
+
+const { tytul } = Astro.props;
+---
+
+<Uklad tytul={`${tytul} – Redacta`}>
+  <div class="kolumny">
+    <div class="kolumna">
+      <h1>{tytul}</h1>
+      <noscript>
+        <p class="blad">Ta strona wymaga JavaScriptu. Włącz go w przeglądarce i odśwież stronę.</p>
+      </noscript>
+      <slot />
+    </div>
+    <slot name="ramka" />
+  </div>
+</Uklad>

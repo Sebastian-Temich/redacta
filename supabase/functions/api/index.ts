@@ -16,7 +16,7 @@ function zmienna(nazwa: string): string {
 }
 
 const api = utworzApi({
-  auth: utworzAuth(zmienna('SUPABASE_URL'), zmienna('SUPABASE_ANON_KEY')),
+  auth: utworzAuth(zmienna('SUPABASE_URL'), zmienna('SUPABASE_ANON_KEY'), zmienna('SUPABASE_SERVICE_ROLE_KEY')),
   baza: polaczZBaza(zmienna('SUPABASE_DB_URL')),
 });
 Deno.serve((zadanie) => api.fetch(zadanie));

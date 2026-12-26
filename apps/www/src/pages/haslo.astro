@@ -1,0 +1,45 @@
+---
+import Pole from '../components/Pole.astro';
+import Konto from '../layouts/Konto.astro';
+---
+
+<Konto tytul="Ustaw nowe hasło">
+  <form method="post" novalidate hidden>
+    <p>Podaj e-mail, którym się logujesz. Wyślemy link do ustawienia nowego hasła.</p>
+    <Pole nazwa="email" etykieta="E-mail służbowy" typ="email" autocomplete="username" />
+    <p id="blad" class="blad" role="alert"></p>
+    <p id="status" class="sukces" role="status"></p>
+    <button type="submit" class="przycisk">Wyślij link</button>
+    <div class="odnosniki"><a class="odnosnik" href="/logowanie">Wróć do logowania</a></div>
+  </form>
+  <aside class="ramka" slot="ramka">
+    <h2>Co stanie się po zmianie</h2>
+    <p>Wylogujemy Cię z Redacty na wszystkich komputerach. W Wordzie zaloguj się nowym hasłem.</p>
+  </aside>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA } from '@redacta/kontrakt';
+  import { wyslij } from '../konto/api.ts';
+  import { element, tekstPola, uruchomFormularz } from '../konto/formularz.ts';
+  import { komunikatBledu, KOMUNIKATY } from '../konto/komunikaty.ts';
+  import { emailPoprawny } from '../konto/walidacja.ts';
+
+  const status = element('#status');
+  const zlyEmail = { komunikat: KOMUNIKATY.email, pola: ['email'] };
+
+  uruchomFormularz({
+    wTrakcie: 'Wysyłamy link…',
+    sprawdz(pola) {
+      status.textContent = '';
+      return emailPoprawny(tekstPola(pola, 'email')) ? undefined : zlyEmail;
+    },
+    async wyslij(pola) {
+      const tresc = { email: tekstPola(pola, 'email').trim() };
+      const wynik = await wyslij('POST', SCIEZKI_KONTA.haslo, { tresc });
+      if (!wynik.ok) return wynik.status === 422 ? zlyEmail : { komunikat: komunikatBledu(wynik), pola: [] };
+      status.textContent = 'Jeśli mamy konto z tym adresem, link jest już w drodze.';
+      return undefined;
+    },
+  });
+</script>

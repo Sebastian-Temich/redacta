@@ -11,7 +11,14 @@ export type Zdarzenie =
   | 'dostep.ok'
   | 'dostep.brak'
   | 'dostep.sesja'
-  | 'dostep.odmowa';
+  | 'dostep.odmowa'
+  | 'konto.rejestracja'
+  | 'konto.potwierdzenie'
+  | 'konto.kod_bledny'
+  | 'konto.limit_prob'
+  | 'konto.haslo'
+  | 'konto.usuniecie'
+  | 'konto.blad';
 
 /** Log ma tylko zdarzenie, identyfikator żądania i stały kod powodu. Nigdy danych z żądania. */
 export function zapiszLog(c: Kontekst, zdarzenie: Zdarzenie, powod?: string) {

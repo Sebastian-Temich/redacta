@@ -27,7 +27,8 @@ const SCHEMAT_AUTH = `
   create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
   create table auth.users (
     id uuid primary key default gen_random_uuid(), email text, encrypted_password text,
-    email_confirmed_at timestamptz, confirmation_sent_at timestamptz, is_sso_user boolean not null default false
+    email_confirmed_at timestamptz, confirmation_sent_at timestamptz, is_sso_user boolean not null default false,
+    raw_app_meta_data jsonb not null default '{}'
   );
   create unique index users_email_partial_key on auth.users (email) where is_sso_user = false;
   create table auth.sessions (
@@ -71,6 +72,9 @@ export async function utworzStanowisko() {
   const skladniki = new Map<string, Skladnik[]>();
   /** `limit`: Auth odpowiada 429. */
   const awaria = { wlaczona: false, limit: false };
+  /** Wiadomości wysłane przez Auth i jednorazowe tokeny z linków. */
+  const poczta: { rodzaj: 'kod' | 'link'; email: string; token?: string }[] = [];
+  const linki = new Map<string, string>();
   /** Tokeny po terminie (jwt_expiry): Auth odrzuca je na każdej trasie, także przy wylogowaniu. */
   const wygasle = new Set<string>();
   let wywolania = 0;
@@ -89,6 +93,16 @@ export async function utworzStanowisko() {
     return tokeny(sub, s!.id, 'aal1');
   };
   const odmowa = (status: number, error_code: string) => Response.json({ code: status, error_code }, { status });
+  /** Auth wysyła na jeden adres najwyżej jedną wiadomość na sekundę. */
+  const wyslijKod = async (email: string) => {
+    const [u] = await sql(
+      `update auth.users set confirmation_sent_at = now() where email = $1
+       and (confirmation_sent_at is null or confirmation_sent_at <= now() - interval '1 second') returning id`,
+      [email],
+    );
+    if (u) poczta.push({ rodzaj: 'kod', email });
+    return u !== undefined;
+  };
 
   const udawanyAuth = async (adres: string, opcje: RequestInit): Promise<Response> => {
     wywolania += 1;
@@ -114,9 +128,44 @@ export async function utworzStanowisko() {
       odnowienia.delete(tresc.refresh_token!);
       return tokeny(s.user_id, sesja, s.aal);
     }
+    if (trasa === 'POST /signup') {
+      if (tresc.password!.length < 12 || Buffer.byteLength(tresc.password!) > 72) return odmowa(422, 'weak_password');
+      const [nowy] = await sql(
+        'insert into auth.users (email, encrypted_password) values ($1, $2) on conflict do nothing returning id',
+        [tresc.email, tresc.password],
+      );
+      const [u] = await sql<{ id: string; email_confirmed_at: Date | null }>(
+        'select id, email_confirmed_at from auth.users where email = $1',
+        [tresc.email],
+      );
+      if (u!.email_confirmed_at) return Response.json({ id: randomUUID(), email: tresc.email });
+      if (!(await wyslijKod(tresc.email!)) && !nowy) return odmowa(429, 'over_email_send_rate_limit');
+      return Response.json({ id: u!.id, email: tresc.email });
+    }
+    if (trasa === 'POST /resend' || trasa === 'POST /recover') {
+      const [u] = await sql<{ id: string; email_confirmed_at: Date | null }>(
+        'select id, email_confirmed_at from auth.users where email = $1',
+        [tresc.email],
+      );
+      if (u && trasa === 'POST /recover') {
+        const token = `link-${randomUUID()}`;
+        linki.set(token, u.id);
+        poczta.push({ rodzaj: 'link', email: tresc.email!, token });
+      } else if (u && !u.email_confirmed_at && !(await wyslijKod(tresc.email!))) {
+        return odmowa(429, 'over_email_send_rate_limit');
+      }
+      return Response.json({});
+    }
+    if (trasa === 'POST /verify' && tresc.token_hash) {
+      const id = linki.get(tresc.token_hash);
+      if (!id || tresc.type !== 'recovery') return odmowa(403, 'otp_expired');
+      linki.delete(tresc.token_hash);
+      await sql('update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1', [id]);
+      return nowaSesja(id);
+    }
     if (trasa === 'POST /verify') {
       const [u] = await sql<{ id: string }>(
-        'update auth.users set email_confirmed_at = now() where email = $1 and $2 = $3 returning id',
+        'update auth.users set email_confirmed_at = now() where email = $1 and $2 = $3 and email_confirmed_at is null returning id',
         [tresc.email, tresc.token, KOD_REJESTRACJI],
       );
       return u ? nowaSesja(u.id) : odmowa(403, 'otp_expired');
@@ -124,13 +173,26 @@ export async function utworzStanowisko() {
 
     // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
     const okaziciel = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '');
+    if (trasa.startsWith('PUT /admin/users/')) {
+      if (okaziciel !== 'klucz-serwisowy') return odmowa(403, 'not_admin');
+      const zmiana = JSON.parse(opcje.body as string) as { password: string; app_metadata?: object };
+      const [u] = await sql(
+        `update auth.users set encrypted_password = $2, raw_app_meta_data = raw_app_meta_data || $3::jsonb
+         where id = $1 returning id, email, email_confirmed_at`,
+        [url.pathname.split('/').at(-1), zmiana.password, JSON.stringify(zmiana.app_metadata ?? {})],
+      );
+      return u ? Response.json(u) : odmowa(404, 'user_not_found');
+    }
     const [, srodek, podpis] = okaziciel.split('.');
     if (podpis !== 'podpis' || wygasle.has(okaziciel)) return odmowa(403, 'bad_jwt');
     const pola = JSON.parse(Buffer.from(srodek!, 'base64url').toString()) as { sub: string; session_id: string };
     const moje = skladniki.get(pola.sub) ?? [];
 
     if (trasa === 'GET /user') {
-      const [u] = await sql<{ id: string; email: string }>('select id, email from auth.users where id = $1', [pola.sub]);
+      const [u] = await sql<{ id: string; email: string }>(
+        'select id, email, email_confirmed_at, raw_app_meta_data as app_metadata from auth.users where id = $1',
+        [pola.sub],
+      );
       return u ? Response.json({ ...u, ...(moje.length ? { factors: moje } : {}) }) : odmowa(403, 'user_not_found');
     }
     if (trasa === 'POST /logout') {
@@ -157,7 +219,7 @@ export async function utworzStanowisko() {
     return tokeny(pola.sub, pola.session_id, 'aal2');
   };
 
-  const auth = utworzAuth('http://auth.test', 'klucz-testowy', ((adres: string, opcje: RequestInit) =>
+  const auth = utworzAuth('http://auth.test', 'klucz-testowy', 'klucz-serwisowy', ((adres: string, opcje: RequestInit) =>
     udawanyAuth(adres, opcje)) as typeof fetch);
   const api = utworzApi({ auth, baza });
 
@@ -214,7 +276,7 @@ export async function utworzStanowisko() {
   };
 
   return {
-    api, auth, baza, sql, wyslij, konto, zalogowany, awaria,
+    api, auth, baza, sql, wyslij, konto, zalogowany, awaria, poczta,
     wygas: (t: string) => void wygasle.add(t),
     wywolaniaAuth: () => wywolania,
     zamknij: () => pg.close(),

@@ -24,6 +24,7 @@
     "manifest:waliduj": "office-addin-manifest validate apps/panel/manifest/redacta.xml"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
     "@electric-sql/pglite": "0.6.4",
     "@eslint/js": "^10.0.0",
     "@playwright/test": "1.61.1",

@@ -1,0 +1,68 @@
+---
+import Pole from '../../components/Pole.astro';
+import Konto from '../../layouts/Konto.astro';
+---
+
+<Konto tytul="Wpisz nowe hasło">
+  <form method="post" novalidate hidden>
+    <Pole
+      nazwa="haslo"
+      etykieta="Nowe hasło"
+      typ="password"
+      autocomplete="new-password"
+      podpowiedz="Co najmniej 12 znaków."
+    />
+    <p id="blad" class="blad" role="alert"></p>
+    <button type="submit" class="przycisk">Zapisz hasło</button>
+  </form>
+  <div id="wygasl" class="kolumna" hidden>
+    <p class="blad" role="alert"></p>
+    <p><a class="przycisk" href="/haslo">Wyślij nowy link</a></p>
+  </div>
+  <aside class="ramka" slot="ramka">
+    <h2>Co stanie się po zmianie</h2>
+    <p>Wylogujemy Cię z Redacty na wszystkich komputerach. W Wordzie zaloguj się nowym hasłem.</p>
+  </aside>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA } from '@redacta/kontrakt';
+  import { pamiecSesji, wyslij } from '../../konto/api.ts';
+  import { element, tekstPola, uruchomFormularz } from '../../konto/formularz.ts';
+  import { komunikatBledu, KOMUNIKATY } from '../../konto/komunikaty.ts';
+  import { bladHasla } from '../../konto/walidacja.ts';
+
+  // Token jest po #, więc nie trafia do serwera ani jego logów. „zaproszenie” dostają konta panelu ISKT.
+  const parametry = new URLSearchParams(location.hash.slice(1));
+  const zaproszenie = parametry.get('zaproszenie');
+  const token = zaproszenie ?? parametry.get('token');
+
+  function pokazWygasly() {
+    element('form').hidden = true;
+    element('#wygasl').hidden = false;
+    element('#wygasl [role="alert"]').textContent = KOMUNIKATY.link;
+    element('#wygasl a').focus();
+  }
+
+  if (!token) {
+    pokazWygasly();
+  } else {
+    uruchomFormularz({
+      wTrakcie: 'Zapisujemy hasło…',
+      sprawdz: (pola) => bladHasla(tekstPola(pola, 'haslo')),
+      async wyslij(pola) {
+        const tresc = { token, haslo: tekstPola(pola, 'haslo'), zaproszenie: zaproszenie !== null };
+        const wynik = await wyslij('POST', SCIEZKI_KONTA.noweHaslo, { tresc });
+        if (wynik.ok) {
+          pamiecSesji.usun();
+          return zaproszenie ? '/iskt/' : '/logowanie#haslo';
+        }
+        if (wynik.kod === 'link_wygasl') {
+          pokazWygasly();
+          return undefined;
+        }
+        return { komunikat: komunikatBledu(wynik), pola: wynik.status === 422 ? ['haslo'] : [] };
+      },
+    });
+  }
+</script>

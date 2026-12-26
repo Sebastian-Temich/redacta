@@ -9,16 +9,22 @@ import type { Kontekst, Sesja, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+export function adresEmail(wartosc: unknown): string {
+  const email = tekst(wartosc, 254).trim().toLowerCase();
+  if (!EMAIL.test(email)) throw new BladApi(422, 'niepoprawne_dane');
+  return email;
+}
+
 /** Kody Supabase Auth, po których sesji nie ma albo nie da się jej już użyć. */
 const BRAK_SESJI_AUTH = ['session_not_found', 'session_expired', 'refresh_token_not_found'];
 
-async function polaZadania(c: Kontekst): Promise<Record<string, unknown>> {
+export async function polaZadania(c: Kontekst): Promise<Record<string, unknown>> {
   const dane: unknown = await c.req.json().catch(() => undefined);
   if (typeof dane !== 'object' || dane === null) throw new BladApi(422, 'niepoprawne_dane');
   return dane as Record<string, unknown>;
 }
 
-function tekst(wartosc: unknown, limit: number): string {
+export function tekst(wartosc: unknown, limit: number): string {
   if (typeof wartosc !== 'string' || wartosc.length < 1 || wartosc.length > limit) {
     throw new BladApi(422, 'niepoprawne_dane');
   }
@@ -35,33 +41,32 @@ const stanSesji = (sesja: Sesja): StanSesji => ({
   urzadzenie_potwierdzone: sesja.urzadzeniePotwierdzone,
 });
 
+/** Nowe tokeny przechodzą tę samą kontrolę co zapytania, więc odnowienie nie przedłuży sesji ponad 30 dni. */
+export async function odpowiedzSesji(z: Zaleznosci, c: Kontekst, tokeny: TokenyAuth): Promise<OdpowiedzSesji> {
+  const sesja = await sprawdzSesje(z, tokeny.access_token, znacznikUrzadzenia(c));
+  if (typeof sesja === 'string') {
+    await z.auth.wyloguj(tokeny.access_token);
+    zapiszLog(c, 'dostep.sesja', sesja);
+    throw new BladApi(401, sesja === 'wygasla' ? 'sesja_wygasla' : 'brak_sesji');
+  }
+  return {
+    token: tokeny.access_token,
+    token_odnowienia: tokeny.refresh_token,
+    wazny_przez: tokeny.expires_in,
+    ...stanSesji(sesja),
+  };
+}
+
 /** Wspólne logowanie serwisu, panelu ISKT i panelu Worda. */
 export function trasySesji(z: Zaleznosci) {
   const { auth, baza } = z;
   const trasy = new Hono<Srodowisko>();
   const sesjaWymagana = wymagajSesji(z);
 
-  /** Nowe tokeny przechodzą tę samą kontrolę co zapytania, więc odnowienie nie przedłuży sesji ponad 30 dni. */
-  async function odpowiedzSesji(c: Kontekst, tokeny: TokenyAuth): Promise<OdpowiedzSesji> {
-    const sesja = await sprawdzSesje(z, tokeny.access_token, znacznikUrzadzenia(c));
-    if (typeof sesja === 'string') {
-      await auth.wyloguj(tokeny.access_token);
-      zapiszLog(c, 'dostep.sesja', sesja);
-      throw new BladApi(401, sesja === 'wygasla' ? 'sesja_wygasla' : 'brak_sesji');
-    }
-    return {
-      token: tokeny.access_token,
-      token_odnowienia: tokeny.refresh_token,
-      wazny_przez: tokeny.expires_in,
-      ...stanSesji(sesja),
-    };
-  }
-
   trasy.post('/zaloguj', async (c) => {
     const pola = await polaZadania(c);
-    const email = tekst(pola.email, 254).trim().toLowerCase();
+    const email = adresEmail(pola.email);
     const haslo = tekst(pola.haslo, 128);
-    if (!EMAIL.test(email)) throw new BladApi(422, 'niepoprawne_dane');
 
     const wynik = await zLimitemProb(baza, email, 'haslo', async () => {
       const w = await auth.zaloguj(email, haslo);
@@ -82,7 +87,7 @@ export function trasySesji(z: Zaleznosci) {
       zapiszLog(c, 'sesja.odmowa', 'adres_niepotwierdzony');
       throw new BladApi(403, 'adres_niepotwierdzony');
     }
-    const odpowiedz = await odpowiedzSesji(c, wynik.tokeny);
+    const odpowiedz = await odpowiedzSesji(z, c, wynik.tokeny);
     zapiszLog(c, 'sesja.start');
     return c.json(odpowiedz);
   });
@@ -94,7 +99,7 @@ export function trasySesji(z: Zaleznosci) {
       zapiszLog(c, 'dostep.sesja', 'odnowienie');
       throw new BladApi(401, 'brak_sesji');
     }
-    const odpowiedz = await odpowiedzSesji(c, wynik.dane);
+    const odpowiedz = await odpowiedzSesji(z, c, wynik.dane);
     zapiszLog(c, 'sesja.odnowienie');
     return c.json(odpowiedz);
   });
@@ -157,7 +162,7 @@ export function trasySesji(z: Zaleznosci) {
       zapiszLog(c, 'sesja.odmowa', 'bledny_kod');
       throw new BladApi(400, 'bledny_kod');
     }
-    const odpowiedz = await odpowiedzSesji(c, wynik.dane);
+    const odpowiedz = await odpowiedzSesji(z, c, wynik.dane);
     zapiszLog(c, 'sesja.totp');
     return c.json(odpowiedz);
   });

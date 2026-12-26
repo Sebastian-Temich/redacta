@@ -1,0 +1,106 @@
+---
+import Pole from '../components/Pole.astro';
+import Konto from '../layouts/Konto.astro';
+---
+
+<Konto tytul="Załóż konto">
+  <form method="post" novalidate hidden>
+    <Pole nazwa="imie" etykieta="Imię i nazwisko" autocomplete="name" />
+    <Pole
+      nazwa="email"
+      etykieta="E-mail"
+      typ="email"
+      autocomplete="email"
+      podpowiedz="Jeśli Twoja organizacja ma Redactę, podaj adres służbowy."
+    />
+    <Pole
+      nazwa="haslo"
+      etykieta="Hasło"
+      typ="password"
+      autocomplete="new-password"
+      podpowiedz="Co najmniej 12 znaków."
+    />
+    <div class="wybor">
+      <input id="regulamin" name="regulamin" type="checkbox" required />
+      <span>
+        <label for="regulamin">Akceptuję regulamin</label>
+        (<a href="/regulamin" target="_blank" rel="noopener">przeczytaj regulamin w nowej karcie</a>)
+      </span>
+    </div>
+    <p class="podpowiedz">
+      Administratorem danych konta jest ISKT.
+      <a href="/informacja-o-danych" target="_blank" rel="noopener">Informacja o przetwarzaniu danych</a>
+    </p>
+    <p id="blad" class="blad" role="alert"></p>
+    <button type="submit" class="przycisk">Załóż konto</button>
+    <p>Masz już konto? <a class="odnosnik" href="/logowanie">Zaloguj się</a></p>
+  </form>
+  <aside class="ramka" slot="ramka">
+    <h2>Od konta do pierwszego sprawdzenia</h2>
+    <ol>
+      <li>Zakładasz konto i potwierdzasz e-mail kodem.</li>
+      <li>Dostajesz dostęp od organizacji.</li>
+      <li>Otwierasz Worda i logujesz się w panelu Redacta.</li>
+    </ol>
+  </aside>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA, type DaneZaproszenia, type Rejestracja } from '@redacta/kontrakt';
+  import { pamiecRejestracji, wyslij } from '../konto/api.ts';
+  import { element, tekstPola, uruchomFormularz } from '../konto/formularz.ts';
+  import { komunikatBledu } from '../konto/komunikaty.ts';
+  import { bladRejestracji } from '../konto/walidacja.ts';
+
+  // Jeden klucz na otwarcie strony: powtórzona wysyłka dotyczy tej samej rejestracji.
+  const klucz = crypto.randomUUID();
+  const POLA: Record<string, string> = {
+    haslo_za_krotkie: 'haslo',
+    haslo_za_dlugie: 'haslo',
+    niepoprawne_dane: 'email',
+    regulamin: 'regulamin',
+  };
+
+  uruchomFormularz({
+    wTrakcie: 'Zakładamy konto…',
+    sprawdz: (pola) =>
+      bladRejestracji({
+        imie: tekstPola(pola, 'imie'),
+        email: tekstPola(pola, 'email'),
+        haslo: tekstPola(pola, 'haslo'),
+        regulamin: pola.has('regulamin'),
+      }),
+    async wyslij(pola) {
+      const email = tekstPola(pola, 'email').trim();
+      const tresc: Rejestracja = {
+        imie_nazwisko: tekstPola(pola, 'imie').trim(),
+        email,
+        haslo: tekstPola(pola, 'haslo'),
+        regulamin: true,
+        klucz,
+      };
+      const wynik = await wyslij('POST', SCIEZKI_KONTA.rejestracja, { tresc });
+      if (!wynik.ok) {
+        const pole = POLA[wynik.kod];
+        return { komunikat: komunikatBledu(wynik), pola: pole ? [pole] : [] };
+      }
+      pamiecRejestracji.zapisz({ email, klucz });
+      return '/potwierdz';
+    },
+  });
+
+  // Powrót przez „Zmień e-mail”.
+  const imie = element<HTMLInputElement>('#imie');
+  const email = element<HTMLInputElement>('#email');
+  email.value ||= pamiecRejestracji.czytaj()?.email ?? '';
+
+  // Link z zaproszenia: /rejestracja#zaproszenie=TOKEN. Nieważny nie przeszkadza w założeniu konta.
+  const token = new URLSearchParams(location.hash.slice(1)).get('zaproszenie');
+  if (token) {
+    void wyslij<DaneZaproszenia>('POST', SCIEZKI_KONTA.zaproszenie, { tresc: { token } }).then((wynik) => {
+      if (!wynik.ok) return;
+      imie.value ||= wynik.dane.imie_nazwisko;
+      email.value ||= wynik.dane.email;
+    });
+  }
+</script>

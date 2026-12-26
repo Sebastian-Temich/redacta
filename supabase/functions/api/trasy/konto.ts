@@ -1,11 +1,188 @@
 import { Hono } from 'hono';
-import type { Srodowisko, Zaleznosci } from '../srodowisko.ts';
+import type { BladHasla, DaneKonta, DaneZaproszenia } from '../../../../packages/kontrakt/src/index.ts';
+import type { WynikAuth } from '../auth.ts';
+import { BladApi } from '../bledy.ts';
+import { potwierdzKodKonta } from '../kody.ts';
+import { zapiszLog } from '../log.ts';
+import { skrot, zLimitemProb } from '../proby.ts';
+import { wymagajSesji } from '../sesja.ts';
+import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
+import { adresEmail, odpowiedzSesji, polaZadania, tekst } from './sesja.ts';
+
+/** Zapisywana przy akceptacji. Zmienić razem z treścią strony /regulamin. */
+const WERSJA_REGULAMINU = 'robocza';
+
+/** Limity z packages/kontrakt (sprawdzHaslo); test pilnuje, że są takie same. */
+function noweHaslo(wartosc: unknown): string {
+  const haslo = tekst(wartosc, 1000);
+  const blad: BladHasla | undefined =
+    [...haslo].length < 12
+      ? 'haslo_za_krotkie'
+      : new TextEncoder().encode(haslo).length > 72
+        ? 'haslo_za_dlugie'
+        : undefined;
+  if (blad) throw new BladApi(422, blad);
+  return haslo;
+}
+
+const losoweHaslo = () => `${crypto.randomUUID()}${crypto.randomUUID()}`;
 
 /**
- * Rejestracja, hasło i usunięcie konta (W-02) powstają w T5. Gotowe do użycia: `potwierdzKodKonta` z kody.ts
- * oraz funkcje SQL konto_zarejestruj, zaproszenie_sprawdz, moj_dostep i konto_usun.
+ * Wynik wysyłki wiadomości. Auth odmawia drugiej w tej samej sekundzie tylko dla adresu z kontem,
+ * więc taka odmowa nie może zmienić odpowiedzi (W-02 R5).
  */
+function wyslane(wynik: WynikAuth<unknown>): boolean {
+  if (wynik.ok) return true;
+  if (wynik.kod === 'over_email_send_rate_limit') return false;
+  if (wynik.kod === 'validation_failed' || wynik.kod === 'email_address_invalid') {
+    throw new BladApi(422, 'niepoprawne_dane');
+  }
+  throw new BladApi(503, 'auth_niedostepne');
+}
+
+/** Konto w serwisie Redacty (W-02). */
 export function trasyKonta(z: Zaleznosci) {
-  void z;
-  return new Hono<Srodowisko>().all('*', (c) => c.json({ kod: 'nie_zaimplementowano' }, 501));
+  const { auth, baza } = z;
+  const trasy = new Hono<Srodowisko>();
+  const sesjaWymagana = wymagajSesji(z);
+
+  trasy.use('*', async (c, next) => {
+    await next();
+    if (c.res.status >= 500) zapiszLog(c, 'konto.blad');
+  });
+
+  const zLogiemLimitu = (c: Kontekst) => (blad: unknown) => {
+    if (blad instanceof BladApi && blad.status === 429) zapiszLog(c, 'konto.limit_prob');
+    throw blad;
+  };
+
+  /**
+   * Zakłada konto albo przejmuje niepotwierdzone. Auth nie zmienia hasła niepotwierdzonego konta, więc bez
+   * tego ktoś mógłby wcześniej założyć konto na cudzy adres i znać hasło po potwierdzeniu go przez właściciela.
+   */
+  async function zaloz(email: string, haslo: string, klucz: string): Promise<string | undefined> {
+    const wynik = await auth.zarejestruj(email, haslo);
+    if (!wyslane(wynik) || !wynik.ok) return undefined;
+    const { id } = wynik.dane;
+    const konto = await auth.ustawHaslo(id, haslo, await skrot(klucz));
+    // 404: adres ma już potwierdzone konto, a identyfikator jest zmyślony.
+    if (!konto.ok && konto.status !== 404) throw new BladApi(503, 'auth_niedostepne');
+    // Właściciel adresu potwierdził konto w tej samej chwili: hasło z tego żądania nie może zostać.
+    if (konto.ok && konto.dane.email_confirmed_at) await auth.ustawHaslo(id, losoweHaslo());
+    return id;
+  }
+
+  trasy.post('/rejestracja', async (c) => {
+    const pola = await polaZadania(c);
+    const imie = tekst(pola.imie_nazwisko, 1000).trim();
+    if (imie.length < 2 || imie.length > 120) throw new BladApi(422, 'niepoprawne_dane');
+    const email = adresEmail(pola.email);
+    const klucz = tekst(pola.klucz, 100);
+    const haslo = noweHaslo(pola.haslo);
+    if (pola.regulamin !== true) throw new BladApi(422, 'regulamin');
+
+    const id = await zaloz(email, haslo, klucz);
+    if (id) {
+      await baza.jakoSystem((q) => q('select redacta.konto_zarejestruj($1, $2, $3)', [id, imie, WERSJA_REGULAMINU]));
+    }
+    zapiszLog(c, 'konto.rejestracja');
+    return c.json({ stan: 'kod_wyslany' });
+  });
+
+  trasy.post('/potwierdz', async (c) => {
+    const pola = await polaZadania(c);
+    const email = adresEmail(pola.email);
+    const kod = tekst(pola.kod, 20);
+    const klucz = tekst(pola.klucz, 100);
+    let tokeny = await potwierdzKodKonta(z, email, kod).catch((blad: unknown) => {
+      if (blad instanceof BladApi && blad.status === 400) zapiszLog(c, 'konto.kod_bledny');
+      return zLogiemLimitu(c)(blad);
+    });
+
+    const konto = await auth.uzytkownik(tokeny.access_token);
+    if (!konto.ok) throw new BladApi(503, 'auth_niedostepne');
+    if (konto.dane.app_metadata?.rejestracja !== (await skrot(klucz))) {
+      // Hasło podał ktoś inny niż osoba z kodem. Zostaje losowe, a właściciel adresu ustawi własne linkiem.
+      const haslo = losoweHaslo();
+      const zmiana = await auth.ustawHaslo(konto.dane.id, haslo);
+      const nowe = zmiana.ok ? await auth.zaloguj(email, haslo) : zmiana;
+      if (!nowe.ok) throw new BladApi(503, 'auth_niedostepne');
+      tokeny = nowe.dane;
+    }
+    const odpowiedz = await odpowiedzSesji(z, c, tokeny);
+    zapiszLog(c, 'konto.potwierdzenie');
+    return c.json(odpowiedz);
+  });
+
+  /** Nowy kod. Z hasłem: po logowaniu na niepotwierdzone konto, gdy przeglądarka nie ma już klucza z rejestracji. */
+  trasy.post('/kod', async (c) => {
+    const pola = await polaZadania(c);
+    const email = adresEmail(pola.email);
+    if (pola.haslo === undefined) {
+      wyslane(await auth.wyslijKod(email));
+      return c.json({ stan: 'kod_wyslany' });
+    }
+    const haslo = tekst(pola.haslo, 128);
+    const klucz = tekst(pola.klucz, 100);
+    const wynik = await zLimitemProb(baza, email, 'haslo', async () => {
+      const w = await auth.zaloguj(email, haslo);
+      if (!w.ok && w.status === 429) throw new BladApi(503, 'auth_niedostepne');
+      return { ok: !w.ok && w.kod === 'email_not_confirmed' };
+    }).catch(zLogiemLimitu(c));
+    if (!wynik.ok) throw new BladApi(400, 'zle_dane');
+    await zaloz(email, haslo, klucz);
+    return c.json({ stan: 'kod_wyslany' });
+  });
+
+  trasy.post('/haslo', async (c) => {
+    wyslane(await auth.wyslijLink(adresEmail((await polaZadania(c)).email)));
+    return c.json({ stan: 'link_wyslany' });
+  });
+
+  /** Hasło sprawdzamy przed linkiem, bo link działa tylko raz. Sesje kończy wyzwalacz w bazie (W-02 R4). */
+  trasy.post('/haslo/nowe', async (c) => {
+    const pola = await polaZadania(c);
+    const token = tekst(pola.token, 200);
+    const haslo = noweHaslo(pola.haslo);
+    const link = await auth.potwierdzLink(pola.zaproszenie === true ? 'invite' : 'recovery', token);
+    if (!link.ok) {
+      if (link.status === 429) throw new BladApi(503, 'auth_niedostepne');
+      throw new BladApi(400, 'link_wygasl');
+    }
+    const konto = await auth.uzytkownik(link.dane.access_token);
+    const zmiana = konto.ok ? await auth.ustawHaslo(konto.dane.id, haslo) : konto;
+    if (!zmiana.ok) throw new BladApi(503, 'auth_niedostepne');
+    zapiszLog(c, 'konto.haslo');
+    return c.body(null, 204);
+  });
+
+  trasy.post('/zaproszenie', async (c) => {
+    const token = await skrot(tekst((await polaZadania(c)).token, 200));
+    const [w] = await baza.jakoSystem((q) =>
+      q<{ dane: DaneZaproszenia | null }>('select redacta.zaproszenie_sprawdz($1) as dane', [token]),
+    );
+    if (!w?.dane) throw new BladApi(404, 'zaproszenie_wygaslo');
+    return c.json(w.dane);
+  });
+
+  // Wystarcza sesja: kod nowego komputera (W-03 R1) chroni listy i wzory, a nie dane własnego konta.
+  trasy.get('/', sesjaWymagana, async (c) => {
+    const { kto, uzytkownik } = c.get('sesja');
+    const [w] = await baza.jakoOsoba(kto, (q) =>
+      q<Omit<DaneKonta, 'email'>>(
+        `select redacta.moj_dostep() as dostep,
+           (select imie_nazwisko from redacta.konta where user_id = auth.uid()) as imie_nazwisko`,
+      ),
+    );
+    if (!w) throw new Error('brak wyniku moj_dostep');
+    return c.json({ imie_nazwisko: w.imie_nazwisko, email: uzytkownik.email, dostep: w.dostep } satisfies DaneKonta);
+  });
+
+  trasy.delete('/', sesjaWymagana, async (c) => {
+    await baza.jakoOsoba(c.get('sesja').kto, (q) => q('select redacta.konto_usun()'));
+    zapiszLog(c, 'konto.usuniecie');
+    return c.body(null, 204);
+  });
+
+  return trasy;
 }
