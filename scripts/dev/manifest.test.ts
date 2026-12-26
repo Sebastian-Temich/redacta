@@ -55,6 +55,12 @@ describe('manifest wtyczki', () => {
     }
   });
 
+  it('ma wersję co najmniej 1.0 także w trybie sieci, bo niższą odrzuca walidator Microsoftu', async () => {
+    const wersja = /<Version>[1-9]\d*(\.\d+){1,3}<\/Version>/;
+    expect(xml).toMatch(wersja);
+    expect(await manifestDlaAdresu('https://imac.local:3443')).toMatch(wersja);
+  });
+
   it('działa w Wordzie i wymaga najwyżej WordApi 1.1', () => {
     const korzen = drzewo(xml);
     expect(wszystkie(korzen, 'Host').some((h) => h.atrybuty.Name === 'Document')).toBe(true);
