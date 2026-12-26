@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Wzór dla https://localhost:3443. `pnpm dev` i `pnpm dev:siec` zapisują kopię z właściwym adresem obok certyfikatu. -->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xsi:type="TaskPaneApp">
+  <Id>5e0b6d0c-8a0f-4b57-9c2e-3f1f6f0a7d41</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>ISKT</ProviderName>
+  <DefaultLocale>pl-PL</DefaultLocale>
+  <DisplayName DefaultValue="Redacta"/>
+  <Description DefaultValue="Sprawdza, czy umowa powierzenia ma zapisy wymagane przez RODO."/>
+  <IconUrl DefaultValue="https://localhost:3443/panel/ikony/ikona-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3443/panel/ikony/ikona-64.png"/>
+  <SupportUrl DefaultValue="https://localhost:3443/"/>
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="WordApi" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3443/panel/"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="Start.Tytul"/>
+            <Description resid="Start.Opis"/>
+            <LearnMoreUrl resid="Serwis.Url"/>
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="Redacta.Karta">
+              <Group id="Redacta.Grupa">
+                <Label resid="Grupa.Etykieta"/>
+                <Icon>
+                  <bt:Image size="16" resid="Ikona.16"/>
+                  <bt:Image size="32" resid="Ikona.32"/>
+                  <bt:Image size="80" resid="Ikona.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Redacta.Sprawdz">
+                  <Label resid="Sprawdz.Etykieta"/>
+                  <Supertip>
+                    <Title resid="Sprawdz.Etykieta"/>
+                    <Description resid="Sprawdz.Opis"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ikona.16"/>
+                    <bt:Image size="32" resid="Ikona.32"/>
+                    <bt:Image size="80" resid="Ikona.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Redacta.Panel</TaskpaneId>
+                    <SourceLocation resid="Panel.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+              <Label resid="Karta.Etykieta"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Ikona.16" DefaultValue="https://localhost:3443/panel/ikony/ikona-16.png"/>
+        <bt:Image id="Ikona.32" DefaultValue="https://localhost:3443/panel/ikony/ikona-32.png"/>
+        <bt:Image id="Ikona.80" DefaultValue="https://localhost:3443/panel/ikony/ikona-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Panel.Url" DefaultValue="https://localhost:3443/panel/"/>
+        <bt:Url id="Serwis.Url" DefaultValue="https://localhost:3443/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Karta.Etykieta" DefaultValue="Redacta"/>
+        <bt:String id="Grupa.Etykieta" DefaultValue="Umowa"/>
+        <bt:String id="Sprawdz.Etykieta" DefaultValue="Sprawdź zgodność"/>
+        <bt:String id="Start.Tytul" DefaultValue="Redacta jest gotowa"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Sprawdz.Opis" DefaultValue="Otwiera panel Redacty obok dokumentu."/>
+        <bt:String id="Start.Opis" DefaultValue="Otwórz kartę Redacta i wybierz Sprawdź zgodność."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

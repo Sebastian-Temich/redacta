@@ -1,0 +1,19 @@
+{
+  "name": "@redacta/kontrakt",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./zgloszenia": "./src/zgloszenia.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@sentry/browser": "^11.0.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

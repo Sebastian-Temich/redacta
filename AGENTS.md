@@ -38,11 +38,13 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
 | Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). PDF: pdfmake; odczyt .docx: fflate |
-| Instalacja | `pnpm install --frozen-lockfile` (zamierzone, sprawdza szkielet) |
-| Lint | `pnpm lint`, typy: `pnpm typecheck` (zamierzone) |
-| Testy | `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, tylko CI), `shctl db test` (pgTAP) (zamierzone) |
-| Build | `pnpm build` (zamierzone) |
-| Uruchomienie lokalne | `shctl db start --projekt redacta`, potem `pnpm dev` pod `https://localhost` (zamierzone) |
+| Instalacja | `pnpm install --frozen-lockfile` |
+| Lint | `pnpm lint`, typy: `pnpm typecheck` |
+| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), `shctl db test --projekt redacta` (pgTAP) |
+| Build | `pnpm build` |
+| Manifest wtyczki | `pnpm manifest:waliduj` (walidator Microsoftu, wymaga internetu, w sandboxie nie działa; robi to CI) |
+| Uruchomienie lokalne | `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec` |
+| Gdzie dopisać stronę | Menu i trasy: `apps/www/src/nawigacja.ts`, `apps/iskt/src/strony.tsx`, `apps/panel/src/ekrany.tsx`; trasy API: `supabase/functions/api/app.ts` |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 
