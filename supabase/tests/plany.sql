@@ -1,0 +1,76 @@
+-- Plany zapytań wykonywanych często albo na tabelach, które rosną. Treść pochodzi z funkcji w bazie,
+-- więc test sprawdza kod, a nie jego kopię. Plany są w logu jako NOTICE (job „baza”).
+begin;
+select * from no_plan();
+set local client_min_messages = warning;
+
+-- 20 000 kont, każde z sesją, osobą i 2 urządzeniami, ok. 1000 organizacji, 200 000 wpisów dziennika Auth.
+insert into auth.users (id, email, encrypted_password, email_confirmed_at, confirmation_sent_at)
+  select md5('u' || nr)::uuid, 'u' || nr || '@plany.example', 'x', now(), now() from generate_series(1, 20000) as nr;
+insert into auth.sessions (id, user_id, created_at, aal)
+  select md5('u' || nr)::uuid, md5('u' || nr)::uuid, now(), 'aal1' from generate_series(1, 20000) as nr;
+insert into redacta.urzadzenia (user_id, znacznik_skrot, potwierdzono)
+  select md5('u' || nr)::uuid, encode(sha256((nr || '-' || k)::bytea), 'hex'), now()
+  from generate_series(1, 20000) as nr cross join generate_series(1, 2) as k;
+create temporary table org as
+  select row_number() over () - 1 as nr, gen_random_uuid() as id, gen_random_uuid() as jednostka_id, nip
+  from (
+    select n::text || c as nip from generate_series(100000000, 100001200) as n cross join generate_series(0, 9) as c
+  ) t where redacta.nip_poprawny(nip);
+insert into redacta.organizacje (id, nazwa, nip, typ) select id, 'Organizacja ' || nr, nip, 'firma' from org;
+insert into redacta.jednostki (id, organizacja_id, nazwa, stanowiska) select jednostka_id, id, 'Jednostka', 100 from org;
+insert into redacta.licencje (organizacja_id) select id from org;
+insert into redacta.osoby (organizacja_id, jednostka_id, user_id, imie_nazwisko, email, rola, stan)
+  select o.id, o.jednostka_id, md5('u' || nr.nr)::uuid, 'Osoba Przykładowa', 'u' || nr.nr || '@plany.example', 'iod', 'aktywna'
+  from generate_series(1, 20000) as nr (nr) join org o on o.nr = nr.nr % (select count(*) from org);
+insert into auth.audit_log_entries (id, payload)
+  select gen_random_uuid(), json_build_object('actor_id', md5('u' || nr % 20000)::uuid, 'action', 'login')
+  from generate_series(1, 200000) as nr;
+analyze redacta.organizacje, redacta.jednostki, redacta.licencje, redacta.osoby, redacta.urzadzenia;
+-- Bez uprawnień do ANALYZE w schemacie auth planista szacuje liczbę wierszy z rozmiaru tabeli.
+analyze auth.users, auth.sessions, auth.audit_log_entries;
+
+select set_config('request.jwt.claims', jsonb_build_object(
+  'sub', md5('u777')::uuid, 'session_id', md5('u777')::uuid, 'aal', 'aal1', 'role', 'authenticated')::text, true);
+
+create function pg_temp.tresc(p_funkcja text, p_parametr text default null, p_wartosc text default null) returns text
+language sql as $$
+  select case when p_parametr is null then prosrc else replace(prosrc, p_parametr, p_wartosc) end
+  from pg_catalog.pg_proc where pronamespace = 'redacta'::regnamespace and proname = p_funkcja;
+$$;
+create function pg_temp.plan(p_nazwa text, p_sql text) returns text language plpgsql as $$
+declare
+  v_wiersz text;
+  v_plan text := '';
+begin
+  for v_wiersz in execute 'explain (analyze, timing off) ' || p_sql loop
+    v_plan := v_plan || E'\n' || v_wiersz;
+  end loop;
+  raise notice 'PLAN %: %', p_nazwa, v_plan;
+  return v_plan;
+end;
+$$;
+
+create temporary table zapytania (nazwa text, tresc text);
+insert into zapytania values
+  ('sesja_aktywna', pg_temp.tresc('sesja_aktywna', 'p_drugi_skladnik', 'false')),
+  ('sesja_sprawdz', pg_temp.tresc('sesja_sprawdz', 'p_znacznik_skrot', quote_literal(encode(sha256('777-1'), 'hex')))),
+  ('moj_dostep', replace(replace(
+    substring(pg_temp.tresc('moj_dostep') from 'select case.*o\.user_id = v_konto'), 'into v_wynik', ''
+  ), 'v_konto', quote_literal(md5('u777')::uuid))),
+  ('kod_konta_swiezy', pg_temp.tresc('kod_konta_swiezy', 'p_email', quote_literal('u777@plany.example'))),
+  ('konto_potwierdzone', pg_temp.tresc('konto_potwierdzone', 'p_email', quote_literal('u777@plany.example')));
+
+set local client_min_messages = notice;
+select unalike(pg_temp.plan(nazwa, tresc), '%Seq Scan%', 'zapytanie używa indeksów: ' || nazwa) from zapytania;
+-- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
+select isnt(
+  pg_temp.plan(
+    'konto_usun, dziennik Auth',
+    substring(pg_temp.tresc('konto_usun', 'v_konto::text', quote_literal(md5('u777')::uuid))
+      from 'delete from auth\.audit_log_entries[^;]*')
+  ), null, 'kasowanie wpisów z dziennika Supabase Auth'
+);
+
+select * from finish();
+rollback;

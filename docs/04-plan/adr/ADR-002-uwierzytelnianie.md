@@ -24,6 +24,7 @@ Użytkownik ma własne konto bez Microsoftu. Nowy komputer wymaga kodu, logowani
 
 ## Konsekwencje
 
+- Odstępstwo: `otp_expiry` w `supabase/config.toml` to godzina, a nie 15 minut. Supabase Auth ma jedno pole dla kodu i linku, a link do zmiany hasła działa godzinę (W-02). 15 minut ważności kodu z rejestracji sprawdza API (`redacta.kod_konta_swiezy`), a kodu urządzenia baza.
 - Każde zapytanie czyta sesję z bazy. Przy tej skali koszt jest pomijalny.
 - W chmurze adres Supabase Auth będzie publiczny, więc limit prób trzeba wtedy rozwiązać ponownie.
 

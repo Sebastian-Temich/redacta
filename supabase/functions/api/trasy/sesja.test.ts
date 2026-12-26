@@ -17,6 +17,7 @@ beforeEach(() => {
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void log.push(a.map(String).join(' ')));
   }
   s.awaria.wlaczona = false;
+  s.awaria.limit = false;
 });
 
 const zaloguj = (email: string, haslo = HASLO) =>
@@ -132,7 +133,42 @@ describe('odrzucanie zapytań', () => {
     expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj, k)).status).toBe(204);
     expect((await uprawnienia(k)).status).toBe(401);
     expect((await uprawnienia({ ...k, token: druga })).status).toBe(200);
-    expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj)).status).toBe(204);
+    expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj, k)).status, 'sesji już nie ma').toBe(204);
+  });
+
+  it('wylogowanie z wygasłym tokenem kończy sesję przez token odnowienia', async () => {
+    const k = await s.zalogowany();
+    s.wygas(k.token);
+    const wyloguj = (tresc?: object) => s.wyslij('POST', SCIEZKI_SESJI.wyloguj, { ...k, tresc });
+    const odnow = (token_odnowienia: unknown) =>
+      s.wyslij('POST', SCIEZKI_SESJI.odnow, { tresc: { token_odnowienia } });
+
+    expect(await odpowiedz(await wyloguj()), 'bez tokenu odnowienia nie wiadomo, którą sesję zakończyć').toEqual({
+      status: 401,
+      tresc: { kod: 'brak_sesji' },
+    });
+    const { token_odnowienia } = (await odpowiedz(await odnow(k.tokenOdnowienia))).tresc;
+    expect((await wyloguj({ token_odnowienia })).status).toBe(204);
+    expect((await odnow(token_odnowienia)).status).toBe(401);
+    expect(await s.sql('select id from auth.sessions where user_id = $1', [k.id])).toEqual([]);
+    expect((await wyloguj({ token_odnowienia })).status, 'sesji już nie ma').toBe(204);
+  });
+
+  it('wylogowanie bez żadnego tokenu i z niepoprawnym polem nie udaje sukcesu', async () => {
+    expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj)).status).toBe(401);
+    expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj, { tresc: { token_odnowienia: 5 } })).status).toBe(422);
+  });
+
+  it('limit albo awaria Supabase Auth przy wylogowaniu daje 503, a sesja działa dalej', async () => {
+    const k = await s.zalogowany();
+    const tresc = { token_odnowienia: k.tokenOdnowienia };
+    for (const rodzaj of ['limit', 'wlaczona'] as const) {
+      s.awaria[rodzaj] = true;
+      expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj, { ...k, tresc })).status).toBe(503);
+      expect((await s.wyslij('POST', SCIEZKI_SESJI.wyloguj, { tresc })).status).toBe(503);
+      s.awaria[rodzaj] = false;
+    }
+    expect((await uprawnienia(k)).status).toBe(200);
   });
 
   it('zmiana hasła kończy wszystkie sesje osoby, a innych nie', async () => {

@@ -26,9 +26,10 @@ const SCHEMAT_AUTH = `
   create schema auth; grant usage on schema auth to authenticated, service_role;
   create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
   create table auth.users (
-    id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text,
-    email_confirmed_at timestamptz, confirmation_sent_at timestamptz
+    id uuid primary key default gen_random_uuid(), email text, encrypted_password text,
+    email_confirmed_at timestamptz, confirmation_sent_at timestamptz, is_sso_user boolean not null default false
   );
+  create unique index users_email_partial_key on auth.users (email) where is_sso_user = false;
   create table auth.sessions (
     id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade,
     created_at timestamptz default now(), not_after timestamptz, aal auth.aal_level default 'aal1'
@@ -68,12 +69,15 @@ export async function utworzStanowisko() {
   // Supabase Auth -------------------------------------------------------------------------------------
   const odnowienia = new Map<string, string>();
   const skladniki = new Map<string, Skladnik[]>();
-  const awaria = { wlaczona: false };
+  /** `limit`: Auth odpowiada 429. */
+  const awaria = { wlaczona: false, limit: false };
+  /** Tokeny po terminie (jwt_expiry): Auth odrzuca je na każdej trasie, także przy wylogowaniu. */
+  const wygasle = new Set<string>();
   let wywolania = 0;
 
   const token = (sub: string, sesja: string, aal: string) => {
     const czesc = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
-    return `${czesc({ alg: 'HS256' })}.${czesc({ sub, session_id: sesja, aal, role: 'authenticated' })}.podpis`;
+    return `${czesc({ alg: 'HS256' })}.${czesc({ sub, session_id: sesja, aal, role: 'authenticated', jti: randomUUID() })}.podpis`;
   };
   const tokeny = (sub: string, sesja: string, aal: string) => {
     const refresh_token = randomUUID();
@@ -89,6 +93,7 @@ export async function utworzStanowisko() {
   const udawanyAuth = async (adres: string, opcje: RequestInit): Promise<Response> => {
     wywolania += 1;
     if (awaria.wlaczona) return new Response('awaria', { status: 502 });
+    if (awaria.limit) return odmowa(429, 'over_request_rate_limit');
     const url = new URL(adres);
     const trasa = `${opcje.method} ${url.pathname.replace('/auth/v1', '')}`;
     const tresc = opcje.body ? (JSON.parse(opcje.body as string) as Record<string, string>) : {};
@@ -118,8 +123,9 @@ export async function utworzStanowisko() {
     }
 
     // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
-    const [, srodek, podpis] = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '').split('.');
-    if (podpis !== 'podpis') return odmowa(403, 'bad_jwt');
+    const okaziciel = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '');
+    const [, srodek, podpis] = okaziciel.split('.');
+    if (podpis !== 'podpis' || wygasle.has(okaziciel)) return odmowa(403, 'bad_jwt');
     const pola = JSON.parse(Buffer.from(srodek!, 'base64url').toString()) as { sub: string; session_id: string };
     const moje = skladniki.get(pola.sub) ?? [];
 
@@ -128,8 +134,8 @@ export async function utworzStanowisko() {
       return u ? Response.json({ ...u, ...(moje.length ? { factors: moje } : {}) }) : odmowa(403, 'user_not_found');
     }
     if (trasa === 'POST /logout') {
-      await sql('delete from auth.sessions where id = $1', [pola.session_id]);
-      return new Response(null, { status: 204 });
+      const usuniete = await sql('delete from auth.sessions where id = $1 returning id', [pola.session_id]);
+      return usuniete.length ? new Response(null, { status: 204 }) : odmowa(403, 'session_not_found');
     }
     if (trasa === 'POST /factors') {
       if (moje.length) return odmowa(422, 'mfa_factor_name_conflict');
@@ -209,6 +215,7 @@ export async function utworzStanowisko() {
 
   return {
     api, auth, baza, sql, wyslij, konto, zalogowany, awaria,
+    wygas: (t: string) => void wygasle.add(t),
     wywolaniaAuth: () => wywolania,
     zamknij: () => pg.close(),
   };

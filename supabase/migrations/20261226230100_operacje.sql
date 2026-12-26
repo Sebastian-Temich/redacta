@@ -68,6 +68,19 @@ begin
 end;
 $$;
 
+-- Organizacja jest zawsze blokowana przed jednostką, tak jak w organizacja_zapisz. Bez tego klucz obcy
+-- zablokowałby ją dopiero przy zapisie osoby albo dziennika i równoczesne zapisy mogłyby się zakleszczyć.
+create function redacta.zablokuj_organizacje(p_organizacja uuid) returns void
+language sql security definer set search_path = '' as $$
+  select from redacta.organizacje where id = p_organizacja for key share;
+$$;
+
+-- Warunek na is_sso_user pozwala użyć częściowego indeksu Supabase Auth na adresie; logowania SSO nie ma.
+create function redacta.konto_potwierdzone(p_email text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from auth.users where email = p_email and not is_sso_user and email_confirmed_at is not null;
+$$;
+
 -- Organizacja i jednostki ---------------------------------------------------------------------------
 
 create function redacta.zapisz_jednostke(p_organizacja uuid, p_dane jsonb) returns void
@@ -310,10 +323,12 @@ begin
     perform redacta.odmow('RD422', 'rola');
   end if;
 
-  select organizacja_id into v_organizacja from redacta.jednostki where id = p_jednostka for update;
+  select organizacja_id into v_organizacja from redacta.jednostki where id = p_jednostka;
   if not found then
     perform redacta.odmow('RD404', 'nie_znaleziono');
   end if;
+  perform redacta.zablokuj_organizacje(v_organizacja);
+  perform 1 from redacta.jednostki where id = p_jednostka for update;
   select * into v_osoba from redacta.osoby where email = v_email;
   if found and v_osoba.organizacja_id = v_organizacja then
     perform redacta.odmow('RD409', 'osoba_istnieje');
@@ -324,7 +339,7 @@ begin
   end if;
   perform redacta.zajmij_stanowisko(p_jednostka);
 
-  select id into v_konto from auth.users where email = v_email and email_confirmed_at is not null;
+  v_konto := redacta.konto_potwierdzone(v_email);
   insert into redacta.osoby (organizacja_id, jednostka_id, user_id, imie_nazwisko, email, rola, stan)
   values (
     v_organizacja, p_jednostka, v_konto, v_imie, v_email, p_rola,
@@ -353,6 +368,7 @@ begin
   if not found then
     perform redacta.odmow('RD404', 'nie_znaleziono');
   end if;
+  perform redacta.zablokuj_organizacje(v_osoba.organizacja_id);
   return v_osoba;
 end;
 $$;
@@ -373,18 +389,20 @@ begin
 end;
 $$;
 
+-- Dowiązuje też konto potwierdzone w chwili dodawania osoby, gdy żadna strona nie widziała jeszcze drugiej.
 create function redacta.osoba_przywroc(p_osoba uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   v_przed redacta.osoby := redacta.osoba_do_zmiany(p_osoba);
   v_po redacta.osoby;
+  v_konto constant uuid := coalesce(v_przed.user_id, redacta.konto_potwierdzone(v_przed.email));
 begin
   if v_przed.stan <> 'cofnieta' then
     perform redacta.odmow('RD409', 'nie_cofnieta');
   end if;
   perform redacta.zajmij_stanowisko(v_przed.jednostka_id);
   update redacta.osoby
-  set stan = case when user_id is null then 'zaproszona' else 'aktywna' end, cofnieto = null
+  set user_id = v_konto, stan = case when v_konto is null then 'zaproszona' else 'aktywna' end, cofnieto = null
   where id = p_osoba returning * into v_po;
   perform redacta.dopisz_dziennik(
     'osoba.przywrocenie', v_po.organizacja_id, p_osoba, redacta.opis_osoby(v_przed), redacta.opis_osoby(v_po)
@@ -417,17 +435,27 @@ begin
 end;
 $$;
 
--- Nowe zaproszenie unieważnia poprzednie.
+-- Nowe zaproszenie unieważnia poprzednie. NULL: osoba ma już potwierdzone konto (jak w osoba_przywroc),
+-- więc zamiast zaproszenia dostaje dostęp.
 create function redacta.zaproszenie_ponow(p_osoba uuid, p_token_skrot text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   v_osoba redacta.osoby := redacta.osoba_do_zmiany(p_osoba);
+  v_po redacta.osoby;
+  v_konto constant uuid := redacta.konto_potwierdzone(v_osoba.email);
   v_id uuid;
 begin
   if v_osoba.stan <> 'zaproszona' then
     perform redacta.odmow('RD409', 'nie_zaproszona');
   end if;
   delete from redacta.zaproszenia where osoba_id = p_osoba;
+  if v_konto is not null then
+    update redacta.osoby set user_id = v_konto, stan = 'aktywna' where id = p_osoba returning * into v_po;
+    perform redacta.dopisz_dziennik(
+      'osoba.powiazanie', v_po.organizacja_id, p_osoba, redacta.opis_osoby(v_osoba), redacta.opis_osoby(v_po)
+    );
+    return null;
+  end if;
   insert into redacta.zaproszenia (osoba_id, token_skrot) values (p_osoba, p_token_skrot) returning id into v_id;
   perform redacta.dopisz_dziennik(
     'zaproszenie.ponowienie', v_osoba.organizacja_id, p_osoba, null, jsonb_build_object('zaproszenie_id', v_id)
@@ -438,12 +466,20 @@ $$;
 
 create function redacta.zaproszenie_wynik(p_zaproszenie uuid, p_wyslane boolean) returns void
 language plpgsql security definer set search_path = '' as $$
+declare
+  v_wysylka constant text := case when p_wyslane then 'wyslane' else 'blad' end;
+  v_przed redacta.zaproszenia;
 begin
   perform redacta.wymagaj_administratora();
-  update redacta.zaproszenia set wysylka = case when p_wyslane then 'wyslane' else 'blad' end where id = p_zaproszenie;
+  select * into v_przed from redacta.zaproszenia where id = p_zaproszenie for update;
   if not found then
     perform redacta.odmow('RD404', 'nie_znaleziono');
   end if;
+  update redacta.zaproszenia set wysylka = v_wysylka where id = p_zaproszenie;
+  perform redacta.dopisz_dziennik(
+    'zaproszenie.wynik', (select organizacja_id from redacta.osoby where id = v_przed.osoba_id), v_przed.osoba_id,
+    jsonb_build_object('wysylka', v_przed.wysylka), jsonb_build_object('wysylka', v_wysylka)
+  );
 end;
 $$;
 
@@ -477,8 +513,15 @@ begin
   end if;
 
   if p_imie_nazwisko is not null then
-    insert into redacta.konta (user_id, imie_nazwisko) values (p_konto, btrim(p_imie_nazwisko))
-    on conflict (user_id) do update set imie_nazwisko = excluded.imie_nazwisko;
+    insert into redacta.konta as k (user_id, imie_nazwisko) values (p_konto, btrim(p_imie_nazwisko))
+    on conflict (user_id) do update set imie_nazwisko = excluded.imie_nazwisko
+    where k.imie_nazwisko <> excluded.imie_nazwisko;
+    -- Bez samego nazwiska: po usunięciu konta dziennik nie może wskazywać osoby.
+    if found then
+      perform redacta.dopisz_dziennik(
+        'iskt.nazwisko', null, p_konto, null, jsonb_build_object('zmieniono', 'imie_nazwisko')
+      );
+    end if;
   end if;
   select coalesce(array_agg(rola order by rola), '{}') into v_przed from redacta.role_iskt where user_id = p_konto;
   delete from redacta.role_iskt where user_id = p_konto and rola <> all (v_role);
@@ -536,7 +579,7 @@ create function redacta.kod_konta_swiezy(p_email text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from auth.users
-    where email = lower(btrim(p_email)) and confirmation_sent_at > now() - interval '15 minutes'
+    where email = lower(btrim(p_email)) and not is_sso_user and confirmation_sent_at > now() - interval '15 minutes'
   );
 $$;
 

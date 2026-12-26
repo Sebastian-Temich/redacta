@@ -6,6 +6,10 @@ export const NAGLOWEK_URZADZENIA = 'x-redacta-urzadzenie';
 export const SCIEZKI_SESJI = {
   zaloguj: '/api/sesja/zaloguj',
   odnow: '/api/sesja/odnow',
+  /**
+   * Wysyłaj też `{ token_odnowienia }`: bez niego nie da się wylogować tokenem po terminie (401).
+   * Sesja jest zakończona tylko po odpowiedzi 204.
+   */
   wyloguj: '/api/sesja/wyloguj',
   totpRozpocznij: '/api/sesja/totp/rozpocznij',
   totpPotwierdz: '/api/sesja/totp/potwierdz',

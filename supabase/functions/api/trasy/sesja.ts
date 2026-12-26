@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { OdpowiedzSesji, OdpowiedzTotp, StanSesji } from '../../../../packages/kontrakt/src/index.ts';
-import type { TokenyAuth } from '../auth.ts';
+import type { TokenyAuth, WynikAuth } from '../auth.ts';
 import { BladApi } from '../bledy.ts';
 import { zapiszLog } from '../log.ts';
 import { zLimitemProb } from '../proby.ts';
@@ -8,6 +8,9 @@ import { sprawdzSesje, tokenZadania, wymagajSesji, znacznikUrzadzenia } from '..
 import type { Kontekst, Sesja, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Kody Supabase Auth, po których sesji nie ma albo nie da się jej już użyć. */
+const BRAK_SESJI_AUTH = ['session_not_found', 'session_expired', 'refresh_token_not_found'];
 
 async function polaZadania(c: Kontekst): Promise<Record<string, unknown>> {
   const dane: unknown = await c.req.json().catch(() => undefined);
@@ -96,10 +99,28 @@ export function trasySesji(z: Zaleznosci) {
     return c.json(odpowiedz);
   });
 
-  // Bez wymogu ważnej sesji: wylogowanie z wygasłej też ma się udać.
+  /** Czy sesji już nie ma. Limit Auth to awaria, bo sesja mogła zostać. */
+  function zakonczona(wynik: WynikAuth<unknown>): boolean {
+    if (wynik.ok) return true;
+    if (wynik.status === 429) throw new BladApi(503, 'auth_niedostepne');
+    return BRAK_SESJI_AUTH.includes(wynik.kod);
+  }
+
+  // Auth nie wyloguje tokenem po terminie (godzina), więc wtedy sesję kończy token odnowienia: nowy token i wylogowanie.
   trasy.post('/wyloguj', async (c) => {
+    const pola = (await c.req.json().catch(() => null)) as { token_odnowienia?: unknown } | null;
+    const odnowienie = pola?.token_odnowienia === undefined ? undefined : tekst(pola.token_odnowienia, 4096);
     const token = tokenZadania(c);
-    if (token) await auth.wyloguj(token);
+
+    let koniec = token !== undefined && zakonczona(await auth.wyloguj(token));
+    if (!koniec && odnowienie) {
+      const nowe = await auth.odnow(odnowienie);
+      koniec = zakonczona(nowe.ok ? await auth.wyloguj(nowe.dane.access_token) : nowe);
+    }
+    if (!koniec) {
+      zapiszLog(c, 'dostep.sesja', 'wylogowanie');
+      throw new BladApi(401, 'brak_sesji');
+    }
     zapiszLog(c, 'sesja.koniec');
     return c.body(null, 204);
   });
