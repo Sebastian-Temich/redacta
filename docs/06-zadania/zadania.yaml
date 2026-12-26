@@ -1,0 +1,426 @@
+# Plan: rewizja 80bf3ac, rozpisano 2026-12-26 (UTC)
+# Kryteria wymagające prawdziwego Worda sprawdza człowiek w scenariuszach planu; zadania mają wersję z atrapą.
+# package.json i pnpm-lock.yaml zmienia każde zadanie, które dodaje zależność; przy konflikcie lock tworzy się od nowa.
+# Ścieżki designu są względem docs/00-intake/zrodla/makiety/. E2E uruchamia CI, lokalnie testy jednostkowe.
+zadania:
+  - id: T1
+    tytul: Szkielet repo z lokalnym HTTPS, bazą, testami i CI
+    cel: >-
+      Aplikacja startuje jednym poleceniem i ma miejsce na kolejne funkcje (W-14, ADR-001). Powstają
+      apps/panel, apps/www, apps/iskt, packages/silnik, packages/kontrakt i jedna funkcja API z Hono.
+      Karta: brak, wymaganie niefunkcjonalne W-14/K3. Design: logo i kolory z docs/00-intake/zrodla/logo/,
+      strony startowe bez makiety. Poza zakresem: konta, tabele klientów i próby w Wordzie (T2, T3).
+    kryteria:
+      - "Polecenia pnpm dev, pnpm lint, pnpm typecheck, pnpm test i pnpm build działają i są opisane w AGENTS.md i README.md; pnpm dev podaje /, /iskt/ i /panel/ pod jednym adresem https://localhost, a każda strona ma nawigację, do której podpinają się kolejne zadania (test e2e szkielet.spec.ts)"
+      - "GET /api/health przez adres HTTPS odpowiada 200 z lokalnej funkcji Supabase; porty w supabase/config.toml, także shadow_port i inspector_port, są z bloku 55621-55629, a shctl db reset przechodzi od zera (test dymny); .env.example ma nazwy zmiennych całego planu bez wartości, także REDACTA_DANE_DIR i adres ISKT dla próśb o dostęp"
+      - "Bez trybu sieci serwer słucha tylko na 127.0.0.1; osobne polecenie włącza tryb sieci lokalnej z certyfikatem i manifestem dla NAZWA.local, a ścieżki Supabase Auth, REST i Studio nie są przekazywane; README opisuje sprawdzenie portów 55621-55629 z sieci (test jednostkowy serwera)"
+      - "Manifest XML przechodzi walidację, wymaga najwyżej WordApi 1.1 i dodaje kartę Redacta z przyciskiem otwierającym /panel/ (test manifestu)"
+      - "CI ma prawdziwe kroki lint, typów, testów i e2e; Playwright 1.61.1, 1 worker, chromium i webkit; joby gitleaks, check-dod, baza i e2e zostają, a Sentry jest wyłączone przy pustym DSN. Job e2e startuje lokalny Supabase z Edge Functions i skrzynką pocztową, a test szkielet.spec.ts sprawdza /api/health przez adres HTTPS i odczyt wiadomości ze skrzynki"
+      - "W-14/K3: Given publiczne repo, when CI skanuje zmiany, then nie ma w nim sekretów, kluczy, certyfikatów, prawdziwej listy ani umów testowych właściciela (gitleaks i test, który dopuszcza tylko dane oznaczone jako przykładowe)"
+    pliki:
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .nvmrc
+      - .gitignore
+      - .env.example
+      - .github/workflows/ci.yml
+      - AGENTS.md
+      - README.md
+      - tsconfig.base.json
+      - eslint.config.js
+      - vitest.config.ts
+      - playwright.config.ts
+      - apps/
+      - packages/
+      - supabase/
+      - scripts/dev/
+      - e2e/szkielet.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: 1 Szkielet i próba w Wordzie
+    typ: feature
+    kategoria: ci
+    stack: [vite, react, astro, supabase]
+    db_migracja: true
+
+  - id: T2
+    tytul: Próba możliwości Worda
+    cel: >-
+      Właściciel dowiaduje się, co Word naprawdę pozwala zrobić, zanim powstaną ekrany (W-01, ADR-005).
+      Karta: brak, jednorazowy test techniczny; kryteria W-01/K1–K4 w wersji z atrapą, a W-01/K5 to decyzja
+      właściciela. Design: brak, narzędzie techniczne. Zadanie właściciela: instalacja wtyczki i próba w
+      Wordzie po merge'u (O-1). Wypełnioną tabelę i potwierdzone sposoby w ADR-005 zapisuje
+      orkiestrator po próbie właściciela. Poza zakresem: logowanie i ekrany produktu (T6, T9).
+    kryteria:
+      - "Ekran /panel/#/proba otwiera się z karty Redacta przyciskiem Próba i jest tylko w trybie deweloperskim (test e2e proba.spec.ts)"
+      - "W-01/K1: Given prototyp panelu, when osoba testująca wykonuje próby, then ekran tworzy tabelę do skopiowania z wersją Worda, systemem, środowiskiem i wynikiem, a pozostałe środowiska mają wpis niesprawdzone (test na atrapie)"
+      - "W-01/K2: Given fikcyjna umowa licząca 60 stron z tabelami, przypisami, stopkami i komentarzami, when prototyp ją czyta, then pokazuje czas odczytu i listę pominiętych części (test na pliku i atrapie)"
+      - "W-01/K3: Given uruchomiona próba, when prototyp przechodzi do miejsca, pokazuje podkreślenie, wstawia i cofa śledzoną zmianę oraz komentarz, then każda czynność ma wynik działa albo błąd z kodem i nazwę zamiennika z ADR-005 (test na atrapie)"
+      - "W-01/K4: Given uruchomiona próba, when prototyp pobiera PDF z polskimi znakami, tworzy kopię dokumentu z etykietami, przywraca z niej dane i sprawdza sesję po ponownym uruchomieniu, then każdy wynik trafia do tabeli (test na atrapie)"
+      - "docs/07-realizacja/proba-word.md ma krok po kroku: sprawdzenie połączenia z iMakiem, zaufanie certyfikatowi, instalację wtyczki, próby, usunięcie zaufania i pustą tabelę wyników; wszystkie wywołania Worda są za interfejsem w apps/panel/src/word/ z atrapą"
+    pliki:
+      - apps/panel/src/word/
+      - apps/panel/src/ekrany/proba/
+      - apps/panel/src/App.tsx
+      - apps/panel/manifest/
+      - docs/07-realizacja/proba-word.md
+      - e2e/proba.spec.ts
+      - e2e/atrapy/
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel
+    zaleznosci: [T1]
+    milestone: 1 Szkielet i próba w Wordzie
+    typ: feature
+    kategoria: integracje
+    stack: [office-js, vite, react]
+    db_migracja: false
+
+  - id: T3
+    tytul: Baza klientów, ról i licencji oraz kontrola dostępu w API
+    cel: >-
+      Serwer oddziela klientów i sam decyduje o dostępie (W-04, W-14, ADR-002, ADR-003). Karta:
+      docs/00-intake/funkcje/W-04.md, kryterium W-04/K8; W-14/K1 ze specyfikacji. Design: brak, bez ekranów.
+      Czeka na decyzję właściciela po próbie w Wordzie (W-01/K5). T4–T6 nie mają migracji, więc całą bazę
+      kont i klientów daje to zadanie. Poza zakresem: ekrany i kod urządzenia (T4–T6), listy (T8), sprawdzenia (T10).
+    kryteria:
+      - "Punkty wejścia: GET /api/uprawnienia zwraca stan, plan, listy i ważność, a trasy sesja dają wspólne logowanie, wylogowanie, odnowienie i drugi składnik TOTP dla serwisu, panelu ISKT i Worda; pliki tras konto, urzadzenia i admin są zarejestrowane i do czasu T4–T6 odpowiadają 501 (test API)"
+      - "W-14/K1: Given dwie organizacje, when osoba z jednej odpytuje API lub bazę o dane drugiej, then nie dostaje niczego; pgTAP obejmuje każdą tabelę i pada, gdy tabela nie ma RLS, a anon nie widzi nic"
+      - "API odrzuca zapytanie bez sesji (401), bez potwierdzonego urządzenia (403 kod_wymagany), z sesją starszą niż 30 dni, po wylogowaniu i po zmianie hasła; pięć błędnych prób wstrzymuje kolejne na 15 minut (testy pozytywne i negatywne)"
+      - "W-04/K8: Given dostęp pokazowy, when mija data końca, then stan to Wygasła bez okresu 14 dni; testy obejmują też ostatni dzień, dzień 14 i 15 po terminie, północ w Warszawie i zmianę czasu"
+      - "Baza ma organizacje, jednostki, osoby, licencje, zaproszenia, role ISKT, urządzenia, próby logowania, akceptacje regulaminu i dziennik oraz funkcje SQL dla operacji z kart W-02 i W-05 (zapis organizacji i licencji, dodanie, cofnięcie i przywrócenie osoby, blokada, zmiana roli, usunięcie konta ze statystykami bez nazwiska); funkcje administracyjne sprawdzają rolę i aal2 i piszą do dziennika w tej samej transakcji. Dwa równoczesne zapisy na ostatnie stanowisko: udaje się jeden; baza odrzuca stan Aktywna bez daty umowy i dostęp pokazowy dłuższy niż 30 dni (pgTAP dla każdej funkcji)"
+      - "supabase/config.toml ustawia hasło od 12 znaków, kod ważny 15 minut, TOTP i szablony poczty; shctl db reset przechodzi od zera, migracje są zgodne wstecz, seed ma tylko dane przykładowe, a logi nie mają adresu, hasła ani kodu (test)"
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/seed.sql
+      - supabase/config.toml
+      - supabase/templates/
+      - supabase/functions/api/
+      - packages/kontrakt/
+    testy: pnpm test supabase/functions packages/kontrakt && shctl db reset && shctl db test
+    zaleznosci: [T2]
+    milestone: 2 Konto i dostęp
+    typ: feature
+    kategoria: baza
+    stack: [supabase]
+    db_migracja: true
+
+  - id: T4
+    tytul: Panel ISKT, klienci, osoby i licencje
+    cel: >-
+      Administrator ISKT uruchamia klienta bez programisty (W-05, W-04). Karty:
+      docs/00-intake/funkcje/W-05.md, kryteria W-05/K2–K7 i K9; docs/00-intake/funkcje/W-04.md, kryterium
+      W-04/K5. Design: PanelOrganizacje.dc.html; brakujące ekrany (nowa organizacja, dziennik, konta ISKT,
+      drugi składnik, blokada) z tych samych komponentów. Logowanie używa tras sesja z T3.
+      Poza zakresem: listy i przepisy (T8), import osób z pliku.
+    kryteria:
+      - "Trasy /iskt/klienci, /iskt/klienci/:id, /iskt/konta i /iskt/dziennik są w menu panelu po logowaniu z kodem TOTP; pierwsze konto zakłada jednorazowe polecenie, które odmawia, gdy administrator istnieje (test e2e iskt-klienci.spec.ts wchodzi z /iskt/)"
+      - "W-05/K2: Given organizacja bez umowy powierzenia i bez dostępu pokazowego, when administrator zapisuje, then powstaje szkic, a jej osoby nie mają dostępu. W-05/K9: Given dostęp pokazowy, when administrator ustawia 31 dni albo stan Aktywna bez umowy, then zapis jest odrzucony, także przez API (test API)"
+      - "W-05/K3: Given 3 stanowiska zajęte, when administrator dodaje czwartą osobę, then widzi brak stanowisk i nic się nie zapisuje. W-05/K4: Given aktywna osoba, when administrator wybiera Cofnij, then następne zapytanie tej osoby dostaje odmowę, a stanowisko jest wolne (test e2e i API)"
+      - "W-05/K5: Given administrator bez drugiego składnika, when otwiera panel lub wywołuje jego API, then dostaje odmowę. W-05/K7: Given ekspert bez roli administratora, when wywołuje zapis licencji, then dostaje 403 (test API)"
+      - "W-05/K6: Given zmiana liczby stanowisk z 3 na 5, when zostaje zapisana, then dziennik ma autora, czas i obie wartości. W-04/K5: Given zmiana liczby stanowisk w panelu ISKT, when zostaje zapisana, then obowiązuje od razu (test API)"
+      - "Stany z karty W-05 (pusty, zapis w toku, błąd danych, konflikt dwóch administratorów, zaproszenie niewysłane) mają treść z karty; ostatniego administratora nie można wyłączyć (testy jednostkowe)"
+    pliki:
+      - apps/iskt/
+      - supabase/functions/api/trasy/admin.ts
+      - supabase/functions/api/trasy/admin.test.ts
+      - scripts/dev/pierwszy-administrator.ts
+      - e2e/iskt-klienci.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt supabase/functions/api/trasy/admin.test.ts
+    zaleznosci: [T3]
+    milestone: 2 Konto i dostęp
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite, supabase]
+    db_migracja: false
+
+  - id: T5
+    tytul: Konto w serwisie Redacty
+    cel: >-
+      Pracownik organizacji zakłada własne konto bez Microsoftu (W-02). Karta:
+      docs/00-intake/funkcje/W-02.md, kryteria W-02/K1–K6. Design: Serwis.dc.html, widoki rejestracja, kod,
+      konto, czeka, logowanie i haslo; nowe hasło, limit prób i awaria w układzie formularza hasła. Logowanie i
+      wylogowanie używa tras sesja z T3. Poza zakresem: wybór planu, demo i zakup.
+    kryteria:
+      - "Strona / prowadzi do /rejestracja i /logowanie, a dalej do /potwierdz, /haslo, /haslo/nowe i /konto (test e2e serwis-konto.spec.ts wchodzi z /)"
+      - "W-02/K1: Given adres na liście osób organizacji, when osoba zakłada konto i wpisuje poprawny kod, then widzi organizację i dostęp Aktywny. W-02/K2: Given adres spoza listy, when osoba potwierdza kod, then widzi Konto czeka na dostęp, a API odrzuca jej zapytania o wzory i listy (test e2e i API)"
+      - "W-02/K3: Given hasło z 11 znaków, when wysyła formularz, then konto nie powstaje i widać komunikat o 12 znakach. W-02/K4: Given istniejące konto, when ktoś rejestruje ten sam adres, then odpowiedź jest identyczna jak dla nowego adresu (test API)"
+      - "W-02/K5: Given sesje na dwóch komputerach, when użytkownik zmienia hasło, then obie sesje przestają działać (test API)"
+      - "W-02/K6: Given zalogowany użytkownik, when potwierdza usunięcie konta, then nie może się zalogować, a w statystykach nie ma jego nazwiska ani adresu (test API)"
+      - "Stany z karty W-02 (błąd danych, za dużo prób, awaria) mają treść z karty, podwójne kliknięcie zakłada jedno konto, regulamin i informacja o danych mają napis Wersja robocza, a logi nie mają adresu, hasła ani kodu (testy)"
+    pliki:
+      - apps/www/
+      - supabase/functions/api/trasy/konto.ts
+      - supabase/functions/api/trasy/konto.test.ts
+      - e2e/serwis-konto.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/www supabase/functions/api/trasy/konto.test.ts
+    zaleznosci: [T3]
+    milestone: 2 Konto i dostęp
+    typ: feature
+    kategoria: frontend
+    stack: [astro, supabase]
+    db_migracja: false
+
+  - id: T6
+    tytul: Logowanie w Wordzie i ekrany dostępu
+    cel: >-
+      Użytkownik loguje się w panelu Worda i wie, dlaczego nie ma dostępu (W-03, W-05). Karty:
+      docs/00-intake/funkcje/W-03.md, kryteria W-03/K1, K3, K4, K6 i K7 oraz wersja K2 z atrapą;
+      docs/00-intake/funkcje/W-05.md, kryterium W-05/K1. Design: Panel.dc.html, ekrany login, czeka i wygasla;
+      kod urządzenia jak ekran kodu w Serwis.dc.html. Logowanie używa tras sesja z T3. Poza zakresem: wynik sprawdzenia (T10), Moje konto (T13).
+    kryteria:
+      - "Przycisk wstążki Sprawdź zgodność otwiera /panel/ z ekranem logowania, a po zalogowaniu ekran start (test manifestu i test e2e panel-logowanie.spec.ts)"
+      - "W-03/K1: Given aktywna osoba na nowym komputerze, when podaje hasło, then bez kodu nie dostaje dostępu, a po kodzie widzi wybór listy. W-03/K7: Given sesja z hasła bez kodu urządzenia, when ktoś wywołuje API bezpośrednio, then dostaje 403 (test e2e i API)"
+      - "W-03/K2: Given zalogowany panel, when panel startuje ponownie przed upływem 30 dni, then logowanie nie jest potrzebne (test na atrapie). W-03/K3: Given sesja starsza niż 30 dni, when panel się otwiera, then prosi o logowanie (test API i e2e)"
+      - "W-03/K4: Given otwarty panel, when administrator cofa dostęp, then następne zapytanie do serwera dostaje odmowę, a panel pokazuje ekran blokady; pozostałe stany z karty W-03 (zły kod, za dużo prób, dostęp wstrzymany, brak internetu i praca bez połączenia do 24 godzin według R5) mają treść z karty (testy jednostkowe i e2e)"
+      - "W-03/K6: Given Word bez WordApi 1.6, when panel startuje, then widać ekran Za stary Word, a nie błąd, i nie ma wywołań nowszych funkcji (test na atrapie)"
+      - "W-05/K1: Given nowa organizacja z jednostką, licencją i osobą, when osoba zakłada konto z zaproszenia, then loguje się w panelu i widzi swój plan; dostęp pokazowy i zaległa płatność mają stały pasek z treścią z kart (test e2e)"
+    pliki:
+      - apps/panel/src/App.tsx
+      - apps/panel/src/ekrany/logowanie/
+      - apps/panel/src/ekrany/dostep/
+      - apps/panel/src/sesja/
+      - apps/panel/manifest/
+      - supabase/functions/api/trasy/urzadzenia.ts
+      - supabase/functions/api/trasy/urzadzenia.test.ts
+      - e2e/panel-logowanie.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel supabase/functions/api/trasy
+    zaleznosci: [T4, T5]
+    milestone: 2 Konto i dostęp
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [office-js, react, vite, supabase]
+    db_migracja: false
+
+  - id: T7
+    tytul: Silnik szukania zapisów i lista przykładowa
+    cel: >-
+      Ten sam silnik znajduje zapisy w panelu i w testach list, bez wysyłania tekstu (W-08, ADR-006). Karta:
+      docs/00-intake/funkcje/W-08.md, kryteria W-08/K2 i K7–K9. Design: brak, biblioteka bez ekranu. Poza
+      zakresem: ekran wyniku (T10) i prawdziwa treść listy, która zostaje poza repo.
+    kryteria:
+      - "Punkt wejścia: packages/silnik/src/index.ts eksportuje sprawdzenie dokumentu i skrót HMAC-SHA-256 bez zależności od Worda, sieci i czasu; plik zbudowany w supabase/functions/_shared/ jest aktualny, co sprawdza CI (test)"
+      - "W-08/K2: Given umowa 60-stronicowa jako tekst, when działa silnik, then wynik jest do 2 sekund (test 180 000 znaków z pełną listą przykładową)"
+      - "W-08/K7: Given punkt z frazami naruszenie i incydent, when tekst zawiera tylko incydent, then punkt ma stan Zapis jest, sprawdź treść; bez obu fraz ma Brakuje zapisu (test jednostkowy)"
+      - "W-08/K8: Given fraza audyt, when tekst zawiera tylko audytor, then nie pasuje; fraza audyt* pasuje (test jednostkowy)"
+      - "W-08/K9: Given fraza z dwóch słów, when słowa są w innej kolejności albo w różnych akapitach, then nie pasuje; różna wielkość liter i podwójna spacja nie przeszkadzają (test jednostkowy)"
+      - "Lista przykładowa i co najmniej 3 krótkie umowy są fikcyjne, oznaczone jako przykładowe i zgodne ze schematem z packages/kontrakt; fraza ze znakami specjalnymi nie zawiesza silnika (test)"
+    pliki:
+      - packages/silnik/
+      - packages/kontrakt/src/lista.ts
+      - packages/kontrakt/src/lista.test.ts
+      - supabase/functions/_shared/
+    testy: pnpm lint && pnpm typecheck && pnpm test packages/silnik packages/kontrakt
+    zaleznosci: [T6]
+    milestone: 3 Sprawdzenie umowy
+    typ: feature
+    kategoria: backend
+    stack: [typescript]
+    db_migracja: false
+
+  - id: T8
+    tytul: Panel ISKT, przepisy, listy, testy i publikacja
+    cel: >-
+      Ekspert i zatwierdzający publikują tylko przetestowane wersje list (W-06, ADR-004, ADR-001). Karta:
+      docs/00-intake/funkcje/W-06.md, kryteria W-06/K1–K3, K6 i K7. Design: PanelListy.dc.html, widoki punkty,
+      edycja i publikacja; przepisy, umowy testowe, porównanie i wycofanie z tych samych komponentów. Poza
+      zakresem: pobieranie list przez Worda (T9) i prawdziwa treść listy.
+    kryteria:
+      - "Trasy /iskt/przepisy, /iskt/listy, /iskt/listy/:id/wersje/:wersja i /iskt/dokumenty-testowe są w menu panelu ISKT (test e2e iskt-listy.spec.ts wchodzi z /iskt/)"
+      - "W-06/K1: Given szkic bez testów, when zatwierdzający próbuje opublikować także przez API, then dostaje odmowę. W-06/K2: Given szkic po udanych testach, when ekspert zmienia punkt, then publikacja znów wymaga testów (test API i pgTAP)"
+      - "W-06/K3: Given opublikowana wersja, when ktokolwiek próbuje ją zmienić bezpośrednio w bazie rolą aplikacji, then zapis jest odrzucony (pgTAP)"
+      - "W-06/K6: Given autor szkicu z rolą zatwierdzającego, when publikuje bez uzasadnienia, then dostaje odmowę; z uzasadnieniem publikacja jest w dzienniku. W-06/K7: Given wyłączone zatwierdzanie własnych szkiców, when autor publikuje z uzasadnieniem, then dostaje odmowę (test API)"
+      - "Eksport do katalogu REDACTA_DANE_DIR, shctl db reset i import przywracają listy i umowy testowe bez zmian; eksport nie ma danych osobowych i odmawia zapisu w repo (test)"
+      - "Stany z karty W-06 mają treść z karty, drugi zapis szkicu dostaje konflikt; każda nowa tabela ma RLS i pgTAP, a migracje są zgodne wstecz (testy)"
+    pliki:
+      - apps/iskt/
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/seed.sql
+      - supabase/functions/api/
+      - packages/kontrakt/
+      - scripts/dane/
+      - e2e/iskt-listy.spec.ts
+    testy: pnpm test apps/iskt supabase/functions scripts/dane && shctl db reset && shctl db test
+    zaleznosci: [T7]
+    milestone: 3 Sprawdzenie umowy
+    typ: feature
+    kategoria: backend
+    stack: [react, vite, supabase]
+    db_migracja: true
+
+  - id: T9
+    tytul: Wybór listy i odczyt dokumentu z ostrzeżeniami
+    cel: >-
+      Redacta czyta cały dokument i mówi, czego nie sprawdzi (W-07, W-06, W-04, ADR-005). Karty:
+      docs/00-intake/funkcje/W-07.md, kryteria W-07/K1–K5 i wersja K6 z atrapą; docs/00-intake/funkcje/W-06.md,
+      kryteria W-06/K4, K5 i K8; docs/00-intake/funkcje/W-04.md, kryterium W-04/K7. Design: Panel.dc.html, ekran
+      start; ostrzeżenie z docs/00-intake/zrodla/sciezka-uzytkownika.html. Poza zakresem: ekran wyniku (T10).
+    kryteria:
+      - "Ekran start otwiera się w panelu po zalogowaniu i przycisk Sprawdź dokument uruchamia odczyt. W-07/K3: Given umowa powierzenia, when otwiera się ekran startowy, then ta lista jest zaznaczona, a dwie następne mają napis Wkrótce (test e2e panel-start.spec.ts)"
+      - "W-07/K1: Given dokument z frazą kontrolną osobno w tabeli, stopce, przypisie i komentarzu, when panel go czyta, then znajduje wszystkie cztery. W-07/K2: Given dokument ze śledzonymi zmianami, polem tekstowym, ukrytym tekstem i załącznikiem, when panel go czyta, then ostrzeżenie wymienia każdy z tych elementów (testy na plikach .docx)"
+      - "W-07/K4: Given dokument ponad limit, when użytkownik wybiera Sprawdź dokument, then widzi komunikat o limicie i może sprawdzić zaznaczenie; uszkodzony i zbyt duży pakiet .docx nie zawiesza panelu (testy)"
+      - "W-07/K5: Given odczyt dokumentu, when nagrywamy ruch sieciowy, then nie ma w nim frazy kontrolnej. W-07/K6: Given dokument przed odczytem, when odczyt się kończy, then atrapa nie zapisała żadnej operacji zmieniającej dokument (test e2e i atrapy)"
+      - "W-06/K4: Given nowa wersja, when użytkownik otwiera panel, then dostaje ją, a rozpoczęte sprawdzenie kończy na starej. W-06/K5: Given wycofana wersja, when użytkownik otwiera panel, then dostaje poprzednią opublikowaną (test API i e2e)"
+      - "W-06/K8: Given paczka reguł pobrana przez panel, when przeszukamy jej treść, then nie ma w niej warunków spełnienia ani wzorów zapisów. W-04/K7: Given dostęp cofnięty albo zablokowany, when panel prosi o reguły, then dostaje 403 (test API)"
+    pliki:
+      - apps/panel/src/App.tsx
+      - apps/panel/src/ekrany/start/
+      - apps/panel/src/odczyt/
+      - apps/panel/src/word/
+      - supabase/functions/api/
+      - e2e/atrapy/
+      - e2e/panel-start.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel supabase/functions
+    zaleznosci: [T8]
+    milestone: 3 Sprawdzenie umowy
+    typ: feature
+    kategoria: integracje
+    stack: [office-js, react, vite, supabase]
+    db_migracja: false
+
+  - id: T10
+    tytul: Wynik sprawdzenia i wzór zapisu
+    cel: >-
+      Użytkownik od razu widzi brakujące zapisy bez wysyłania tekstu (W-08, W-04, W-03, W-05). Karty:
+      docs/00-intake/funkcje/W-08.md, kryteria W-08/K1, K3, K5 i K6; docs/00-intake/funkcje/W-04.md, kryteria
+      W-04/K1, K2 i K4; docs/00-intake/funkcje/W-03.md, kryterium W-03/K5; docs/00-intake/funkcje/W-05.md,
+      kryterium W-05/K8. Design: WynikiWstepne.dc.html i Panel.dc.html, ekrany wyniki (faza local) i szczegol.
+      Poza zakresem: decyzje (T11), raport (T12) i ocena AI.
+    kryteria:
+      - "Sprawdź dokument prowadzi do ekranu wyniki, a punkt do ekranu szczegol. W-08/K1: Given przykładowa umowa z 2 brakami, when sprawdzenie lokalne się kończy, then lista pokazuje dokładnie te 2 braki, a resztę jako Zapis jest, sprawdź treść (test e2e panel-wyniki.spec.ts)"
+      - "W-08/K3: Given sprawdzenie od odczytu do zapisu statusów, when nagrywamy ruch sieciowy, then nie ma w nim tekstu dokumentu ani nazwy pliku. W-08/K5: Given dowolny wynik, when przeszukamy teksty interfejsu, then nie ma stwierdzenia zgodności z prawem (testy)"
+      - "W-04/K1: Given licencja 1 dzień po terminie, when użytkownik pobiera wzór zapisu, then go dostaje i widzi pasek; 15 dni po terminie dostaje odmowę. W-04/K2: Given zapytanie o wzór bez licencji wysłane z pominięciem panelu, when trafia do API, then dostaje 403 (test API)"
+      - "W-08/K6: Given konto bez licencji, when otwiera punkt Brakuje zapisu, then widzi podstawę i zalecenie, a nie widzi wzoru. W-03/K5: Given wygasła licencja, when użytkownik wybiera Pokaż same braki, then widzi wynik lokalny bez wzorów zapisów (test e2e)"
+      - "W-04/K4: Given osoba z organizacji A, when prosi API o sprawdzenia organizacji B, then nie dostaje żadnych danych; nowe tabele sprawdzeń mają RLS, pgTAP i migracje zgodne wstecz, bez pola na treść dokumentu"
+      - "W-05/K8: Given organizacja bez umowy, when administrator włącza dostęp pokazowy na 14 dni, then osoba loguje się i sprawdza fikcyjną umowę, stan to Próbna, a pole umowy zostaje niezaznaczone (test e2e)"
+    pliki:
+      - apps/panel/src/App.tsx
+      - apps/panel/src/ekrany/wyniki/
+      - apps/panel/src/ekrany/szczegol/
+      - apps/panel/src/ekrany/dostep/
+      - apps/panel/src/sprawdzenie/
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/functions/api/
+      - packages/kontrakt/
+      - e2e/panel-wyniki.spec.ts
+    testy: pnpm test apps/panel supabase/functions && shctl db reset && shctl db test
+    zaleznosci: [T9]
+    milestone: 3 Sprawdzenie umowy
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite, supabase]
+    db_migracja: true
+
+  - id: T11
+    tytul: Decyzje przy wynikach
+    cel: >-
+      Użytkownik zamyka przegląd w Wordzie: wstawia zapis, komentuje, pomija albo potwierdza treść (W-11, W-08,
+      ADR-005). Karty: docs/00-intake/funkcje/W-11.md, kryteria W-11/K1–K8, przy czym K1 i K2 w wersji z atrapą;
+      docs/00-intake/funkcje/W-08.md, kryterium W-08/K4. Design: Szczegol.dc.html, Pominiecie.dc.html i
+      Panel.dc.html, ekran szczegol. Poza zakresem: raport (T12).
+    kryteria:
+      - "Z ekranu wyniki przez punkt użytkownik dochodzi do przycisków decyzji. W-11/K8: Given punkt Brakuje zapisu, when użytkownik otwiera go, then nie ma przycisku Treść wystarcza; przy znalezionym zapisie przycisk jest, a decyzja zostaje zapisana (test e2e panel-decyzje.spec.ts)"
+      - "W-11/K1: Given wynik z propozycją, when użytkownik wybiera Wstaw zapis, then w dokumencie jest śledzona zmiana z tą treścią, a podwójne kliknięcie wstawia ją raz. W-11/K2: Given wyłączone śledzenie zmian, when zapis zostaje wstawiony albo wstawienie się nie uda, then śledzenie znów jest wyłączone (testy na atrapie)"
+      - "W-11/K3: Given wstawiony zapis lub komentarz, when użytkownik wybiera Cofnij, then dokument wraca do poprzedniej treści, a punkt nie ma decyzji; gdy tekst zmieniono ręcznie, panel to wyjaśnia (test na atrapie)"
+      - "W-11/K4: Given wynik krytyczny, when użytkownik pomija go bez powodu także przez API, then decyzja nie zostaje zapisana. W-11/K7: Given przerwane połączenie, when wraca, then decyzja zapisuje się raz (test API i e2e)"
+      - "W-11/K5: Given dokument tylko do odczytu, when użytkownik otwiera wynik, then Wstaw zapis i Dodaj komentarz są nieaktywne z wyjaśnieniem. W-11/K6: Given otwarcie, filtrowanie i przeglądanie wyników, when nie ma decyzji, then panel nie wywołuje żadnej operacji zmieniającej dokument (test na atrapie)"
+      - "W-08/K4: Given zakończone sprawdzenie, when użytkownik zamyka i otwiera panel z tym samym dokumentem, then widzi datę, statusy i decyzje, a nie widzi cytatów; tabela decyzji ma RLS, pgTAP i migrację zgodną wstecz (test e2e i pgTAP)"
+    pliki:
+      - apps/panel/src/ekrany/szczegol/
+      - apps/panel/src/ekrany/wyniki/
+      - apps/panel/src/decyzje/
+      - apps/panel/src/word/
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/functions/api/
+      - packages/kontrakt/
+      - e2e/atrapy/
+      - e2e/panel-decyzje.spec.ts
+    testy: pnpm test apps/panel supabase/functions && shctl db reset && shctl db test
+    zaleznosci: [T10]
+    milestone: 4 Decyzje, raport i wydanie
+    typ: feature
+    kategoria: integracje
+    stack: [office-js, react, vite, supabase]
+    db_migracja: true
+
+  - id: T12
+    tytul: Raport PDF
+    cel: >-
+      Użytkownik dokumentuje przegląd dla IOD lub audytora (W-12, W-04, W-14). Karty:
+      docs/00-intake/funkcje/W-12.md, kryteria W-12/K1–K6; docs/00-intake/funkcje/W-04.md, kryteria W-04/K3 i K6;
+      W-14/K2 ze specyfikacji. Design: Raport.dc.html i Panel.dc.html, ekran raport; układ samego PDF bez
+      makiety, z logo i kolorami Redacty. Poza zakresem: wysyłanie raportu i zapis na serwerze.
+    kryteria:
+      - "Utwórz raport na ekranie wyniki otwiera ekran raport, a Zapisz PDF daje plik. W-12/K1: Given wynik z decyzjami, when powstaje raport, then zawiera listę i wersję, stan prawny, datę, każdy punkt ze statusem, podstawą, cytatem, decyzją i powodem pominięcia (test e2e panel-raport.spec.ts)"
+      - "W-12/K2: Given dowolny raport, when czytamy pierwszą stronę, then mówi, że Redacta sprawdziła obecność zapisów i nie oceniała ich treści. W-12/K6: Given każda strona raportu, when ją czytamy, then stopka ma wersję listy i zastrzeżenie, że wynik nie zastępuje porady prawnej (test tekstu PDF)"
+      - "W-12/K3: Given tekst zażółć gęślą jaźń ŁÓDŹ, when powstaje raport, then tekst wyodrębniony z PDF jest identyczny; przy zablokowanym pobraniu panel otwiera raport jako nowy dokument Worda (test na atrapie)"
+      - "W-12/K4: Given dokument z ostrzeżeniami, when powstaje raport, then wymienia części, których nie sprawdzono (test)"
+      - "W-12/K5: Given tworzenie raportu, when nagrywamy ruch sieciowy, then nic z treści raportu nie jest wysyłane. W-14/K2: Given dokument ze zdaniem kontrolnym, when przechodzi pełny przebieg od odczytu do raportu, then zdania nie ma w ruchu sieciowym, bazie, logach ani zgłoszeniach błędów (test e2e)"
+      - "W-04/K3: Given wygasła licencja, when użytkownik sprawdza dokument, then widzi braki i może pobrać raport. W-04/K6: Given wygasła licencja i nowy komputer bez pamięci panelu, when osoba z listy loguje się i sprawdza dokument, then panel pobiera reguły, pokazuje braki i tworzy raport (test e2e)"
+    pliki:
+      - apps/panel/src/App.tsx
+      - apps/panel/src/ekrany/raport/
+      - apps/panel/src/ekrany/wyniki/
+      - apps/panel/src/raport/
+      - apps/panel/src/word/
+      - e2e/atrapy/
+      - e2e/panel-raport.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel
+    zaleznosci: [T11]
+    milestone: 4 Decyzje, raport i wydanie
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite, pdfmake]
+    db_migracja: false
+
+  - id: T13
+    tytul: Moje konto w panelu i dostępność całości
+    cel: >-
+      Użytkownik widzi ważność licencji i zmiany list, a cały przebieg działa bez myszy (W-13, W-15). Karta:
+      docs/00-intake/funkcje/W-13.md, kryteria W-13/K1–K4; W-15/K1 i K2 ze specyfikacji. Design: Konto.dc.html i
+      Panel.dc.html, ekran konto; Zmień hasło z docs/00-intake/zrodla/sciezka-uzytkownika.html. Poza zakresem:
+      zakup i zmiana planu.
+    kryteria:
+      - "Moje konto otwiera się z nagłówka panelu (test e2e panel-konto.spec.ts). W-13/K1: Given 12 sprawdzeń jednostki w miesiącu, when użytkownik otwiera Moje konto, then widzi 12, bez limitu (test API)"
+      - "W-13/K2: Given nowa wersja listy ze zmianą 2 punktów, when użytkownik otwiera ekran, then widzi nazwę listy i liczbę zmienionych punktów (test API i e2e)"
+      - "W-13/K3: Given zalogowany użytkownik, when wybiera Wyloguj, then sesja znika z komputera, a stary token nie działa. W-13/K4: Given osoba z jednostki A, when pobiera dane konta, then nie dostaje danych jednostki B ani nazwisk innych osób (test API)"
+      - "W-15/K1: Given każdy ekran panelu i serwisu, when działa automatyczne sprawdzenie WCAG 2.1 AA, then nie ma naruszeń; test obejmuje też każdy ekran panelu ISKT (test e2e dostepnosc.spec.ts z axe)"
+      - "W-15/K2: Given panel o szerokości 320 px i powiększeniu 200%, when przechodzę główny przebieg klawiaturą, then każda czynność jest dostępna (test e2e dostepnosc.spec.ts)"
+    pliki:
+      - apps/panel/
+      - apps/www/
+      - apps/iskt/
+      - supabase/functions/api/
+      - e2e/panel-konto.spec.ts
+      - e2e/dostepnosc.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel apps/www apps/iskt supabase/functions
+    zaleznosci: [T12]
+    milestone: 4 Decyzje, raport i wydanie
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite, astro, supabase]
+    db_migracja: false
+
+  - id: T14
+    tytul: Dokumentacja wydania pokazowego
+    cel: >-
+      ISKT sama uruchamia pokaz, a osoba testująca wie, jak przejść od umowy do raportu (W-01, W-15). Karta: brak,
+      dokumentacja. Design: brak. Poza zakresem: wdrożenie w chmurze, regulamin i dokumenty prawne.
+    kryteria:
+      - "README.md prowadzi do docs/wydanie/ i ma sprawdzone komendy uruchomienia, trybu sieci lokalnej, eksportu i importu danych oraz sekcję Środowiska: tylko lokalnie"
+      - "docs/wydanie/techniczna/pokaz.md, według szablonu wydanie-techniczna.md, opisuje przygotowanie pokazu: start, pierwsze konto administratora, organizacja z dostępem pokazowym, odczyt kodu z lokalnej skrzynki, instalacja wtyczki i sprzątanie po pokazie; ma też listę migracji i plan powrotu do poprzedniej wersji"
+      - "docs/wydanie/produktowa/uzytkownik.md, według szablonu wydanie-produktowa.md, opisuje drogę od otwarcia umowy do raportu oraz to, czego Redacta nie sprawdza, bez stwierdzenia zgodności z prawem"
+      - "Ograniczenia wymieniają sprawdzone wersje Worda z tabeli próby, a pozostałe jako niesprawdzone; bash scripts/check-dod.sh przechodzi"
+    pliki:
+      - README.md
+      - docs/wydanie/
+    testy: bash scripts/check-dod.sh
+    zaleznosci: [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13]
+    milestone: 4 Decyzje, raport i wydanie
+    typ: docs
+    kategoria: refaktoryzacja
+    stack: []
+    db_migracja: false
