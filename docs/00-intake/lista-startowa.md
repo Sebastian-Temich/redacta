@@ -33,10 +33,10 @@ Brak pozycji: ocena AI i jej koszty wchodzą w późniejszym zleceniu.
 
 ## Materiały
 
-- [ ] Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
+- [-] Lista „Umowa powierzenia” (nie dotyczy startu: termin w planie, przed QA kamienia 3) (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
   warunkiem spełnienia i wzorem zapisu, zatwierdzonych przez właściciela; GDZIE: poza repo, bo jest
   publiczne, docelowo baza przez panel ISKT; sprawdzimy: potwierdzasz gotową treść
-- [ ] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z
+- [-] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (nie dotyczy startu: termin w planie, przed QA kamienia 3) (W-06, W-08), JAK: poprawne, z
   brakami, graniczne i mylące, bez prawdziwych danych; GDZIE: poza repo; sprawdzimy: potwierdzasz komplet
 
 <!-- Przykład (iskt-www, E-005–E-007):
