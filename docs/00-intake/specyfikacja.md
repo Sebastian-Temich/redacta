@@ -10,7 +10,7 @@ To pierwsze z kilku zleceń. Jego rezultat: osoba spoza zespołu sama przechodzi
 
 Decyzją właściciela z 26 grudnia 2026 ta wersja działa bez oceny AI. Redacta stwierdza, czy zapis jest, a jego treść ocenia człowiek. Tekst dokumentu w ogóle nie opuszcza komputera.
 
-Właściciel zaakceptował specyfikację 26 grudnia 2026 i zdecydował, że na razie wszystko działa lokalnie na iMacu ISKT: serwis, Supabase i Word.
+Właściciel zaakceptował specyfikację 26 grudnia 2026 i zdecydował, że na razie wszystko działa lokalnie: serwis i Supabase na iMacu ISKT, a próby w Wordzie na innym Macu z nowszym Wordem.
 
 ## Użytkownicy
 
@@ -46,10 +46,10 @@ Numery W-09 i W-10 zostają zarezerwowane dla odłożonych funkcji.
 
 Jako właściciel chcę wiedzieć, co Word naprawdę pozwala zrobić, aby nie budować ekranów, które nie zadziałają.
 
-- W-01/K1: Given prototyp panelu, when osoba testująca wykonuje próby w Wordzie na iMacu, then powstaje tabela wyników z wersją Worda i systemu, a pozostałe środowiska mają wpis „niesprawdzone” (ręcznie: prawdziwy Word).
+- W-01/K1: Given prototyp panelu, when osoba testująca wykonuje próby w Wordzie na drugim Macu, then powstaje tabela wyników z wersją Worda i systemu, a pozostałe środowiska mają wpis „niesprawdzone” (ręcznie: prawdziwy Word).
 - W-01/K2: Given umowa licząca 60 stron z tabelami, przypisami, stopkami i komentarzami, when prototyp ją czyta, then znany jest czas odczytu i lista pominiętych części.
-- W-01/K3: Given Word na iMacu, when prototyp przechodzi do miejsca w tekście, pokazuje podkreślenie, wstawia i cofa śledzoną zmianę oraz komentarz, then przy każdej czynności jest wynik „działa” albo wybrany zamiennik.
-- W-01/K4: Given Word na iMacu, when prototyp pobiera PDF z polskimi znakami, tworzy kopię dokumentu z etykietami, przywraca z niej dane i utrzymuje sesję po ponownym uruchomieniu Worda, then wynik każdej próby jest w tabeli.
+- W-01/K3: Given Word na drugim Macu, when prototyp przechodzi do miejsca w tekście, pokazuje podkreślenie, wstawia i cofa śledzoną zmianę oraz komentarz, then przy każdej czynności jest wynik „działa” albo wybrany zamiennik.
+- W-01/K4: Given Word na drugim Macu, when prototyp pobiera PDF z polskimi znakami, tworzy kopię dokumentu z etykietami, przywraca z niej dane i utrzymuje sesję po ponownym uruchomieniu Worda, then wynik każdej próby jest w tabeli.
 - W-01/K5: Given gotowa tabela, when właściciel ją czyta, then zapisuje decyzję: dalej, dalej ze zmianą zakresu albo stop.
 
 ### W-02: Konto w serwisie Redacty (musi)
@@ -126,7 +126,7 @@ Jako użytkownik klawiatury albo czytnika ekranu chcę przejść cały przebieg 
 
 - W-15/K1: Given każdy ekran panelu i serwisu, when działa automatyczne sprawdzenie WCAG 2.1 AA, then nie ma naruszeń.
 - W-15/K2: Given panel o szerokości 320 px i powiększeniu 200%, when przechodzę główny przebieg klawiaturą, then każda czynność jest dostępna.
-- W-15/K3: Given Word na iMacu, when osoba testująca przechodzi od umowy do raportu, then kończy bez pomocy (ręcznie: prawdziwy Word).
+- W-15/K3: Given Word na drugim Macu, when osoba testująca przechodzi od umowy do raportu, then kończy bez pomocy (ręcznie: prawdziwy Word).
 
 ## Karty funkcji
 
@@ -145,7 +145,7 @@ Jako użytkownik klawiatury albo czytnika ekranu chcę przejść cały przebieg 
 
 ## Lista startowa
 
-Rzeczy zewnętrzne od właściciela: `docs/00-intake/lista-startowa.md`. Realizacja nie startuje, dopóki lista nie jest kompletna.
+Rzeczy zewnętrzne od właściciela: `docs/00-intake/lista-startowa.md`. Realizacja nie startuje, dopóki lista ma otwarte pozycje. Decyzją właściciela treść listy „Umowa powierzenia” i umowy testowe są potrzebne przed QA kamienia 3, a nie przed startem.
 
 ## Typ projektu
 
@@ -156,7 +156,7 @@ Wtyczka Office z dwiema aplikacjami webowymi (serwis, panel ISKT) i serwerem.
 | Narzędzia testowe | Vitest dla silnika i logiki, test manifestu, pgTAP dla bazy, Playwright (chromium, webkit) dla serwisu, panelu ISKT i panelu Worda z atrapą Office.js |
 | Dodatkowe punkty DoD | Każda zmiana operacji na dokumencie ma scenariusz ręczny w Wordzie |
 | Ograniczenia runnera | Agenci nie sterują Wordem, a CI go nie ma; automatyczne są tylko testy z atrapą. Bez adresu stagingu CI pomija testy stagingu, więc E2E działa w CI na zbudowanej aplikacji |
-| Kroki ręczne właściciela | Aktualizacja Worda, zaufanie lokalnemu certyfikatowi HTTPS, instalacja wtyczki z pliku i próby w Wordzie |
+| Kroki ręczne właściciela | Na drugim Macu: zaufanie lokalnemu certyfikatowi HTTPS, instalacja wtyczki z pliku i próby w Wordzie |
 
 ## Stack
 
@@ -177,7 +177,7 @@ Vercel i Supabase Cloud we Frankfurcie to późniejsze zlecenie. Budowa ma pozwo
 
 ## Kroki ręczne właściciela
 
-- Skompletowanie listy startowej: aktualny Word, treść listy i umowy testowe.
+- Potwierdzenie drugiego Maca z Wordem co najmniej 16.76; później zatwierdzenie treści listy i umów testowych.
 - Zaufanie lokalnemu certyfikatowi i instalacja wtyczki w Wordzie, według instrukcji z zadania W-01.
 - Próby w Wordzie w W-01 i przed odbiorem.
 - Decyzja po teście wykonalności.
@@ -205,7 +205,7 @@ Vercel i Supabase Cloud we Frankfurcie to późniejsze zlecenie. Budowa ma pozwo
 |---|---|
 | Zadania | Około 12 |
 | Czas kalendarzowy | Zależy głównie od listy startowej i prób w Wordzie; termin po W-01 |
-| Czas właściciela | Około 7 godzin bez przygotowania treści listy: aktualizacja Worda i instalacja wtyczki 1, próby w Wordzie 3, checkpointy i odbiór 3 |
+| Czas właściciela | Około 7 godzin bez przygotowania treści listy: przygotowanie drugiego Maca i instalacja wtyczki 1, próby w Wordzie 3, checkpointy i odbiór 3 |
 
 ## Tryb procesu
 

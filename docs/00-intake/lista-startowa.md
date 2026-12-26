@@ -14,8 +14,9 @@ Format pozycji: `- [ ] CO, PO CO (W-NN), JAK: kroki dla właściciela; GDZIE wpi
 
 ## Konta i dostępy
 
-- [ ] Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu
-  była wersja 16.66.1 (26 grudnia 2026); GDZIE: na iMacu; sprawdzimy: odczyt wersji zainstalowanej aplikacji
+- [ ] Drugi Mac z Wordem co najmniej 16.76, w tej samej sieci co iMac (W-01, W-15), JAK: Word → O programie Word;
+  na iMacu jest wersja 16.66.1 (26 grudnia 2026); GDZIE: potwierdzenie w rozmowie, bez haseł; sprawdzimy: podajesz
+  numer wersji Worda i systemu macOS
 - [-] Supabase, projekt testowy w chmurze (nie dotyczy: baza działa lokalnie przez `shctl db`)
 - [-] Vercel (nie dotyczy: serwis i panele działają lokalnie na iMacu)
 
@@ -33,10 +34,10 @@ Brak pozycji: ocena AI i jej koszty wchodzą w późniejszym zleceniu.
 
 ## Materiały
 
-- [ ] Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
+- [-] Lista „Umowa powierzenia” (nie dotyczy startu: decyzja właściciela, termin przed QA kamienia 3) (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
   warunkiem spełnienia i wzorem zapisu, zatwierdzonych przez właściciela; GDZIE: poza repo, bo jest
   publiczne, docelowo baza przez panel ISKT; sprawdzimy: potwierdzasz gotową treść
-- [ ] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z
+- [-] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (nie dotyczy startu: decyzja właściciela, termin przed QA kamienia 3) (W-06, W-08), JAK: poprawne, z
   brakami, graniczne i mylące, bez prawdziwych danych; GDZIE: poza repo; sprawdzimy: potwierdzasz komplet
 
 <!-- Przykład (iskt-www, E-005–E-007):
