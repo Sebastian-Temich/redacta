@@ -17,6 +17,14 @@ const sql = postgres({
 });
 test.afterAll(() => sql.end());
 
+// API odpowiada na awarię samym identyfikatorem, a przyczynę zapisuje w logu funkcji, którego nie ma w raporcie.
+test.afterEach(() => {
+  const wynik = test.info();
+  if (!process.env.CI || wynik.status === wynik.expectedStatus) return;
+  const { stdout, stderr } = spawnSync('docker', ['logs', '--tail', '60', 'supabase_edge_runtime_redacta'], { encoding: 'utf8' });
+  console.log(`Log funkcji API:\n${stdout}\n${stderr}`);
+});
+
 function kluczSystemowy(): string {
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
   const stan = execFileSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

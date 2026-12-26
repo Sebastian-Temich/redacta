@@ -86,6 +86,10 @@ it.each<[RolaIskt[], string[]]>([[[], ['Start']], [['ekspert'], ['Start']]])(
 it.each([
   [{ status: 400, tresc: { kod: 'zle_dane' } }, 'E-mail lub hasło są nieprawidłowe.'],
   [{ status: 429, tresc: { kod: 'za_duzo_prob' } }, 'Za dużo prób. Spróbuj ponownie za 15 minut.'],
+  [
+    { status: 500, tresc: { kod: 'blad_serwera' } },
+    'Nie udało się połączyć z serwisem. Wpisane dane zostały. Spróbuj ponownie za chwilę.',
+  ],
 ])('logowanie %j pokazuje komunikat i zostawia adres', async (odpowiedz, tekst) => {
   otworz('/', { 'POST /api/sesja/zaloguj': () => odpowiedz }, { stan: null });
   wpisz('E-mail', 'admin@iskt.example');

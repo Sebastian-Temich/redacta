@@ -4,6 +4,9 @@ import { BladZadania } from './api.ts';
 /** Treści z karty W-05 (stany ekranu i komunikaty pól). */
 export const BLAD_ZAPISU = 'Nie udało się zapisać. Wpisane dane zostały. Spróbuj ponownie.';
 export const BLAD_ODCZYTU = 'Nie udało się pobrać danych. Spróbuj ponownie.';
+/** Awaria przy logowaniu i wylogowaniu, treść z karty W-02. */
+export const BLAD_POLACZENIA =
+  'Nie udało się połączyć z serwisem. Wpisane dane zostały. Spróbuj ponownie za chwilę.';
 export const BRAK_UPRAWNIEN = 'Nie masz uprawnień do tej części panelu.';
 export const ZAPISANO = 'Zapisano.';
 export const SZKIC =

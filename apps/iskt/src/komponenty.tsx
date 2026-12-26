@@ -31,7 +31,7 @@ export function useDane<T>(sciezka: string) {
 }
 
 /** Jeden zapis naraz: drugie kliknięcie przed odpowiedzią nic nie wysyła. */
-export function useZapis() {
+export function useZapis(awaria?: string) {
   const [trwa, ustawTrwa] = useState(false);
   const [wynik, ustawWynik] = useState<Wynik>();
   const wToku = useRef(false);
@@ -44,13 +44,13 @@ export function useZapis() {
       ustawWynik(await praca());
       return true;
     } catch (blad) {
-      ustawWynik({ rodzaj: 'blad', ...trescBledu(blad) });
+      ustawWynik({ rodzaj: 'blad', ...trescBledu(blad, awaria) });
       return false;
     } finally {
       wToku.current = false;
       ustawTrwa(false);
     }
-  }, []);
+  }, [awaria]);
   return { trwa, wynik, ustawWynik, zapisz };
 }
 export type Zapis = ReturnType<typeof useZapis>;

@@ -2,7 +2,7 @@ import { SCIEZKI_SESJI, type OdpowiedzSesji, type OdpowiedzTotp, type StanSesji 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BladZadania, nasluchuj, tokeny, zadanie, zapamietaj, zapomnij } from './api.ts';
 import { Formularz, Komunikat, Ladowanie, Pole, useZapis, Zapisz } from './komponenty.tsx';
-import { BLAD_ODCZYTU, BRAK_UPRAWNIEN } from './komunikaty.ts';
+import { BLAD_ODCZYTU, BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
 
 export type Sesja =
   | { etap: 'sprawdzanie' | 'blad' | 'brak' | 'wygasla' }
@@ -51,7 +51,7 @@ type Wejscie = (o: OdpowiedzSesji) => void;
 function Logowanie({ wejdz, wygasla }: { wejdz: Wejscie; wygasla: boolean }) {
   const [email, ustawEmail] = useState('');
   const [haslo, ustawHaslo] = useState('');
-  const zapis = useZapis();
+  const zapis = useZapis(BLAD_POLACZENIA);
   return (
     <Formularz
       zapis={zapis}
@@ -82,7 +82,7 @@ function Logowanie({ wejdz, wygasla }: { wejdz: Wejscie; wygasla: boolean }) {
 
 function KodTotp({ id, wejdz, etykieta }: { id?: string; wejdz: Wejscie; etykieta: string }) {
   const [kod, ustawKod] = useState('');
-  const zapis = useZapis();
+  const zapis = useZapis(BLAD_POLACZENIA);
   const bledny = zapis.wynik?.rodzaj === 'blad' && ['bledny_kod', 'niepoprawne_dane'].includes(zapis.wynik.kod);
   return (
     <Formularz
@@ -111,7 +111,7 @@ function KodTotp({ id, wejdz, etykieta }: { id?: string; wejdz: Wejscie; etykiet
 }
 
 function NowyTotp({ wejdz }: { wejdz: Wejscie }) {
-  const zapis = useZapis();
+  const zapis = useZapis(BLAD_POLACZENIA);
   const [totp, ustawTotp] = useState<OdpowiedzTotp>();
   return (
     <section className="waski" aria-labelledby="totp">

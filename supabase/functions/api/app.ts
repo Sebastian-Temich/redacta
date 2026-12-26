@@ -31,8 +31,12 @@ export function utworzApi(z: Zaleznosci) {
   api.onError((blad, c) => {
     if (blad instanceof BladApi) return c.json(blad.tresc, blad.status);
     const id = c.get('id');
-    // Bez treści błędu i adresu: mogą zawierać dane osobowe albo tekst użytkownika.
-    console.error(JSON.stringify({ zdarzenie: 'blad_serwera', id, rodzaj: blad.name }));
+    // Bez treści błędu i adresu: mogą zawierać dane osobowe albo tekst użytkownika. Kod (np. SQLSTATE) i wiersze
+    // stosu takich danych nie mają.
+    const { code } = blad as { code?: unknown };
+    const kod = typeof code === 'string' && /^\w{1,40}$/.test(code) ? code : undefined;
+    const miejsce = blad.stack?.split('\n').filter((w) => /^\s+at .+:\d+:\d+\)?$/.test(w)).slice(0, 4).map((w) => w.trim());
+    console.error(JSON.stringify({ zdarzenie: 'blad_serwera', id, rodzaj: blad.name, kod, miejsce }));
     return c.json({ kod: 'blad_serwera', id }, 500);
   });
 
