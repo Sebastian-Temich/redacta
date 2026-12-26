@@ -6,8 +6,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | Zadanie | Tytuł | Status | Iteracja | Kamień milowy | PR | CI |
 |---|---|---|---|---|---|---|
 | #5 | Szkielet repo z lokalnym HTTPS, bazą, testami i CI | done | 2 | 1 Szkielet i próba w Wordzie | #19 merged | pass |
-| #6 | Próba możliwości Worda | todo | 0 | 1 Szkielet i próba w Wordzie | - | - |
-| #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | todo | 0 | 2 Konto i dostęp | - | - |
+| #6 | Próba możliwości Worda | in-progress | 1 | 1 Szkielet i próba w Wordzie | - | - |
+| #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | in-progress | 0 | 2 Konto i dostęp | - | - |
 | #8 | Panel ISKT, klienci, osoby i licencje | todo | 0 | 2 Konto i dostęp | - | - |
 | #9 | Konto w serwisie Redacty | todo | 0 | 2 Konto i dostęp | - | - |
 | #10 | Logowanie w Wordzie i ekrany dostępu | todo | 0 | 2 Konto i dostęp | - | - |

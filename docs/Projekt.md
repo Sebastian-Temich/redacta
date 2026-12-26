@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "1/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #6"
-ostatnia_synchronizacja: 2026-12-26T22:21:42Z
+nastepny_krok: "Dokończenie #6, #7"
+ostatnia_synchronizacja: 2026-12-26T22:22:55Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-26T22:21:42Z
 
 - **Etap:** Realizacja, kamień 1 Szkielet i próba w Wordzie
 - **Postęp:** Etapy 3/5 · Zadania 1/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #6
+- **Co się dzieje:** #6 Próba możliwości Worda (worker, od 0 min); #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, od 0 min)
+- **Następny krok:** Dokończenie #6, #7
 - **Szacowany czas:** ok. 2 h 30 min pracy agentów (13 zadań, średnio 30 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,17 +28,17 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (2)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #5 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | worker | 1 | - | - | 0 min |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
 
-### Zaplanowane (12)
+### Zaplanowane (11)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #6 |
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #7 |
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #7 |
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #8, #9 |
