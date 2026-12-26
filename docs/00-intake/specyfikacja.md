@@ -6,9 +6,11 @@ Zlecenie: `docs/00-intake/zrodlo.md`. Zlecono (UTC): 2026-12-26T20:42Z.
 
 Urzędnik, inspektor ochrony danych albo prawnik ręcznie sprawdza, czy umowa powierzenia ma wszystko, czego wymaga RODO. Redacta robi to w panelu Worda: znajduje brakujące zapisy, podaje podstawę prawną i proponuje wzór. Tło i ustalenia: `zrodla/dokument-startowy.md`.
 
-To pierwsze z kilku zleceń. Jego rezultat: osoba spoza zespołu sama przechodzi od otwarcia umowy powierzenia w Wordzie do raportu PDF, a ISKT może pokazywać działający produkt. Aplikacji jeszcze nie ma.
+To pierwsze z kilku zleceń. Jego rezultat: osoba spoza zespołu sama przechodzi od otwarcia umowy powierzenia w Wordzie do raportu PDF, a ISKT może pokazywać działający produkt na swoim iMacu. Aplikacji jeszcze nie ma.
 
 Decyzją właściciela z 26 grudnia 2026 ta wersja działa bez oceny AI. Redacta stwierdza, czy zapis jest, a jego treść ocenia człowiek. Tekst dokumentu w ogóle nie opuszcza komputera.
+
+Właściciel zaakceptował specyfikację 26 grudnia 2026 i zdecydował, że na razie wszystko działa lokalnie na iMacu ISKT: serwis, Supabase i Word.
 
 ## Użytkownicy
 
@@ -30,6 +32,8 @@ W zakresie:
 Poza zakresem, późniejsze zlecenia:
 
 - ocena treści przez AI, ukrywanie danych przed wysłaniem i limit sprawdzeń; szkice kart: `odlozone/W-10.md`, `odlozone/W-09.md`;
+- wdrożenie w internecie: Vercel, Supabase Cloud, domena i prawdziwa wysyłka poczty;
+- próby w Wordzie na Windows, w przeglądarce, na koncie Personal lub Family i w Office 2024;
 - klauzula informacyjna, polityka korzystania z AI, „Przygotuj do AI”, „Przywróć dane”;
 - tryb demo dla osób indywidualnych, Microsoft Marketplace, testy bezpieczeństwa przed sprzedażą;
 - płatności przez Easytools, panel klienta, automatyczne śledzenie prawa, rozpoznawanie nazwisk.
@@ -42,10 +46,10 @@ Numery W-09 i W-10 zostają zarezerwowane dla odłożonych funkcji.
 
 Jako właściciel chcę wiedzieć, co Word naprawdę pozwala zrobić, aby nie budować ekranów, które nie zadziałają.
 
-- W-01/K1: Given prototyp panelu, when osoba testująca wykonuje próby w Microsoft 365 na Windows i Macu, w przeglądarce, na koncie Personal lub Family i w Office 2024, then powstaje tabela wyników dla każdego środowiska (ręcznie: prawdziwy Word).
+- W-01/K1: Given prototyp panelu, when osoba testująca wykonuje próby w Wordzie na iMacu, then powstaje tabela wyników z wersją Worda i systemu, a pozostałe środowiska mają wpis „niesprawdzone” (ręcznie: prawdziwy Word).
 - W-01/K2: Given umowa licząca 60 stron z tabelami, przypisami, stopkami i komentarzami, when prototyp ją czyta, then znany jest czas odczytu i lista pominiętych części.
-- W-01/K3: Given każde środowisko, when prototyp przechodzi do miejsca w tekście, pokazuje podkreślenie, wstawia i cofa śledzoną zmianę oraz komentarz, then przy każdej czynności jest wynik „działa” albo wybrany zamiennik.
-- W-01/K4: Given każde środowisko, when prototyp pobiera PDF z polskimi znakami, tworzy kopię dokumentu z etykietami, przywraca z niej dane i utrzymuje sesję po ponownym uruchomieniu Worda, then wynik każdej próby jest w tabeli.
+- W-01/K3: Given Word na iMacu, when prototyp przechodzi do miejsca w tekście, pokazuje podkreślenie, wstawia i cofa śledzoną zmianę oraz komentarz, then przy każdej czynności jest wynik „działa” albo wybrany zamiennik.
+- W-01/K4: Given Word na iMacu, when prototyp pobiera PDF z polskimi znakami, tworzy kopię dokumentu z etykietami, przywraca z niej dane i utrzymuje sesję po ponownym uruchomieniu Worda, then wynik każdej próby jest w tabeli.
 - W-01/K5: Given gotowa tabela, when właściciel ją czyta, then zapisuje decyzję: dalej, dalej ze zmianą zakresu albo stop.
 
 ### W-02: Konto w serwisie Redacty (musi)
@@ -122,7 +126,7 @@ Jako użytkownik klawiatury albo czytnika ekranu chcę przejść cały przebieg 
 
 - W-15/K1: Given każdy ekran panelu i serwisu, when działa automatyczne sprawdzenie WCAG 2.1 AA, then nie ma naruszeń.
 - W-15/K2: Given panel o szerokości 320 px i powiększeniu 200%, when przechodzę główny przebieg klawiaturą, then każda czynność jest dostępna.
-- W-15/K3: Given środowiska uznane w W-01 za obsługiwane, when osoba testująca przechodzi od umowy do raportu, then kończy bez pomocy (ręcznie: prawdziwy Word).
+- W-15/K3: Given Word na iMacu, when osoba testująca przechodzi od umowy do raportu, then kończy bez pomocy (ręcznie: prawdziwy Word).
 
 ## Karty funkcji
 
@@ -151,19 +155,21 @@ Wtyczka Office z dwiema aplikacjami webowymi (serwis, panel ISKT) i serwerem.
 |---|---|
 | Narzędzia testowe | Vitest dla silnika i logiki, test manifestu, pgTAP dla bazy, Playwright (chromium, webkit) dla serwisu, panelu ISKT i panelu Worda z atrapą Office.js |
 | Dodatkowe punkty DoD | Każda zmiana operacji na dokumencie ma scenariusz ręczny w Wordzie |
-| Ograniczenia runnera | Na serwerze nie ma Worda; tam działają tylko testy z atrapą |
-| Kroki ręczne właściciela | Próby w Wordzie, instalacja wtyczki na koncie testowym |
+| Ograniczenia runnera | Agenci nie sterują Wordem, a CI go nie ma; automatyczne są tylko testy z atrapą. Bez adresu stagingu CI pomija testy stagingu, więc E2E działa w CI na zbudowanej aplikacji |
+| Kroki ręczne właściciela | Aktualizacja Worda, zaufanie lokalnemu certyfikatowi HTTPS, instalacja wtyczki z pliku i próby w Wordzie |
 
 ## Stack
 
 | | Wybór | Uzasadnienie |
 |---|---|---|
 | Rekomendacja | TypeScript w jednym repo pnpm: panel w Office.js, React, Fluent UI i Vite; serwis w Astro; panel ISKT w React i Vite; Supabase (Postgres, Auth, Edge Functions z Hono); pdfmake i fflate w panelu; klasyczny manifest XML | Jeden język i wspólny silnik reguł dla panelu, testów i panelu ISKT; manifest XML działa też w Office 2024 |
-| Alternatywa | Next.js dla serwisu i panelu ISKT razem z API zamiast Astro i Edge Functions | Mniej aplikacji, ale logika dostępu dzieli się między Vercel i Supabase, a dane przechodzą przez dodatkowego dostawcę |
+| Alternatywa | Next.js dla serwisu i panelu ISKT razem z API zamiast Astro i Edge Functions | Mniej aplikacji, ale logika dostępu dzieli się między dwa serwery |
 
 ## Hosting
 
-Vercel dla plików serwisu, panelu ISKT i panelu w Wordzie. Supabase Cloud we Frankfurcie dla bazy, logowania i API. Konta firmowe właściciela.
+Lokalnie na iMacu ISKT. Serwis, panel ISKT i panel w Wordzie działają pod lokalnym adresem HTTPS, a baza, logowanie i API w lokalnym Supabase (`shctl db`). Kody i zaproszenia trafiają do lokalnej skrzynki testowej, a nie na prawdziwe adresy.
+
+Vercel i Supabase Cloud we Frankfurcie to późniejsze zlecenie. Budowa ma pozwolić na przeniesienie przez zmianę konfiguracji, bez przepisywania kodu.
 
 ## Design
 
@@ -171,7 +177,8 @@ Vercel dla plików serwisu, panelu ISKT i panelu w Wordzie. Supabase Cloud we Fr
 
 ## Kroki ręczne właściciela
 
-- Skompletowanie listy startowej: konta, domena, poczta, treść listy i umowy testowe.
+- Skompletowanie listy startowej: aktualny Word, treść listy i umowy testowe.
+- Zaufanie lokalnemu certyfikatowi i instalacja wtyczki w Wordzie, według instrukcji z zadania W-01.
 - Próby w Wordzie w W-01 i przed odbiorem.
 - Decyzja po teście wykonalności.
 - Wprowadzenie prawdziwej listy do bazy przez panel ISKT i jej zatwierdzenie.
@@ -183,11 +190,12 @@ Vercel dla plików serwisu, panelu ISKT i panelu w Wordzie. Supabase Cloud we Fr
 |---|---|---|
 | Auth i RLS, role użytkowników | tak | ADR w 04-plan: uwierzytelnianie, urządzenia, role i izolacja klientów. Wiadomo: Supabase Auth, kod na nowym komputerze, drugi składnik dla ISKT |
 | Płatności | nie | Poza zakresem |
-| Dane osobowe | tak | ADR w 04-plan: dane kont, retencja i logi. Wiadomo: Frankfurt, treść dokumentów nie trafia na serwer; administrator danych konta do potwierdzenia przez radcę |
+| Dane osobowe | tak | ADR w 04-plan: dane kont, retencja i logi. Wiadomo: baza lokalna na iMacu, treść dokumentów nie trafia na serwer; administrator danych konta do potwierdzenia przez radcę |
 | AI przetwarzające dane użytkowników | nie | Odłożone; model danych ma pozwolić dodać ocenę później |
 | Migracje bazy produkcyjnej | nie | Produkcji jeszcze nie ma; migracje od początku zgodne wstecz |
 | Upload plików, integracje zewnętrzne | tak | ADR w 04-plan: integracja z Office.js i odczyt pliku .docx, po wynikach W-01 |
-| Płatne usługi, sekrety, nowe konta | tak | Lista startowa; ADR w 04-plan: środowiska i sekrety |
+| Płatne usługi, sekrety, nowe konta | nie | Wszystko lokalnie; ADR w 04-plan: środowiska i sekrety, z późniejszym przejściem do chmury |
+| Utrata danych w lokalnej bazie | tak | ADR w 04-plan: środowiska. Reset bazy przy pracy agentów kasuje dane wpisane w panelu, więc plan ma rozdzielić bazę pokazową od roboczej albo dać kopię i odtwarzanie list oraz umów testowych poza repo |
 | Publiczne repo a treść list | tak | ADR w 04-plan: listy i umowy testowe tylko w bazie, w repo dane przykładowe |
 | Word blokuje potrzebną funkcję | do ustalenia | ADR w 04-plan: zamienniki; rozstrzyga W-01 przed resztą budowy |
 
@@ -197,7 +205,7 @@ Vercel dla plików serwisu, panelu ISKT i panelu w Wordzie. Supabase Cloud we Fr
 |---|---|
 | Zadania | Około 12 |
 | Czas kalendarzowy | Zależy głównie od listy startowej i prób w Wordzie; termin po W-01 |
-| Czas właściciela | Około 10–15 godzin bez przygotowania treści listy: konta 3, próby w Wordzie 5, checkpointy i odbiór 3 |
+| Czas właściciela | Około 7 godzin bez przygotowania treści listy: aktualizacja Worda i instalacja wtyczki 1, próby w Wordzie 3, checkpointy i odbiór 3 |
 
 ## Tryb procesu
 
@@ -205,9 +213,11 @@ M: nowy projekt z logowaniem i danymi osobowymi; całość Redacty ma skalę try
 
 ## Do potwierdzenia
 
+Właściciel potwierdził wszystkie 24 pozycje 26 grudnia 2026, akceptując specyfikację.
+
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
-| 1 | W-05 Z3 | Pokaz przed podpisaniem umów | Dostęp pokazowy do 30 dni, tylko na dokumentach fikcyjnych; użytkownik widzi o tym stały pasek w Wordzie | zgłoszenie review, do decyzji właściciela |
+| 1 | W-05 Z3 | Pokaz przed podpisaniem umów | Dostęp pokazowy do 30 dni, tylko na dokumentach fikcyjnych; użytkownik widzi o tym stały pasek w Wordzie | zgłoszenie review, potwierdzone przez właściciela |
 | 2 | W-02 Z1 | Kto jest administratorem danych konta | Na ekranie ISKT, jak w makiecie; radca potwierdza przed pierwszym klientem | luka bez pytania |
 | 3 | W-02 Z2 | Regulamin i informacja o danych nie są jeszcze napisane | W wersji pokazowej strona z napisem „Wersja robocza” | luka bez pytania |
 | 4 | W-02 Z3 | Blokada po błędnych próbach | 5 prób, potem 15 minut przerwy | luka bez pytania |

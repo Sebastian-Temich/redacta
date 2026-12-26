@@ -14,28 +14,18 @@ Format pozycji: `- [ ] CO, PO CO (W-NN), JAK: kroki dla właściciela; GDZIE wpi
 
 ## Konta i dostępy
 
-- [ ] Word do prób ręcznych (W-01, W-15), JAK: przygotuj Microsoft 365 na Windows i na Macu, Worda w
-  przeglądarce, konto Microsoft 365 Personal lub Family oraz Office 2024, i wskaż osobę, która wykona
-  próby; GDZIE: potwierdzenie w rozmowie, bez haseł; sprawdzimy: osoba podaje wersję z „Plik → Konto”
-  dla każdego środowiska
-- [ ] Supabase, projekt testowy (W-02–W-14), JAK: New project, region Central EU (Frankfurt), nazwa
-  `redacta-staging`; GDZIE: adres bazy do GitHub Secrets jako `STAGING_DB_URL`; sprawdzimy: workflow
-  „Staging” łączy się z bazą
-- [ ] Vercel (W-01–W-03, W-05, W-06), JAK: konto firmowe z planem płatnym, import repo `redacta`,
-  potem Settings → Deployment Protection → Protection Bypass for Automation → Add; GDZIE: wartość do
-  `.env.local` jako `VERCEL_AUTOMATION_BYPASS_SECRET`; sprawdzimy: podgląd PR odpowiada kodem 200
+- [ ] Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu
+  była wersja 16.66.1 (26 grudnia 2026); GDZIE: na iMacu; sprawdzimy: odczyt wersji zainstalowanej aplikacji
+- [-] Supabase, projekt testowy w chmurze (nie dotyczy: baza działa lokalnie przez `shctl db`)
+- [-] Vercel (nie dotyczy: serwis i panele działają lokalnie na iMacu)
 
 ## Domeny i DNS
 
-- [ ] Domena serwisu i nadawcy poczty (W-02, W-05), JAK: wskaż domenę, dodaj w DNS rekordy podane przez
-  Vercel oraz SPF i DKIM podane przez usługę pocztową; GDZIE: panel DNS; sprawdzimy: domena odpowiada, a
-  usługa pocztowa pokazuje ją jako zweryfikowaną
+- [-] Domena serwisu i nadawcy poczty (nie dotyczy: adres lokalny)
 
 ## Klucze testowe i zmienne
 
-- [ ] Usługa pocztowa do kodów i zaproszeń (W-02, W-03, W-05), JAK: załóż konto i wpisz dane SMTP w
-  Supabase → Authentication → Emails; GDZIE: tylko panel Supabase; sprawdzimy: kod dochodzi na skrzynkę
-  testową
+- [-] Usługa pocztowa (nie dotyczy: kody i zaproszenia trafiają do lokalnej skrzynki testowej)
 
 ## Limity i płatności usług
 
