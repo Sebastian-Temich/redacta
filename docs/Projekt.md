@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "3/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #8, #9"
-ostatnia_synchronizacja: 2026-12-26T23:25:15Z
+nastepny_krok: "Dokończenie #8, #9"
+ostatnia_synchronizacja: 2026-12-26T23:26:04Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-26T23:25:15Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 3/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #8, #9
+- **Co się dzieje:** #8 Panel ISKT, klienci, osoby i licencje (worker, od 0 min); #9 Konto w serwisie Redacty (worker, od 0 min)
+- **Następny krok:** Dokończenie #8, #9
 - **Szacowany czas:** ok. 2 h 52 min pracy agentów (11 zadań, średnio 43 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,12 +28,12 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (2)
+### W realizacji (2)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #7 ✓ |
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | #7 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | worker | 1 | - | - | 0 min |
+| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (9)
 
