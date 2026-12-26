@@ -38,11 +38,11 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
 | Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). PDF: pdfmake; odczyt .docx: fflate |
-| Instalacja | (do uzupełnienia) |
-| Lint | (do uzupełnienia) |
-| Testy | (do uzupełnienia) |
-| Build | (do uzupełnienia) |
-| Uruchomienie lokalne | (do uzupełnienia) |
+| Instalacja | `pnpm install --frozen-lockfile` (zamierzone, sprawdza szkielet) |
+| Lint | `pnpm lint`, typy: `pnpm typecheck` (zamierzone) |
+| Testy | `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, tylko CI), `shctl db test` (pgTAP) (zamierzone) |
+| Build | `pnpm build` (zamierzone) |
+| Uruchomienie lokalne | `shctl db start --projekt redacta`, potem `pnpm dev` pod `https://localhost` (zamierzone) |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 
