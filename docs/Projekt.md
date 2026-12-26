@@ -6,8 +6,8 @@ postep_etapy: "0/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap specyfikacja"
-ostatnia_synchronizacja: 2026-12-26T20:37:44Z
+nastepny_krok: "Review etapu specyfikacja, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-26T21:05:30Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-26T20:37:44Z
 
 - **Etap:** Specyfikacja
 - **Postęp:** Etapy 0/5 · Zadania 0/0
-- **Co się dzieje:** etap specyfikacja w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap specyfikacja
+- **Co się dzieje:** etap specyfikacja w review
+- **Następny krok:** Review etapu specyfikacja, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
