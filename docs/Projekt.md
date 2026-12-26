@@ -7,7 +7,7 @@ postep_zadania: "2/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #7"
-ostatnia_synchronizacja: 2026-12-26T23:01:30Z
+ostatnia_synchronizacja: 2026-12-26T23:03:02Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-26T23:01:30Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 2/14
-- **Co się dzieje:** #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (review, od 38 min)
+- **Co się dzieje:** #7 Baza klientów, ról i licencji oraz kontrola dostępu w API (worker, iteracja 2, od 40 min)
 - **Następny krok:** Dokończenie #7
 - **Szacowany czas:** ok. 2 h 16 min pracy agentów (12 zadań, średnio 34 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,7 +32,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | review | 1 | #21 | pass | 38 min |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | worker | 2 | #21 | pass | 40 min |
 
 ### Zaplanowane (11)
 
