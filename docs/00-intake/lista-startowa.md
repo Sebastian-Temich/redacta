@@ -14,13 +14,30 @@ Format pozycji: `- [ ] CO, PO CO (W-NN), JAK: kroki dla właściciela; GDZIE wpi
 
 ## Konta i dostępy
 
+- [ ] Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu
+  była wersja 16.66.1 (26 grudnia 2026); GDZIE: na iMacu; sprawdzimy: odczyt wersji zainstalowanej aplikacji
+- [-] Supabase, projekt testowy w chmurze (nie dotyczy: baza działa lokalnie przez `shctl db`)
+- [-] Vercel (nie dotyczy: serwis i panele działają lokalnie na iMacu)
+
 ## Domeny i DNS
+
+- [-] Domena serwisu i nadawcy poczty (nie dotyczy: adres lokalny)
 
 ## Klucze testowe i zmienne
 
+- [-] Usługa pocztowa (nie dotyczy: kody i zaproszenia trafiają do lokalnej skrzynki testowej)
+
 ## Limity i płatności usług
 
+Brak pozycji: ocena AI i jej koszty wchodzą w późniejszym zleceniu.
+
 ## Materiały
+
+- [ ] Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
+  warunkiem spełnienia i wzorem zapisu, zatwierdzonych przez właściciela; GDZIE: poza repo, bo jest
+  publiczne, docelowo baza przez panel ISKT; sprawdzimy: potwierdzasz gotową treść
+- [ ] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z
+  brakami, graniczne i mylące, bez prawdziwych danych; GDZIE: poza repo; sprawdzimy: potwierdzasz komplet
 
 <!-- Przykład (iskt-www, E-005–E-007):
 - [ ] Vercel: Protection Bypass for Automation dla podglądów PR (W-12), JAK: Project → Settings →

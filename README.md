@@ -6,24 +6,29 @@ Status: [docs/Projekt.md](docs/Projekt.md) (etap, postęp, co czeka na właścic
 
 ## Cel
 
-Problem, dla kogo, rezultat biznesowy. Uzupełnia `sh-intake` po akceptacji specyfikacji
-(`docs/00-intake/specyfikacja.md`).
+Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO. Pokazuje braki, podaje
+podstawę prawną i proponuje wzór zapisu, a na końcu tworzy raport PDF. Jest dla urzędników, inspektorów
+ochrony danych i prawników. Tekst dokumentu nie opuszcza komputera, a treść zapisów ocenia człowiek.
+
+Szczegóły: [specyfikacja](docs/00-intake/specyfikacja.md).
 
 ## Zakres
 
-W zakresie: najważniejsze funkcje (karty w `docs/00-intake/funkcje/`).
+W zakresie wersji pokazowej ([karty funkcji](docs/00-intake/funkcje/)):
 
-Poza zakresem: …
+- konto, logowanie w Wordzie i licencje,
+- panel ISKT: organizacje, osoby, przepisy i listy kontrolne,
+- sprawdzenie umowy powierzenia, decyzje przy wynikach i raport PDF.
+
+Poza zakresem: ocena treści przez AI, wdrożenie w internecie, inne listy niż „Umowa powierzenia”, płatności.
 
 ## Stack
 
-Uzupełnia `sh-plan` i zadanie szkieletu z „Stack (kontrakt)” w `AGENTS.md`.
-
 | Obszar | Wybór |
 |---|---|
-| Typ projektu | |
-| Framework | |
-| Hosting | |
+| Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT |
+| Framework | TypeScript, Office.js, React, Vite, Astro, Supabase |
+| Hosting | Lokalnie na iMacu |
 
 ## Uruchomienie
 
@@ -35,9 +40,9 @@ Uzupełnia `sh-plan` i zadanie szkieletu z „Stack (kontrakt)” w `AGENTS.md`.
 
 | Środowisko | Adres | Wdrożenie |
 |---|---|---|
-| Podgląd PR | | automatycznie z PR |
-| Staging | | automatycznie z `main` |
-| Produkcja | | wyłącznie właściciel (`scripts/deploy-prod.sh`) |
+| Lokalne | uzupełni zadanie szkieletu | na iMacu |
+| Staging | brak | późniejsze zlecenie |
+| Produkcja | brak | później, wyłącznie właściciel (`scripts/deploy-prod.sh`) |
 
 ## Jak powstaje ten projekt
 

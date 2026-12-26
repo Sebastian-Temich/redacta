@@ -34,11 +34,11 @@ modele:
 #   zwykle: {silnik: codex, model: gpt-6-astra, effort: medium}
 #   gdy_limit: drugi_silnik
 hosting:
-  aplikacja: vercel
-  baza: supabase-cloud
-  region: eu
-  konta: klient
-  zaakceptowany: false
+  aplikacja: lokalnie
+  baza: supabase-lokalnie
+  region: brak
+  konta: brak
+  zaakceptowany: true
 data: "2026-12-26"
 blok_portow: 55621-55629
 ---
