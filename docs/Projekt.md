@@ -4,10 +4,10 @@ tryb: M
 etap_opis: "Specyfikacja"
 postep_etapy: "0/5"
 postep_zadania: "0/0"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap specyfikacja"
-ostatnia_synchronizacja: 2026-12-26T21:08:35Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #2, review PASS)"
+ostatnia_synchronizacja: 2026-12-26T21:12:35Z
 ---
 
 # redacta
@@ -18,12 +18,13 @@ ostatnia_synchronizacja: 2026-12-26T21:08:35Z
 
 - **Etap:** Specyfikacja
 - **Postęp:** Etapy 0/5 · Zadania 0/0
-- **Co się dzieje:** etap specyfikacja w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap specyfikacja
+- **Co się dzieje:** etap specyfikacja w review
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #2, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Specyfikacja (PR #2, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #2`
 
 ## Zadania
 
