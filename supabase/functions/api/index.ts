@@ -1,6 +1,8 @@
 import { utworzApi } from './app.ts';
 import { utworzAuth } from './auth.ts';
+import { utworzAuthAdmin } from './auth-admin.ts';
 import { polaczZBaza } from './baza.ts';
+import { ustawieniaPoczty, utworzPoczte } from './poczta.ts';
 
 // Typy Deno nie są zainstalowane, a z całego API środowiska potrzebne są dwie funkcje.
 declare const Deno: {
@@ -18,5 +20,8 @@ function zmienna(nazwa: string): string {
 const api = utworzApi({
   auth: utworzAuth(zmienna('SUPABASE_URL'), zmienna('SUPABASE_ANON_KEY')),
   baza: polaczZBaza(zmienna('SUPABASE_DB_URL')),
+  authAdmin: utworzAuthAdmin(zmienna('SUPABASE_URL'), zmienna('SUPABASE_SERVICE_ROLE_KEY')),
+  poczta: utworzPoczte(ustawieniaPoczty((nazwa) => Deno.env.get(nazwa))),
+  adresAplikacji: Deno.env.get('REDACTA_ADRES') || 'https://localhost:3443',
 });
 Deno.serve((zadanie) => api.fetch(zadanie));

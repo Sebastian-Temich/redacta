@@ -1,4 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router';
+import { Komunikat, useZapis } from './komponenty.tsx';
+import { BRAK_UPRAWNIEN } from './komunikaty.ts';
+import { Brama, useSesja } from './sesja.tsx';
 import { strony as wszystkieStrony, type Strona } from './strony.tsx';
 
 function NieZnaleziono() {
@@ -10,29 +13,67 @@ function NieZnaleziono() {
   );
 }
 
+function BrakUprawnien() {
+  return (
+    <>
+      <h1>Brak dostępu</h1>
+      <p role="alert">{BRAK_UPRAWNIEN}</p>
+    </>
+  );
+}
+
 export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
+  const s = useSesja();
+  const wylogowanie = useZapis();
+  const zalogowana = s.sesja.etap === 'zalogowana';
+  const role = s.sesja.etap === 'zalogowana' && s.sesja.stan.drugi_skladnik ? s.sesja.stan.role : [];
+  const dostepna = ({ rola }: Strona) => !rola || role.includes(rola);
   return (
     <>
       <header>
         <img src="/iskt/logo.svg" alt="Redacta" />
         <nav aria-label="Główna">
           {strony.map(
-            (s) =>
-              s.etykieta && (
-                <NavLink key={s.sciezka} to={s.sciezka} end={s.sciezka === '/'}>
-                  {s.etykieta}
+            (strona) =>
+              strona.etykieta &&
+              dostepna(strona) && (
+                <NavLink key={strona.sciezka} to={strona.sciezka} end={strona.sciezka === '/'}>
+                  {strona.etykieta}
                 </NavLink>
               ),
           )}
         </nav>
+        {zalogowana && (
+          <button
+            type="button"
+            className="wyloguj"
+            disabled={wylogowanie.trwa}
+            onClick={() =>
+              void wylogowanie.zapisz(async () => {
+                await s.wyloguj();
+                return undefined;
+              })
+            }
+          >
+            Wyloguj się
+          </button>
+        )}
+        <p>Panel wewnętrzny ISKT. Treści dokumentów klientów nie są tu dostępne.</p>
       </header>
       <main>
-        <Routes>
-          {strony.map((s) => (
-            <Route key={s.sciezka} path={s.sciezka} element={<s.Widok />} />
-          ))}
-          <Route path="*" element={<NieZnaleziono />} />
-        </Routes>
+        <Komunikat zapis={wylogowanie} />
+        <Brama s={s}>
+          <Routes>
+            {strony.map((strona) => (
+              <Route
+                key={strona.sciezka}
+                path={strona.sciezka}
+                element={dostepna(strona) ? <strona.Widok /> : <BrakUprawnien />}
+              />
+            ))}
+            <Route path="*" element={<NieZnaleziono />} />
+          </Routes>
+        </Brama>
       </main>
     </>
   );
