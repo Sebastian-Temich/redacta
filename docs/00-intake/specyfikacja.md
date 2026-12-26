@@ -207,26 +207,27 @@ M: nowy projekt z logowaniem i danymi osobowymi; całość Redacty ma skalę try
 
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
-| 1 | W-02 Z1 | Kto jest administratorem danych konta | Na ekranie ISKT, jak w makiecie; radca potwierdza przed pierwszym klientem | luka bez pytania |
-| 2 | W-02 Z2 | Regulamin i informacja o danych nie są jeszcze napisane | W wersji pokazowej strona z napisem „Wersja robocza” | luka bez pytania |
-| 3 | W-02 Z3 | Blokada po błędnych próbach | 5 prób, potem 15 minut przerwy | luka bez pytania |
-| 4 | W-03 Z1 | Makieta nie ma ekranu kodu na nowym komputerze | Taki sam układ jak ekran kodu w serwisie | luka bez pytania |
-| 5 | W-03 Z2 | Po wygaśnięciu makieta obiecuje kilka sprawdzeń | Zostaje samo szukanie braków, bez wzorów zapisów | luka bez pytania |
-| 6 | W-03 Z3 | Adres, na który idą prośby o dostęp | Jeden adres ISKT ustawiany w konfiguracji, podasz go przed wdrożeniem | luka bez pytania |
-| 7 | W-04 Z1 | Limit sprawdzeń bez oceny AI | Nie ma limitu; licznik dodamy razem z AI | luka bez pytania |
-| 8 | W-05 Z1 | Lista osób z pliku | Później; na pokaz wystarczy dodawanie pojedynczo | luka bez pytania |
-| 9 | W-05 Z2 | Pierwsze konto administratora | Zakłada je programista jednorazową komendą, następne dodaje administrator | luka bez pytania |
-| 10 | W-06 Z1 | Próg zaliczenia testów | Wszystkie krytyczne i 90% pozostałych; do korekty po pierwszych wynikach | luka bez pytania |
-| 11 | W-06 Z2 | Dodawanie tekstu przepisu | Ręcznie, artykuł po artykule; na pokaz wystarczą przepisy użyte na liście | luka bez pytania |
-| 12 | W-07 Z1 | Największy dokument | 60 stron, do korekty po teście w Wordzie | luka bez pytania |
-| 13 | W-07 Z2 | Dwie listy z następnego zlecenia na ekranie | Widoczne, ale nieaktywne, z napisem „Wkrótce” | luka bez pytania |
-| 14 | W-08 Z1 | Wzór zapisu | Pobierany z serwera po otwarciu punktu, tylko przy ważnej licencji | luka bez pytania |
-| 15 | W-08 Z2 | Co trafia na serwer | Kto, kiedy, wersja listy, statusy i decyzje; bez tekstu, cytatów i nazwy pliku | luka bez pytania |
-| 16 | W-11 Z1 | Gdzie trafia brakujący zapis | Tam, gdzie użytkownik ustawi kursor; panel prosi o wskazanie miejsca | luka bez pytania |
-| 17 | W-11 Z2 | Znaleziony zapis: zamiana czy dopisanie | Dopisanie po zdaniu; stare zdanie użytkownik usuwa sam | luka bez pytania |
-| 18 | W-11 Z3 | Nowy przycisk „Treść wystarcza”, którego nie ma w makiecie | Tak, bo bez AI to użytkownik ocenia treść; raport pisze, że ocenił ją człowiek | luka bez pytania |
-| 19 | W-12 Z1 | Nazwa dokumentu w raporcie | Tak, bo raport zostaje u użytkownika; na serwer nazwa nie trafia | luka bez pytania |
-| 20 | W-12 Z2 | Imię i nazwisko osoby sprawdzającej | Tak, obok daty | luka bez pytania |
-| 21 | W-13 Z1 | Kto widzi liczbę sprawdzeń jednostki | Każda osoba z tej jednostki widzi samą liczbę, bez nazwisk | luka bez pytania |
-| 22 | specyfikacja | Ukrywanie danych odłożone razem z AI | Tak, bo bez wysyłania tekstu nie ma czego ukrywać | luka bez pytania |
-| 23 | specyfikacja | Jakość oceny bez AI | Redacta stwierdza obecność zapisu, treść ocenia człowiek | luka bez pytania |
+| 1 | W-05 Z3 | Pokaz przed podpisaniem umów | Dostęp pokazowy do 30 dni, tylko na dokumentach fikcyjnych; użytkownik widzi o tym stały pasek w Wordzie | zgłoszenie review, do decyzji właściciela |
+| 2 | W-02 Z1 | Kto jest administratorem danych konta | Na ekranie ISKT, jak w makiecie; radca potwierdza przed pierwszym klientem | luka bez pytania |
+| 3 | W-02 Z2 | Regulamin i informacja o danych nie są jeszcze napisane | W wersji pokazowej strona z napisem „Wersja robocza” | luka bez pytania |
+| 4 | W-02 Z3 | Blokada po błędnych próbach | 5 prób, potem 15 minut przerwy | luka bez pytania |
+| 5 | W-03 Z1 | Makieta nie ma ekranu kodu na nowym komputerze | Taki sam układ jak ekran kodu w serwisie | luka bez pytania |
+| 6 | W-03 Z2 | Po wygaśnięciu makieta obiecuje kilka sprawdzeń | Zostaje samo szukanie braków, bez wzorów zapisów | luka bez pytania |
+| 7 | W-03 Z3 | Adres, na który idą prośby o dostęp | Jeden adres ISKT ustawiany w konfiguracji, podasz go przed wdrożeniem | luka bez pytania |
+| 8 | W-04 Z1 | Limit sprawdzeń bez oceny AI | Nie ma limitu; licznik dodamy razem z AI | luka bez pytania |
+| 9 | W-05 Z1 | Lista osób z pliku | Później; na pokaz wystarczy dodawanie pojedynczo | luka bez pytania |
+| 10 | W-05 Z2 | Pierwsze konto administratora | Zakłada je programista jednorazową komendą, następne dodaje administrator | luka bez pytania |
+| 11 | W-06 Z1 | Próg zaliczenia testów | Wszystkie krytyczne i 90% pozostałych; do korekty po pierwszych wynikach | luka bez pytania |
+| 12 | W-06 Z2 | Dodawanie tekstu przepisu | Ręcznie, artykuł po artykule; na pokaz wystarczą przepisy użyte na liście | luka bez pytania |
+| 13 | W-07 Z1 | Największy dokument | 60 stron, do korekty po teście w Wordzie | luka bez pytania |
+| 14 | W-07 Z2 | Dwie listy z następnego zlecenia na ekranie | Widoczne, ale nieaktywne, z napisem „Wkrótce” | luka bez pytania |
+| 15 | W-08 Z1 | Wzór zapisu | Pobierany z serwera po otwarciu punktu, tylko przy ważnej licencji | luka bez pytania |
+| 16 | W-08 Z2 | Co trafia na serwer | Kto, kiedy, wersja listy, statusy i decyzje; bez tekstu, cytatów i nazwy pliku | luka bez pytania |
+| 17 | W-11 Z1 | Gdzie trafia brakujący zapis | Tam, gdzie użytkownik ustawi kursor; panel prosi o wskazanie miejsca | luka bez pytania |
+| 18 | W-11 Z2 | Znaleziony zapis: zamiana czy dopisanie | Dopisanie po zdaniu; stare zdanie użytkownik usuwa sam | luka bez pytania |
+| 19 | W-11 Z3 | Nowy przycisk „Treść wystarcza”, którego nie ma w makiecie | Tak, bo bez AI to użytkownik ocenia treść; raport pisze, że ocenił ją człowiek | luka bez pytania |
+| 20 | W-12 Z1 | Nazwa dokumentu w raporcie | Tak, bo raport zostaje u użytkownika; na serwer nazwa nie trafia | luka bez pytania |
+| 21 | W-12 Z2 | Imię i nazwisko osoby sprawdzającej | Tak, obok daty | luka bez pytania |
+| 22 | W-13 Z1 | Kto widzi liczbę sprawdzeń jednostki | Każda osoba z tej jednostki widzi samą liczbę, bez nazwisk | luka bez pytania |
+| 23 | specyfikacja | Ukrywanie danych odłożone razem z AI | Tak, bo bez wysyłania tekstu nie ma czego ukrywać | luka bez pytania |
+| 24 | specyfikacja | Jakość oceny bez AI | Redacta stwierdza obecność zapisu, treść ocenia człowiek | luka bez pytania |
