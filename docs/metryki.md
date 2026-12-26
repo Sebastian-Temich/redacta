@@ -18,3 +18,4 @@ według przyczyny: wymaganie, kod, test, design.
 |---|---|---|---|---|---|
 | review PR #19 (#5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI) | 0 | 6 | 2 | 0 | 0 |
 | review PR #20 (#6 Próba możliwości Worda) | 0 | 4 | 0 | 0 | 0 |
+| QA M1 | 0 | 0 | 1 | 0 | 0 |

@@ -5,11 +5,14 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-26T21:42Z: `shctl doctor` ok, 0 błędów, 52 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia. PR #4 z zadaniami w review. Lista startowa bez otwartych pozycji.
+2026-12-26T23:17Z: `shctl doctor` ok, 0 błędów, 49 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
 
+- Kamień 1 zakończony: #5 i #6 scalone, QA PASS (`docs/08-qa/raport-M1.md`), błędów krytycznych i istotnych brak. Prawdziwy Word niesprawdzony: czeka na próbę właściciela (O-1, `docs/07-realizacja/proba-word.md`).
+- Kamień 2 trwa: #7 w iteracji 2, PR #21. Eskalacji brak.
+- Limit Codexa do 27 grudnia 3:06 czasu lokalnego; review robi wtedy Claude (`gdy_limit: drugi_silnik`).
 - Autoryzacja: plan PR #3 i zgoda właściciela na kamień 2 przed próbą w Wordzie (`decyzje.md`).
-- Następny krok: merge PR #4, issue z `zadania.yaml`, dispatch T1 (sam), potem T2, QA kamienia 1 i T3.
-- Na później u właściciela: próba w Wordzie po T2, treść listy i umów testowych przed QA kamienia 3.
+- Następny krok: CI i review PR #21, zamknięcie #7, potem #8 i #9 równolegle, #10 i QA kamienia 2.
+- U właściciela: próba w Wordzie i decyzja W-01/K5; treść listy i umów testowych przed QA kamienia 3.
 
 ## Dziennik etapów
 
