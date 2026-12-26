@@ -33,26 +33,20 @@ Format pozycji: `- [ ] CO, PO CO (W-NN), JAK: kroki dla właściciela; GDZIE wpi
 
 ## Klucze testowe i zmienne
 
-- [ ] Amazon Bedrock (W-01, W-10), JAK: konto AWS, dostęp do Claude Haiku 5.5 z profilem dla UE, osobny
-  klucz API tylko do testów; GDZIE: `.env.local` jako `AWS_BEARER_TOKEN_BEDROCK` i `AWS_REGION`, dla
-  środowiska testowego także sekrety funkcji w panelu Supabase; sprawdzimy: jedno zapytanie próbne
-- [ ] Drugi dostawca modelu do porównania (W-01), JAK: wybierz dostawcę z przetwarzaniem w UE i utwórz
-  klucz testowy; GDZIE: `.env.local` jako `MODEL_B_API_KEY`; sprawdzimy: jedno zapytanie próbne
 - [ ] Usługa pocztowa do kodów i zaproszeń (W-02, W-03, W-05), JAK: załóż konto i wpisz dane SMTP w
   Supabase → Authentication → Emails; GDZIE: tylko panel Supabase; sprawdzimy: kod dochodzi na skrzynkę
   testową
 
 ## Limity i płatności usług
 
-- [ ] Limit wydatków na model AI (W-01, W-10), JAK: AWS → Billing → Budgets, miesięczny budżet z alarmem
-  e-mail, to samo u drugiego dostawcy; GDZIE: panele usług; sprawdzimy: potwierdzasz ustawiony budżet
+Brak pozycji: ocena AI i jej koszty wchodzą w późniejszym zleceniu.
 
 ## Materiały
 
-- [ ] Lista „Umowa powierzenia” (W-06, W-08, W-10), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
+- [ ] Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami,
   warunkiem spełnienia i wzorem zapisu, zatwierdzonych przez właściciela; GDZIE: poza repo, bo jest
   publiczne, docelowo baza przez panel ISKT; sprawdzimy: potwierdzasz gotową treść
-- [ ] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (W-08, W-10), JAK: poprawne, z
+- [ ] Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z
   brakami, graniczne i mylące, bez prawdziwych danych; GDZIE: poza repo; sprawdzimy: potwierdzasz komplet
 
 <!-- Przykład (iskt-www, E-005–E-007):
