@@ -3,7 +3,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Srodowisko } from '../../word/interfejs.ts';
 import { wordOffice } from '../../word/office.ts';
 import { utworzPamiec } from './pamiec.ts';
-import { potwierdz, proby, wykonaj, type Otoczenie, type Proba as OpisProby, type Wynik } from './proby.ts';
+import {
+  potwierdz,
+  proby,
+  wykonaj,
+  zapiszPorazke,
+  type Oczekiwanie,
+  type Otoczenie,
+  type Proba as OpisProby,
+  type Wynik,
+} from './proby.ts';
 import { nazwaSrodowiska, opisSystemu, tabelaWynikow } from './tabela.ts';
 
 const uruchomienie = crypto.randomUUID();
@@ -57,7 +66,7 @@ function ListaProb({ srodowisko }: { srodowisko: Srodowisko }) {
   };
   const [wyniki, ustawWyniki] = useState(zapisaneWyniki);
   const [system, ustawSystem] = useState(() => opisSystemu(navigator.userAgent, srodowisko.platforma));
-  const [czekaj, ustawCzekaj] = useState<Record<string, string>>({});
+  const [czekaj, ustawCzekaj] = useState<Record<string, Partial<Oczekiwanie>>>({});
   const [trwa, ustawTrwa] = useState<string>();
   const [skopiowano, ustawSkopiowano] = useState('');
   // Ref, bo drugie szybkie kliknięcie przychodzi, zanim React zablokuje przycisk.
@@ -65,7 +74,8 @@ function ListaProb({ srodowisko }: { srodowisko: Srodowisko }) {
   const poleTabeli = useRef<HTMLTextAreaElement>(null);
   const tabela = tabelaWynikow({ srodowisko, system, wyniki });
 
-  const zapiszWynik = (id: string, wynik: Wynik) => {
+  const zapiszWynik = (id: string, { czekaj: komunikat, porazka, ...wynik }: Wynik & Partial<Oczekiwanie>) => {
+    ustawCzekaj((c) => ({ ...c, [id]: { czekaj: komunikat, porazka } }));
     // Panel w kopii dokumentu zapisuje wyniki w tej samej pamięci, dlatego najpierw je dołączamy.
     const nowe = { ...wyniki, ...zapisaneWyniki(), [id]: wynik };
     ustawWyniki(nowe);
@@ -95,9 +105,7 @@ function ListaProb({ srodowisko }: { srodowisko: Srodowisko }) {
       teraz: () => new Date(),
       uruchomienie,
     };
-    const { czekaj: komunikat, ...wynik } = await wykonaj(proba, otoczenie);
-    ustawCzekaj((c) => ({ ...c, [proba.id]: komunikat ?? '' }));
-    zapiszWynik(proba.id, wynik);
+    zapiszWynik(proba.id, await wykonaj(proba, otoczenie));
     ustawTrwa(undefined);
     zajete.current = false;
   };
@@ -125,6 +133,7 @@ function ListaProb({ srodowisko }: { srodowisko: Srodowisko }) {
       <ol className="proby">
         {proby.map((p) => {
           const wynik = wyniki[p.id] ?? { stan: 'niesprawdzone' };
+          const { czekaj: komunikat, porazka } = czekaj[p.id] ?? {};
           return (
             <li key={p.id} aria-labelledby={`proba-${p.id}`}>
               <h2 id={`proba-${p.id}`}>{p.nazwa}</h2>
@@ -136,12 +145,19 @@ function ListaProb({ srodowisko }: { srodowisko: Srodowisko }) {
               >
                 {trwa === p.id ? 'Trwa…' : 'Uruchom'}
               </Button>
-              <p role="status">{czekaj[p.id] || opisWyniku(wynik)}</p>
+              <p role="status">{komunikat ?? opisWyniku(wynik)}</p>
+              {porazka && (
+                <div role="group" aria-label={porazka.pytanie}>
+                  <p>{porazka.pytanie}</p>
+                  <Button onClick={() => zapiszWynik(p.id, zapiszPorazke(porazka))}>Tak</Button>{' '}
+                  <Button onClick={() => zapiszWynik(p.id, { stan: 'niesprawdzone', czekaj: komunikat })}>Nie</Button>
+                </div>
+              )}
               {wynik.stan === 'potwierdz' && (
                 <div role="group" aria-label={p.pytanie}>
                   <p>{p.pytanie}</p>
                   <Button onClick={() => zapiszWynik(p.id, potwierdz(wynik, true))}>Tak</Button>{' '}
-                  <Button onClick={() => zapiszWynik(p.id, potwierdz(wynik, false))}>Nie</Button>
+                  <Button onClick={() => zapiszWynik(p.id, potwierdz(wynik, false, p.gdyNie))}>Nie</Button>
                 </div>
               )}
             </li>

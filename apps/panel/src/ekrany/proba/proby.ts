@@ -34,8 +34,22 @@ export interface Proba {
   zamiennik?: string;
   /** Pytanie do osoby testującej, gdy skutku nie da się sprawdzić z kodu. */
   pytanie?: string;
+  /** Prośba o powtórzenie, gdy odpowiedź „Nie” unieważnia próbę, zamiast oznaczać brak skutku. */
+  gdyNie?: string;
   /** Tekst to szczegóły; `czekaj` oznacza, że próba wymaga jeszcze jednego uruchomienia. */
-  uruchom(o: Otoczenie): Promise<string | { czekaj: string }>;
+  uruchom(o: Otoczenie): Promise<string | Oczekiwanie>;
+}
+
+/** Błąd, który potwierdza dopiero odpowiedź „Tak” na pytanie. */
+export interface Porazka {
+  pytanie: string;
+  kod: string;
+  szczegoly: string;
+}
+
+export interface Oczekiwanie {
+  czekaj: string;
+  porazka?: Porazka;
 }
 
 export const BRAK_ZAMIENNIKA = 'brak w ADR-005, decyduje właściciel';
@@ -193,11 +207,22 @@ export const proby: [Proba, ...Proba[]] = [
     nazwa: 'Sesja po ponownym uruchomieniu',
     opis: 'Uruchom, zamknij całego Worda (w przeglądarce: całą przeglądarkę), otwórz panel ponownie i uruchom jeszcze raz.',
     pytanie: 'Czy między dwoma uruchomieniami tej próby cały Word albo cała przeglądarka były zamknięte?',
+    gdyNie: 'Próba nieważna. Zamknij całego Worda albo całą przeglądarkę, otwórz panel i uruchom tę próbę jeszcze raz.',
     async uruchom({ pamiec, uruchomienie, teraz }) {
       const znacznik = pamiec.czytaj<Znacznik>('sesja');
       if (!znacznik || znacznik.uruchomienie === uruchomienie) {
         pamiec.zapisz('sesja', { uruchomienie, zapisano: teraz().toISOString() } satisfies Znacznik);
-        return { czekaj: 'Znacznik zapisany. Zamknij Worda, otwórz go ponownie i uruchom tę próbę jeszcze raz.' };
+        return {
+          czekaj: 'Znacznik zapisany. Zamknij Worda, otwórz go ponownie i uruchom tę próbę jeszcze raz.',
+          // Bez znacznika to albo pierwsze uruchomienie, albo Word zgubił pamięć panelu. Rozstrzyga człowiek.
+          porazka: znacznik
+            ? undefined
+            : {
+                pytanie: 'Czy to już drugie uruchomienie tej próby, po zamknięciu całego Worda albo całej przeglądarki?',
+                kod: 'sesja_utracona',
+                szczegoly: 'po ponownym uruchomieniu panel nie pamięta poprzedniego zapisu',
+              },
+        };
       }
       return `panel pamięta zapis z ${znacznik.zapisano}`;
     },
@@ -213,7 +238,7 @@ function zLimitem<T>(praca: Promise<T>, limit: number): Promise<T> {
 }
 
 /** Uruchamia próbę. Nigdy nie rzuca wyjątku: każdy błąd jest wynikiem z kodem. */
-export async function wykonaj(proba: Proba, o: Otoczenie, limit = LIMIT_MS): Promise<Wynik & { czekaj?: string }> {
+export async function wykonaj(proba: Proba, o: Otoczenie, limit = LIMIT_MS): Promise<Wynik & Partial<Oczekiwanie>> {
   try {
     if (proba.wordApi && !(await o.word.srodowisko()).wWordzie) {
       throw new BladWorda('poza_wordem', 'Panel nie jest otwarty w Wordzie.');
@@ -222,7 +247,7 @@ export async function wykonaj(proba: Proba, o: Otoczenie, limit = LIMIT_MS): Pro
       throw new BladWorda(`brak_WordApi_${proba.wordApi}`, `Ten Word nie ma zestawu WordApi ${proba.wordApi}.`);
     }
     const wynik = await zLimitem(proba.uruchom(o), limit);
-    if (typeof wynik !== 'string') return { stan: 'niesprawdzone', czekaj: wynik.czekaj };
+    if (typeof wynik !== 'string') return { stan: 'niesprawdzone', ...wynik };
     return { stan: proba.pytanie ? 'potwierdz' : 'dziala', szczegoly: wynik };
   } catch (blad) {
     return { stan: 'blad', kod: kodBledu(blad), szczegoly: blad instanceof Error ? blad.message : '' };
@@ -230,9 +255,13 @@ export async function wykonaj(proba: Proba, o: Otoczenie, limit = LIMIT_MS): Pro
 }
 
 /** Odpowiedź osoby testującej na pytanie o widoczny skutek. */
-export function potwierdz(wynik: Wynik, tak: boolean): Wynik {
+export function potwierdz(wynik: Wynik, tak: boolean, gdyNie?: string): Wynik & Partial<Oczekiwanie> {
   if (wynik.stan !== 'potwierdz') return wynik;
-  return tak
-    ? { stan: 'dziala', szczegoly: wynik.szczegoly }
-    : { stan: 'blad', kod: 'brak_skutku', szczegoly: 'Word nie zgłosił błędu, ale osoba testująca nie widzi skutku.' };
+  if (tak) return { stan: 'dziala', szczegoly: wynik.szczegoly };
+  if (gdyNie) return { stan: 'niesprawdzone', czekaj: gdyNie };
+  return { stan: 'blad', kod: 'brak_skutku', szczegoly: 'Word nie zgłosił błędu, ale osoba testująca nie widzi skutku.' };
+}
+
+export function zapiszPorazke({ kod, szczegoly }: Porazka): Wynik {
+  return { stan: 'blad', kod, szczegoly };
 }

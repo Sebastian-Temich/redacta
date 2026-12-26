@@ -3,7 +3,16 @@ import { AtrapaWorda } from '../../word/atrapa.ts';
 import { akapityPakietu } from '../../word/pakiet.ts';
 import { utworzPamiec } from './pamiec.ts';
 import { POLSKIE_ZNAKI, utworzPdf } from './pdf.ts';
-import { BRAK_ZAMIENNIKA, potwierdz, proby, wykonaj, ZAPIS, type Otoczenie, type Wynik } from './proby.ts';
+import {
+  BRAK_ZAMIENNIKA,
+  potwierdz,
+  proby,
+  wykonaj,
+  ZAPIS,
+  zapiszPorazke,
+  type Otoczenie,
+  type Wynik,
+} from './proby.ts';
 import { opisSystemu, SRODOWISKA, tabelaWynikow } from './tabela.ts';
 import { ETYKIETY, umowaPrzykladowa } from './umowa.ts';
 
@@ -184,6 +193,36 @@ describe('W-01/K4: PDF, kopia, przywrócenie i sesja', () => {
     expect(await uruchom('sesja', { ...o, uruchomienie: 'drugie' })).toEqual({
       stan: 'potwierdz',
       szczegoly: 'panel pamięta zapis z 2026-12-27T10:00:00.000Z',
+    });
+  });
+
+  it('sesja: pusta pamięć w drugim uruchomieniu daje w tabeli błąd sesja_utracona', async () => {
+    const { o } = otoczenie();
+    await uruchom('sesja', o);
+    // Word po ponownym uruchomieniu zgubił pamięć panelu.
+    const drugie = otoczenie({ uruchomienie: 'drugie' }).o;
+    const { porazka, ...wynik } = await uruchom('sesja', drugie);
+    expect(wynik).toMatchObject({ stan: 'niesprawdzone' });
+    expect(porazka?.pytanie).toContain('po zamknięciu');
+
+    const sesja = zapiszPorazke(porazka!);
+    expect(sesja).toMatchObject({ stan: 'blad', kod: 'sesja_utracona' });
+    const srodowisko = await drugie.word.srodowisko();
+    expect(tabelaWynikow({ srodowisko, system: 'macOS', wyniki: { sesja } })).toContain(
+      '| Sesja po ponownym uruchomieniu | błąd | sesja_utracona: ',
+    );
+    // Znacznik z tego samego otwarcia panelu nie świadczy o utracie pamięci.
+    expect((await uruchom('sesja', drugie)).porazka).toBeUndefined();
+  });
+
+  it('sesja: „Nie” (Word nie był zamknięty) wraca do „niesprawdzone” z prośbą o powtórzenie', async () => {
+    const { o } = otoczenie();
+    const sesja = proby.find((p) => p.id === 'sesja')!;
+    await uruchom('sesja', o);
+    const wynik = await uruchom('sesja', { ...o, uruchomienie: 'drugie' });
+    expect(potwierdz(wynik, false, sesja.gdyNie)).toEqual({
+      stan: 'niesprawdzone',
+      czekaj: expect.stringContaining('jeszcze raz'),
     });
   });
 

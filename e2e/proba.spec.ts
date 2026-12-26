@@ -75,6 +75,42 @@ test('próby zapisują wyniki w tabeli, która przetrwa ponowne otwarcie panelu'
   await expect(tabela).toHaveValue(/\| Word na Macu \| - \| - \| wszystkie próby \| niesprawdzone \|/);
 });
 
+test('sesja: gdy pamięć panelu zniknęła, odpowiedź „Tak” zapisuje w tabeli błąd sesja_utracona', async ({ page }) => {
+  await otworzWAtrapieWorda(page);
+  await page.goto(`${DEV}/panel/#/proba`);
+  const sesja = proba(page, 'Sesja po ponownym uruchomieniu');
+
+  await uruchom(page, 'Sesja po ponownym uruchomieniu');
+  await sesja.getByRole('button', { name: 'Nie' }).click();
+  await expect(sesja.getByRole('button', { name: 'Tak' })).toHaveCount(0);
+  await expect(sesja.getByRole('status')).toContainText('Znacznik zapisany');
+
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  await uruchom(page, 'Sesja po ponownym uruchomieniu');
+  await sesja.getByRole('button', { name: 'Tak' }).click();
+  await expect(sesja.getByRole('status')).toContainText('sesja_utracona');
+  await expect(page.getByRole('textbox', { name: 'Tabela wyników' })).toHaveValue(
+    /\| Sesja po ponownym uruchomieniu \| błąd \| sesja_utracona: /,
+  );
+});
+
+test('sesja: „Nie” po odczytaniu znacznika prosi o powtórzenie i zostawia „niesprawdzone”', async ({ page }) => {
+  await otworzWAtrapieWorda(page);
+  await page.goto(`${DEV}/panel/#/proba`);
+  const sesja = proba(page, 'Sesja po ponownym uruchomieniu');
+  await uruchom(page, 'Sesja po ponownym uruchomieniu');
+  await expect(sesja.getByRole('status')).toContainText('Znacznik zapisany');
+  await page.reload();
+  await uruchom(page, 'Sesja po ponownym uruchomieniu');
+  await expect(sesja.getByRole('status')).toContainText('panel pamięta');
+  await sesja.getByRole('button', { name: 'Nie' }).click();
+  await expect(sesja.getByRole('status')).toContainText('jeszcze raz');
+  await expect(page.getByRole('textbox', { name: 'Tabela wyników' })).toHaveValue(
+    /\| Sesja po ponownym uruchomieniu \| niesprawdzone \|/,
+  );
+});
+
 test('panel pobiera PDF na komputer', async ({ page }) => {
   await otworzWAtrapieWorda(page);
   await page.goto(`${DEV}/panel/#/proba`);

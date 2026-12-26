@@ -23,6 +23,8 @@
     zamkniete: 0,
     /** Nazwa polecenia, po którym sync() ma zakończyć się błędem. */
     psuj: undefined,
+    /** Word wstawia tekst, ale mimo włączonego trybu nie oznacza go jako śledzonej zmiany. */
+    niesledz: false,
     ...globalThis.atrapaWorda,
   };
   globalThis.atrapaWorda = stan;
@@ -116,9 +118,18 @@
         const od = gdzie === 'After' ? start + dlugosc : start;
         stan.akapity[akapit] = a.slice(0, od) + tekst + a.slice(start + dlugosc);
         nowe = { akapit, start: od, dlugosc: tekst.length };
-        if (stan.tryb !== 'Off') stan.zmiany.push({ type: 'Added', ...nowe, text: tekst });
+        if (stan.tryb !== 'Off' && !stan.niesledz) stan.zmiany.push({ type: 'Added', ...nowe, text: tekst });
       });
       return new Zakres(this.context, () => nowe);
+    }
+    delete() {
+      this.context.zlec('delete', () => {
+        const { akapit, start, dlugosc } = this.miejsce();
+        const a = stan.akapity[akapit];
+        // Przy włączonym śledzeniu Word tylko oznacza tekst jako usunięty.
+        if (stan.tryb === 'Off') stan.akapity[akapit] = a.slice(0, start) + a.slice(start + dlugosc);
+        else stan.zmiany.push({ type: 'Deleted', akapit, start, dlugosc, text: this.tekst() });
+      });
     }
     insertBookmark(nazwa) {
       this.context.zlec('insertBookmark', () => (stan.zakladki[nazwa] = this.miejsce()));

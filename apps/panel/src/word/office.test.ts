@@ -11,6 +11,7 @@ interface Stan {
   akapity: string[];
   tryb: string;
   tryby: string[];
+  zakladki: Record<string, unknown>;
   zmiany: { text: string }[];
   komentarze: { content: string }[];
   podkreslenia: string[];
@@ -49,6 +50,26 @@ describe('wstawienie i cofnięcie śledzonej zmiany', () => {
     await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({ code: 'GeneralException' });
     expect(stan.tryb).toBe('TrackMineOnly');
     expect(stan.akapity[1]).not.toContain(ZAPIS);
+  });
+
+  it('nieśledzony zapis znika z dokumentu, więc próbę można powtórzyć', async () => {
+    const przed = [...stan.akapity];
+    stan = otworz({ niesledz: true });
+    for (let i = 0; i < 2; i++) {
+      await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({ kod: 'zmiana_niesledzona' });
+      expect(stan.akapity).toEqual(przed);
+      expect(stan.zakladki).toEqual({});
+      expect(stan.tryb).toBe('Off');
+    }
+  });
+
+  it('gdy nieśledzonego zapisu nie da się usunąć, komunikat mówi, jak zrobić to ręcznie', async () => {
+    stan = otworz({ niesledz: true, tryb: 'TrackMineOnly', psuj: 'delete' });
+    await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({
+      kod: 'zmiana_niesledzona',
+      message: expect.stringContaining('otwórz umowę od nowa'),
+    });
+    expect(stan.tryb).toBe('TrackMineOnly');
   });
 
   it('dwa równoczesne wstawienia dają jeden zapis, a trzecie po nich odmowę', async () => {

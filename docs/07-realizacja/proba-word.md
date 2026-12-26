@@ -178,10 +178,11 @@ nieskończoność, przejdź do następnej.
 | 9 | Pobranie pliku PDF z panelu | Znajdź i otwórz `redacta-proba.pdf`. Microsoft nie potwierdza, że panel może pobrać plik; gdy nic się nie zapisze, odpowiedz „Nie” |
 | 10 | Kopia dokumentu z etykietami | Zezwól na nowe okno, jeśli przeglądarka zapyta. Nie zamykaj kopii |
 | 11 | Przywrócenie danych w kopii | W otwartej kopii wybierz **Redacta → Próba** i uruchom tę próbę tam |
-| 12 | Sesja po ponownym uruchomieniu | Uruchom, zamknij całego Worda albo całą przeglądarkę (Cmd+Q), otwórz umowę i panel ponownie, uruchom jeszcze raz |
+| 12 | Sesja po ponownym uruchomieniu | Uruchom, zamknij całego Worda albo całą przeglądarkę (Cmd+Q), otwórz umowę i panel ponownie, uruchom jeszcze raz. Na pytanie „Czy to już drugie uruchomienie…” odpowiedz za pierwszym razem „Nie”. Jeśli pojawi się także po zamknięciu Worda, odpowiedz „Tak”: panel zapisze błąd `sesja_utracona`. Jeśli Word nie był zamknięty, odpowiedz „Nie” na pytanie o zamknięcie i powtórz próbę |
 
-Po próbie 12 wybierz **Kopiuj tabelę** i wklej ją niżej w miejsce pustej. Panel pamięta wyniki także po zamknięciu
-Worda. Gdy ich nie pamięta, to wynik próby 12: skopiuj wtedy tabelę przed zamknięciem.
+Zanim zamkniesz Worda w próbie 12, wybierz **Kopiuj tabelę** i zapisz ją, np. w Notatkach: gdy Word zgubi pamięć panelu,
+zgubi też wyniki prób 1–11. Po próbie 12 skopiuj tabelę jeszcze raz i wklej ją niżej w miejsce pustej. Jeśli wyniki
+zniknęły, wklej tabelę zapisaną wcześniej i zmień w niej tylko wiersz próby 12.
 
 Wypełnione tabele przekaż orkiestratorowi. On zapisuje je tutaj i uzupełnia ADR-005.
 

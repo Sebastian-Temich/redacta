@@ -139,7 +139,24 @@ export const wordOffice: DokumentWorda = {
           zmiany.load('items/type,items/text');
           await kontekst.sync();
           if (!zmiany.items.some((z) => z.type === 'Added' && z.text.trim() === tresc.trim())) {
-            throw new BladWorda('zmiana_niesledzona', 'Word wstawił tekst, ale nie jako śledzoną zmianę.');
+            // Bez sprzątania ani wstawienie, ani cofnięcie nie dałyby się już uruchomić.
+            let usuniete = true;
+            try {
+              kontekst.document.changeTrackingMode = 'Off';
+              zapis.delete();
+              kontekst.document.deleteBookmark(ZAKLADKA);
+              await kontekst.sync();
+            } catch {
+              usuniete = false;
+            }
+            throw new BladWorda(
+              'zmiana_niesledzona',
+              `Word wstawił tekst, ale nie jako śledzoną zmianę. ${
+                usuniete
+                  ? 'Panel usunął ten tekst, próbę można powtórzyć.'
+                  : 'Usuń ten tekst skrótem Cmd+Z albo otwórz umowę od nowa.'
+              }`,
+            );
           }
         });
       } catch (b) {
