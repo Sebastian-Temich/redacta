@@ -4,13 +4,15 @@
  *   pnpm dev         serwery deweloperskie, tylko 127.0.0.1
  *   pnpm podglad     zbudowane aplikacje, tylko 127.0.0.1
  *   pnpm dev:siec    zbudowane aplikacje dostępne w sieci lokalnej pod NAZWA.local
+ *   pnpm proba       jak podgląd, ale sam buduje wersję z ekranem „Próba”
+ *   pnpm proba:siec  jak dev:siec, z ekranem „Próba”
  */
 import { spawnSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import path from 'node:path';
 import { PLIK_CA, zapewnijCertyfikat } from './certyfikat.ts';
-import { czytajUstawienia, REPO, wczytajEnvLocal } from './ustawienia.ts';
+import { czytajUstawienia, REPO, srodowiskoBudowania, wczytajEnvLocal } from './ustawienia.ts';
 import { manifestDlaAdresu, PLIK_MANIFESTU } from './manifest.ts';
 import { adresNasluchu, utworzSerwer, type OpcjeSerwera } from './serwer.ts';
 
@@ -65,16 +67,18 @@ async function start() {
   wczytajEnvLocal();
   const u = czytajUstawienia(process.argv.slice(2), process.env);
 
-  if (u.siec) {
+  if (u.siec || u.proba) {
     // W sieci tylko zbudowane pliki: serwer deweloperski Vite podaje źródła z całego repo.
-    const wynik = spawnSync('pnpm', ['build'], { cwd: REPO, stdio: 'inherit' });
+    const env = srodowiskoBudowania(u, process.env);
+    const wynik = spawnSync('pnpm', ['build'], { cwd: REPO, stdio: 'inherit', env });
     if (wynik.status !== 0) throw new Error('Budowanie aplikacji nie powiodło się.');
   }
 
   const certyfikat = await zapewnijCertyfikat({ katalog: u.katalogCertyfikatow, nazwa: u.nazwa });
   const adres = `https://${u.nazwa}:${u.port}`;
   const manifest = path.join(certyfikat.katalog, PLIK_MANIFESTU);
-  await writeFile(manifest, await manifestDlaAdresu(adres));
+  // `pnpm dev` też ma ekran „Próba” (apps/panel/vite.config.ts).
+  await writeFile(manifest, await manifestDlaAdresu(adres, { proba: u.proba || !u.zbudowane }));
 
   const serwer = utworzSerwer({
     certyfikat,

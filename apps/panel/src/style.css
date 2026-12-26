@@ -36,3 +36,17 @@ body {
 .panel main {
   padding: 16px;
 }
+
+.proby {
+  padding-left: 20px;
+}
+
+.proby h2 {
+  font-size: 16px;
+  margin: 16px 0 4px;
+}
+
+.proby p {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
