@@ -5,4 +5,41 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 <!-- sync-status:start -->
 | Zadanie | Tytuł | Status | Iteracja | Kamień milowy | PR | CI |
 |---|---|---|---|---|---|---|
+| #5 | Szkielet repo z lokalnym HTTPS, bazą, testami i CI | todo | 0 | 1 Szkielet i próba w Wordzie | - | - |
+| #6 | Próba możliwości Worda | todo | 0 | 1 Szkielet i próba w Wordzie | - | - |
+| #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | todo | 0 | 2 Konto i dostęp | - | - |
+| #8 | Panel ISKT, klienci, osoby i licencje | todo | 0 | 2 Konto i dostęp | - | - |
+| #9 | Konto w serwisie Redacty | todo | 0 | 2 Konto i dostęp | - | - |
+| #10 | Logowanie w Wordzie i ekrany dostępu | todo | 0 | 2 Konto i dostęp | - | - |
+| #11 | Silnik szukania zapisów i lista przykładowa | todo | 0 | 3 Sprawdzenie umowy | - | - |
+| #12 | Panel ISKT, przepisy, listy, testy i publikacja | todo | 0 | 3 Sprawdzenie umowy | - | - |
+| #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | todo | 0 | 3 Sprawdzenie umowy | - | - |
+| #14 | Wynik sprawdzenia i wzór zapisu | todo | 0 | 3 Sprawdzenie umowy | - | - |
+| #15 | Decyzje przy wynikach | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #16 | Raport PDF | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #17 | Moje konto w panelu i dostępność całości | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #18 | Dokumentacja wydania pokazowego | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
+
+## Mapa zadań z planu
+
+Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
+
+<!-- shctl:mapa:start -->
+| ID | Issue | Tytuł | Zależności |
+|---|---|---|---|
+| T1 | #5 | Szkielet repo z lokalnym HTTPS, bazą, testami i CI | - |
+| T2 | #6 | Próba możliwości Worda | #5 |
+| T3 | #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | #6 |
+| T4 | #8 | Panel ISKT, klienci, osoby i licencje | #7 |
+| T5 | #9 | Konto w serwisie Redacty | #7 |
+| T6 | #10 | Logowanie w Wordzie i ekrany dostępu | #8, #9 |
+| T7 | #11 | Silnik szukania zapisów i lista przykładowa | #10 |
+| T8 | #12 | Panel ISKT, przepisy, listy, testy i publikacja | #11 |
+| T9 | #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | #12 |
+| T10 | #14 | Wynik sprawdzenia i wzór zapisu | #13 |
+| T11 | #15 | Decyzje przy wynikach | #14 |
+| T12 | #16 | Raport PDF | #15 |
+| T13 | #17 | Moje konto w panelu i dostępność całości | #16 |
+| T14 | #18 | Dokumentacja wydania pokazowego | #5, #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+<!-- shctl:mapa:end -->
