@@ -7,7 +7,7 @@ postep_zadania: "0/0"
 czeka_na_ciebie: 3
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Lista startowa: Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu"
-ostatnia_synchronizacja: 2026-12-26T21:29:07Z
+ostatnia_synchronizacja: 2026-12-26T21:29:36Z
 ---
 
 # redacta
@@ -18,16 +18,16 @@ ostatnia_synchronizacja: 2026-12-26T21:29:07Z
 
 - **Etap:** Plan
 - **Postęp:** Etapy 1/5 · Zadania 0/0
-- **Co się dzieje:** etap plan w przygotowaniu
+- **Co się dzieje:** etap plan w review
 - **Następny krok:** Twoja odpowiedź: Lista startowa: Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu
 
 ## Czeka na Ciebie
 
-1. Lista startowa: Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu (czeka 1 h 23 min)  
+1. Lista startowa: Word na iMacu w wersji co najmniej 16.76 (W-01, W-15), JAK: Word → Pomoc → Sprawdź aktualizacje; na tym Macu (czeka 1 h 24 min)  
    Wpisz orkiestratorowi: `gotowe: Word na iMacu w wersji co najmniej 16.76`
-2. Lista startowa: Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami, (czeka 1 h 23 min)  
+2. Lista startowa: Lista „Umowa powierzenia” (W-06, W-08), JAK: 12 punktów z podstawą prawną, wagą, wskazówkami, (czeka 1 h 24 min)  
    Wpisz orkiestratorowi: `gotowe: Lista „Umowa powierzenia”`
-3. Lista startowa: Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z (czeka 1 h 23 min)  
+3. Lista startowa: Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów (jest albo brak) (W-06, W-08), JAK: poprawne, z (czeka 1 h 24 min)  
    Wpisz orkiestratorowi: `gotowe: Co najmniej 20 fikcyjnych umów z oczekiwanym wynikiem punktów`
 
 ## Zadania
