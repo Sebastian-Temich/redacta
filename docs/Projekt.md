@@ -7,7 +7,7 @@ postep_zadania: "3/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #8, #9"
-ostatnia_synchronizacja: 2026-12-26T23:26:04Z
+ostatnia_synchronizacja: 2026-12-26T23:33:07Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-26T23:26:04Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 3/14
-- **Co się dzieje:** #8 Panel ISKT, klienci, osoby i licencje (worker, od 0 min); #9 Konto w serwisie Redacty (worker, od 0 min)
+- **Co się dzieje:** #8 Panel ISKT, klienci, osoby i licencje (worker, od 7 min); #9 Konto w serwisie Redacty (worker, od 7 min)
 - **Następny krok:** Dokończenie #8, #9
 - **Szacowany czas:** ok. 2 h 52 min pracy agentów (11 zadań, średnio 43 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,8 +32,8 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | worker | 1 | - | - | 0 min |
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
+| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | worker | 1 | - | - | 7 min |
+| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 1 | - | - | 7 min |
 
 ### Zaplanowane (9)
 
@@ -60,6 +60,8 @@ Nic. Agenci pracują sami.
 ## Eskalacje i pytania
 
 Otwartych brak.
+
+Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
 
 ## Dokumenty
 
