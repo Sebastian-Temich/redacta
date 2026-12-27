@@ -208,7 +208,9 @@
   class Komentarz extends Obiekt {
     constructor(kontekst, komentarz) {
       super(kontekst, { content: () => komentarz.content, id: () => komentarz.id });
-      this.replies = kolekcja(kontekst, () => komentarz.odpowiedzi ?? []);
+      this.replies = kolekcja(kontekst, () =>
+        (komentarz.odpowiedzi ?? []).map((o) => new Obiekt(kontekst, { content: () => o.content, id: () => o.id })),
+      );
       this.delete = () =>
         kontekst.zlec('delete', () => (stan.komentarze = stan.komentarze.filter((k) => k !== komentarz)));
     }

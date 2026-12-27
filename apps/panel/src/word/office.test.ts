@@ -202,6 +202,65 @@ it('W-11/R4: z identyfikatorem usuwa jeden z takich samych komentarzy, a zmienio
   expect(stan.komentarze).toHaveLength(1);
 });
 
+describe('#38: komentarz z niepustą listą odpowiedzi', () => {
+  const zOdpowiedziami = (...odpowiedzi: { id?: string; content?: string }[]) => {
+    stan = otworz({ komentarze: [{ id: 'k-tajne', content: 'nasz', odpowiedzi }] });
+    return structuredClone(stan.komentarze);
+  };
+
+  it('odpowiedź innej osoby: komentarz i odpowiedź zostają, a błąd nie zdradza jej treści ani identyfikatorów', async () => {
+    const przed = zOdpowiedziami({ id: 'o-tajne', content: 'Jan Przykładowy, jan@example.com' });
+    const blad = await wordOffice.usunKomentarz('nasz').catch((b: unknown) => b);
+    expect(blad).toMatchObject({
+      kod: 'komentarz_zmieniony',
+      message: 'Ktoś zmienił ten komentarz albo na niego odpowiedział.',
+      szczegoly:
+        'Komentarze o tej treści: 1. Komentarz 1, liczba odpowiedzi: 1; ' +
+        'odpowiedź 1: ten sam identyfikator: nie, pusta treść: nie, treść komentarza: nie.',
+    });
+    expect((blad as { szczegoly: string }).szczegoly).not.toMatch(/tajne|Jan|Przykładowy|@/);
+    expect(stan.komentarze).toEqual(przed);
+    expect(stan.zapisy).toEqual([]);
+  });
+
+  it('opisuje osobno każdy komentarz i każdą odpowiedź', async () => {
+    zOdpowiedziami({ id: 'k-tajne', content: 'nasz' }, { id: 'o-tajne', content: ' ' }, {});
+    stan.komentarze.push({ content: 'cudzy' }, { content: 'nasz' });
+    await expect(wordOffice.usunKomentarz('nasz')).rejects.toMatchObject({
+      szczegoly:
+        'Komentarze o tej treści: 2. Komentarz 1, liczba odpowiedzi: 3; ' +
+        'odpowiedź 1: ten sam identyfikator: tak, pusta treść: nie, treść komentarza: tak; ' +
+        'odpowiedź 2: ten sam identyfikator: nie, pusta treść: tak, treść komentarza: nie; ' +
+        'odpowiedź 3: ten sam identyfikator: nie, pusta treść: tak, treść komentarza: nie. ' +
+        'Komentarz 2, liczba odpowiedzi: 0.',
+    });
+    expect(stan.komentarze).toHaveLength(3);
+  });
+
+  it('gdy Word nie oddaje danych odpowiedzi, kod błędu i liczby zostają', async () => {
+    zOdpowiedziami({ id: 'o-tajne', content: 'x' });
+    const word = (globalThis as unknown as { Word: { run(p: (k: unknown) => unknown): unknown } }).Word;
+    const { run } = word;
+    word.run = (praca) =>
+      run((k) => {
+        const kontekst = k as { sync(): Promise<void> };
+        const sync = kontekst.sync.bind(kontekst);
+        let numer = 0;
+        kontekst.sync = async () => {
+          // Trzeci sync() czyta właściwości odpowiedzi.
+          if (++numer === 3) throw Object.assign(new Error('Atrapa'), { code: 'ItemNotFound' });
+          return sync();
+        };
+        return praca(k);
+      });
+    await expect(wordOffice.usunKomentarz('nasz')).rejects.toMatchObject({
+      kod: 'komentarz_zmieniony',
+      szczegoly:
+        'Komentarze o tej treści: 1. Komentarz 1, liczba odpowiedzi: 1. Word nie oddał danych odpowiedzi: ItemNotFound.',
+    });
+  });
+});
+
 it('W-11/K5: rozpoznaje dokument tylko do odczytu i chroniony, bez zmiany dokumentu', async () => {
   for (const [ustawienia, wynik] of [
     [{}, false], [{ tylkoOdczyt: true }, true], [{ pulpit: 4 }, false], [{ pulpit: 4, ochrona: 'AllowOnlyReading' }, true],

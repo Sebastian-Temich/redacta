@@ -250,7 +250,8 @@ export async function wykonaj(proba: Proba, o: Otoczenie, limit = LIMIT_MS): Pro
     if (typeof wynik !== 'string') return { stan: 'niesprawdzone', ...wynik };
     return { stan: proba.pytanie ? 'potwierdz' : 'dziala', szczegoly: wynik };
   } catch (blad) {
-    return { stan: 'blad', kod: kodBledu(blad), szczegoly: blad instanceof Error ? blad.message : '' };
+    const dane = blad instanceof BladWorda && blad.szczegoly ? ` ${blad.szczegoly}` : '';
+    return { stan: 'blad', kod: kodBledu(blad), szczegoly: blad instanceof Error ? blad.message + dane : '' };
   }
 }
 

@@ -1,4 +1,4 @@
-import { BladWorda, type DokumentWorda, type Srodowisko } from './interfejs.ts';
+import { BladWorda, kodBledu, type DokumentWorda, type Srodowisko } from './interfejs.ts';
 
 const ZAKLADKA = '_RedactaZapis';
 /** Największy fragment pliku, który Word oddaje naraz (dokumentacja getFileAsync). */
@@ -60,6 +60,43 @@ function naszeZmiany(zmiany: Word.TrackedChange[], tresc: string): Word.TrackedC
     }
   }
   return [];
+}
+
+/**
+ * Co Word podaje jako odpowiedzi na nasze komentarze (#38). Same liczby i tak/nie: bez treści, identyfikatorów i osób.
+ * Woła się ją dopiero po odmowie, więc nie wpływa na decyzję o usunięciu, a jej błąd nie zastępuje tej odmowy.
+ */
+async function opiszOdpowiedzi(
+  kontekst: Word.RequestContext,
+  wszystkie: Word.Comment[],
+  nasze: Word.Comment[],
+  tresc: string,
+): Promise<string> {
+  const czysty = (t: string | null | undefined) => (t ?? '').trim();
+  const takNie = (w: boolean) => (w ? 'tak' : 'nie');
+  // Liczby, na których oparła się odmowa; ponowny odczyt może dać inne.
+  const liczby = nasze.map((k) => k.replies.items.length);
+  let opisy = nasze.map(() => '');
+  let brak = '';
+  try {
+    for (const k of nasze) k.replies.load('items/content,items/id');
+    await kontekst.sync();
+    opisy = nasze.map((k) =>
+      k.replies.items
+        .map(
+          (o, i) =>
+            `; odpowiedź ${i + 1}: ten sam identyfikator: ${takNie(o.id === k.id)}, ` +
+            `pusta treść: ${takNie(czysty(o.content) === '')}, ` +
+            `treść komentarza: ${takNie(czysty(o.content) === czysty(k.content))}`,
+        )
+        .join(''),
+    );
+  } catch (blad) {
+    brak = ` Word nie oddał danych odpowiedzi: ${kodBledu(blad)}.`;
+  }
+  const oTresci = wszystkie.filter((k) => czysty(k.content) === czysty(tresc)).length;
+  const komentarze = liczby.map((n, i) => ` Komentarz ${i + 1}, liczba odpowiedzi: ${n}${opisy[i]}.`).join('');
+  return `Komentarze o tej treści: ${oTresci}.${komentarze}${brak}`;
 }
 
 let wstawianie = false;
@@ -270,7 +307,11 @@ export const wordOffice: DokumentWorda = {
       await kontekst.sync();
       // Usunięcie komentarza usuwa też odpowiedzi, a tych Redacta nie dodała.
       if (nasze.some((k) => k.content.trim() !== tresc.trim()) || odpowiedzi.some((o) => o.items.length > 0)) {
-        throw new BladWorda('komentarz_zmieniony', 'Ktoś zmienił ten komentarz albo na niego odpowiedział.');
+        throw new BladWorda(
+          'komentarz_zmieniony',
+          'Ktoś zmienił ten komentarz albo na niego odpowiedział.',
+          await opiszOdpowiedzi(kontekst, komentarze.items, nasze, tresc),
+        );
       }
       for (const k of nasze) k.delete();
       await kontekst.sync();

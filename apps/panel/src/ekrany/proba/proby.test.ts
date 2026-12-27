@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
 import { AtrapaWorda } from '../../word/atrapa.ts';
+import { wordOffice } from '../../word/office.ts';
 import { akapityPakietu } from '../../word/pakiet.ts';
 import { utworzPamiec } from './pamiec.ts';
 import { POLSKIE_ZNAKI, utworzPdf } from './pdf.ts';
 import {
   BRAK_ZAMIENNIKA,
+  KOMENTARZ,
   potwierdz,
   proby,
   wykonaj,
@@ -129,6 +133,27 @@ describe('W-01/K3: czynności w dokumencie', () => {
     });
     const nazwa = proby.find((p) => p.id === id)!.nazwa;
     expect(tabela).toContain(`| ${nazwa} | błąd | GeneralException: Nie teraz | ${zamiennik} |`);
+  });
+
+  it('#38: odmowa cofnięcia komentarza podaje w tabeli dane o odpowiedziach, bez ich treści i identyfikatorów', async () => {
+    const odpowiedzi = [
+      { id: 'k-tajne', content: KOMENTARZ },
+      { id: 'o-tajne', content: 'Jan Przykładowy, jan@example.com' },
+    ];
+    vi.stubGlobal('atrapaWorda', { komentarze: [{ id: 'k-tajne', content: KOMENTARZ, odpowiedzi }] });
+    new Function(readFileSync(path.resolve(import.meta.dirname, '../../../../../e2e/atrapy/office.js'), 'utf8'))();
+    const wynik = await uruchom('usuniecie-komentarza', otoczenie({ word: wordOffice }).o);
+    const srodowisko = await wordOffice.srodowisko();
+    vi.unstubAllGlobals();
+
+    const tabela = tabelaWynikow({ srodowisko, system: 'macOS', wyniki: { 'usuniecie-komentarza': wynik } });
+    expect(tabela).toContain(
+      '| Cofnięcie komentarza | błąd | komentarz_zmieniony: Ktoś zmienił ten komentarz albo na niego odpowiedział. ' +
+        'Komentarze o tej treści: 1. Komentarz 1, liczba odpowiedzi: 2; ' +
+        'odpowiedź 1: ten sam identyfikator: tak, pusta treść: nie, treść komentarza: tak; ' +
+        'odpowiedź 2: ten sam identyfikator: nie, pusta treść: nie, treść komentarza: nie. |',
+    );
+    expect(tabela).not.toMatch(/tajne|Jan|Przykładowy|@/);
   });
 
   it('brak widocznego skutku to błąd, choć Word go nie zgłosił', async () => {
