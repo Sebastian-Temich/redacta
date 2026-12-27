@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { BladHasla, DaneKonta, DaneZaproszenia } from '../../../../packages/kontrakt/src/index.ts';
-import type { WynikAuth } from '../auth.ts';
+import type { UzytkownikAuth, WynikAuth, ZmianaKonta } from '../auth.ts';
 import { BladApi } from '../bledy.ts';
 import { potwierdzKodKonta } from '../kody.ts';
 import { zapiszLog } from '../log.ts';
@@ -56,20 +56,49 @@ export function trasyKonta(z: Zaleznosci) {
     throw blad;
   };
 
+  /** Zwraca `undefined`, gdy konto jest już potwierdzone albo znikło, czyli nie wolno go dalej zmieniać. */
+  async function zmienNiepotwierdzone(id: string, zmiana: ZmianaKonta): Promise<UzytkownikAuth | undefined> {
+    const wynik = await auth.zmienKonto(id, zmiana);
+    if (!wynik.ok && wynik.status !== 404) throw new BladApi(503, 'auth_niedostepne');
+    return wynik.ok && !wynik.dane.email_confirmed_at ? wynik.dane : undefined;
+  }
+
   /**
-   * Zakłada konto albo przejmuje niepotwierdzone. Auth nie zmienia hasła niepotwierdzonego konta, więc bez
-   * tego ktoś mógłby wcześniej założyć konto na cudzy adres i znać hasło po potwierdzeniu go przez właściciela.
+   * Przygotowuje niepotwierdzone konto z hasłem z tego żądania i zwraca jego identyfikator. Kod wysyła dopiero
+   * wołający: zmiana hasła unieważnia kod, więc po wysyłce hasła nie wolno już ruszać. Bez przejęcia
+   * niepotwierdzonego konta ktoś mógłby wcześniej założyć je na cudzy adres i znać hasło po potwierdzeniu.
    */
-  async function zaloz(email: string, haslo: string, klucz: string): Promise<string | undefined> {
-    const wynik = await auth.zarejestruj(email, haslo);
-    if (!wyslane(wynik) || !wynik.ok) return undefined;
-    const { id } = wynik.dane;
-    const konto = await auth.ustawHaslo(id, haslo, await skrot(klucz));
-    // 404: adres ma już potwierdzone konto, a identyfikator jest zmyślony.
-    if (!konto.ok && konto.status !== 404) throw new BladApi(503, 'auth_niedostepne');
-    // Właściciel adresu potwierdził konto w tej samej chwili: hasło z tego żądania nie może zostać.
-    if (konto.ok && konto.dane.email_confirmed_at) await auth.ustawHaslo(id, losoweHaslo());
-    return id;
+  async function przygotuj(email: string, haslo: string, klucz: string): Promise<string | undefined> {
+    const app_metadata = { rejestracja: await skrot(klucz) };
+    // Wyjątek: przy dwóch równoczesnych zapytaniach drugie dostaje z Auth 500, a konto już jest.
+    const nowe = await auth.utworzKonto(email, haslo, app_metadata.rejestracja).catch(() => undefined);
+    if (nowe?.ok) return nowe.dane.id;
+    if (nowe && nowe.kod !== 'email_exists') {
+      const zlyAdres = nowe.kod === 'validation_failed' || nowe.kod === 'email_address_invalid';
+      throw zlyAdres ? new BladApi(422, 'niepoprawne_dane') : new BladApi(503, 'auth_niedostepne');
+    }
+
+    const konto = await auth.znajdzKonto(email);
+    if (!konto) throw new BladApi(503, 'auth_niedostepne');
+    if (konto.email_confirmed_at) return undefined;
+    // Znacznik przed sprawdzeniem hasła: kto zmieni hasło później, zmieni też znacznik (patrz /potwierdz).
+    if (!(await zmienNiepotwierdzone(konto.id, { app_metadata }))) return undefined;
+
+    const proba = await auth.zaloguj(email, haslo);
+    if (proba.ok) {
+      // Konto potwierdzono przed chwilą, i to z tym samym hasłem.
+      await auth.wyloguj(proba.dane.access_token);
+      return undefined;
+    }
+    if (proba.status === 429) throw new BladApi(503, 'auth_niedostepne');
+    if (proba.kod === 'email_not_confirmed') return konto.id;
+
+    // Inne hasło. Najpierw unieważnienie starego kodu, żeby nikt nie potwierdził konta w trakcie zmiany.
+    if (!(await zmienNiepotwierdzone(konto.id, { email }))) return undefined;
+    if (await zmienNiepotwierdzone(konto.id, { password: haslo, app_metadata })) return konto.id;
+    // Potwierdzenie zaczęte przed unieważnieniem mimo to się udało: hasło z tego żądania nie może zostać.
+    await auth.zmienKonto(konto.id, { password: losoweHaslo() });
+    return undefined;
   }
 
   trasy.post('/rejestracja', async (c) => {
@@ -81,10 +110,11 @@ export function trasyKonta(z: Zaleznosci) {
     const haslo = noweHaslo(pola.haslo);
     if (pola.regulamin !== true) throw new BladApi(422, 'regulamin');
 
-    const id = await zaloz(email, haslo, klucz);
+    const id = await przygotuj(email, haslo, klucz);
     if (id) {
       await baza.jakoSystem((q) => q('select redacta.konto_zarejestruj($1, $2, $3)', [id, imie, WERSJA_REGULAMINU]));
     }
+    wyslane(await auth.wyslijKod(email));
     zapiszLog(c, 'konto.rejestracja');
     return c.json({ stan: 'kod_wyslany' });
   });
@@ -104,7 +134,7 @@ export function trasyKonta(z: Zaleznosci) {
     if (konto.dane.app_metadata?.rejestracja !== (await skrot(klucz))) {
       // Hasło podał ktoś inny niż osoba z kodem. Zostaje losowe, a właściciel adresu ustawi własne linkiem.
       const haslo = losoweHaslo();
-      const zmiana = await auth.ustawHaslo(konto.dane.id, haslo);
+      const zmiana = await auth.zmienKonto(konto.dane.id, { password: haslo });
       const nowe = zmiana.ok ? await auth.zaloguj(email, haslo) : zmiana;
       if (!nowe.ok) throw new BladApi(503, 'auth_niedostepne');
       tokeny = nowe.dane;
@@ -130,7 +160,8 @@ export function trasyKonta(z: Zaleznosci) {
       return { ok: !w.ok && w.kod === 'email_not_confirmed' };
     }).catch(zLogiemLimitu(c));
     if (!wynik.ok) throw new BladApi(400, 'zle_dane');
-    await zaloz(email, haslo, klucz);
+    await przygotuj(email, haslo, klucz);
+    wyslane(await auth.wyslijKod(email));
     return c.json({ stan: 'kod_wyslany' });
   });
 
@@ -150,7 +181,7 @@ export function trasyKonta(z: Zaleznosci) {
       throw new BladApi(400, 'link_wygasl');
     }
     const konto = await auth.uzytkownik(link.dane.access_token);
-    const zmiana = konto.ok ? await auth.ustawHaslo(konto.dane.id, haslo) : konto;
+    const zmiana = konto.ok ? await auth.zmienKonto(konto.dane.id, { password: haslo }) : konto;
     if (!zmiana.ok) throw new BladApi(503, 'auth_niedostepne');
     zapiszLog(c, 'konto.haslo');
     return c.body(null, 204);

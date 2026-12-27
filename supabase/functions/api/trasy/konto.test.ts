@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import {
   SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI, sprawdzHaslo, type OdpowiedzSesji,
 } from '../../../../packages/kontrakt/src/index.ts';
+import { BladApi } from '../bledy.ts';
 import { skrotAdresu } from '../proby.ts';
 import { CZAS_STARTU, HASLO, JEDNOSTKA_A, KOD_REJESTRACJI, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
 
@@ -148,6 +149,16 @@ describe('rejestracja i kod', () => {
     );
   });
 
+  it('po wysłaniu kodu nic nie zmienia hasła: kod z wiadomości działa od razu po rejestracji', async () => {
+    const email = nowyAdres();
+    await zarejestruj(email);
+    expect(s.poczta).toEqual([{ rodzaj: 'kod', email }]);
+    const [u] = await s.sql('select confirmation_token as kod, confirmation_sent_at is not null as czas from auth.users where email = $1', [email]);
+    expect(u).toEqual({ kod: KOD_REJESTRACJI, czas: true });
+    expect((await potwierdz(email)).status).toBe(200);
+    expect((await zaloguj(email)).status).toBe(200);
+  });
+
   it('dwa równoczesne zapytania zakładają jedno konto i wysyłają jeden kod', async () => {
     const email = nowyAdres();
     const wyniki = await Promise.all([zarejestruj(email), zarejestruj(email)]);
@@ -178,11 +189,59 @@ describe('rejestracja i kod', () => {
     expect((await zaloguj(email, 'haslo-obcej-osoby')).status).toBe(400);
   });
 
-  it('rejestracja w chwili potwierdzania adresu nie zostawia hasła z tego żądania', async () => {
-    const k = await s.konto();
-    vi.spyOn(s.auth, 'zarejestruj').mockResolvedValue({ ok: true, dane: { id: k.id } });
+  it.each(['app_metadata', 'email'] as const)(
+    'potwierdzenie adresu tuż przed zmianą pola %s: konto zachowuje hasło właściciela',
+    async (pole) => {
+      const k = await s.konto({ potwierdzone: false });
+      const zmien = s.auth.zmienKonto;
+      vi.spyOn(s.auth, 'zmienKonto').mockImplementation(async (id, zmiana) => {
+        if (Object.keys(zmiana).join() === pole) {
+          await s.sql('update auth.users set email_confirmed_at = now() where id = $1', [id]);
+        }
+        return zmien(id, zmiana);
+      });
+      expect(await zarejestruj(k.email, { haslo: 'haslo-obcej-osoby' })).toEqual({ status: 200, tresc: { stan: 'kod_wyslany' } });
+      expect((await zaloguj(k.email, 'haslo-obcej-osoby')).status).toBe(400);
+      expect((await zaloguj(k.email)).status).toBe(200);
+      expect(s.poczta).toEqual([]);
+    },
+  );
+
+  it('przy zmianie hasła stary kod jest już nieważny, a potwierdzenie zaczęte wcześniej nie zostawia obcego hasła', async () => {
+    const k = await s.konto({ potwierdzone: false });
+    const zmien = s.auth.zmienKonto;
+    let kod: unknown;
+    vi.spyOn(s.auth, 'zmienKonto').mockImplementation(async (id, zmiana) => {
+      if (zmiana.password === 'haslo-obcej-osoby') {
+        [{ kod }] = (await s.sql('select confirmation_token as kod from auth.users where id = $1', [id])) as [{ kod: unknown }];
+        await s.sql('update auth.users set email_confirmed_at = now() where id = $1', [id]);
+      }
+      return zmien(id, zmiana);
+    });
     expect((await zarejestruj(k.email, { haslo: 'haslo-obcej-osoby' })).status).toBe(200);
+    expect(kod).toBeNull();
     expect((await zaloguj(k.email, 'haslo-obcej-osoby')).status).toBe(400);
+  });
+
+  it('znaki specjalne wyszukiwania w adresie nie trafiają w cudze konto', async () => {
+    await zarejestruj('ala_x@gmina.example');
+    await zarejestruj('alabx@gmina.example', { haslo: NOWE_HASLO });
+    await minelaSekunda('ala_x@gmina.example');
+    await zarejestruj('ala_x@gmina.example', { haslo: 'trzecie-przykladowe-haslo' });
+    expect((await potwierdz('alabx@gmina.example')).status).toBe(200);
+    expect((await zaloguj('alabx@gmina.example', NOWE_HASLO)).status).toBe(200);
+    expect((await potwierdz('ala_x@gmina.example')).status).toBe(200);
+    expect((await zaloguj('ala_x@gmina.example', 'trzecie-przykladowe-haslo')).status).toBe(200);
+  });
+
+  it('błąd Auth przy równoczesnym zakładaniu tego samego konta nie psuje rejestracji', async () => {
+    const email = nowyAdres();
+    await zarejestruj(email);
+    vi.spyOn(s.auth, 'utworzKonto').mockRejectedValue(new BladApi(503, 'auth_niedostepne'));
+    expect((await zarejestruj(email)).status).toBe(200);
+    expect(s.poczta).toHaveLength(1);
+    expect((await potwierdz(email)).status).toBe(200);
+    expect((await zaloguj(email)).status).toBe(200);
   });
 
   it('zły i wygasły kod dają 400, a po pięciu błędnych 429', async () => {

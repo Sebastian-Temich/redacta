@@ -15,6 +15,12 @@ export interface UzytkownikAuth {
   app_metadata?: { rejestracja?: string };
 }
 
+export interface ZmianaKonta {
+  password?: string;
+  email?: string;
+  app_metadata?: { rejestracja: string };
+}
+
 export type WynikAuth<W> = { ok: true; dane: W } | { ok: false; status: number; kod: string };
 
 /** Supabase Auth widziane przez API. Aplikacje nigdy nie rozmawiają z nim same (ADR-002). */
@@ -25,16 +31,21 @@ export interface Auth {
   /** Sprawdza podpis i ważność tokenu. */
   uzytkownik(token: string): Promise<WynikAuth<UzytkownikAuth>>;
   /**
-   * Zakłada konto i wysyła kod. Niepotwierdzone konto dostaje tylko nowy kod, bez zmiany hasła, a dla
-   * potwierdzonego Auth nic nie wysyła i zwraca zmyślony identyfikator.
+   * Zakłada niepotwierdzone konto, bez wysyłki kodu. Zajęty adres daje kod `email_exists`.
+   * `rejestracja` to skrót klucza przeglądarki, która podała hasło.
    */
-  zarejestruj(email: string, haslo: string): Promise<WynikAuth<{ id: string }>>;
+  utworzKonto(email: string, haslo: string, rejestracja: string): Promise<WynikAuth<{ id: string }>>;
+  znajdzKonto(email: string): Promise<UzytkownikAuth | undefined>;
+  /** Potwierdzone konto i nieznany adres dostają tę samą odpowiedź, bez wysyłki. */
   wyslijKod(email: string): Promise<WynikAuth<unknown>>;
   wyslijLink(email: string): Promise<WynikAuth<unknown>>;
   potwierdzRejestracje(email: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
   potwierdzLink(rodzaj: 'recovery' | 'invite', token: string): Promise<WynikAuth<TokenyAuth>>;
-  /** Kluczem serwisowym. `rejestracja` to skrót klucza przeglądarki, która podała to hasło. */
-  ustawHaslo(id: string, haslo: string, rejestracja?: string): Promise<WynikAuth<UzytkownikAuth>>;
+  /**
+   * Kluczem serwisowym. Zmiana hasła unieważnia wysłane kody i linki oraz kończy sesje. Samo `email`, także
+   * bez zmiany adresu, też unieważnia kody. `app_metadata` ich nie rusza.
+   */
+  zmienKonto(id: string, zmiana: ZmianaKonta): Promise<WynikAuth<UzytkownikAuth>>;
   dodajTotp(token: string): Promise<WynikAuth<{ id: string; totp: { qr_code: string; secret: string; uri: string } }>>;
   usunSkladnik(token: string, id: string): Promise<WynikAuth<unknown>>;
   potwierdzTotp(token: string, id: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
@@ -86,18 +97,21 @@ export function utworzAuth(
       // Auth pomija pole, gdy konto nie ma żadnego składnika.
       return wynik.ok ? { ok: true, dane: { ...wynik.dane, factors: wynik.dane.factors ?? [] } } : wynik;
     },
-    zarejestruj: (email, haslo) => wywolaj('POST', '/signup', { email, password: haslo }),
+    utworzKonto: (email, haslo, rejestracja) =>
+      wywolaj('POST', '/admin/users', { email, password: haslo, app_metadata: { rejestracja } }, kluczSerwisowy),
+    async znajdzKonto(email) {
+      // `filter` to LIKE '%…%', więc znaki specjalne są poprzedzone ukośnikiem, a adres porównujemy jeszcze raz.
+      const filtr = encodeURIComponent(email.replace(/[\\%_]/g, '\\$&'));
+      const sciezka = `/admin/users?page=1&per_page=1000&filter=${filtr}`;
+      const wynik = await wywolaj<{ users: UzytkownikAuth[] }>('GET', sciezka, undefined, kluczSerwisowy);
+      if (!wynik.ok) throw new BladApi(503, 'auth_niedostepne');
+      return wynik.dane.users.find((u) => u.email === email);
+    },
     wyslijKod: (email) => wywolaj('POST', '/resend', { type: 'signup', email }),
     wyslijLink: (email) => wywolaj('POST', '/recover', { email }),
     potwierdzRejestracje: (email, kod) => wywolaj('POST', '/verify', { type: 'signup', email, token: kod }),
     potwierdzLink: (type, token_hash) => wywolaj('POST', '/verify', { type, token_hash }),
-    ustawHaslo: (id, haslo, rejestracja) =>
-      wywolaj(
-        'PUT',
-        `/admin/users/${encodeURIComponent(id)}`,
-        { password: haslo, ...(rejestracja ? { app_metadata: { rejestracja } } : {}) },
-        kluczSerwisowy,
-      ),
+    zmienKonto: (id, zmiana) => wywolaj('PUT', `/admin/users/${encodeURIComponent(id)}`, zmiana, kluczSerwisowy),
     dodajTotp: (token) =>
       wywolaj('POST', '/factors', { factor_type: 'totp', friendly_name: 'Redacta', issuer: 'Redacta' }, token),
     usunSkladnik: (token, id) => wywolaj('DELETE', `/factors/${encodeURIComponent(id)}`, undefined, token),

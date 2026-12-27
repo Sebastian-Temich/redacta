@@ -27,8 +27,8 @@ const SCHEMAT_AUTH = `
   create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
   create table auth.users (
     id uuid primary key default gen_random_uuid(), email text, encrypted_password text,
-    email_confirmed_at timestamptz, confirmation_sent_at timestamptz, is_sso_user boolean not null default false,
-    raw_app_meta_data jsonb not null default '{}'
+    email_confirmed_at timestamptz, confirmation_token text, confirmation_sent_at timestamptz, is_sso_user boolean not null default false,
+    raw_app_meta_data jsonb not null default '{}', created_at timestamptz default now()
   );
   create unique index users_email_partial_key on auth.users (email) where is_sso_user = false;
   create table auth.sessions (
@@ -96,9 +96,9 @@ export async function utworzStanowisko() {
   /** Auth wysyła na jeden adres najwyżej jedną wiadomość na sekundę. */
   const wyslijKod = async (email: string) => {
     const [u] = await sql(
-      `update auth.users set confirmation_sent_at = now() where email = $1
+      `update auth.users set confirmation_sent_at = now(), confirmation_token = $2 where email = $1
        and (confirmation_sent_at is null or confirmation_sent_at <= now() - interval '1 second') returning id`,
-      [email],
+      [email, KOD_REJESTRACJI],
     );
     if (u) poczta.push({ rodzaj: 'kod', email });
     return u !== undefined;
@@ -128,20 +128,6 @@ export async function utworzStanowisko() {
       odnowienia.delete(tresc.refresh_token!);
       return tokeny(s.user_id, sesja, s.aal);
     }
-    if (trasa === 'POST /signup') {
-      if (tresc.password!.length < 12 || Buffer.byteLength(tresc.password!) > 72) return odmowa(422, 'weak_password');
-      const [nowy] = await sql(
-        'insert into auth.users (email, encrypted_password) values ($1, $2) on conflict do nothing returning id',
-        [tresc.email, tresc.password],
-      );
-      const [u] = await sql<{ id: string; email_confirmed_at: Date | null }>(
-        'select id, email_confirmed_at from auth.users where email = $1',
-        [tresc.email],
-      );
-      if (u!.email_confirmed_at) return Response.json({ id: randomUUID(), email: tresc.email });
-      if (!(await wyslijKod(tresc.email!)) && !nowy) return odmowa(429, 'over_email_send_rate_limit');
-      return Response.json({ id: u!.id, email: tresc.email });
-    }
     if (trasa === 'POST /resend' || trasa === 'POST /recover') {
       const [u] = await sql<{ id: string; email_confirmed_at: Date | null }>(
         'select id, email_confirmed_at from auth.users where email = $1',
@@ -165,21 +151,49 @@ export async function utworzStanowisko() {
     }
     if (trasa === 'POST /verify') {
       const [u] = await sql<{ id: string }>(
-        'update auth.users set email_confirmed_at = now() where email = $1 and $2 = $3 and email_confirmed_at is null returning id',
-        [tresc.email, tresc.token, KOD_REJESTRACJI],
+        `update auth.users set email_confirmed_at = now(), confirmation_token = null
+         where email = $1 and confirmation_token = $2 and confirmation_sent_at is not null returning id`,
+        [tresc.email, tresc.token],
       );
       return u ? nowaSesja(u.id) : odmowa(403, 'otp_expired');
     }
 
     // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
     const okaziciel = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '');
-    if (trasa.startsWith('PUT /admin/users/')) {
-      if (okaziciel !== 'klucz-serwisowy') return odmowa(403, 'not_admin');
-      const zmiana = JSON.parse(opcje.body as string) as { password: string; app_metadata?: object };
+    if (url.pathname.includes('/admin/') && okaziciel !== 'klucz-serwisowy') return odmowa(403, 'not_admin');
+    if (trasa === 'POST /admin/users') {
+      const nowy = JSON.parse(opcje.body as string) as { email: string; password: string; app_metadata: object };
+      if (nowy.password.length < 12 || Buffer.byteLength(nowy.password) > 72) return odmowa(422, 'weak_password');
       const [u] = await sql(
-        `update auth.users set encrypted_password = $2, raw_app_meta_data = raw_app_meta_data || $3::jsonb
+        `insert into auth.users (email, encrypted_password, raw_app_meta_data) values ($1, $2, $3::jsonb)
+         on conflict do nothing returning id, email`,
+        [nowy.email, nowy.password, JSON.stringify(nowy.app_metadata)],
+      );
+      return u ? Response.json(u) : odmowa(422, 'email_exists');
+    }
+    if (trasa === 'GET /admin/users') {
+      const users = await sql(
+        `select id, email, email_confirmed_at from auth.users where email like '%' || $1 || '%'
+         order by created_at desc limit $2`,
+        [url.searchParams.get('filter'), Number(url.searchParams.get('per_page') ?? 50)],
+      );
+      return Response.json({ users, aud: 'authenticated' });
+    }
+    if (trasa.startsWith('PUT /admin/users/')) {
+      const zmiana = JSON.parse(opcje.body as string) as { password?: string; email?: string; app_metadata?: object };
+      // Zmiana hasła i podanie adresu unieważniają wysłany kod (supabase/auth: UpdatePassword, ClearAllPendingTokens).
+      const [u] = await sql(
+        `update auth.users set encrypted_password = coalesce($2, encrypted_password),
+           raw_app_meta_data = raw_app_meta_data || $3::jsonb,
+           confirmation_token = case when $4 then null else confirmation_token end,
+           confirmation_sent_at = case when $4 then null else confirmation_sent_at end
          where id = $1 returning id, email, email_confirmed_at`,
-        [url.pathname.split('/').at(-1), zmiana.password, JSON.stringify(zmiana.app_metadata ?? {})],
+        [
+          url.pathname.split('/').at(-1),
+          zmiana.password ?? null,
+          JSON.stringify(zmiana.app_metadata ?? {}),
+          zmiana.password !== undefined || zmiana.email !== undefined,
+        ],
       );
       return u ? Response.json(u) : odmowa(404, 'user_not_found');
     }
@@ -255,9 +269,9 @@ export async function utworzStanowisko() {
       );
     }
     const [u] = await sql<{ id: string }>(
-      `insert into auth.users (email, encrypted_password, email_confirmed_at, confirmation_sent_at)
-       values ($1, $2, case when $3 then now() end, now()) returning id`,
-      [email, HASLO, opcje.potwierdzone ?? true],
+      `insert into auth.users (email, encrypted_password, email_confirmed_at, confirmation_sent_at, confirmation_token)
+       values ($1, $2, case when $3 then now() end, now(), case when not $3 then $4 end) returning id`,
+      [email, HASLO, opcje.potwierdzone ?? true, KOD_REJESTRACJI],
     );
     return { id: u!.id, email };
   };
