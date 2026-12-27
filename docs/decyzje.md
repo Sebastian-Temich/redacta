@@ -202,3 +202,14 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-16 | Nowa zależność? | `pdfjs-dist` tylko do testów, do niezależnego odczytu tekstu z PDF. Nie trafia do panelu. |
 | 2026-12-27 | T-16 | Pliki spoza „Zakresu”, konieczne do kryteriów | `ekrany.tsx` (trasa), `sprawdzenie/kontekst.tsx` (chwila sprawdzenia), `srodowisko.d.ts` (typy pdfmake), `testy.tsx` (`/api/konto`), `apps/panel/package.json` i `pnpm-lock.yaml`. |
 | 2026-12-27 | T-16 | Dodatkowo przeczytane źródła | karty W-11, W-12 i W-04, makiety `Panel.dc.html` i `Raport.dc.html`, raport T-15, `decyzje.md`, trasy konta i uprawnień w API, źródła pdfmake. |
+| 2026-12-27 | T-17 | Skąd wziąć liczbę sprawdzeń jednostki bez etykiety `db:migracja`? | nowa migracja `20261227093000_konto_panelu.sql` z jedną funkcją `redacta.konto_panelu()`. RLS pokazuje osobie tylko jej sprawdzenia, więc bez funkcji K1 i K2 są niewykonalne, a decyzja z T-14 zapowiadała ją dla tego zadania. Migracja tylko dodaje. |
+| 2026-12-27 | T-17 | Czy poprawić migrację w miejscu, czy dodać następną? | w miejscu: nie ma jej na `main` ani w żadnej bazie poza CI tego PR. |
+| 2026-12-27 | T-17 | Z czym porównać nową wersję listy? | z wersją ostatniego własnego sprawdzenia osoby w obecnej jednostce. Liczą się punkty zmienione, dodane i usunięte. Bez własnego sprawdzenia nie ma informacji o zmianie. |
+| 2026-12-27 | T-17 | Gdzie zmienia się hasło? | „Zmień hasło” otwiera `/haslo` w serwisie, bo według karty W-13 ekran nie ma pól. |
+| 2026-12-27 | T-17 | Czy konto działa po wygaśnięciu licencji? | tak, `/konto` otwiera się także wtedy. Cofnięty dostęp i konto bez przypisania mają swoje dotychczasowe ekrany. |
+| 2026-12-27 | T-17 | Co widać bez połączenia? | dane z ostatnich 24 godzin z datą i godziną, tak jak przy uprawnieniach i listach. |
+| 2026-12-27 | T-17 | Jak sprawdzić powiększenie 200%? | oknem 160 × 400 px, bo tyle miejsca ma strona w panelu 320 px przy tym powiększeniu. |
+| 2026-12-27 | T-17 | Pliki spoza „Zakresu” | `packages/kontrakt/src/konto.ts` (umowa trasy), migracja i `supabase/tests/konto_panelu.sql`, `rls.sql`, `plany.sql`. Bez nich K1 i K2 nie mają danych ani testów uprawnień. |
+| 2026-12-27 | T-17 | Skąd zmiana w `scripts/dev/serwer.ts` i jego teście, spoza „Zakresu”? | polecenie orkiestratora: bez niej strony wersji listy nie da się otworzyć wprost w zbudowanej aplikacji, więc W-15/K1 nie obejmuje tego ekranu. |
+| 2026-12-27 | T-17 | Dodatkowe źródła | `docs/00-intake/funkcje/W-08.md` (polecenie orkiestratora), `docs/decyzje.md`, istniejące testy E2E. |
+| 2026-12-27 | wlasciciel | Poprawka shctl db (szablony poczty jako kopia) scalona w sh-system PR #79, lokalna baza redacta uruchomiona i odtworzona resetem | właściciel zlecił poprawkę i uruchomienie bazy; dawny zapis bazy nie miał tabel Redacty ani danych przykładowych. Cofnięcie: revert PR #79 w sh-system; shctl db stop --projekt redacta |

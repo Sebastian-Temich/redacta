@@ -67,3 +67,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | T-16 | `pobierzPlik` jest teraz w `raport/pobierz.ts` i drugi raz w ekranie Próba, którego to zadanie nie zmienia. | otwarta |
 | 2026-12-27 | T-16 | Pomocnicze funkcje e2e (konto, NIP, wydanie listy) powtarzają się już w sześciu plikach; warto je wydzielić. | otwarta |
 | 2026-12-27 | review PR #33 | Część tekstów ekranu raportu („Zapisz PDF”, „Otwórz jako dokument Worda”, etykiety podsumowania) jest wpisana w JSX. Przenieś je do pliku tekstów. (`apps/panel/src/ekrany/raport/Raport.tsx:82`) | otwarta |
+| 2026-12-27 | T-17 | Pomocnicze funkcje testów E2E (klucz systemowy, NIP, kod TOTP, axe) powtarzają się w kilku plikach; warto je wydzielić. | otwarta |
+| 2026-12-27 | T-17 | `docs/00-intake/funkcje/W-15.md` nie istnieje; wymaganie jest tylko w specyfikacji. | otwarta |

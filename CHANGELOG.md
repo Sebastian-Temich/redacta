@@ -16,3 +16,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #14: Wynik sprawdzenia i wzór zapisu (PR #30)
 - #15: Decyzje przy wynikach (PR #32)
 - #16: Raport PDF (PR #33)
+- #17: Moje konto w panelu i dostępność całości (PR #34)

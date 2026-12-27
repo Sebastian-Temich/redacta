@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "12/14"
+postep_zadania: "13/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #17"
-ostatnia_synchronizacja: 2026-12-27T08:20:25Z
+nastepny_krok: "Start #18"
+ostatnia_synchronizacja: 2026-12-27T09:55:56Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-27T08:20:25Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 12/14
+- **Postęp:** Etapy 3/5 · Zadania 13/14
 - **Co się dzieje:** nic w toku
-- **Następny krok:** Start #17
-- **Szacowany czas:** ok. 55 min pracy agentów (2 zadań, średnio 55 min na zadanie, 3 równolegle; orientacyjnie)
+- **Następny krok:** Start #18
+- **Szacowany czas:** ok. 58 min pracy agentów (1 zadań, średnio 58 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -32,18 +32,13 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 ✓ |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #5 ✓, #6 ✓, #7 ✓, #8 ✓, #9 ✓, #10 ✓, #11 ✓, #12 ✓, #13 ✓, #14 ✓, #15 ✓, #16 ✓, #17 ✓ |
 
-### Zaplanowane (1)
-
-| Zadanie | Kamień | Czeka na |
-|---|---|---|
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #17 |
-
-### Zrobione w bieżącym zleceniu (12)
+### Zrobione w bieżącym zleceniu (13)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 |
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 |
 | #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 |
@@ -53,9 +48,8 @@ Nic. Agenci pracują sami.
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 |
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #23 |
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 |
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 |
 
-Ostatnie 10 z 12. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 13. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 
