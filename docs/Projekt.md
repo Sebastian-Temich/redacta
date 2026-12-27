@@ -7,7 +7,7 @@ postep_zadania: "10/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #15"
-ostatnia_synchronizacja: 2026-12-27T06:06:02Z
+ostatnia_synchronizacja: 2026-12-27T06:39:38Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-27T06:06:02Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 3/5 · Zadania 10/14
-- **Co się dzieje:** #15 Decyzje przy wynikach (worker, od 30 min)
+- **Co się dzieje:** #15 Decyzje przy wynikach (review, od 1 h 3 min)
 - **Następny krok:** Dokończenie #15
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (4 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,7 +32,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | worker | 1 | #32 | pending | 30 min |
+| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | review | 1 | #32 | fail | 1 h 3 min |
 
 ### Zaplanowane (3)
 
