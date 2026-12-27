@@ -187,17 +187,24 @@ test('W-02/K2, K5, K6: konto spoza listy czeka na dostęp, zmienia hasło linkie
 
 test('W-02/K4: rejestracja istniejącego adresu wygląda tak samo i nie zmienia hasła', async ({ page, request }) => {
   const email = nowyAdres();
-  const rejestracja = () => page.waitForResponse('**/api/konto/rejestracja');
-  const [nowa] = await Promise.all([rejestracja(), zalozKonto(page, email)]);
-  const wynikNowej = { status: nowa.status(), tresc: await nowa.text() };
+  // Treść czytana po drodze: po przejściu na /potwierdz przeglądarka może jej już nie mieć.
+  const odpowiedzi: { status: number; tresc: string }[] = [];
+  await page.route('**/api/konto/rejestracja', async (trasa) => {
+    const response = await trasa.fetch();
+    odpowiedzi.push({ status: response.status(), tresc: await response.text() });
+    await trasa.fulfill({ response });
+  });
+  await zalozKonto(page, email);
   await potwierdz(page, await kodZeSkrzynki(request, email));
   await expect(page).toHaveURL('/konto');
 
   await page.goto('/rejestracja');
   await wypelnijRejestracje(page, email, 'haslo-obcej-osoby');
-  const [powtorna] = await Promise.all([rejestracja(), przycisk(page, 'Załóż konto').click()]);
-  expect({ status: powtorna.status(), tresc: await powtorna.text() }).toEqual(wynikNowej);
+  await przycisk(page, 'Załóż konto').click();
   await expect(page).toHaveURL('/potwierdz');
+  expect(odpowiedzi).toHaveLength(2);
+  expect(odpowiedzi[0]!.status).toBe(200);
+  expect(odpowiedzi[1]).toEqual(odpowiedzi[0]);
 
   await page.goto('/logowanie');
   await zaloguj(page, email, 'haslo-obcej-osoby');
@@ -311,7 +318,10 @@ test('bez JavaScriptu strony konta mówią, że jest wymagany, i nie pokazują f
   const page = await kontekst.newPage();
   for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto']) {
     await page.goto(adres);
-    await expect(page.getByText('Ta strona wymaga JavaScriptu.'), adres).toBeVisible();
+    // getByText pomija wnętrze <noscript>, także gdy przeglądarka je pokazuje.
+    const komunikat = page.locator('noscript p');
+    await expect(komunikat, adres).toBeVisible();
+    await expect(komunikat, adres).toContainText('Ta strona wymaga JavaScriptu.');
     await expect(page.locator('form'), adres).toBeHidden();
   }
   await kontekst.close();
