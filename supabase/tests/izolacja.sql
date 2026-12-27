@@ -54,6 +54,18 @@ insert into redacta.proby_logowania (adres_skrot, rodzaj, bledne) values (repeat
 insert into redacta.dziennik (kto, zdarzenie, organizacja_id)
   select null, 'test', id from redacta.organizacje where nazwa like 'Organizacja _';
 
+insert into redacta.regulacje (id, nazwa, numer, zrodlo)
+  values ('cccccccc-0000-4000-8000-000000000001', 'Ustawa przykładowa', '1', 'https://prawo.example');
+insert into redacta.przepisy (regulacja_id, oznaczenie, tresc, od)
+  values ('cccccccc-0000-4000-8000-000000000001', 'art. 1', 'Treść przykładowa', '2026-01-01');
+insert into redacta.listy (id, nazwa) values ('lista_izolacji', 'Lista izolacji');
+insert into redacta.wersje_list (id, lista_id, numer, tresc)
+  values ('cccccccc-0000-4000-8000-000000000002', 'lista_izolacji', '1.0', '{"punkty":[]}');
+insert into redacta.umowy_testowe (id, lista_id, nazwa, fikcyjna, tekst, oczekiwane)
+  values ('cccccccc-0000-4000-8000-000000000003', 'lista_izolacji', 'Umowa przykładowa', true, 'Tekst', '{}');
+insert into redacta.wyniki_testow (wersja_id, umowa_id, tresc_skrot, tekst_skrot, wyniki)
+  values ('cccccccc-0000-4000-8000-000000000002', 'cccccccc-0000-4000-8000-000000000003', 'x', 'x', '{}');
+
 -- Co widzi rola: liczba wierszy własnych i cudzych w każdej tabeli. Kolumna wlasny mówi, czy wiersz
 -- należy do osoby A (jej organizacji, jednostki albo konta).
 create temporary table wlasnosc (tabela text primary key, warunek text not null);
@@ -69,7 +81,14 @@ insert into wlasnosc values
   ('role_iskt', 'user_id = auth.uid()'),
   ('urzadzenia', 'user_id = auth.uid()'),
   ('proby_logowania', 'false'),
-  ('dziennik', 'false');
+  ('dziennik', 'false'),
+  ('regulacje', 'false'),
+  ('przepisy', 'false'),
+  ('listy', 'false'),
+  ('wersje_list', 'false'),
+  ('umowy_testowe', 'false'),
+  ('wyniki_testow', 'false'),
+  ('ustawienia', 'false');
 grant select on wlasnosc to authenticated, anon;
 
 select set_eq(
@@ -118,7 +137,13 @@ reset role;
 
 select pg_temp.jako('admin@iskt.example');
 select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 2::bigint, 'administrator widzi wszystkich klientów: ' || tabela)
-from wlasnosc where tabela not in ('akceptacje_regulaminu', 'urzadzenia', 'proby_logowania');
+from wlasnosc where tabela not in (
+  'akceptacje_regulaminu', 'urzadzenia', 'proby_logowania', 'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe',
+  'wyniki_testow', 'ustawienia'
+);
+select is(public.test_zlicz(tabela, 'true'), 0::bigint, 'administrator nie czyta treści list: ' || tabela)
+from wlasnosc where tabela in ('regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow');
+select is(public.test_zlicz('ustawienia', 'true'), 1::bigint, 'administrator widzi ustawienie publikacji');
 select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), 0::bigint, 'administrator nie widzi cudzych: ' || tabela)
 from wlasnosc where tabela in ('akceptacje_regulaminu', 'urzadzenia');
 select ok(redacta.ma_role_iskt('administrator') and not redacta.ma_role_iskt('ekspert'), 'ma_role_iskt rozróżnia role');
@@ -136,6 +161,10 @@ reset role;
 select pg_temp.jako('ekspert@iskt.example');
 select is_empty('select 1 from redacta.organizacje', 'ekspert nie widzi klientów');
 select is_empty('select 1 from redacta.osoby', 'ekspert nie widzi osób');
+select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 1::bigint, 'ekspert czyta: ' || tabela)
+from wlasnosc where tabela in (
+  'regulacje', 'przepisy', 'listy', 'wersje_list', 'umowy_testowe', 'wyniki_testow', 'ustawienia'
+);
 reset role;
 
 -- Bez sesji w bazie (wylogowanie) administrator traci dostęp mimo ważnego tokenu.

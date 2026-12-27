@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
-import { NAGLOWEK_URZADZENIA } from '../../../../packages/kontrakt/src/index.ts';
+import { NAGLOWEK_URZADZENIA, SCIEZKI_SESJI, type RolaIskt } from '../../../../packages/kontrakt/src/index.ts';
 import { utworzApi } from '../app.ts';
 import { utworzAuthAdmin } from '../auth-admin.ts';
 import { utworzAuth } from '../auth.ts';
@@ -355,9 +355,20 @@ export async function utworzStanowisko() {
     return { ...k, urzadzenie, token: dane.token, tokenOdnowienia: dane.token_odnowienia };
   };
 
+  /** Konto ISKT; z `totp` sesja jest potwierdzona kodem. */
+  const kontoIskt = async (role: RolaIskt[], totp = true) => {
+    const k = await zalogowany({ jednostka: null });
+    await sql("insert into redacta.konta (user_id, imie_nazwisko) values ($1, 'Adam Przykładny')", [k.id]);
+    for (const rola of role) await sql('insert into redacta.role_iskt (user_id, rola) values ($1, $2)', [k.id, rola]);
+    if (!totp) return k;
+    const { id } = (await (await wyslij('POST', SCIEZKI_SESJI.totpRozpocznij, k)).json()) as { id: string };
+    const o = await wyslij('POST', SCIEZKI_SESJI.totpPotwierdz, { ...k, tresc: { id, kod: KOD_TOTP } });
+    return { ...k, token: ((await o.json()) as { token: string }).token };
+  };
+
   return {
     ...zaleznosci,
-    api, zaleznosci, skrzynka, pocztaAuth, sql, wyslij, konto, zalogowany, awaria,
+    api, zaleznosci, skrzynka, pocztaAuth, sql, wyslij, konto, zalogowany, kontoIskt, awaria,
     /** Czeka na prace, które API zostawiło na po odpowiedzi. */
     poOdpowiedzi: async () => void (await Promise.all(tlo.splice(0))),
     wygas: (t: string) => void wygasle.add(t),

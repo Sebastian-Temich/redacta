@@ -21,6 +21,11 @@ export interface RegulaPunktu {
 }
 
 export interface PunktListy extends RegulaPunktu {
+  /**
+   * Identyfikatory wersji przepisów z bazy (W-06/R1); ich daty mówią, od kiedy punkt działa. Szkic zapisany
+   * w panelu ma co najmniej jeden, a lista przykładowa z repo nie ma ich wcale.
+   */
+  przepisy?: string[];
   /** Warunek spełnienia. Nie wychodzi z serwera do panelu Worda. */
   warunek: string;
   /** Proponowany zapis. Do panelu Worda wychodzi pojedynczo, po sprawdzeniu licencji. */
@@ -50,6 +55,7 @@ export interface UmowaTestowa {
 export const LIMIT_ZNAKOW_DOKUMENTU = 180_000;
 export const LIMIT_FRAZ = 50;
 export const LIMIT_PUNKTOW = 100;
+export const LIMIT_PRZEPISOW_PUNKTU = 20;
 
 export type KodBleduPola = 'brak' | 'dlugosc' | 'format' | 'nieznane' | 'powtorzone';
 export interface BladPola {
@@ -112,8 +118,17 @@ const POLA_REGULY: Pola = {
   frazy: tablica(LIMIT_FRAZ),
   zalecenie: opcjonalnie(tekst(2, 4000)),
 };
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const przepisy: Sprawdzenie = (w) => {
+  const blad = tablica(LIMIT_PRZEPISOW_PUNKTU)(w);
+  if (blad) return blad;
+  const id = w as unknown[];
+  if (!id.every((x) => typeof x === 'string' && UUID.test(x))) return 'format';
+  return new Set(id).size < id.length ? 'powtorzone' : undefined;
+};
 const POLA_PUNKTU: Pola = {
   ...POLA_REGULY,
+  przepisy: opcjonalnie(przepisy),
   warunek: tekst(10, 4000),
   wzor: opcjonalnie(tekst(1, 4000)),
 };

@@ -1,10 +1,10 @@
-import type { LicencjaDane, OrganizacjaSzczegoly, RodzajLicencji } from '@redacta/kontrakt';
+import type { LicencjaDane, NazwaListy, OrganizacjaSzczegoly, RodzajLicencji } from '@redacta/kontrakt';
 import { useId, useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Pole, sukces, uwaga, Wybor, Zapisz, Zaznaczenie, type Zapis,
+  bladPola, Formularz, Komunikat, Ladowanie, Pole, sukces, useDane, uwaga, Wybor, Zapisz, Zaznaczenie, type Zapis,
 } from '../komponenty.tsx';
-import { data, dzisWWarszawie, LISTY, SZKIC, ZAPISANO } from '../komunikaty.ts';
+import { data, dzisWWarszawie, SZKIC, ZAPISANO } from '../komunikaty.ts';
 
 const KODY_POL = ['daty', 'pokaz_za_dlugi', 'brak_umowy', 'umowa_z_przyszlosci', 'listy'];
 
@@ -22,6 +22,7 @@ export function Licencja({ o, zapis, odswiez, poKonflikcie }: {
   const [podpisana, ustawPodpisana] = useState(l.umowa_data !== null);
   const [dataUmowy, ustawDateUmowy] = useState(l.umowa_data ?? '');
   const [listy, ustawListy] = useState(l.listy);
+  const nazwyList = useDane<NazwaListy[]>('/api/admin/listy');
   const idList = useId();
   const bladList = bladPola(zapis, 'listy');
 
@@ -97,10 +98,11 @@ export function Licencja({ o, zapis, odswiez, poKonflikcie }: {
         )}
         <fieldset aria-describedby={bladList ? idList : undefined}>
           <legend>Listy kontrolne</legend>
-          {[...new Set([...Object.keys(LISTY), ...l.listy])].map((id) => (
+          {!nazwyList.dane && <Ladowanie blad={nazwyList.blad} ponow={() => void nazwyList.odswiez()} />}
+          {nazwyList.dane?.map(({ id, nazwa }) => (
             <Zaznaczenie
               key={id}
-              etykieta={LISTY[id] ?? id}
+              etykieta={nazwa}
               checked={listy.includes(id)}
               onChange={(e) => ustawListy((s) => (e.target.checked ? [...s, id] : s.filter((x) => x !== id)))}
             />

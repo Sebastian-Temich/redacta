@@ -1,5 +1,5 @@
-import { SCIEZKI_SESJI, type OdpowiedzSesji, type OdpowiedzTotp, type StanSesji } from '@redacta/kontrakt';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { SCIEZKI_SESJI, type OdpowiedzSesji, type OdpowiedzTotp, type RolaIskt, type StanSesji } from '@redacta/kontrakt';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { BladZadania, nasluchuj, tokeny, zadanie, zapamietaj, zapomnij } from './api.ts';
 import { Formularz, Komunikat, Ladowanie, Pole, useZapis, Zapisz } from './komponenty.tsx';
 import { BLAD_ODCZYTU, BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
@@ -7,6 +7,10 @@ import { BLAD_ODCZYTU, BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
 export type Sesja =
   | { etap: 'sprawdzanie' | 'blad' | 'brak' | 'wygasla' }
   | { etap: 'zalogowana'; stan: StanSesji };
+
+/** Role zalogowanej osoby: strona ukrywa czynności, których API i tak by odmówiło. */
+export const Role = createContext<readonly RolaIskt[]>([]);
+export const useRola = (rola: RolaIskt) => useContext(Role).includes(rola);
 
 /** Sesja panelu. Odczyt przy starcie, a potem po każdej odmowie z powodu roli albo drugiego składnika. */
 export function useSesja() {

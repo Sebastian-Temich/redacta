@@ -1,63 +1,22 @@
 import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type {
-  KontoIskt, OrganizacjaNaLiscie, OrganizacjaSzczegoly, RolaIskt, StronaDziennika, WpisDziennika, WynikZaproszenia,
+  KontoIskt, NazwaListy, OrganizacjaNaLiscie, OrganizacjaSzczegoly, RolaIskt, StronaDziennika, UstawieniaPublikacji,
+  WpisDziennika, WynikZaproszenia,
 } from '../../../../packages/kontrakt/src/index.ts';
 import { losoweHaslo, zaproszoneDoIskt, type KontoAuth } from '../auth-admin.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
+import { data, idZeSciezki, pola, tekst, uuid, wersja, type Pola } from '../dane.ts';
 import { zapiszLog } from '../log.ts';
 import { zlozWiadomosc } from '../poczta.ts';
 import { skrot } from '../proby.ts';
 import { wymagajSesji } from '../sesja.ts';
 import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const ROLE: readonly RolaIskt[] = ['administrator', 'ekspert', 'zatwierdzajacy'];
 const WPISOW_NA_STRONIE = 50;
-
-type Pola = Record<string, unknown>;
-
-async function pola(c: Kontekst): Promise<Pola> {
-  const dane: unknown = await c.req.json().catch(() => undefined);
-  if (typeof dane !== 'object' || dane === null || Array.isArray(dane)) throw new BladApi(422, 'niepoprawne_dane');
-  return dane as Pola;
-}
-
-/** Tekst albo `null`; zakres i wymagalność sprawdza funkcja SQL. */
-function tekst(p: Pola, pole: string): string | null {
-  const w = p[pole];
-  if (w === undefined || w === null) return null;
-  // Postgres nie przyjmuje znaku zerowego, a bez tego byłoby 500.
-  if (typeof w !== 'string' || w.length > 1000 || w.includes('\0')) throw new BladApi(422, pole);
-  return w;
-}
-
-function data(p: Pola, pole: string): string | null {
-  const w = tekst(p, pole);
-  if (!w) return null;
-  const d = new Date(`${w}T00:00:00Z`);
-  if (!/^\d{4}-\d\d-\d\d$/.test(w) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== w) {
-    throw new BladApi(422, 'daty');
-  }
-  return w;
-}
-
-function wersja(p: Pola): number {
-  if (!Number.isInteger(p.wersja) || Math.abs(p.wersja as number) > 2 ** 31 - 1) {
-    throw new BladApi(422, 'niepoprawne_dane');
-  }
-  return p.wersja as number;
-}
-
-/** Zły identyfikator to ten sam wynik co nieznany. */
-function uuid(w: unknown): string {
-  if (typeof w !== 'string' || !UUID.test(w)) throw new BladApi(404, 'nie_znaleziono');
-  return w;
-}
-
-const idZeSciezki = (c: Kontekst) => uuid(c.req.param('id'));
 
 function jednostki(p: Pola): string {
   if (!Array.isArray(p.jednostki) || p.jednostki.length > 500) throw new BladApi(422, 'jednostka');
@@ -414,6 +373,26 @@ export function trasyAdmina(z: Zaleznosci) {
     return c.json({ id });
   });
 
+  // Listy kontrolne: administrator zna tylko nazwy, a treść prowadzą trasy /api/redakcja ---------------
+
+  trasy.get('/listy', async (c) => {
+    const listy = await wBazie(c, (q) => q<NazwaListy>('select id, nazwa from redacta.listy order by lower(nazwa), id'));
+    return c.json(listy);
+  });
+
+  trasy.get('/ustawienia', async (c) => {
+    const [u] = await wBazie(c, (q) => q<UstawieniaPublikacji>('select wlasne_szkice from redacta.ustawienia'));
+    return c.json(u!);
+  });
+
+  trasy.put('/ustawienia', async (c) => {
+    const { wlasne_szkice } = await pola(c);
+    if (typeof wlasne_szkice !== 'boolean') throw new BladApi(422, 'niepoprawne_dane');
+    await wBazie(c, (q) => q('select redacta.ustaw_wlasne_szkice($1)', [wlasne_szkice]));
+    zapiszLog(c, 'admin.zmiana', 'ustawienia');
+    return c.json({ wlasne_szkice } satisfies UstawieniaPublikacji);
+  });
+
   // Dziennik -------------------------------------------------------------------------------------------
 
   trasy.get('/dziennik', async (c) => {
@@ -424,7 +403,13 @@ export function trasyAdmina(z: Zaleznosci) {
     const wiersze = await wBazie(c, (q) =>
       q<WpisDziennika & { jednostka_przed: string | null; jednostka_po: string | null }>(
         `select d.id::text as id, d.kiedy, a.imie_nazwisko as kto, d.zdarzenie, o.nazwa as organizacja,
-           coalesce(s.imie_nazwisko, j.nazwa, k.imie_nazwisko) as obiekt, d.przed, d.po,
+           coalesce(
+             s.imie_nazwisko, j.nazwa, k.imie_nazwisko,
+             -- Administrator nie czyta treści list, więc ich nazwa pochodzi z samego wpisu.
+             case when d.organizacja_id is null then
+               coalesce((d.po ->> 'lista') || ', wersja ' || (d.po ->> 'numer'), d.po ->> 'oznaczenie', d.po ->> 'nazwa')
+             end
+           ) as obiekt, d.przed, d.po,
            jp.nazwa as jednostka_przed, jn.nazwa as jednostka_po
          from redacta.dziennik d
          left join redacta.konta a on a.user_id = d.kto

@@ -8,6 +8,7 @@ import { zmiany } from './Dziennik.tsx';
 afterEach(posprzataj);
 
 const ADRES = `/api/admin/organizacje/${ID}`;
+const LISTY = [{ id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia' }, { id: 'regulamin_uslug', nazwa: 'Regulamin usług' }];
 const alarm = async (tekst: string) =>
   waitFor(() => expect(screen.getAllByRole('alert').map((a) => a.textContent)).toContain(tekst));
 const status = async (tekst: string) =>
@@ -17,9 +18,11 @@ const pole = (etykieta: string) => screen.getByLabelText(etykieta) as HTMLInputE
 async function klient(trasy: Trasy, o: OrganizacjaSzczegoly | (() => OrganizacjaSzczegoly) = organizacja()) {
   const wynik = otworz(`/klienci/${ID}`, {
     [`GET ${ADRES}`]: () => ({ status: 200, tresc: typeof o === 'function' ? o() : o }),
+    'GET /api/admin/listy': () => ({ status: 200, tresc: LISTY }),
     ...trasy,
   });
   await screen.findByRole('heading', { level: 1, name: 'Gmina Przykładowa' });
+  await screen.findByLabelText('Umowa powierzenia');
   return wynik;
 }
 
@@ -119,6 +122,17 @@ describe('licencja', () => {
       wersja: 1, rodzaj: 'pokazowa', wazna_od: '2026-01-01', wazna_do: '2026-12-31', umowa_data: null,
       listy: ['umowa_powierzenia'],
     });
+  });
+
+  it('listy pochodzą z bazy, a dotychczasowy wybór licencji zostaje', async () => {
+    const o = organizacja();
+    o.licencja = { ...o.licencja, listy: ['umowa_powierzenia'] };
+    const { zapisy } = await klient({ [`PUT ${ADRES}/licencja`]: () => ({ status: 200, tresc: { id: ID } }) }, o);
+    expect(pole('Umowa powierzenia').checked).toBe(true);
+    fireEvent.click(pole('Regulamin usług'));
+    kliknij('Zapisz licencję');
+    await waitFor(() => expect(zapisy()).toHaveLength(1));
+    expect(zapisy()[0]!.tresc).toMatchObject({ listy: ['umowa_powierzenia', 'regulamin_uslug'] });
   });
 
   it.each([
@@ -239,6 +253,22 @@ it('ostatniego administratora nie można wyłączyć: odmowa zostaje w oknie, a 
   expect(zapisy()[0]!.tresc).toEqual({ imie_nazwisko: 'Adam Przykładny', role: [] });
 });
 
+it('W-06/K7: administrator wyłącza zatwierdzanie własnych szkiców', async () => {
+  let wlasne_szkice = true;
+  const { zapisy } = otworz('/konta', {
+    'GET /api/admin/konta': () => ({ status: 200, tresc: [] }),
+    'GET /api/admin/ustawienia': () => ({ status: 200, tresc: { wlasne_szkice } }),
+    'PUT /api/admin/ustawienia': (t: { wlasne_szkice: boolean }) => {
+      ({ wlasne_szkice } = t);
+      return { status: 200, tresc: t };
+    },
+  });
+  fireEvent.click(await screen.findByLabelText('Autor może zatwierdzić własny szkic'));
+  await status('Zapisano.');
+  expect(zapisy()[0]!.tresc).toEqual({ wlasne_szkice: false });
+  expect(pole('Autor może zatwierdzić własny szkic').checked).toBe(false);
+});
+
 describe('dziennik', () => {
   it('W-05/K6: wpis ma autora, czas polski i obie wartości', async () => {
     otworz('/dziennik', {
@@ -260,7 +290,8 @@ describe('dziennik', () => {
   });
 
   it('zmiany: tylko różnice, daty i słowa po polsku, nazwy dosłownie', () => {
-    expect(zmiany({ rodzaj: 'szkic', wazna_do: null, listy: [] }, { rodzaj: 'pokazowa', wazna_do: '2027-01-09', listy: ['umowa_powierzenia'] })).toEqual([
+    const po = { rodzaj: 'pokazowa', wazna_do: '2027-01-09', listy: ['umowa_powierzenia'] };
+    expect(zmiany({ rodzaj: 'szkic', wazna_do: null, listy: [] }, po, { umowa_powierzenia: 'Umowa powierzenia' })).toEqual([
       'stan licencji: Szkic → Próbna', 'ważna do: brak → 09.01.2027', 'listy: brak → Umowa powierzenia',
     ]);
     expect(zmiany(null, { nazwa: 'firma', stanowiska: 3 })).toEqual(['nazwa: firma', 'stanowiska: 3']);

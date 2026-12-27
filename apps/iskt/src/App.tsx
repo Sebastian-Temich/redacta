@@ -1,7 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router';
 import { Komunikat, useZapis } from './komponenty.tsx';
 import { BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
-import { Brama, useSesja } from './sesja.tsx';
+import { Brama, Role, useSesja } from './sesja.tsx';
 import { strony as wszystkieStrony, type Strona } from './strony.tsx';
 
 function NieZnaleziono() {
@@ -27,7 +27,7 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
   const wylogowanie = useZapis(BLAD_POLACZENIA);
   const zalogowana = s.sesja.etap === 'zalogowana';
   const role = s.sesja.etap === 'zalogowana' && s.sesja.stan.drugi_skladnik ? s.sesja.stan.role : [];
-  const dostepna = ({ rola }: Strona) => !rola || role.includes(rola);
+  const dostepna = (strona: Strona) => !strona.role || strona.role.some((r) => role.includes(r));
   return (
     <>
       <header>
@@ -63,16 +63,18 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
       <main>
         <Komunikat zapis={wylogowanie} />
         <Brama s={s}>
-          <Routes>
-            {strony.map((strona) => (
-              <Route
-                key={strona.sciezka}
-                path={strona.sciezka}
-                element={dostepna(strona) ? <strona.Widok /> : <BrakUprawnien />}
-              />
-            ))}
-            <Route path="*" element={<NieZnaleziono />} />
-          </Routes>
+          <Role value={role}>
+            <Routes>
+              {strony.map((strona) => (
+                <Route
+                  key={strona.sciezka}
+                  path={strona.sciezka}
+                  element={dostepna(strona) ? <strona.Widok /> : <BrakUprawnien />}
+                />
+              ))}
+              <Route path="*" element={<NieZnaleziono />} />
+            </Routes>
+          </Role>
         </Brama>
       </main>
     </>

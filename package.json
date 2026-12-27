@@ -14,6 +14,8 @@
     "proba:siec": "node scripts/dev/dev.ts --siec --proba",
     "proba:umowa": "node apps/panel/src/ekrany/proba/zapisz-umowe.ts",
     "administrator": "node scripts/dev/pierwszy-administrator.ts",
+    "dane:eksport": "node scripts/dane/eksport.ts",
+    "dane:import": "node scripts/dane/import.ts",
     "lint": "eslint .",
     "typecheck": "pnpm run \"/^typecheck:.*/\"",
     "typecheck:pakiety": "pnpm -r run typecheck",
