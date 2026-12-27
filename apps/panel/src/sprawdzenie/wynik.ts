@@ -105,7 +105,8 @@ function pierwszeWystapienie(fragmenty: Fragment[], szukany: string, akapit: Fra
 const KONIEC_ZDANIA = /[.!?…]["”»)\]]*(?=\s+["„«(]?\p{Lu}|\s*$)/gu;
 /** Po tych skrótach bywa wielka litera w środku zdania, np. „Dz. Urz. UE”, „tj. Administrator”, „ul. Długa”. */
 const SKROT_PRZED_KROPKA =
-  /(?<![\p{L}\p{N}])(?:dz|urz|u|art|ust|pkt|lit|poz|nr|tj|tzn|tzw|np|m\.in|zob|por|ul|al|pl|sp|dr|mgr|inż|prof|ww)$/iu;
+  // Znaki „.”, „@” i „-” przed skrótem: „pl” w „iod@firma.pl” to domena, a nie skrót.
+  /(?<![\p{L}\p{N}.@-])(?:dz|dz\.urz|dz\.u|urz|u|art|ust|pkt|lit|poz|nr|tj|tzn|tzw|np|m\.in|zob|por|ul|al|pl|sp|dr|mgr|inż|prof|ww)$/iu;
 
 /** Położenie końca zdania, w którym jest `od`, licząc ze znakiem kończącym. */
 function koniecZdania(tekst: string, od: number): number {

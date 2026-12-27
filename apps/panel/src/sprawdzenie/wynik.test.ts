@@ -65,6 +65,8 @@ it('W-11/R6: zapis trafia zaraz za znalezione zdanie, a skróty go nie kończą'
 it.each([
   'Audyt według RODO (Dz. Urz. UE L 119) raz w roku.',
   'Audyt według ustawy (Dz. U. Nr 5 poz. A) raz w roku.',
+  'Audyt według RODO (Dz.Urz. UE) i ustawy (Dz.U. Nr 5) raz w roku.',
+  'Audyt odbywa się przy pl. Wolności.',
   'Audyt robi strona, tj. Administrator.',
   'Audyt robi np. Administrator albo m.in. Inspektor.',
   'Audyt odbywa się przy ul. Długiej.',
@@ -86,6 +88,9 @@ it('W-11/R6: słowo zakończone jak skrót kończy zdanie, a skrót na końcu ak
   expect(w('Audyt robi zespół z biur. Inne zdanie.')).toBe('Audyt robi zespół z biur.');
   expect(w('Audyt opisuje konsul. Inne zdanie.')).toBe('Audyt opisuje konsul.');
   expect(w('Audyt według Dz. U.')).toBe('Audyt według Dz. U.');
+  for (const adres of ['iod@firma.pl', 'www.firma.pl', 'biuro@moja-firma.com.pl']) {
+    expect(w(`Audyt: ${adres}. Inne zdanie.`)).toBe(`Audyt: ${adres}.`);
+  }
 });
 
 it('komentarz Redacty nie jest zmianą dokumentu, a taki sam wpisany w treści tak', () => {

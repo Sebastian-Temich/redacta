@@ -159,6 +159,12 @@ async function sprawdzEkran(page: Page) {
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'szerokość przy 320 px').toBeLessThanOrEqual(320);
   await page.setViewportSize(rozmiar);
+  // Fluent zmienia kolory przycisku płynnie, a axe w trakcie zmierzyłby kolor pośredni. Animacje bez końca pomijamy.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished),
+    ).then(() => {}),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
@@ -180,8 +186,9 @@ test('W-11/K1, K2, K3, K6, K8: od wyniku przez punkt do decyzji, wstawienie raz 
   const poWstawieniu = await word(page);
   expect(poWstawieniu.zmiany).toEqual([{ type: 'Added', text: WZOR }]);
   expect(poWstawieniu.tryb).toBe('Off');
-  await sprawdzEkran(page);
   await expect.poll(() => decyzje(id)).toEqual([{ punkt_id: 'audyt', decyzja: 'wstawiono', powod: null, numer: 1 }]);
+  await expect(przycisk(page, 'Cofnij')).toBeEnabled();
+  await sprawdzEkran(page);
 
   await przycisk(page, 'Cofnij').click();
   await expect(przycisk(page, 'Wstaw zapis')).toBeVisible();
