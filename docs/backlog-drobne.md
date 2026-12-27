@@ -72,3 +72,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | T-18 | Przed pokazem warto ustawić `REDACTA_ADRES_ISKT`, bo bez niego „Napisz do ISKT” otwiera wiadomość na adres przykładowy. | otwarta |
 | 2026-12-27 | T-18 | Commit przeznaczony na pokaz warto oznaczyć tagiem; repo nie ma jeszcze żadnego. | otwarta |
 | 2026-12-27 | QA M4 | Limit 8 minut na instalację przeglądarek w jobie `e2e` nie przerywa od razu instalacji pakietów systemowych, która działa z uprawnieniami administratora; w przebiegu 52092771479 krok trwał 25 minut. Nie dotyczy aplikacji. | otwarta |
+| 2026-12-27 | review PR #37 | Całej instrukcji `docs/wydanie/techniczna/pokaz.md` nikt nie przeszedł na iMacu. Przejść ją przed odbiorem, bez resetu bazy właściciela, i dopisać wynik w `docs/wydanie/DoD.md`. | otwarta |
+| 2026-12-27 | review PR #37 | Przebieg CI 52098768835 w `docs/wydanie/DoD.md` nie ma numeru PR ani commita. To PR #36, commit `7ff201c`. | otwarta |
+| 2026-12-27 | review PR #37 | Lista „Zostaje do odbioru” w `docs/wydanie/DoD.md` nie wymienia prób w Wordzie (W-01, O-1), osoby spoza zespołu (O-10, W-15/K3) ani zatwierdzenia prawdziwej listy z umowami. Pełna lista jest w `docs/08-qa/raport-M4.md`. | otwarta |
+| 2026-12-27 | review PR #37 | Brak wierszy #11 i #18 w „Przyczynach uwag” w `docs/metryki.md`. Sprawdzone: review PR #27 i #35 miały 0 uwag, nic nie pominięto. | zamknięta |
