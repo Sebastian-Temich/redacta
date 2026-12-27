@@ -235,6 +235,18 @@ it('otwiera kopię z tych samych bajtów i zamienia etykiety w dokumencie', asyn
   expect(await wordOffice.czytajAkapity()).toEqual(['[ETYKIETA]', `Tu jest ${KOTWICA}, dalej tekst.`]);
 });
 
+it.each([
+  ['', ''],
+  ['/Users/osoba/Umowy/umowa 100%.docx', 'umowa 100%.docx'],
+  ['C:\\Umowy\\umowa #2.docx', 'umowa #2.docx'],
+  ['https://firma.example/Dokumenty/Umowa%20%C5%BB.docx?web=1', 'Umowa Ż.docx'],
+  ['https://firma.example/umowa%.docx', 'umowa%.docx'],
+])('W-12: nazwa dokumentu z adresu „%s” to „%s”', async (adres, nazwa) => {
+  stan = otworz({ adres });
+  expect(await wordOffice.nazwaDokumentu()).toBe(nazwa);
+  expect(stan.zapisy).toEqual([]);
+});
+
 it('podaje środowisko i najwyższy zestaw WordApi', async () => {
   stan = otworz({ platforma: 'Mac', wersja: '16.93', wordApi: 7 });
   expect(await wordOffice.srodowisko()).toEqual({

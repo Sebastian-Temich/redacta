@@ -9,6 +9,8 @@
   const stan = {
     akapity: [],
     pakiet: '',
+    /** Adres albo ścieżka otwartego pliku. */
+    adres: '',
     platforma: 'OfficeOnline',
     wersja: '16.0.przyklad',
     wordApi: 9,
@@ -282,6 +284,7 @@
       },
       document: {
         mode: stan.tylkoOdczyt ? 'readOnly' : 'readWrite',
+        url: stan.adres,
         getFileAsync: (_typ, { sliceSize }, gotowe) => {
           const dane = Array.from(atob(stan.pakiet), (z) => z.charCodeAt(0));
           // Mniejsze fragmenty niż w Wordzie, żeby odczyt składał plik z wielu części.

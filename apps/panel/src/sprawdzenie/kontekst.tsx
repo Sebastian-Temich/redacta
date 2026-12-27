@@ -12,6 +12,8 @@ export type Filtr = 'wszystkie' | 'brak' | 'jest';
 
 export interface Biezace {
   sprawdzenie: Sprawdzenie;
+  /** Chwila sprawdzenia, do raportu. */
+  kiedy: Date;
   punkty: PunktWyniku[];
   /** Punkty z innym tekstem niż przy sprawdzeniu; pusty zbiór: dokument zmienił się w innym miejscu. */
   zmienione?: ReadonlySet<string>;
@@ -58,7 +60,7 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
       const punkty = policz(sprawdzenie.punkty, sprawdzenie.odczyt);
       // Po wygaśnięciu zostają same braki na komputerze (W-04 R5).
       const id = wygasla ? undefined : kolejka.dodaj(sprawdzenie, punkty);
-      ustawBiezace({ sprawdzenie, punkty, decyzje: {}, ...(id === undefined ? {} : { id }) });
+      ustawBiezace({ sprawdzenie, kiedy: new Date(), punkty, decyzje: {}, ...(id === undefined ? {} : { id }) });
       ustawFiltr('wszystkie');
     },
     [kolejka, wygasla],
@@ -77,7 +79,7 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
     void kolejka.ponow();
     const b = ostatnie.current;
     // Na ekranie startowym plik czyta ekran startowy, a Word oddaje go jednemu odczytowi naraz.
-    if (!b || b.sprawdzenie.zakres !== 'dokument' || !/^#\/(wyniki|szczegol)/.test(window.location.hash)) return;
+    if (!b || b.sprawdzenie.zakres !== 'dokument' || !/^#\/(wyniki|szczegol|raport)/.test(window.location.hash)) return;
     void odczytaj(word).then((nowy) => {
       if (!nowy) return;
       ustawBiezace((teraz) => {

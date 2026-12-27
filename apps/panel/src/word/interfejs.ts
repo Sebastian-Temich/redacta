@@ -42,6 +42,9 @@ export interface DokumentWorda {
   dodajKomentarz(tresc: string, doTekstu?: string): Promise<string>;
   /** Usuwa komentarz o tej treści, a z `id` tylko ten jeden, i tylko bez odpowiedzi innych osób. */
   usunKomentarz(tresc: string, id?: string): Promise<void>;
+  /** Nazwa pliku bez ścieżki; pusta przed pierwszym zapisem. Tylko do raportu, nigdy na serwer (W-12 Z1). */
+  nazwaDokumentu(): Promise<string>;
+  /** Otwiera plik .docx jako nowy dokument. */
   otworzKopie(pakiet: Uint8Array): Promise<void>;
   /** Zamienia teksty w otwartym dokumencie i zwraca liczbę zamian. */
   zamien(pary: [z: string, na: string][]): Promise<number>;
