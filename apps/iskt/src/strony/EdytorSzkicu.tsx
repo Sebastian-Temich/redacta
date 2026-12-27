@@ -184,10 +184,12 @@ function Konflikt({ rozne, wczytaj }: { rozne: Roznica[]; wczytaj: () => void })
   );
 }
 
-export function EdytorSzkicu({ w, adres, zapis, przepisy, wybrany, wybierz, odswiez, zmieniony }: {
+export function EdytorSzkicu({ w, adres, zapis, zablokowany, przepisy, wybrany, wybierz, odswiez, zmieniony }: {
   w: WersjaListy;
   adres: string;
   zapis: Zapis;
+  /** Trwa publikacja albo testy, po których edytor znika albo wczytuje się od nowa. */
+  zablokowany: boolean;
   przepisy: ReturnType<typeof usePrzepisy>;
   /** Identyfikator punktu; zostaje po zapisie. */
   wybrany: string | undefined;
@@ -235,7 +237,7 @@ export function EdytorSzkicu({ w, adres, zapis, przepisy, wybrany, wybierz, odsw
     });
 
   return (
-    <Formularz zapis={zapis} wyslij={wyslij} aria-label="Treść szkicu">
+    <Formularz zapis={zapis} zablokowany={zablokowany} wyslij={wyslij} aria-label="Treść szkicu">
       <Komunikat zapis={zapis} kodyPol={['powod_zmiany', 'pole_punktu', 'pole_listy']} />
       {zapisana && (
         <Konflikt
@@ -246,86 +248,83 @@ export function EdytorSzkicu({ w, adres, zapis, przepisy, wybrany, wybierz, odsw
           }}
         />
       )}
-      {/* Odświeżenie po zapisie wczytuje treść z bazy, więc do tego czasu nie da się wpisać zmian, które by zginęły. */}
-      <fieldset className="edytor__pola" disabled={zapis.trwa}>
-        <div className="siatka">
-          <Pole
-            etykieta="Nazwa w Wordzie"
-            maxLength={120}
-            value={tresc.nazwa}
-            onChange={(e) => zmien({ ...tresc, nazwa: e.target.value })}
-            blad={bledy.some((b) => b.pole === 'nazwa') ? 'Wpisz nazwę listy.' : undefined}
-          />
-          <Pole
-            etykieta="Stan prawny na dzień"
-            type="date"
-            value={tresc.stan_prawny}
-            onChange={(e) => zmien({ ...tresc, stan_prawny: e.target.value })}
-            blad={bledy.some((b) => b.pole === 'stan_prawny') ? 'Wybierz dzień.' : undefined}
-          />
-        </div>
-        <div className="edytor">
-          <div>
-            <ol className="punkty" aria-label="Punkty listy">
-              {tresc.punkty.map((p, i) => (
-                <li key={p.id}>
-                  <button type="button" aria-current={i === nr} data-zmieniony={inne.has(p.id)} onClick={() => wybierz(p.id)}>
-                    {i + 1}. {p.nazwa || 'Nowy punkt'}
-                    {inne.has(p.id) && ', zmieniony'}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <button
-              type="button"
-              className="przycisk przycisk--drugi"
-              onClick={() => {
-                const id = `punkt-${crypto.randomUUID().slice(0, 8)}`;
-                zmien({
-                  ...tresc,
-                  punkty: [
-                    ...tresc.punkty,
-                    { id, nazwa: '', pytanie: '', podstawa: '', waga: '' as Waga, frazy: [], warunek: '', przepisy: [] },
-                  ],
-                });
-                ustawBledy([]);
-                wybierz(id);
-              }}
-            >
-              Dodaj punkt
-            </button>
-          </div>
-          {punkt ? (
-            <FormularzPunktu
-              key={punkt.id}
-              punkt={punkt}
-              zmien={(p) => zmien({ ...tresc, punkty: tresc.punkty.map((x) => (x.id === p.id ? p : x)) })}
-              usun={() => {
-                ustawBledy([]);
-                zmien({ ...tresc, punkty: tresc.punkty.filter((x) => x.id !== punkt.id) });
-              }}
-              bledy={bledy
-                .filter((b) => b.pole.startsWith(`punkty[${nr}].`))
-                .map((b) => ({ ...b, pole: b.pole.slice(`punkty[${nr}].`.length) }))}
-              przepisy={przepisy}
-            />
-          ) : (
-            <p>Ta wersja nie ma jeszcze punktów. Dodaj pierwszy.</p>
-          )}
-        </div>
-        <PoleTekstowe
-          etykieta="Powód zmiany"
-          rows={2}
-          maxLength={500}
-          value={powod}
-          onChange={(e) => {
-            ustawPowod(e.target.value);
-            zmieniony(true);
-          }}
-          blad={bladPola(zapis, 'powod_zmiany')}
+      <div className="siatka">
+        <Pole
+          etykieta="Nazwa w Wordzie"
+          maxLength={120}
+          value={tresc.nazwa}
+          onChange={(e) => zmien({ ...tresc, nazwa: e.target.value })}
+          blad={bledy.some((b) => b.pole === 'nazwa') ? 'Wpisz nazwę listy.' : undefined}
         />
-        <Zapisz trwa={zapis.trwa}>Zapisz szkic</Zapisz>
-      </fieldset>
+        <Pole
+          etykieta="Stan prawny na dzień"
+          type="date"
+          value={tresc.stan_prawny}
+          onChange={(e) => zmien({ ...tresc, stan_prawny: e.target.value })}
+          blad={bledy.some((b) => b.pole === 'stan_prawny') ? 'Wybierz dzień.' : undefined}
+        />
+      </div>
+      <div className="edytor">
+        <div>
+          <ol className="punkty" aria-label="Punkty listy">
+            {tresc.punkty.map((p, i) => (
+              <li key={p.id}>
+                <button type="button" aria-current={i === nr} data-zmieniony={inne.has(p.id)} onClick={() => wybierz(p.id)}>
+                  {i + 1}. {p.nazwa || 'Nowy punkt'}
+                  {inne.has(p.id) && ', zmieniony'}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="przycisk przycisk--drugi"
+            onClick={() => {
+              const id = `punkt-${crypto.randomUUID().slice(0, 8)}`;
+              zmien({
+                ...tresc,
+                punkty: [
+                  ...tresc.punkty,
+                  { id, nazwa: '', pytanie: '', podstawa: '', waga: '' as Waga, frazy: [], warunek: '', przepisy: [] },
+                ],
+              });
+              ustawBledy([]);
+              wybierz(id);
+            }}
+          >
+            Dodaj punkt
+          </button>
+        </div>
+        {punkt ? (
+          <FormularzPunktu
+            key={punkt.id}
+            punkt={punkt}
+            zmien={(p) => zmien({ ...tresc, punkty: tresc.punkty.map((x) => (x.id === p.id ? p : x)) })}
+            usun={() => {
+              ustawBledy([]);
+              zmien({ ...tresc, punkty: tresc.punkty.filter((x) => x.id !== punkt.id) });
+            }}
+            bledy={bledy
+              .filter((b) => b.pole.startsWith(`punkty[${nr}].`))
+              .map((b) => ({ ...b, pole: b.pole.slice(`punkty[${nr}].`.length) }))}
+            przepisy={przepisy}
+          />
+        ) : (
+          <p>Ta wersja nie ma jeszcze punktów. Dodaj pierwszy.</p>
+        )}
+      </div>
+      <PoleTekstowe
+        etykieta="Powód zmiany"
+        rows={2}
+        maxLength={500}
+        value={powod}
+        onChange={(e) => {
+          ustawPowod(e.target.value);
+          zmieniony(true);
+        }}
+        blad={bladPola(zapis, 'powod_zmiany')}
+      />
+      <Zapisz trwa={zapis.trwa}>Zapisz szkic</Zapisz>
     </Formularz>
   );
 }

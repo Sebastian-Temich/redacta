@@ -117,13 +117,13 @@ function ZatwierdzanieWlasnych() {
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : (
-        <>
+        // Zapis od razu po zmianie, więc nie ma przycisku wysyłania.
+        <Formularz zapis={zapis} wyslij={() => undefined} aria-labelledby="publikacja-list">
           <Komunikat zapis={zapis} />
           <Zaznaczenie
             etykieta="Autor może zatwierdzić własny szkic"
             podpowiedz="Wymaga roli zatwierdzającego i uzasadnienia, które trafia do dziennika."
             checked={dane.wlasne_szkice}
-            disabled={zapis.trwa}
             onChange={(e) => {
               const wlasne_szkice = e.target.checked;
               void zapis.zapisz(async () => {
@@ -133,7 +133,7 @@ function ZatwierdzanieWlasnych() {
               });
             }}
           />
-        </>
+        </Formularz>
       )}
     </section>
   );

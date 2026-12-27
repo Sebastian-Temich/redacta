@@ -58,7 +58,7 @@ export function Listy() {
                       type="button"
                       className="link"
                       aria-label={`Utwórz szkic: ${l.nazwa}`}
-                      disabled={szkic.trwa}
+                      disabled={szkic.trwa || dodanie.trwa}
                       onClick={() => void szkic.zapisz(() => otworz(zadanie<NowySzkic>('POST', `/api/redakcja/listy/${l.id}/szkic`)))}
                     >
                       Utwórz szkic
@@ -73,6 +73,7 @@ export function Listy() {
       {ekspert && (
         <Formularz
           zapis={dodanie}
+          zablokowany={szkic.trwa}
           aria-labelledby="nowa-lista"
           wyslij={() => void dodanie.zapisz(() => otworz(zadanie<NowySzkic>('POST', '/api/redakcja/listy', { nazwa })))}
         >

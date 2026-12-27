@@ -98,7 +98,7 @@ main {
 }
 
 main > *,
-form > *,
+.formularz__pola > *,
 section > * {
   margin: 0;
 }
@@ -155,6 +155,13 @@ fieldset {
   margin: 0;
   min-width: 0;
   padding: 14px 16px;
+}
+
+/* Wspólna blokada pól w `Formularz`: bez ramki, z odstępami formularza. */
+.formularz__pola {
+  border: 0;
+  gap: 16px;
+  padding: 0;
 }
 
 legend {
@@ -217,7 +224,7 @@ legend {
   width: 100%;
 }
 
-.pole select:disabled {
+.pole :disabled {
   background: #e6ecea;
 }
 
@@ -386,12 +393,6 @@ td ul {
 }
 
 /* Edytor listy, miary z makiety PanelListy.dc.html. */
-.edytor__pola {
-  border: 0;
-  gap: 16px;
-  padding: 0;
-}
-
 .edytor {
   display: grid;
   gap: 24px;

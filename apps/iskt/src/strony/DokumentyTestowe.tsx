@@ -5,12 +5,15 @@ import { useState } from 'react';
 import { BladZadania, zadanie } from '../api.ts';
 import {
   bladPola, Formularz, Komunikat, Ladowanie, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Wybor, Zapisz,
-  Zaznaczenie, type Wynik,
+  Zaznaczenie, type Wynik, type Zapis,
 } from '../komponenty.tsx';
 import { STANY_PUNKTU, ZAPISANO } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
 
 interface WlasciwosciFormularza {
+  zapis: Zapis;
+  /** Trwa otwieranie innego dokumentu. */
+  zablokowany: boolean;
   listy: ListaKontrolna[];
   zamknij: () => void;
   odswiez: () => Promise<void>;
@@ -48,7 +51,9 @@ function OczekiwaneWyniki({ wersja, oczekiwane, zmien, blad }: {
   );
 }
 
-function FormularzUmowy({ umowa, listy, zamknij, odswiez, gotowe }: { umowa?: UmowaTestowaSzczegoly | undefined } & WlasciwosciFormularza) {
+function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, gotowe }: {
+  umowa?: UmowaTestowaSzczegoly | undefined;
+} & WlasciwosciFormularza) {
   const zWersja = listy.filter((l) => l.wersje.length > 0);
   const [lista, ustawListe] = useState(umowa?.lista ?? zWersja[0]?.id ?? '');
   const [nazwa, ustawNazwe] = useState(umowa?.nazwa ?? '');
@@ -57,7 +62,6 @@ function FormularzUmowy({ umowa, listy, zamknij, odswiez, gotowe }: { umowa?: Um
   const [oczekiwane, ustawOczekiwane] = useState(umowa?.oczekiwane ?? {});
   // Jeden na otwarcie formularza, więc ponowienie po utracie odpowiedzi nie doda drugiego dokumentu.
   const [operacja] = useState(() => crypto.randomUUID());
-  const zapis = useZapis();
   const najnowsza = zWersja.find((l) => l.id === lista)?.wersje[0]?.numer;
   const wersja = useDane<WersjaListy>(`/api/redakcja/listy/${lista}/wersje/${najnowsza}`);
   return (
@@ -65,6 +69,7 @@ function FormularzUmowy({ umowa, listy, zamknij, odswiez, gotowe }: { umowa?: Um
       <h2 id="umowa">{umowa ? `Zmień dokument: ${umowa.nazwa}` : 'Nowy dokument testowy'}</h2>
       <Formularz
         zapis={zapis}
+        zablokowany={zablokowany}
         aria-labelledby="umowa"
         wyslij={() =>
           void zapis.zapisz(async () => {
@@ -139,6 +144,11 @@ export function DokumentyTestowe() {
   const listy = useDane<ListaKontrolna[]>('/api/redakcja/listy');
   const [otwarta, ustawOtwarta] = useState<UmowaTestowaSzczegoly | 'nowa'>();
   const zapis = useZapis();
+  const zapisFormularza = useZapis();
+  const otworz = (u?: UmowaTestowaSzczegoly | 'nowa') => {
+    ustawOtwarta(u);
+    zapisFormularza.ustawWynik(undefined);
+  };
   const ekspert = useRola('ekspert');
   const odswiez = () => void Promise.all([umowy.odswiez(), listy.odswiez()]);
   if (!umowy.dane || !listy.dane) {
@@ -156,7 +166,7 @@ export function DokumentyTestowe() {
       <div className="naglowek">
         <h1>Dokumenty testowe</h1>
         {ekspert && mozna && !otwarta && (
-          <button type="button" className="przycisk" onClick={() => ustawOtwarta('nowa')}>Dodaj dokument</button>
+          <button type="button" className="przycisk" onClick={() => otworz('nowa')}>Dodaj dokument</button>
         )}
       </div>
       <p>Fikcyjne umowy, na których sprawdzamy listy przed publikacją.</p>
@@ -177,10 +187,10 @@ export function DokumentyTestowe() {
                     type="button"
                     className="link"
                     aria-label={`Zmień: ${u.nazwa}`}
-                    disabled={zapis.trwa}
+                    disabled={zapis.trwa || zapisFormularza.trwa}
                     onClick={() =>
                       void zapis.zapisz(async () => {
-                        ustawOtwarta(await zadanie<UmowaTestowaSzczegoly>('GET', `/api/redakcja/umowy-testowe/${u.id}`));
+                        otworz(await zadanie<UmowaTestowaSzczegoly>('GET', `/api/redakcja/umowy-testowe/${u.id}`));
                         return undefined;
                       })
                     }
@@ -197,12 +207,14 @@ export function DokumentyTestowe() {
         <FormularzUmowy
           key={otwarta === 'nowa' ? 'nowa' : `${otwarta.id}-${otwarta.rewizja}`}
           umowa={otwarta === 'nowa' ? undefined : otwarta}
+          zapis={zapisFormularza}
+          zablokowany={zapis.trwa}
           listy={listy.dane}
-          zamknij={() => ustawOtwarta(undefined)}
+          zamknij={() => otworz()}
           odswiez={umowy.odswiez}
           gotowe={async (w) => {
             await umowy.odswiez();
-            ustawOtwarta(undefined);
+            otworz();
             zapis.ustawWynik(w);
           }}
         />

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
 import {
   bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, type Wynik,
+  type Zapis,
 } from '../komponenty.tsx';
 import { BLAD_TESTOW, BRAK_WERSJI, chwila, data, liczba, NAZWY_WAG, STANY_PUNKTU } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
@@ -39,14 +40,16 @@ function PorownanieWynikow({ dokumenty, tresc }: { dokumenty: DokumentTestu[]; t
   );
 }
 
-function Testy({ w, adres, niezapisany, odswiez }: {
+function Testy({ w, adres, niezapisany, postep, ustawPostep, odswiez }: {
   w: WersjaListy;
   adres: string;
   niezapisany: boolean;
+  /** Liczba skończonych dokumentów; brak, gdy testy nie trwają. */
+  postep: number | undefined;
+  ustawPostep: (n: number | undefined) => void;
   odswiez: () => Promise<void>;
 }) {
   const ekspert = useRola('ekspert');
-  const [postep, ustawPostep] = useState<number>();
   const [awaria, ustawAwarie] = useState(false);
   const przerwane = useRef(false);
   useEffect(() => () => void (przerwane.current = true), []);
@@ -106,9 +109,12 @@ function Testy({ w, adres, niezapisany, odswiez }: {
   );
 }
 
-function Publikacja({ w, adres, niezapisany, odswiez, gotowe }: {
+function Publikacja({ w, adres, zapis, zablokowany, niezapisany, odswiez, gotowe }: {
   w: WersjaListy;
   adres: string;
+  zapis: Zapis;
+  /** Trwa zapis szkicu albo testy. */
+  zablokowany: boolean;
   niezapisany: boolean;
   odswiez: () => Promise<void>;
   gotowe: (wynik: Wynik) => void;
@@ -116,7 +122,6 @@ function Publikacja({ w, adres, niezapisany, odswiez, gotowe }: {
   const zatwierdza = useRola('zatwierdzajacy');
   const [od, ustawOd] = useState('');
   const [uzasadnienie, ustawUzasadnienie] = useState('');
-  const zapis = useZapis();
   const id = useId();
   const powod = !zatwierdza
     ? 'Publikować może tylko osoba zatwierdzająca.'
@@ -130,6 +135,7 @@ function Publikacja({ w, adres, niezapisany, odswiez, gotowe }: {
   return (
     <Formularz
       zapis={zapis}
+      zablokowany={zablokowany}
       aria-label="Zatwierdzenie"
       wyslij={() =>
         void zapis.zapisz(async () => {
@@ -247,6 +253,9 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
   const zatwierdza = useRola('zatwierdzajacy');
   const przepisy = usePrzepisy();
   const zapisSzkicu = useZapis();
+  const zapisPublikacji = useZapis();
+  const [postep, ustawPostep] = useState<number>();
+  const testuje = postep !== undefined;
   const zapis = useZapis();
   const [wybrany, wybierz] = useState<string>();
   const [niezapisany, ustawNiezapisany] = useState(false);
@@ -277,6 +286,7 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
           w={w}
           adres={adres}
           zapis={zapisSzkicu}
+          zablokowany={zapisPublikacji.trwa || testuje}
           przepisy={przepisy}
           wybrany={wybrany}
           wybierz={wybierz}
@@ -292,8 +302,16 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
       {szkic && (
         <section aria-labelledby="publikacja">
           <h2 id="publikacja">Publikacja wersji {w.numer}</h2>
-          <Testy w={w} adres={adres} niezapisany={niezapisany} odswiez={odswiez} />
-          <Publikacja w={w} adres={adres} niezapisany={niezapisany} odswiez={odswiez} gotowe={zapis.ustawWynik} />
+          <Testy w={w} adres={adres} niezapisany={niezapisany} postep={postep} ustawPostep={ustawPostep} odswiez={odswiez} />
+          <Publikacja
+            w={w}
+            adres={adres}
+            zapis={zapisPublikacji}
+            zablokowany={zapisSzkicu.trwa || testuje}
+            niezapisany={niezapisany}
+            odswiez={odswiez}
+            gotowe={zapis.ustawWynik}
+          />
         </section>
       )}
       {w.stan === 'opublikowana' && zatwierdza && (
