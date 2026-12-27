@@ -173,7 +173,7 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
   // Także przy następnych zapytaniach, po powrocie do panelu.
   const listy = page.waitForResponse((o) => new URL(o.url()).pathname === '/api/listy');
   await wrocDoPanelu(page);
-  expect((await listy).status()).toBe(304);
+  await listy;
   await Promise.all(zapytania);
   expect(ruch.some((z) => z.includes('/api/listy')), 'nagranie obejmuje API').toBe(true);
   const kodowania = [FRAZA, encodeURIComponent(FRAZA), Buffer.from(FRAZA).toString('base64').slice(0, 24), 'fraza kontrolna'];
@@ -196,37 +196,19 @@ test('niezmienione reguły: panel pyta ze znacznikiem, serwer odpowiada 304 bez 
         return o;
       };
     });
-    const playwright: number[] = [];
-    page.on('response', (o) => {
-      if (o.url().endsWith('/api/listy')) playwright.push(o.status());
-    });
     await otworzStart(page, request, plikDocx(UMOWA), panel.adres);
     await expect(powierzenie(page)).toBeChecked();
-    const zadanie = page.waitForRequest((z) => z.url().endsWith('/api/listy'));
     await wrocDoPanelu(page);
-    const naglowki = await (await zadanie).allHeaders();
     const listy = () => panel.ruch.filter((r) => r.sciezka === '/api/listy');
     await expect.poll(() => listy().length).toBe(2);
-    await expect.poll(() => playwright.length).toBe(2);
     const widziane = () => page.evaluate(() => (window as unknown as { widziane: string[] }).widziane);
     await expect.poll(async () => (await widziane()).length).toBe(2);
 
-    // DIAGNOZA (tymczasowo): ta sama prośba w każdym trybie pamięci podręcznej.
-    const proby = await page.evaluate(async (n) => {
-      const wynik: string[] = [];
-      for (const cache of ['default', 'no-store', 'no-cache', 'default'] as const) {
-        const o = await fetch('/api/listy', {
-          cache,
-          headers: Object.fromEntries(['authorization', 'x-redacta-urzadzenie', 'if-none-match'].map((k) => [k, n[k]!])),
-        });
-        wynik.push(`${cache}: ${o.status}, znaków ${(await o.text()).length}`);
-      }
-      return wynik;
-    }, naglowki);
-    console.log(`DIAGNOZA 304 ${JSON.stringify({ naLaczu: listy(), playwright, widziane: await widziane(), proby }, null, 1)}`);
-
+    // Nie przez response.status(): dla WebKit Playwright podaje tu 200, choć serwer wysłał, a panel dostał 304.
+    expect(listy()[0]).toMatchObject({ znacznik: undefined, status: 200, cacheControl: 'no-store' });
     expect(listy()[1]).toMatchObject({ znacznik: expect.stringMatching(/^"[0-9a-f]{64}"$/), status: 304, bajty: 0 });
     expect((await widziane())[1]).toBe('304, znaków 0');
+    await expect(powierzenie(page)).toBeChecked();
   } finally {
     panel.zamknij();
   }
