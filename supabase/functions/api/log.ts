@@ -24,6 +24,7 @@ export type Zdarzenie =
   | 'admin.zmiana'
   | 'admin.konflikt'
   | 'admin.odmowa'
+  | 'lista.pobrana'
   | 'lista.zmiana'
   | 'lista.szkic'
   | 'lista.test'

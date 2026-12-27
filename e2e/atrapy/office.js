@@ -21,6 +21,8 @@
     zakladki: {},
     kopie: [],
     zamkniete: 0,
+    /** Nazwy wykonanych poleceń, które zmieniają dokument albo otwierają nowy (W-07/K6). */
+    zapisy: [],
     /** Nazwa polecenia, po którym sync() ma zakończyć się błędem. */
     psuj: undefined,
     /** Word wstawia tekst, ale mimo włączonego trybu nie oznacza go jako śledzonej zmiany. */
@@ -45,6 +47,8 @@
       this.kolejka = [];
       for (const [nazwa, praca] of kolejka) {
         if (stan.psuj === nazwa) throw blad('GeneralException');
+        // Każde polecenie poza odczytem i zaznaczeniem, więc nowe polecenie zapisu nie umknie testom.
+        if (!['load', 'select', 'getReviewedText'].includes(nazwa)) stan.zapisy.push(nazwa);
         praca();
       }
     }
@@ -213,6 +217,20 @@
     ustaw(nazwa, wartosc) {
       stan.tryb = wartosc;
       stan.tryby.push(wartosc);
+    }
+    getSelection() {
+      return {
+        getReviewedText: () => {
+          let wartosc;
+          this.context.zlec('getReviewedText', () => (wartosc = stan.zaznaczenie ?? ''));
+          return {
+            get value() {
+              if (wartosc === undefined) throw blad('ValueNotLoaded');
+              return wartosc;
+            },
+          };
+        },
+      };
     }
     getBookmarkRangeOrNullObject(nazwa) {
       return new Zakres(this.context, () => stan.zakladki[nazwa]);

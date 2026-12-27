@@ -39,6 +39,10 @@ export class AtrapaWorda implements DokumentWorda {
     return this.wykonaj('pobierzPakiet', () => this.pakiet);
   }
 
+  czytajZaznaczenie() {
+    return this.wykonaj('czytajZaznaczenie', () => this.zaznaczenie ?? '');
+  }
+
   przejdzDo(tekst: string) {
     return this.wykonaj('przejdzDo', () => {
       this.znajdz(tekst);

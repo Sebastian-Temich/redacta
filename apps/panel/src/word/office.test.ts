@@ -18,6 +18,7 @@ interface Stan {
   zaznaczenie?: string;
   kopie: string[];
   zamkniete: number;
+  zapisy: string[];
   psuj?: string;
 }
 
@@ -100,6 +101,20 @@ it('przejście zaznacza tekst, a podkreślenie obejmuje dokładnie szukane słow
   expect(stan.zaznaczenie).toBe(KOTWICA);
   expect(stan.podkreslenia).toEqual([KOTWICA]);
   await expect(wordOffice.przejdzDo('nie ma takiego')).rejects.toMatchObject({ kod: 'nie_znaleziono_tekstu' });
+});
+
+it('W-07/K6: odczyt pliku i zaznaczenia nie wykonuje żadnego polecenia zapisu, a wstawienie jest rejestrowane', async () => {
+  stan = otworz({ zaznaczenie: 'Zaznaczony\rfragment' });
+  expect(await wordOffice.czytajZaznaczenie()).toBe('Zaznaczony\rfragment');
+  await wordOffice.pobierzPakiet();
+  await wordOffice.czytajAkapity();
+  expect(stan.zapisy).toEqual([]);
+  await wordOffice.wstawZapis(ZAPIS, KOTWICA);
+  expect(stan.zapisy).toEqual(['changeTrackingMode', 'insertText', 'insertBookmark', 'changeTrackingMode']);
+});
+
+it('bez zaznaczenia oddaje pusty tekst', async () => {
+  expect(await wordOffice.czytajZaznaczenie()).toBe('');
 });
 
 it('usuwa tylko komentarz Redacty', async () => {

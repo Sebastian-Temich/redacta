@@ -210,7 +210,8 @@ test('O-2, O-3, O-4: dwaj klienci pokazowi od założenia w panelu ISKT do cofni
 
   await test.step('O-2: w Wordzie widać wybór listy i pasek dostępu pokazowego', async () => {
     for (const { word } of pary) {
-      await expect(word.page.getByRole('list', { name: 'Listy kontrolne' })).toHaveText('Umowa powierzenia');
+      await expect(word.page.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
+      await expect(word.page.getByRole('main')).toContainText('Umowa powierzenia');
       await expect(word.page.getByRole('status').getByText(POKAZ)).toBeVisible();
     }
   });

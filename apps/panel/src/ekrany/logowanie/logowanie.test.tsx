@@ -27,7 +27,7 @@ describe('logowanie', () => {
     wpisz('Kod z wiadomości', `${KOD.slice(0, 3)} ${KOD.slice(3)}`);
     kliknij('Potwierdź');
     await naglowek(START);
-    expect(screen.getByText('Umowa powierzenia')).toBeTruthy();
+    expect(await screen.findByText('Umowa powierzenia')).toBeTruthy();
     expect(screen.getByText('Gmina Przykładowa')).toBeTruthy();
   });
 

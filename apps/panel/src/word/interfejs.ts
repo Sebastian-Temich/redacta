@@ -19,6 +19,8 @@ export interface DokumentWorda {
   czytajAkapity(): Promise<string[]>;
   /** Cały plik .docx otwartego dokumentu. */
   pobierzPakiet(): Promise<Uint8Array>;
+  /** Zaznaczony tekst bez fragmentów usuniętych w śledzonych zmianach; pusty, gdy nic nie zaznaczono. */
+  czytajZaznaczenie(): Promise<string>;
   przejdzDo(tekst: string): Promise<void>;
   podkresl(tekst: string): Promise<void>;
   /** Wstawia zapis jako śledzoną zmianę i przywraca poprzedni tryb śledzenia, także po błędzie. */

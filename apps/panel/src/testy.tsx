@@ -1,7 +1,10 @@
 /** Pomocnicze do testów ekranów: panel w przeglądarce udawanej przez happy-dom, atrapa Worda i udawane API. */
-import type { StanDostepu, Uprawnienia } from '@redacta/kontrakt';
+import {
+  regulyListy, type ListaPanelu, type PaczkaList, type StanDostepu, type TrescListy, type Uprawnienia,
+} from '@redacta/kontrakt';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
+import listaPrzykladowa from '../../../packages/silnik/dane/lista-przykladowa.json';
 import { App } from './App.tsx';
 import type { Ekran } from './ekrany.tsx';
 import { umowaPrzykladowa } from './ekrany/proba/umowa.ts';
@@ -24,10 +27,20 @@ export const uprawnienia = (stan: StanDostepu, zmiany: Partial<Uprawnienia> = {}
   ...zmiany,
 });
 
+/** Paczka z listą „Umowa powierzenia” w podanej wersji; `null` to lista bez obowiązującej wersji. */
+export function paczkaList(wersja: string | null, zmiany: Partial<ListaPanelu> = {}): PaczkaList {
+  const lista: ListaPanelu = {
+    id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia', wersja,
+    reguly: wersja === null ? null : regulyListy(listaPrzykladowa as TrescListy), od: {}, ...zmiany,
+  };
+  return { znacznik: `wersja-${wersja}`, listy: [lista] };
+}
+
 /** API z jedną osobą. Testy zmieniają pola w trakcie, tak jak robi to administrator albo upływ czasu. */
 export function udawaneApi() {
   const api = {
     dostep: { status: 200, tresc: uprawnienia('aktywna') as unknown },
+    listy: paczkaList('1.0'),
     /** Sesja po stronie serwera; `false` to na przykład 30 dni. */
     sesjaZyje: true,
     polaczenie: true,
@@ -35,6 +48,8 @@ export function udawaneApi() {
     /** Odpowiedź na wybraną trasę zamiast zwykłej. */
     zamiast: {} as Record<string, { status: number; tresc?: unknown } | Promise<{ status: number; tresc?: unknown }>>,
     zapytania: [] as { trasa: string; tresc: unknown }[],
+    /** Trasa i status każdej odpowiedzi. */
+    odpowiedzi: [] as string[],
     token: '',
     ile: (trasa: string) => api.zapytania.filter((z) => z.trasa === trasa).length,
   };
@@ -75,6 +90,10 @@ export function udawaneApi() {
       return { status: 204 };
     }
     if (!api.potwierdzone.has(urzadzenie)) return { status: 403, tresc: { kod: 'kod_wymagany' } };
+    if (trasa === 'GET /api/listy' && api.dostep.status === 200) {
+      if (naglowki.get('if-none-match') === `"${api.listy.znacznik}"`) return { status: 304 };
+      return { status: 200, tresc: api.listy };
+    }
     return api.dostep;
   };
   vi.stubGlobal('fetch', async (sciezka: string, opcje: RequestInit) => {
@@ -83,6 +102,7 @@ export function udawaneApi() {
     api.zapytania.push({ trasa, tresc });
     if (!api.polaczenie) throw new TypeError('brak sieci');
     const o = (await api.zamiast[trasa]) ?? odpowiedz(trasa, tresc, new Headers(opcje.headers));
+    api.odpowiedzi.push(`${trasa} ${o.status}`);
     return new Response(o.tresc === undefined ? null : JSON.stringify(o.tresc), { status: o.status });
   });
   return api;
@@ -90,8 +110,10 @@ export function udawaneApi() {
 export type UdawaneApi = ReturnType<typeof udawaneApi>;
 
 /** Otwiera panel; drugie wywołanie po `zamknij` to ponowne uruchomienie Worda z tą samą pamięcią. */
-export function otworz({ wordApi = '1.9', ekrany }: { wordApi?: string; ekrany?: [Ekran, ...Ekran[]] } = {}) {
-  const word = new AtrapaWorda(PAKIET, { wordApi, partycja: PARTYCJA });
+export function otworz(
+  { wordApi = '1.9', ekrany, pakiet = PAKIET }: { wordApi?: string; ekrany?: [Ekran, ...Ekran[]]; pakiet?: Uint8Array } = {},
+) {
+  const word = new AtrapaWorda(pakiet, { wordApi, partycja: PARTYCJA });
   const { unmount } = render(<App word={word} {...(ekrany ? { ekrany } : {})} />);
   return { word, zamknij: unmount };
 }
