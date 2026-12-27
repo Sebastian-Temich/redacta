@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 3 Sprawdzenie umowy"
 postep_etapy: "3/5"
-postep_zadania: "8/14"
+postep_zadania: "9/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #13"
-ostatnia_synchronizacja: 2026-12-27T03:33:50Z
+nastepny_krok: "Start #14"
+ostatnia_synchronizacja: 2026-12-27T04:30:52Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-27T03:33:50Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 3 Sprawdzenie umowy
-- **Postęp:** Etapy 3/5 · Zadania 8/14
-- **Co się dzieje:** #13 Wybór listy i odczyt dokumentu z ostrzeżeniami (worker, od 0 min)
-- **Następny krok:** Dokończenie #13
-- **Szacowany czas:** ok. 1 h 40 min pracy agentów (6 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 9/14
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #14
+- **Szacowany czas:** ok. 1 h 40 min pracy agentów (5 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,26 +28,26 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | worker | 0 | - | - | 0 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #13 ✓ |
 
-### Zaplanowane (5)
+### Zaplanowane (4)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #13 |
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #13, #14, #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #14, #15, #16, #17 |
 
-### Zrobione w bieżącym zleceniu (8)
+### Zrobione w bieżącym zleceniu (9)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 |
 | #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 |
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 |
