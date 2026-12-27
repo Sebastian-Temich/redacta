@@ -4,7 +4,7 @@ import { BladWorda } from './interfejs.ts';
 /** Limity rozpakowania (ADR-005): chronią panel przed plikiem, który po rozpakowaniu zająłby całą pamięć. */
 export const LIMITY = { pakiet: 50 * 1024 * 1024, rozpakowane: 200 * 1024 * 1024, czesci: 5000 };
 
-const uszkodzony = () => new BladWorda('pakiet_uszkodzony', 'Pliku dokumentu nie da się odczytać.');
+export const uszkodzony = () => new BladWorda('pakiet_uszkodzony', 'Pliku dokumentu nie da się odczytać.');
 const zaDuzy = () => new BladWorda('pakiet_za_duzy', 'Dokument przekracza limit rozmiaru.');
 
 function rozpakuj(pakiet: Uint8Array, limity: typeof LIMITY, tylkoXml: boolean): Record<string, Uint8Array> {
@@ -27,7 +27,45 @@ function rozpakuj(pakiet: Uint8Array, limity: typeof LIMITY, tylkoXml: boolean):
   }
 }
 
-const odkoduj = (t: string) =>
+export interface OtwartyPakiet {
+  nazwy: string[];
+  /** Tekst jednej części. Rozpakowuje tylko ją, więc uszkodzona część nie psuje odczytu pozostałych. */
+  xml(nazwa: string): string;
+}
+
+/** Sprawdza limity całego pliku .docx, zanim cokolwiek rozpakuje. */
+export function otworzPakiet(pakiet: Uint8Array, limity = LIMITY): OtwartyPakiet {
+  if (pakiet.length > limity.pakiet) throw zaDuzy();
+  const nazwy: string[] = [];
+  let razem = 0;
+  try {
+    unzipSync(pakiet, {
+      filter: ({ name, originalSize }) => {
+        nazwy.push(name);
+        if (/\.(xml|rels)$/i.test(name)) razem += originalSize;
+        if (nazwy.length > limity.czesci || razem > limity.rozpakowane) throw zaDuzy();
+        return false;
+      },
+    });
+  } catch (blad) {
+    throw blad instanceof BladWorda ? blad : uszkodzony();
+  }
+  return {
+    nazwy,
+    xml(nazwa) {
+      let dane: Uint8Array | undefined;
+      try {
+        dane = unzipSync(pakiet, { filter: ({ name }) => name === nazwa })[nazwa];
+      } catch {
+        throw uszkodzony();
+      }
+      if (!dane) throw uszkodzony();
+      return strFromU8(dane);
+    },
+  };
+}
+
+export const odkoduj = (t: string) =>
   t
     .replace(/&#(x[0-9a-f]+|\d+);/gi, (_, n: string) =>
       String.fromCodePoint(/^x/i.test(n) ? parseInt(n.slice(1), 16) : Number(n)),
@@ -42,7 +80,7 @@ const zakoduj = (t: string) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;'
 const ile = (xml: string, wzor: RegExp) => (xml.match(wzor) ?? []).length;
 
 /** Nazwy części według rodzaju z [Content_Types].xml; Word w przeglądarce nazywa treść np. document2.xml. */
-function czesciRodzaju(typy: string, rodzaj: string): string[] {
+export function czesciRodzaju(typy: string, rodzaj: string): string[] {
   return [...typy.matchAll(/<Override\b[^>]*>/g)]
     .map(([wpis]) => wpis)
     .filter((wpis) => new RegExp(`ContentType="[^"]*[.]${rodzaj}(?:[.]main)?[+]xml"`).test(wpis))

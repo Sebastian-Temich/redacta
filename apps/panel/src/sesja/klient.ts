@@ -22,13 +22,16 @@ export class BladZadania extends Error {
 
 /** Zapytania panelu do API ze znacznikiem komputera i odnawianiem sesji. */
 export function utworzKlienta(pamiec: Pamiec) {
-  async function wyslij<W>(metoda: string, sciezka: string, tresc?: unknown, token?: string): Promise<W> {
+  async function wyslij<W>(
+    metoda: string, sciezka: string, tresc?: unknown, token?: string, naglowki: Record<string, string> = {},
+  ): Promise<W> {
     let odpowiedz: Response;
     let dane: unknown;
     try {
       odpowiedz = await fetch(sciezka, {
         method: metoda,
         headers: {
+          ...naglowki,
           [NAGLOWEK_URZADZENIA]: pamiec.urzadzenie(),
           ...(tresc === undefined ? {} : { 'content-type': 'application/json' }),
           ...(token ? { authorization: `Bearer ${token}` } : {}),
@@ -41,7 +44,8 @@ export function utworzKlienta(pamiec: Pamiec) {
     } catch {
       throw new BladZadania(0, 'brak_polaczenia');
     }
-    if (odpowiedz.ok) return dane as W;
+    // 304 przychodzi tylko po własnym If-None-Match i nie ma treści.
+    if (odpowiedz.ok || odpowiedz.status === 304) return dane as W;
     const { kod, powod } = (dane ?? {}) as Partial<OdpowiedzBledu>;
     throw new BladZadania(odpowiedz.status, kod ?? 'blad_serwera', powod);
   }
@@ -71,18 +75,20 @@ export function utworzKlienta(pamiec: Pamiec) {
     wyslij,
 
     /** Zapytanie zalogowanej osoby. Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia je raz. */
-    async zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown): Promise<W> {
+    async zadanie<W = unknown>(
+      metoda: string, sciezka: string, tresc?: unknown, naglowki?: Record<string, string>,
+    ): Promise<W> {
       const token = pamiec.tokeny()?.token;
       if (!token) throw new BladZadania(401, 'brak_sesji');
       try {
-        return await wyslij<W>(metoda, sciezka, tresc, token);
+        return await wyslij<W>(metoda, sciezka, tresc, token, naglowki);
       } catch (blad) {
         if (!(blad instanceof BladZadania) || blad.status !== 401) throw blad;
         // Inne zapytanie mogło już odnowić sesję.
         if (pamiec.tokeny()?.token === token) await odnow();
         const nowy = pamiec.tokeny()?.token;
         if (!nowy) throw blad;
-        return wyslij<W>(metoda, sciezka, tresc, nowy);
+        return wyslij<W>(metoda, sciezka, tresc, nowy, naglowki);
       }
     },
   };

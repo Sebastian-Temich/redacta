@@ -224,7 +224,9 @@ test('W-03/K1, K7: zaproszona osoba zakłada konto i z przycisku na wstążce do
     await pole.fill(kod);
     await przycisk(page, 'Potwierdź').click();
     await expect(naglowek(page, START)).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Listy kontrolne' })).toHaveText('Umowa powierzenia');
+    // Lista z licencji jest do wyboru albo, bez opublikowanej wersji, z wyjaśnieniem (panel-start.spec.ts).
+    await expect(page.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('Umowa powierzenia');
     await expect(page.getByRole('main')).toContainText(osoba.organizacja);
     await expect(page.getByRole('main')).toContainText('Licencja organizacji');
     await sprawdzEkran(page);

@@ -307,11 +307,14 @@ export async function utworzStanowisko() {
   const wyslij = (
     metoda: string,
     sciezka: string,
-    { tresc, token: t, urzadzenie }: { tresc?: unknown; token?: string; urzadzenie?: string } = {},
+    { tresc, token: t, urzadzenie, naglowki }: {
+      tresc?: unknown; token?: string; urzadzenie?: string; naglowki?: Record<string, string>;
+    } = {},
   ) =>
     api.request(sciezka, {
       method: metoda,
       headers: {
+        ...naglowki,
         ...(tresc === undefined ? {} : { 'content-type': 'application/json' }),
         ...(t ? { authorization: `Bearer ${t}` } : {}),
         ...(urzadzenie ? { [NAGLOWEK_URZADZENIA]: urzadzenie } : {}),

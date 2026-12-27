@@ -92,6 +92,13 @@ export const wordOffice: DokumentWorda = {
     }
   },
 
+  czytajZaznaczenie: () =>
+    wDokumencie(async (kontekst) => {
+      const tekst = kontekst.document.getSelection().getReviewedText('Current');
+      await kontekst.sync();
+      return tekst.value;
+    }),
+
   przejdzDo: (tekst) =>
     wDokumencie(async (kontekst) => {
       (await pierwszyFragment(kontekst, tekst)).select();

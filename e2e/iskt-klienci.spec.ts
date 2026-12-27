@@ -262,7 +262,8 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await expect(naglowek(strona, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
     await expect(strona.getByRole('main')).toContainText(klient);
     await expect(strona.getByRole('main')).toContainText('Licencja organizacji');
-    await expect(strona.getByRole('list', { name: 'Listy kontrolne' })).toHaveText('Umowa powierzenia');
+    await expect(strona.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
+    await expect(strona.getByRole('main')).toContainText('Umowa powierzenia');
     await kontekst.close();
   });
 

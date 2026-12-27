@@ -5,6 +5,7 @@ import { ekrany as wszystkieEkrany, type Ekran } from './ekrany.tsx';
 import { PoPierwszymEkranie } from './komponenty.tsx';
 import { motyw } from './motyw.ts';
 import type { DokumentWorda } from './word/interfejs.ts';
+import { KontekstWorda } from './word/kontekst.ts';
 import { wordOffice } from './word/office.ts';
 
 function sluchajAdresu(zmiana: () => void) {
@@ -52,7 +53,9 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
             ))}
           </nav>
         </header>
-        <main>{biezacy.bezLogowania ? tresc : <Brama word={word}>{tresc}</Brama>}</main>
+        <KontekstWorda value={word}>
+          <main>{biezacy.bezLogowania ? tresc : <Brama word={word}>{tresc}</Brama>}</main>
+        </KontekstWorda>
       </PoPierwszymEkranie>
     </FluentProvider>
   );

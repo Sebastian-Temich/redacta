@@ -1,6 +1,6 @@
 import {
-  czyUprawnienia, SCIEZKA_UPRAWNIEN, SCIEZKI_SESJI, SCIEZKI_URZADZEN,
-  type OdpowiedzSesji, type PowodOdmowy, type Uprawnienia,
+  czyPaczkaList, czyUprawnienia, SCIEZKA_LIST, SCIEZKA_UPRAWNIEN, SCIEZKI_SESJI, SCIEZKI_URZADZEN,
+  type ListaPanelu, type OdpowiedzSesji, type PowodOdmowy, type Uprawnienia,
 } from '@redacta/kontrakt';
 import { BladZadania, utworzKlienta } from './klient.ts';
 import type { Pamiec } from './pamiec.ts';
@@ -162,6 +162,28 @@ export function utworzSesje(pamiec: Pamiec) {
         return await klient.zadanie<W>(metoda, sciezka, tresc);
       } catch (blad) {
         if (blad instanceof BladZadania) await poOdmowie(blad, moj);
+        throw blad;
+      }
+    },
+
+    /**
+     * Listy z licencji w obowiązujących wersjach. Bez połączenia oddaje reguły z ostatnich 24 godzin, a bez nich
+     * kończy się wyjątkiem `BladZadania`.
+     */
+    async listy(): Promise<ListaPanelu[]> {
+      const moj = numer;
+      const zapisane = pamiec.listy();
+      try {
+        const naglowki: Record<string, string> = zapisane ? { 'if-none-match': `"${zapisane.znacznik}"` } : {};
+        // Bez treści: serwer potwierdził (304), że zapisane reguły są aktualne.
+        const paczka = (await klient.zadanie('GET', SCIEZKA_LIST, undefined, naglowki)) ?? zapisane;
+        if (!czyPaczkaList(paczka)) throw new BladZadania(200, 'nieznana_odpowiedz');
+        if (moj === numer && pamiec.tokeny()) pamiec.zapiszListy(paczka);
+        return paczka.listy;
+      } catch (blad) {
+        if (!(blad instanceof BladZadania)) throw blad;
+        if (zapisane && moj === numer && (blad.status === 0 || blad.status >= 500)) return zapisane.listy;
+        await poOdmowie(blad, moj);
         throw blad;
       }
     },

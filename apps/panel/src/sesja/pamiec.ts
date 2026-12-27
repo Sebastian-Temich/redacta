@@ -1,4 +1,4 @@
-import { czyUprawnienia, type Uprawnienia } from '@redacta/kontrakt';
+import { czyPaczkaList, czyUprawnienia, type PaczkaList, type Uprawnienia } from '@redacta/kontrakt';
 
 export interface Tokeny {
   token: string;
@@ -68,6 +68,7 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
     zakoncz() {
       usun('sesja');
       usun('uprawnienia');
+      usun('listy');
       usun('kod');
     },
 
@@ -81,11 +82,22 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
     },
 
     zapiszUprawnienia: (uprawnienia: Uprawnienia) => zapisz('uprawnienia', { kiedy: teraz(), uprawnienia }),
-    usunUprawnienia: () => usun('uprawnienia'),
+    /** Po odmowie dostępu znikają też reguły list. */
+    usunUprawnienia() {
+      usun('uprawnienia');
+      usun('listy');
+    },
     /** Ostatnia odpowiedź serwera, nie starsza niż 24 godziny (W-03 R5). */
     uprawnienia(): Uprawnienia | undefined {
       const z = czytaj('uprawnienia') as { kiedy?: unknown; uprawnienia?: unknown } | undefined;
       return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyUprawnienia(z.uprawnienia) ? z.uprawnienia : undefined;
+    },
+
+    zapiszListy: (paczka: PaczkaList) => zapisz('listy', { kiedy: teraz(), paczka }),
+    /** Reguły list do pracy bez sieci, nie starsze niż 24 godziny (W-07). */
+    listy(): PaczkaList | undefined {
+      const z = czytaj('listy') as { kiedy?: unknown; paczka?: unknown } | undefined;
+      return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyPaczkaList(z.paczka) ? z.paczka : undefined;
     },
 
     zapiszWyslanieKodu: (email: string) => zapisz('kod', { kiedy: teraz(), email }),

@@ -2,6 +2,7 @@
 export * from './dostep.ts';
 export * from './konto.ts';
 export * from './lista.ts';
+export * from './panel.ts';
 export type * from './admin.ts';
 export * from './redakcja.ts';
 

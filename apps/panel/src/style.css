@@ -99,8 +99,35 @@ body {
 }
 
 .listy {
-  margin: 0;
-  padding-left: 20px;
+  gap: 8px;
+}
+
+.listy > * {
+  border: 1px solid #8a8a8a;
+  border-radius: 4px;
+}
+
+.listy > .wybrana {
+  background: #eaf3f1;
+  border-color: #0b4f4a;
+  box-shadow: inset 0 0 0 1px #0b4f4a;
+}
+
+.lista .nazwa {
+  display: block;
+  font-weight: 600;
+}
+
+.uwaga {
+  background: #ffe9a8;
+  border-radius: 4px;
+  color: #3b2f00;
+  padding: 12px;
+}
+
+.uwaga h2 {
+  font-size: 14px;
+  margin: 0 0 4px;
 }
 
 .plan {
