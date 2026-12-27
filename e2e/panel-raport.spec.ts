@@ -329,7 +329,8 @@ async function podstawPanelZeZgloszeniami(page: Page, katalog: string, dsn: stri
 test('W-14/K2: zgłoszenie błędu wychodzi, ale bez zdania kontrolnego z dokumentu', async ({ page, request }) => {
   test.setTimeout(90_000);
   const znak = randomUUID().slice(0, 8);
-  const zdanieKontrolne = `Zdanie kontrolne ${znak}: ${POLSKIE}`;
+  // Z frazą z listy, żeby raport je cytował.
+  const zdanieKontrolne = `Zdanie kontrolne ${znak}: ${POLSKIE}, kategorie danych osób próbnych`;
   // Testowy odbiorca: prawdziwy kod wysyła zgłoszenie, a przeglądarka oddaje je testowi zamiast sieci.
   const zgloszenia: string[] = [];
   await page.route('https://zgloszenia.example/**', (trasa) => {
@@ -346,17 +347,19 @@ test('W-14/K2: zgłoszenie błędu wychodzi, ale bez zdania kontrolnego z dokume
   expect((await zapiszPdf(page)).join(' '), 'panel ma zdanie w pamięci').toContain(zdanieKontrolne);
 
   // Dwie drogi, którymi błąd z treścią dokumentu może wyjść poza kod panelu: wyjątek i odrzucona obietnica.
-  await page.evaluate((tresc) => {
-    setTimeout(() => {
-      throw new RangeError(`Nie można przetworzyć: ${tresc}`);
-    });
-    setTimeout(() => void Promise.reject(new SyntaxError(`Nie można odczytać: ${tresc}`)));
-  }, zdanieKontrolne);
-
-  for (const rodzaj of ['RangeError', 'SyntaxError']) {
-    await expect.poll(() => zgloszenia.filter((z) => z.includes(`"type":"${rodzaj}"`)).length, { message: rodzaj }).toBe(1);
+  // Zwykły skrypt strony, bo błędy z `page.evaluate` przeglądarka może zgłaszać inaczej niż błędy panelu.
+  // Kolejno, bo tuż po wyjątku Sentry pomija następny błąd, żeby nie zgłosić tego samego dwa razy.
+  const tresc = JSON.stringify(`Nie można przetworzyć: ${zdanieKontrolne}`);
+  for (const [rodzaj, kod] of [
+    ['RangeError', `throw new RangeError(${tresc})`],
+    ['SyntaxError', `Promise.reject(new SyntaxError(${tresc}))`],
+  ] as const) {
+    await page.addScriptTag({ content: `setTimeout(() => { ${kod}; });` });
+    await expect
+      .poll(() => zgloszenia.filter((z) => z.includes(`"type":"${rodzaj}"`)).length, { message: `zgłoszenie ${rodzaj}` })
+      .toBe(1);
   }
-  expect(bledy.filter((b) => b.includes(zdanieKontrolne)), 'oba błędy miały zdanie w treści').toHaveLength(2);
+  await expect.poll(() => bledy.filter((b) => b.includes(zdanieKontrolne)).length, { message: 'oba błędy miały zdanie w treści' }).toBe(2);
   // `znak` jest w zdaniu i w nazwie pliku, więc znajdzie je także przy innym zapisie polskich liter.
   for (const t of [znak, 'Zdanie kontrolne', 'gęślą', 'Nie można']) {
     expect(zgloszenia.filter((z) => z.includes(t)), `zgłoszenia: ${t}`).toEqual([]);
