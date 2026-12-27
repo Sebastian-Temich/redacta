@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "7/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #12"
-ostatnia_synchronizacja: 2026-12-27T02:06:37Z
+nastepny_krok: "Dokończenie #12"
+ostatnia_synchronizacja: 2026-12-27T02:07:00Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-27T02:06:37Z
 
 - **Etap:** Realizacja, kamień 3 Sprawdzenie umowy
 - **Postęp:** Etapy 3/5 · Zadania 7/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #12
+- **Co się dzieje:** #12 Panel ISKT, przepisy, listy, testy i publikacja (worker, od 0 min)
+- **Następny krok:** Dokończenie #12
 - **Szacowany czas:** ok. 2 h 15 min pracy agentów (7 zadań, średnio 45 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #11 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (6)
 
