@@ -11,3 +11,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #9: Konto w serwisie Redacty (PR #23)
 - #10: Logowanie w Wordzie i ekrany dostępu (PR #25)
 - #11: Silnik szukania zapisów i lista przykładowa (PR #27)
+- #12: Panel ISKT, przepisy, listy, testy i publikacja (PR #28)

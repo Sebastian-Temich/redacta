@@ -128,3 +128,23 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-11 | Zależność silnika od kontraktu | brak; zgodność kształtów sprawdzają testy. Dzięki temu plik w `_shared` ma tylko silnik i nie zmienia się lockfile. |
 | 2026-12-27 | T-11 | Pliki spoza „Zakresu” | jedna linia eksportu w `packages/kontrakt/src/index.ts`, bez niej schemat byłby niedostępny. |
 | 2026-12-27 | T-11 | Dodatkowo przeczytane źródła | karty W-06 i W-07, ADR-001, ADR-004, ADR-005, `decyzje.md`, `zadania.yaml` (T8–T11), `PanelListy.dc.html`, raport T-10, `scripts/dev/dane-w-repo.ts`, `apps/panel/src/word/`, `proba-word.md`. |
+| 2026-12-27 | T-12 | Gdzie są trasy list w API? | `/api/redakcja` dla eksperta i zatwierdzającego, a `/api/admin/listy` i `/api/admin/ustawienia` dla administratora, bo administrator potrzebuje tylko nazw list i ustawienia. |
+| 2026-12-27 | T-12 | Gdzie wyłącza się zatwierdzanie własnych szkiców (R5)? | Na stronie „Konta ISKT”, bo tam administrator zarządza rolami; ta strona jest już w menu. |
+| 2026-12-27 | T-12 | Kto jest autorem szkicu z importu? | Eksport nie ma osób, więc szkic bez autora traktujemy jak własny: publikacja wymaga uzasadnienia, a po wyłączeniu własnych szkiców ekspert musi go najpierw zapisać. |
+| 2026-12-27 | T-12 | Czy można zmienić przepis użyty w opublikowanej liście? | Można podać tylko datę końca, bo opublikowana wersja wskazuje konkretną treść przepisu (R1, R2). |
+| 2026-12-27 | T-12 | Co, gdy jest już wersja zaplanowana na później? | Wcześniejszej nie można opublikować, dopóki zaplanowana nie zostanie wycofana, żeby kolejność wersji była jednoznaczna. |
+| 2026-12-27 | T-12 | Jak testy traktują punkt z przyszłą datą przepisu (R7)? | Testy sprawdzają wszystkie punkty, a data jest w `przepisy.od`; pominięcie punktu przed tą datą należy do pobierania listy w Wordzie (T9). Edytor pokazuje tę datę przy punkcie. |
+| 2026-12-27 | T-12 | Czy schemat listy wymaga przepisów z bazy? | Pole `przepisy` jest nieobowiązkowe w schemacie z #11, bo lista przykładowa z repo nie zna bazy, ale zapis szkicu i import go wymagają. |
+| 2026-12-27 | T-12 | Jak działa „Przerwij” w testach? | Panel wysyła jeden dokument na żądanie, więc przerwanie zatrzymuje się po bieżącym dokumencie, a gotowe wyniki zostają. |
+| 2026-12-27 | T-12 | Co pokazać przy konflikcie zapisu? | Różnicę pole po polu i przycisk „Wczytaj zapisaną wersję”; nie ma nadpisywania cudzej zmiany. |
+| 2026-12-27 | T-12 | Jakie treści tam, gdzie karta ich nie podaje (np. okno wycofania, „Ten szkic musi zatwierdzić inna osoba niż jego autor.”)? | Krótkie zdania mówiące, co się stało i co zrobić, w stylu karty. |
+| 2026-12-27 | T-12 | Gdzie jest wybór „Lista” z makiety? | Na stronie wersji, gdy są co najmniej dwie listy z wersjami; prowadzi do najnowszej wersji. |
+| 2026-12-27 | T-12 | Czy pole `zalecenie` jest w formularzu? | Nie, bo nie ma go w makiecie ani karcie; zapis szkicu je zachowuje. |
+| 2026-12-27 | T-12 | Czy dodać przykładowe listy do `supabase/seed.sql`? | Nie, bo import działa tylko na bazie bez treści, a seed zablokowałby go po `shctl db reset`. |
+| 2026-12-27 | T-12 | Które pliki spoza zakresu zmieniono? | `package.json` (skrypty `dane:*`) i `scripts/dev/tsconfig.json` (typy dla `scripts/dane`); bez nich nie ma komendy eksportu ani sprawdzania typów. |
+| 2026-12-27 | T-12 | Czy poprawki bazy z iteracji 2 są w nowej migracji? | Nie, w `20261227021100_listy.sql`, bo ten plik powstał w tym PR i nie ma go na `main` ani w żadnej wdrożonej bazie. |
+| 2026-12-27 | T-12 | Co, gdy ta sama `operacja` przyjdzie z inną treścią? | 409 `operacja_uzyta` i prośba o odświeżenie, bo pierwszy zapis już istnieje, a ciche pominięcie nowej treści zgubiłoby ją. |
+| 2026-12-27 | T-12 | Czy w trakcie testów można edytować szkic? | Nie, bo po testach strona wczytuje dane od nowa i mogłaby skasować wpisany tekst; „Przerwij” kończy testy po bieżącym dokumencie i odblokowuje edytor. |
+| 2026-12-27 | T-12 | Co pokazuje ustawienie na stronie „Konta ISKT” po błędzie zapisu? | Wartość zapisaną w bazie, bo zmiana działa od razu i zaznaczenie nie może udawać zapisanego. |
+| 2026-12-27 | T-12 | Czy blokada w `Formularz` może objąć formularze spoza zadania (organizacja, osoby, logowanie)? | Tak, bo orkiestrator wskazał jedno wspólne rozwiązanie, a mechanizm utraty był tam ten sam. |
+| 2026-12-27 | T-12 | Jak zapisać kontrakt tras? | Typy i opis w jednym pliku pakietu `kontrakt`, bez OpenAPI i nowej zależności; kompilator pilnuje kompletu pól, a testy API zgodności odpowiedzi. |

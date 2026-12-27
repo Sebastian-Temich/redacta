@@ -44,3 +44,9 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | review PR #25 | Zdarzenie sesja.limit_prob z karty W-03 dla limitu kodów i wysyłki nie ma asercji w urzadzenia.test.ts. Dopisz sprawdzenie logu w teście z odpowiedzią 429. (`supabase/functions/api/trasy/urzadzenia.ts:24`) | otwarta |
 | 2026-12-27 | T-11 | `supabase/functions/api/` jeszcze nie używa `_shared/silnik.js`; robi to T8 przy testach list. T8 potrzebuje na serwerze także schematu listy. | otwarta |
 | 2026-12-27 | T-11 | Punkt z przyszłą datą (W-06/R7) i punkt chwilowo wyłączony (W-08) odsiewa kod wywołujący: silnik nie zna czasu. | otwarta |
+| 2026-12-27 | T-12 | `apps/panel/src/ekrany/start/Start.tsx` ma nadal nazwy list wpisane na stałe; naturalne miejsce zmiany to T9. | otwarta |
+| 2026-12-27 | T-12 | Formularz szkicu nie zmienia kolejności punktów. | otwarta |
+| 2026-12-27 | T-12 | Wyjście ze strony wersji z niezapisanymi zmianami nie ostrzega. | otwarta |
+| 2026-12-27 | T-12 | `Okno` (sprzed tego zadania): drugi Esc może zamknąć okno w trakcie zapisu mimo blokady, a wtedy błędu zapisu nie widać. Wynika to z kodu, nie sprawdzałem w przeglądarce. | otwarta |
+| 2026-12-27 | T-12 | „Odśwież” po konflikcie na stronie klienta (sprzed tego zadania) wczytuje od nowa i licencję, i organizację, więc kasuje niezapisane zmiany w drugim formularzu. | otwarta |
+| 2026-12-27 | T-12 | Dodanie przepisu i nowej listy po utracie odpowiedzi nie tworzy duplikatu, ale ponowienie pokazuje odmowę (nachodzące daty albo „lista istnieje”) zamiast sukcesu. | otwarta |
