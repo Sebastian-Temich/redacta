@@ -1,5 +1,6 @@
 import pdfMake, { type TrescPdf } from 'pdfmake/build/pdfmake.js';
 import czcionki from 'pdfmake/build/vfs_fonts.js';
+import logo from './logo.svg?raw';
 import type { Blok, Raport } from './raport.ts';
 import { TEKSTY_RAPORTU } from './teksty.ts';
 
@@ -47,7 +48,7 @@ export function utworzPdf({ bloki, stopka }: Raport): Promise<Blob> {
       info: { title: `Redacta: ${TEKSTY_RAPORTU.tytul}` },
       defaultStyle: { fontSize: 10, lineHeight: 1.2 },
       styles: STYLE,
-      content: strony(bloki),
+      content: [{ svg: logo, width: 125, margin: [0, 0, 0, 18] }, ...strony(bloki)],
       footer: (strona, stron) => ({
         margin: [48, 16, 48, 0],
         fontSize: 8,

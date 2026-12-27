@@ -313,6 +313,56 @@ test('W-12/K1, K2, K4, K5, K6, W-14/K2: od umowy przez decyzje do PDF, a zdanie 
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)))).not.toContain(znak);
 });
 
+/** Buduje panel z włączonymi zgłoszeniami błędów i podstawia go w tej karcie zamiast zwykłego. */
+async function podstawPanelZeZgloszeniami(page: Page, katalog: string, dsn: string) {
+  execFileSync('pnpm', ['exec', 'vite', 'build', '--outDir', katalog, '--emptyOutDir', '--logLevel', 'error'], {
+    cwd: path.join(import.meta.dirname, '../apps/panel'),
+    env: { ...process.env, NODE_ENV: 'production', SENTRY_DSN: dsn },
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  await page.route((adres) => adres.pathname.startsWith('/panel/'), (trasa) => {
+    const plik = new URL(trasa.request().url()).pathname.slice('/panel/'.length) || 'index.html';
+    return trasa.fulfill({ path: path.join(katalog, plik) });
+  });
+}
+
+test('W-14/K2: zgłoszenie błędu wychodzi, ale bez zdania kontrolnego z dokumentu', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const znak = randomUUID().slice(0, 8);
+  const zdanieKontrolne = `Zdanie kontrolne ${znak}: ${POLSKIE}`;
+  // Testowy odbiorca: prawdziwy kod wysyła zgłoszenie, a przeglądarka oddaje je testowi zamiast sieci.
+  const zgloszenia: string[] = [];
+  await page.route('https://zgloszenia.example/**', (trasa) => {
+    zgloszenia.push(`${trasa.request().url()}\n${JSON.stringify(trasa.request().headers())}\n${trasa.request().postData() ?? ''}`);
+    return trasa.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: {} });
+  });
+  await podstawPanelZeZgloszeniami(page, test.info().outputPath('panel'), 'https://test@zgloszenia.example/1');
+  const bledy: string[] = [];
+  page.on('pageerror', (b) => void bledy.push(b.message));
+
+  await zaloguj(page, request, { umowa: { zdanie: zdanieKontrolne, adres: `/Users/osoba/umowa-${znak}.docx` } });
+  await sprawdzDokument(page);
+  await otworzRaport(page);
+  expect((await zapiszPdf(page)).join(' '), 'panel ma zdanie w pamięci').toContain(zdanieKontrolne);
+
+  // Dwie drogi, którymi błąd z treścią dokumentu może wyjść poza kod panelu: wyjątek i odrzucona obietnica.
+  await page.evaluate((tresc) => {
+    setTimeout(() => {
+      throw new RangeError(`Nie można przetworzyć: ${tresc}`);
+    });
+    setTimeout(() => void Promise.reject(new SyntaxError(`Nie można odczytać: ${tresc}`)));
+  }, zdanieKontrolne);
+
+  for (const rodzaj of ['RangeError', 'SyntaxError']) {
+    await expect.poll(() => zgloszenia.filter((z) => z.includes(`"type":"${rodzaj}"`)).length, { message: rodzaj }).toBe(1);
+  }
+  expect(bledy.filter((b) => b.includes(zdanieKontrolne)), 'oba błędy miały zdanie w treści').toHaveLength(2);
+  // `znak` jest w zdaniu i w nazwie pliku, więc znajdzie je także przy innym zapisie polskich liter.
+  for (const t of [znak, 'Zdanie kontrolne', 'gęślą', 'Nie można']) {
+    expect(zgloszenia.filter((z) => z.includes(t)), `zgłoszenia: ${t}`).toEqual([]);
+  }
+});
+
 test('W-12/K3: gdy pobranie jest zablokowane, raport otwiera się jako nowy dokument Worda', async ({ page, request }) => {
   await page.addInitScript(() => {
     HTMLAnchorElement.prototype.click = () => {

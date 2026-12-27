@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { XMLValidator } from 'fast-xml-parser';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
 import { czytajPakiet } from '../odczyt/dokument.ts';
 import { plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
@@ -35,6 +38,19 @@ describe('PDF', { timeout: 30_000 }, () => {
     for (const tekst of [PRZYKLAD, PRZYKLAD.normalize('NFD')]) {
       expect((await pdf([`${tekst} kategorie danych`])).join(' ')).toContain(`${PRZYKLAD} kategorie danych`);
     }
+  });
+
+  it('pierwsza strona ma logo z nagłówka panelu, w kolorach Redacty', async () => {
+    const plik = new Uint8Array(await (await utworzPdf(raport(['kategorie danych']))).arrayBuffer());
+    const zadanie = getDocument({ data: plik, verbosity: 0 });
+    const { fnArray, argsArray } = await (await (await zadanie.promise).getPage(1)).getOperatorList();
+    const kolory = argsArray.filter((_, i) => fnArray[i] === OPS.setFillRGBColor).map(([k]) => String(k).toLowerCase());
+    await zadanie.destroy();
+    const logo = readFileSync(path.join(import.meta.dirname, '../../public/logo.svg'), 'utf8');
+    expect(readFileSync(path.join(import.meta.dirname, 'logo.svg'), 'utf8'), 'ten sam plik co w nagłówku').toBe(logo);
+    const zLogo = new Set([...logo.matchAll(/fill="(#\w{6})"/g)].map(([, k]) => k!.toLowerCase()));
+    expect(zLogo.size).toBeGreaterThan(1);
+    expect(kolory).toEqual(expect.arrayContaining([...zLogo]));
   });
 
   it('znaki niewidoczne i łącznik nierozdzielający nie zostawiają pustych kratek', async () => {

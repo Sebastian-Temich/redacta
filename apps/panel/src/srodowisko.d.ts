@@ -9,6 +9,8 @@ declare module 'pdfmake/build/pdfmake.js' {
   export interface TrescPdf {
     text?: string | TrescPdf[];
     stack?: TrescPdf[];
+    svg?: string;
+    width?: number;
     /** Całość na jednej stronie. */
     unbreakable?: boolean;
     style?: string;
