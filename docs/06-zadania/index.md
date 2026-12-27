@@ -11,7 +11,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #8 | Panel ISKT, klienci, osoby i licencje | done | 1 | 2 Konto i dostęp | #24 merged | pass |
 | #9 | Konto w serwisie Redacty | done | 1 | 2 Konto i dostęp | #23 merged | pass |
 | #10 | Logowanie w Wordzie i ekrany dostępu | done | 1 | 2 Konto i dostęp | #25 merged | pass |
-| #11 | Silnik szukania zapisów i lista przykładowa | in-progress | 0 | 3 Sprawdzenie umowy | - | - |
+| #11 | Silnik szukania zapisów i lista przykładowa | done | 1 | 3 Sprawdzenie umowy | #27 merged | pass |
 | #12 | Panel ISKT, przepisy, listy, testy i publikacja | todo | 0 | 3 Sprawdzenie umowy | - | - |
 | #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | todo | 0 | 3 Sprawdzenie umowy | - | - |
 | #14 | Wynik sprawdzenia i wzór zapisu | todo | 0 | 3 Sprawdzenie umowy | - | - |

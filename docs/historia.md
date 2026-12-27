@@ -35,10 +35,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (6)
+## Wszystkie zadania zrobione (7)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 | 2026-12-27 |
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 | 2026-12-27 |
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #23 | 2026-12-27 |
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 | 2026-12-27 |

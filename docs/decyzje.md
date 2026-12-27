@@ -116,3 +116,15 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-10 | Nagłówki, których karta nie podaje | „Dostęp wstrzymany”, „Brak połączenia” i „Potwierdź e-mail”; treść pod nimi jest z karty. Treść obu wiadomości e-mail ułożona na wzór istniejących szablonów. |
 | 2026-12-27 | T-10 | Pliki spoza „Zakresu”, konieczne do kryteriów i polecenia | `packages/kontrakt/src/dostep.ts`; w API `app.test.ts`, `index.ts`, `log.ts`, `poczta.ts`, `proby.ts`, `srodowisko.ts`, `testy/stanowisko.ts`, `trasy/admin.ts`, `trasy/konto.ts` z testami; w panelu `ekrany.tsx`, `ekrany/start/Start.tsx`, `komponenty.tsx`, `teksty.ts`, `testy.tsx`, `App.test.tsx`, `style.css`, `srodowisko.d.ts`, `vite.config.ts`; `vitest.config.ts`; `apps/www/src/pages/rejestracja.astro` i `apps/www/src/konto/zaproszenie.ts`; `e2e/szkielet.spec.ts`, `e2e/proba.spec.ts` (nowy ekran startowy) i `e2e/iskt-klienci.spec.ts` (W-05/K1). |
 | 2026-12-27 | T-10 | Dodatkowo przeczytane źródła | karty W-02, W-04, W-05, W-07, W-13, ADR-002, `decyzje.md`, raporty T-7 i T-9, `proba-word.md`, kod serwisu i panelu ISKT, migracje. |
+| 2026-12-27 | T-11 | Co z interpunkcją w środku frazy | jest istotna: „bez zbędnej zwłoki” nie pasuje do „bez zbędnej, zwłoki”. ADR-006 ujednolica tylko wielkość liter, spacje, myślniki i cudzysłowy. |
+| 2026-12-27 | T-11 | Co jeszcze ujednolicamy | znaki niewidoczne (miękki dywiz, spacja zerowej szerokości) są pomijane, a litery ze znakiem diakrytycznym zapisanym osobno są łączone. Bez tego W-08 nie znajdzie słów dzielonych i części tekstów z Maca. |
+| 2026-12-27 | T-11 | Co liczy się jako końcówka przy gwiazdce | litery i cyfry, także żadna: „audyt*” pasuje do „audyt”. |
+| 2026-12-27 | T-11 | Położenia | wszystkie wystąpienia jako akapit, początek i długość w oryginalnym tekście; miejsca zawarte w innym znalezionym miejscu są pomijane. |
+| 2026-12-27 | T-11 | Czym liczyć HMAC | Web Crypto, dostępne w Wordzie, Deno i Node, zamiast własnej implementacji. Pusty klucz to błąd. |
+| 2026-12-27 | T-11 | Pole `nazwa` punktu | wymagane, bo design (`PanelListy.dc.html`) pokazuje nazwy punktów, choć tabela pól W-06 go nie ma. |
+| 2026-12-27 | T-11 | Pole `zalecenie` | opcjonalne: wymienia je ADR-004, a tabela pól W-06 nie. T8 rozstrzyga, czy jest w formularzu. |
+| 2026-12-27 | T-11 | Fraza bez litery i cyfry | błąd formatu, bo szukamy całych słów. |
+| 2026-12-27 | T-11 | Limity, których karta nie podaje | 100 punktów na listę, 120 znaków nazwy, 500 znaków podstawy; to granice techniczne. |
+| 2026-12-27 | T-11 | Zależność silnika od kontraktu | brak; zgodność kształtów sprawdzają testy. Dzięki temu plik w `_shared` ma tylko silnik i nie zmienia się lockfile. |
+| 2026-12-27 | T-11 | Pliki spoza „Zakresu” | jedna linia eksportu w `packages/kontrakt/src/index.ts`, bez niej schemat byłby niedostępny. |
+| 2026-12-27 | T-11 | Dodatkowo przeczytane źródła | karty W-06 i W-07, ADR-001, ADR-004, ADR-005, `decyzje.md`, `zadania.yaml` (T8–T11), `PanelListy.dc.html`, raport T-10, `scripts/dev/dane-w-repo.ts`, `apps/panel/src/word/`, `proba-word.md`. |

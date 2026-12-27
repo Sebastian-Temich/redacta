@@ -10,6 +10,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #8 Panel ISKT, klienci, osoby i licencje | M | 48min | 1 | 1 | 0 | PR #24 |
 | #9 Konto w serwisie Redacty | M | 1h 12min | 1 | 1 | 0 | PR #23, pytania: 1 |
 | #10 Logowanie w Wordzie i ekrany dostępu | M | 43min | 1 | 1 | 0 | PR #25, pytania: 1 |
+| #11 Silnik szukania zapisów i lista przykładowa | M | 23min | 1 | 1 | 0 | PR #27 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
