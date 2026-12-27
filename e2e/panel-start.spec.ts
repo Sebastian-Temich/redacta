@@ -9,6 +9,7 @@ import postgres from 'postgres';
 import {
   komentarze, plikDocx, poleTekstowe, przypisy, stopka, tabela, ukryte, wstawione, ZALACZNIK, zdanie,
 } from '../apps/panel/src/odczyt/plikTestowy.ts';
+import { panelZRejestratorem } from './atrapy/rejestrator.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Testy zakładają organizacje i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
@@ -77,7 +78,7 @@ const odczytany = (page: Page, wersja: string, co = 'Dokument odczytany') =>
   expect(page.getByRole('status').filter({ hasText: `${co}. Lista „Umowa powierzenia”, wersja ${wersja}.` })).toBeVisible();
 
 /** Osoba z licencją loguje się na znanym komputerze i widzi ekran startowy z otwartym dokumentem. */
-async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8Array) {
+async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8Array, adres = '') {
   const znak = randomUUID().slice(0, 8);
   const email = `start-${znak}@gmina.example`;
   const [o] = await sql<{ id: string }[]>`
@@ -101,7 +102,7 @@ async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8
 
   await otworzWAtrapieWorda(page, { pakiet: Buffer.from(pakiet).toString('base64') });
   await page.addInitScript((z) => localStorage.setItem('partycja-redacta-urzadzenie', JSON.stringify(z)), urzadzenie);
-  await page.goto('/panel/');
+  await page.goto(`${adres}/panel/`);
   await page.getByLabel('E-mail służbowy').fill(email);
   await page.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(page, 'Zaloguj się').click();
@@ -178,6 +179,57 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
   const kodowania = [FRAZA, encodeURIComponent(FRAZA), Buffer.from(FRAZA).toString('base64').slice(0, 24), 'fraza kontrolna'];
   for (const k of kodowania) expect(ruch.filter((z) => z.includes(k))).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)))).not.toContain(FRAZA);
+});
+
+test('niezmienione reguły: panel pyta ze znacznikiem, serwer odpowiada 304 bez treści i panel to widzi', async ({ page, request }) => {
+  await wydaj();
+  const panel = await panelZRejestratorem();
+  try {
+    // Status i długość treści, które dostaje kod panelu.
+    await page.addInitScript(() => {
+      const zwykly = window.fetch;
+      const widziane: string[] = [];
+      Object.assign(window, { widziane });
+      window.fetch = async (...a) => {
+        const o = await zwykly(...a);
+        if (String(a[0]).endsWith('/api/listy')) widziane.push(`${o.status}, znaków ${(await o.clone().text()).length}`);
+        return o;
+      };
+    });
+    const playwright: number[] = [];
+    page.on('response', (o) => {
+      if (o.url().endsWith('/api/listy')) playwright.push(o.status());
+    });
+    await otworzStart(page, request, plikDocx(UMOWA), panel.adres);
+    await expect(powierzenie(page)).toBeChecked();
+    const zadanie = page.waitForRequest((z) => z.url().endsWith('/api/listy'));
+    await wrocDoPanelu(page);
+    const naglowki = await (await zadanie).allHeaders();
+    const listy = () => panel.ruch.filter((r) => r.sciezka === '/api/listy');
+    await expect.poll(() => listy().length).toBe(2);
+    await expect.poll(() => playwright.length).toBe(2);
+    const widziane = () => page.evaluate(() => (window as unknown as { widziane: string[] }).widziane);
+    await expect.poll(async () => (await widziane()).length).toBe(2);
+
+    // DIAGNOZA (tymczasowo): ta sama prośba w każdym trybie pamięci podręcznej.
+    const proby = await page.evaluate(async (n) => {
+      const wynik: string[] = [];
+      for (const cache of ['default', 'no-store', 'no-cache', 'default'] as const) {
+        const o = await fetch('/api/listy', {
+          cache,
+          headers: Object.fromEntries(['authorization', 'x-redacta-urzadzenie', 'if-none-match'].map((k) => [k, n[k]!])),
+        });
+        wynik.push(`${cache}: ${o.status}, znaków ${(await o.text()).length}`);
+      }
+      return wynik;
+    }, naglowki);
+    console.log(`DIAGNOZA 304 ${JSON.stringify({ naLaczu: listy(), playwright, widziane: await widziane(), proby }, null, 1)}`);
+
+    expect(listy()[1]).toMatchObject({ znacznik: expect.stringMatching(/^"[0-9a-f]{64}"$/), status: 304, bajty: 0 });
+    expect((await widziane())[1]).toBe('304, znaków 0');
+  } finally {
+    panel.zamknij();
+  }
 });
 
 test('W-06/K4, K5: nowa wersja trafia do panelu, rozpoczęte sprawdzenie kończy na starej, a po wycofaniu wraca poprzednia', async ({
