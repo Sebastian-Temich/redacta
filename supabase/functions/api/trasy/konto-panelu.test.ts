@@ -148,6 +148,26 @@ describe('zmiany w listach (W-13/K2, W-08/R6)', () => {
     expect((await konto(ja)).zmiany).toHaveLength(1);
     expect((await konto(kolega)).zmiany, 'bez własnego sprawdzenia nie ma z czym porównać').toEqual([]);
   });
+
+  it('K4: po przeniesieniu osoby nie widać danych ze sprawdzeń w poprzedniej jednostce ani organizacji', async () => {
+    const k = await s.zalogowany();
+    const przenies = (jednostka: string, organizacja: string) =>
+      s.sql('update redacta.osoby set jednostka_id = $2, organizacja_id = $3 where user_id = $1', [k.id, jednostka, organizacja]);
+    await s.sql("update redacta.licencje set listy = array['umowa_powierzenia'] where organizacja_id = $1", [ORGANIZACJA_B]);
+    await sprawdzenia(k, 3);
+    await wydaj('1.1', 1, zmieniona);
+    expect(await konto(k)).toMatchObject({ sprawdzenia: 3, zmiany: [{ wersja: '1.0', punkty: 2 }] });
+
+    for (const [jednostka, organizacja, nazwa] of [
+      [JEDNOSTKA_A2, ORGANIZACJA_A, 'Szkoła Przykładowa'], [JEDNOSTKA_B, ORGANIZACJA_B, 'Biuro'],
+    ] as const) {
+      await przenies(jednostka, organizacja);
+      expect(await konto(k), nazwa).toMatchObject({ sprawdzenia: 0, zmiany: [], dostep: { jednostka: nazwa, listy: [LISTA] } });
+    }
+    // Własne sprawdzenie w nowej jednostce znów daje porównanie.
+    await sprawdzenia(k, 1);
+    expect(await konto(k)).toMatchObject({ sprawdzenia: 1, zmiany: [{ wersja: '1.0', punkty: 2 }] });
+  });
 });
 
 describe('dostęp', () => {

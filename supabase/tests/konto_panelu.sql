@@ -64,6 +64,19 @@ select is(
 );
 reset role;
 
+-- Przeniesienie do innej jednostki, a potem do innej organizacji: historia zostaje przy starej jednostce.
+update redacta.osoby set jednostka_id = 'dddddddd-0000-4000-8000-000000000003' where email = 'kont1@kont.example';
+select pg_temp.jako('kont1@kont.example');
+select is(redacta.konto_panelu() -> 'zmiany', '[]'::jsonb, 'K4: po zmianie jednostki nie ma zmian z poprzedniej');
+select is(redacta.konto_panelu() -> 'sprawdzenia', '3'::jsonb, 'K4: po zmianie jednostki liczy się nowa');
+reset role;
+update redacta.osoby set jednostka_id = 'dddddddd-0000-4000-8000-000000000002',
+  organizacja_id = 'dddddddd-0000-4000-8000-000000000002' where email = 'kont1@kont.example';
+select pg_temp.jako('kont1@kont.example');
+select is(redacta.konto_panelu() -> 'zmiany', '[]'::jsonb, 'K4: po zmianie organizacji nie ma zmian z poprzedniej');
+select is(redacta.konto_panelu() -> 'sprawdzenia', '2'::jsonb, 'K4: po zmianie organizacji liczy się nowa');
+reset role;
+
 update redacta.osoby set stan = 'cofnieta' where email = 'kont1@kont.example';
 select pg_temp.jako('kont1@kont.example');
 select is(

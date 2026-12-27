@@ -18,7 +18,8 @@ language sql stable security definer set search_path = '' as $$
       where s.jednostka_id = (select redacta.moja_jednostka()) and s.organizacja_id = (select redacta.moja_organizacja())
         and s.kiedy >= d.miesiac at time zone 'Europe/Warsaw'
     ) else 0 end,
-    -- Obowiązująca wersja wobec tej z ostatniego sprawdzenia osoby. Bez sprawdzenia nie ma z czym porównać.
+    -- Obowiązująca wersja wobec tej z ostatniego sprawdzenia osoby w obecnej jednostce: historia zostaje przy starej,
+    -- tak jak w sprawdzenia_moje. Bez sprawdzenia nie ma z czym porównać.
     'zmiany', case when d.jest then (
       select coalesce(jsonb_agg(jsonb_build_object(
         'lista', l.id, 'nazwa', l.nazwa, 'wersja', przed.numer, 'punkty', r.ile
@@ -28,7 +29,8 @@ language sql stable security definer set search_path = '' as $$
       join redacta.wersje_list po on po.id = redacta.wersja_obowiazujaca(l.id)
       cross join lateral (
         select w.numer, w.tresc from redacta.sprawdzenia s join redacta.wersje_list w on w.id = s.wersja_id
-        where s.osoba_id = (select redacta.moja_osoba()) and w.lista_id = l.id
+        where s.osoba_id = (select redacta.moja_osoba()) and s.jednostka_id = (select redacta.moja_jednostka())
+          and s.organizacja_id = (select redacta.moja_organizacja()) and w.lista_id = l.id
         order by s.kiedy desc limit 1
       ) przed
       cross join lateral (
