@@ -57,7 +57,7 @@ select set_eq(
     'urzadzenie_wydaj_kod', 'urzadzenie_potwierdz', 'sesja_sprawdz', 'moj_dostep', 'redaguje_listy',
     'wersja_obowiazujaca', 'ocena_testow', 'regulacja_zapisz', 'przepis_zapisz', 'lista_dodaj', 'szkic_utworz',
     'szkic_zapisz', 'umowa_testowa_zapisz', 'test_zapisz', 'wersja_opublikuj', 'wersja_wycofaj', 'ustaw_wlasne_szkice',
-    'listy_panelu'
+    'listy_panelu', 'moja_osoba', 'klucz_skrotu', 'sprawdzenie_zapisz', 'sprawdzenia_moje', 'wzor_punktu'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );

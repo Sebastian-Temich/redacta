@@ -1,0 +1,111 @@
+/** Zapis sprawdzenia i wzór zapisu (W-04, W-08, ADR-003, ADR-006). Żadna trasa nie przyjmuje tekstu dokumentu. */
+import { LIMIT_PUNKTOW, type StanPunktu } from './lista.ts';
+
+/** GET: sprawdzenia zalogowanej osoby w jej jednostce. POST: zapis statusów (`NoweSprawdzenie`). */
+export const SCIEZKA_SPRAWDZEN = '/api/sprawdzenia';
+/** GET: klucz organizacji do skrótu dokumentu. */
+export const SCIEZKA_KLUCZA = '/api/sprawdzenia/klucz';
+/** GET: wzór zapisu jednego punktu w wersji listy, na której zrobiono sprawdzenie. */
+export const SCIEZKA_WZOROW = '/api/wzory';
+export const sciezkaWzoru = (punkt: string, lista: string, wersja: string) =>
+  `${SCIEZKA_WZOROW}/${encodeURIComponent(punkt)}?${new URLSearchParams({ lista, wersja }).toString()}`;
+
+export type ZakresSprawdzenia = 'dokument' | 'zaznaczenie';
+
+export interface NoweSprawdzenie {
+  /** UUID nadany przez panel. Ponowienie z tym samym `id` i treścią niczego nie dodaje. */
+  id: string;
+  lista: string;
+  wersja: string;
+  zakres: ZakresSprawdzenia;
+  /** HMAC-SHA-256 ujednoliconego tekstu z kluczem organizacji, 64 znaki szesnastkowe. */
+  skrot: string;
+  /** Stan według identyfikatora punktu. */
+  wyniki: Record<string, StanPunktu>;
+}
+
+export interface ZapisaneSprawdzenie {
+  id: string;
+  /** Czas zapisu na serwerze, ISO 8601. */
+  kiedy: string;
+}
+
+export interface SprawdzenieZHistorii extends NoweSprawdzenie, ZapisaneSprawdzenie {}
+
+export interface KluczSkrotu {
+  /** 64 znaki szesnastkowe. */
+  klucz: string;
+}
+
+export interface WzorPunktu {
+  /** `null`: punkt nie ma wzoru. */
+  wzor: string | null;
+}
+
+const SESJA = {
+  401: ['brak_sesji', 'sesja_wygasla'],
+  500: ['blad_serwera'],
+  503: ['auth_niedostepne'],
+} as const;
+/** `brak_dostepu` ma `powod`, gdy dostęp jest cofnięty albo zablokowany, a nie ma go konto spoza listy osób. */
+const DOSTEP = ['kod_wymagany', 'brak_dostepu', 'licencja_wygasla'] as const;
+
+/** Kontrakt tras. Testy API sprawdzają nim każdą odpowiedź i to, że każdy kod ma swój test. */
+export const KONTRAKT_ZAPISU = {
+  sukces: [200],
+  bledy: {
+    ...SESJA,
+    403: [...DOSTEP, 'lista_spoza_licencji'],
+    /** `operacja_uzyta`: ta osoba zapisała już pod tym `id` coś innego. */
+    409: ['operacja_uzyta'],
+    422: ['niepoprawne_dane'],
+  },
+} as const;
+export const KONTRAKT_HISTORII = { sukces: [200], bledy: { ...SESJA, 403: DOSTEP } } as const;
+export const KONTRAKT_KLUCZA = KONTRAKT_HISTORII;
+export const KONTRAKT_WZORU = {
+  sukces: [200],
+  bledy: {
+    ...SESJA,
+    403: [...DOSTEP, 'lista_spoza_licencji'],
+    404: ['nie_znaleziono'],
+    /** Wersję wycofano albo obowiązująca wersja nie ma już tego punktu. */
+    409: ['punkt_wylaczony'],
+  },
+} as const;
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const SKROT = /^[0-9a-f]{64}$/;
+const PUNKT = /^[a-z0-9_-]{1,64}$/;
+const POLA = ['id', 'lista', 'wersja', 'zakres', 'skrot', 'wyniki'];
+const czyObiekt = (w: unknown): w is Record<string, unknown> => typeof w === 'object' && w !== null && !Array.isArray(w);
+const pasuje = (w: unknown, wzor: RegExp) => typeof w === 'string' && wzor.test(w);
+
+function czyWyniki(w: unknown): w is Record<string, StanPunktu> {
+  if (!czyObiekt(w)) return false;
+  const wpisy = Object.entries(w);
+  return (
+    wpisy.length > 0 && wpisy.length <= LIMIT_PUNKTOW &&
+    wpisy.every(([id, stan]) => PUNKT.test(id) && (stan === 'jest' || stan === 'brak'))
+  );
+}
+
+const poprawnePola = (d: Record<string, unknown>) =>
+  pasuje(d.id, UUID) && pasuje(d.lista, /^[a-z][a-z0-9_]{1,59}$/) && pasuje(d.wersja, /^[1-9]\d{0,3}\.\d{1,4}$/) &&
+  (d.zakres === 'dokument' || d.zakres === 'zaznaczenie') && pasuje(d.skrot, SKROT) && czyWyniki(d.wyniki);
+
+/** Nieznane pole to błąd, więc tekst ani nazwa pliku nie przejdą nawet przez pomyłkę w panelu (W-08/K3). */
+export const czyNoweSprawdzenie = (dane: unknown): dane is NoweSprawdzenie =>
+  czyObiekt(dane) && Object.keys(dane).every((k) => POLA.includes(k)) && poprawnePola(dane);
+
+export const czyHistoria = (dane: unknown): dane is SprawdzenieZHistorii[] =>
+  Array.isArray(dane) &&
+  dane.every(
+    (d) => czyObiekt(d) && poprawnePola(d) && typeof d.kiedy === 'string' && Object.keys(d).length === POLA.length + 1,
+  );
+
+export const czyZapisane = (dane: unknown): dane is ZapisaneSprawdzenie =>
+  czyObiekt(dane) && pasuje(dane.id, UUID) && typeof dane.kiedy === 'string';
+export const czyKluczSkrotu = (dane: unknown): dane is KluczSkrotu => czyObiekt(dane) && pasuje(dane.klucz, SKROT);
+export const czyWzorPunktu = (dane: unknown): dane is WzorPunktu =>
+  czyObiekt(dane) && (dane.wzor === null || typeof dane.wzor === 'string');

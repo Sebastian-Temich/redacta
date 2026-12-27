@@ -65,6 +65,11 @@ insert into redacta.umowy_testowe (id, lista_id, nazwa, fikcyjna, tekst, oczekiw
   values ('cccccccc-0000-4000-8000-000000000003', 'lista_izolacji', 'Umowa przykładowa', true, 'Tekst', '{}');
 insert into redacta.wyniki_testow (wersja_id, umowa_id, tresc_skrot, tekst_skrot, wyniki)
   values ('cccccccc-0000-4000-8000-000000000002', 'cccccccc-0000-4000-8000-000000000003', 'x', 'x', '{}');
+insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot)
+  select id, id, organizacja_id, jednostka_id, 'cccccccc-0000-4000-8000-000000000002', 'dokument', repeat('d', 64)
+  from redacta.osoby where email like '%@_.example';
+insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
+  select osoba_id, id, 'audyt', 'brak' from redacta.sprawdzenia;
 
 -- Co widzi rola: liczba wierszy własnych i cudzych w każdej tabeli. Kolumna wlasny mówi, czy wiersz
 -- należy do osoby A (jej organizacji, jednostki albo konta).
@@ -88,7 +93,10 @@ insert into wlasnosc values
   ('wersje_list', 'false'),
   ('umowy_testowe', 'false'),
   ('wyniki_testow', 'false'),
-  ('ustawienia', 'false');
+  ('ustawienia', 'false'),
+  ('klucze_organizacji', 'false'),
+  ('sprawdzenia', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
+  ('wyniki_sprawdzen', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$);
 grant select on wlasnosc to authenticated, anon;
 
 select set_eq(
@@ -111,7 +119,8 @@ $$;
 grant execute on function public.test_zlicz(text, text) to authenticated, anon;
 
 select pg_temp.jako('a@a.example');
-select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), case when tabela = 'proby_logowania' then null else 0 end::bigint,
+select is(public.test_zlicz(tabela, 'not (' || warunek || ')'),
+  case when tabela in ('proby_logowania', 'klucze_organizacji') then null else 0 end::bigint,
   'osoba A nie widzi cudzych danych: ' || tabela) from wlasnosc;
 select is(public.test_zlicz(tabela, warunek), 1::bigint, 'osoba A widzi swoje dane: ' || tabela)
 from wlasnosc where warunek <> 'false' and tabela <> 'role_iskt';
@@ -139,10 +148,12 @@ select pg_temp.jako('admin@iskt.example');
 select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 2::bigint, 'administrator widzi wszystkich klientów: ' || tabela)
 from wlasnosc where tabela not in (
   'akceptacje_regulaminu', 'urzadzenia', 'proby_logowania', 'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe',
-  'wyniki_testow', 'ustawienia'
+  'wyniki_testow', 'ustawienia', 'klucze_organizacji', 'sprawdzenia', 'wyniki_sprawdzen'
 );
-select is(public.test_zlicz(tabela, 'true'), 0::bigint, 'administrator nie czyta treści list: ' || tabela)
-from wlasnosc where tabela in ('regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow');
+select is(public.test_zlicz(tabela, 'true'), 0::bigint, 'administrator nie czyta treści list ani sprawdzeń: ' || tabela)
+from wlasnosc where tabela in (
+  'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow', 'sprawdzenia', 'wyniki_sprawdzen'
+);
 select is(public.test_zlicz('ustawienia', 'true'), 1::bigint, 'administrator widzi ustawienie publikacji');
 select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), 0::bigint, 'administrator nie widzi cudzych: ' || tabela)
 from wlasnosc where tabela in ('akceptacje_regulaminu', 'urzadzenia');

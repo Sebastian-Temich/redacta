@@ -6,6 +6,7 @@ import { trasyKonta } from './trasy/konto.ts';
 import { trasyList } from './trasy/listy.ts';
 import { trasyRedakcji } from './trasy/redakcja.ts';
 import { trasySesji } from './trasy/sesja.ts';
+import { trasySprawdzen, trasyWzorow } from './trasy/sprawdzenia.ts';
 import { trasyUprawnien } from './trasy/uprawnienia.ts';
 import { trasyUrzadzen } from './trasy/urzadzenia.ts';
 
@@ -25,6 +26,8 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/sesja', trasySesji(z));
   api.route('/uprawnienia', trasyUprawnien(z));
   api.route('/listy', trasyList(z));
+  api.route('/sprawdzenia', trasySprawdzen(z));
+  api.route('/wzory', trasyWzorow(z));
   api.route('/konto', trasyKonta(z));
   api.route('/urzadzenia', trasyUrzadzen(z));
   api.route('/admin', trasyAdmina(z));

@@ -26,6 +26,8 @@ export interface Pominiete {
   zalaczniki: number;
   /** Uszkodzone części pliku. */
   nieodczytane: Czesc[];
+  /** Zaznaczenie: Word nie mówi, który tekst jest wstawiony w śledzonej zmianie albo ukryty, więc mógł być sprawdzony. */
+  nieodroznione?: true;
 }
 
 export interface Odczyt {
@@ -272,7 +274,7 @@ export const czytajZaznaczenie = (tekst: string): Odczyt => ({
     .split(/[\r\n\v]+/)
     .filter((t) => t.trim())
     .map((t, akapit) => ({ tekst: t, czesc: 'zaznaczenie', plik: '', akapit })),
-  pominiete: brakPominietych(),
+  pominiete: { ...brakPominietych(), nieodroznione: true },
 });
 
 export const liczZnaki = ({ fragmenty }: Odczyt) => fragmenty.reduce((n, f) => n + f.tekst.length, 0);

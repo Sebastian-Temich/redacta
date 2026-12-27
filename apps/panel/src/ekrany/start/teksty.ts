@@ -3,6 +3,8 @@ import type { Czesc, Pominiete } from '../../odczyt/dokument.ts';
 /** Treść ekranu startowego z karty W-07 i makiety `Panel.dc.html`. */
 export const TEKSTY_STARTU = {
   czytamy: 'Czytamy dokument…',
+  /** Karta W-08, w trakcie. */
+  szukamy: 'Szukamy zapisów…',
   pusty: 'Ten dokument jest pusty. Otwórz umowę albo wklej tekst.',
   blad: 'Nie udało się odczytać dokumentu. Zapisz go, otwórz ponownie i spróbuj jeszcze raz.',
   za_dlugi: 'Dokument jest za długi. Sprawdzamy do 60 stron. Zaznacz fragment i wybierz „Sprawdź zaznaczenie”.',
@@ -38,8 +40,15 @@ const NAZWY_CZESCI: Record<Czesc, string> = {
 const wyliczenie = (nazwy: string[]) =>
   nazwy.length < 2 ? nazwy.join('') : `${nazwy.slice(0, -1).join(', ')} i ${nazwy.at(-1)}`;
 
-/** Ostrzeżenie o częściach poza sprawdzeniem; `undefined`, gdy ich nie ma (W-07/R2). */
-export function ostrzezenie(p: Pominiete): { tytul: string; tresc: string } | undefined {
+/** Ostrzeżenie o częściach poza sprawdzeniem, przed nim albo przy wyniku; `undefined`, gdy ich nie ma (W-07/R2). */
+export function ostrzezenie(p: Pominiete, przyWyniku = false): { tytul: string; tresc: string } | undefined {
+  if (p.nieodroznione) {
+    return {
+      tytul: 'Sprawdziliśmy tylko zaznaczenie',
+      tresc: 'Tekst wstawiony w śledzonych zmianach i tekst ukryty w zaznaczeniu też mógł zostać sprawdzony.',
+    };
+  }
+  const nieSprawdzimy = przyWyniku ? 'Nie sprawdziliśmy' : 'Nie sprawdzimy';
   const rodzaje = [
     p.zmiany && 'śledzone zmiany',
     p.pola && 'pola tekstowe',
@@ -50,13 +59,13 @@ export function ostrzezenie(p: Pominiete): { tytul: string; tresc: string } | un
     ? `Nie udało się odczytać: ${wyliczenie(p.nieodczytane.map((c) => NAZWY_CZESCI[c]))}.`
     : '';
   if (rodzaje.length === 0) {
-    return uszkodzone ? { tytul: 'Nie sprawdzimy całego dokumentu', tresc: uszkodzone } : undefined;
+    return uszkodzone ? { tytul: `${nieSprawdzimy} całego dokumentu`, tresc: uszkodzone } : undefined;
   }
   const zatwierdz = p.zmiany
-    ? `Zatwierdź ${rodzaje.length > 1 ? 'zmiany' : 'je'} na karcie „Recenzja” albo sprawdź dokument bez nich.`
+    ? `Zatwierdź ${rodzaje.length > 1 ? 'zmiany' : 'je'} na karcie „Recenzja” ${przyWyniku ? 'i sprawdź dokument ponownie' : 'albo sprawdź dokument bez nich'}.`
     : '';
   return {
     tytul: `Ten dokument ma ${wyliczenie(rodzaje)}`,
-    tresc: ['Nie sprawdzimy ich treści.', zatwierdz, uszkodzone].filter(Boolean).join(' '),
+    tresc: [`${nieSprawdzimy} ich treści.`, zatwierdz, uszkodzone].filter(Boolean).join(' '),
   };
 }

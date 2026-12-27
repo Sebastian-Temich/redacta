@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
 import { ocen, wygladaNaPowierzenie, type Pominiete } from '../../odczyt/dokument.ts';
 import {
-  dzisWWarszawie, maWersje, odczytaj, punktyNaDzien, rozpocznij, type Sprawdzenie, type WynikStartu, type Zakres,
+  dzisWWarszawie, maWersje, odczytaj, punktyNaDzien, rozpocznij, type WynikStartu, type Zakres,
 } from '../../odczyt/sprawdzenie.ts';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { BladZadania } from '../../sesja/klient.ts';
+import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
 import { data } from '../../teksty.ts';
 import { useWord } from '../../word/kontekst.ts';
 import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_STARTU } from './teksty.ts';
@@ -80,11 +81,18 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   /** Wybór użytkownika; dopóki go nie ma, działa podpowiedź z dokumentu. */
   const [wybrana, ustawWybrana] = useState<string>();
   const [dokument, ustawDokument] = useState<{ pominiete: Pominiete; powierzenie: boolean; pusty: boolean }>();
-  const [czyta, ustawCzyta] = useState(false);
+  const { zacznij, wyczysc } = useSprawdzenie();
+  const [praca, ustawPrace] = useState<'czytamy' | 'szukamy'>();
   const [komunikat, ustawKomunikat] = useState<Exclude<WynikStartu['stan'], 'gotowy'> | 'wybierz'>();
-  const [sprawdzenie, ustawSprawdzenie] = useState<Sprawdzenie>();
   const [zaDlugi, ustawZaDlugi] = useState(false);
   const wToku = useRef(false);
+  const naEkranie = useRef(false);
+  useEffect(() => {
+    naEkranie.current = true;
+    return () => {
+      naEkranie.current = false;
+    };
+  }, []);
   /** Word oddaje plik jednemu odczytowi naraz, więc sprawdzenie czeka na odczyt wstępny. */
   const kolejka = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -120,26 +128,35 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
 
   async function sprawdz(zakres: Zakres) {
     if (wToku.current) return;
-    ustawSprawdzenie(undefined);
+    wyczysc();
     ustawKomunikat(undefined);
     if (!lista) {
       ustawKomunikat('wybierz');
       return;
     }
     wToku.current = true;
-    ustawCzyta(true);
+    ustawPrace('czytamy');
     const wynik = await wKolejce(() => rozpocznij(word, lista, zakres));
+    // Osoba przeszła na inny ekran albo się wylogowała, więc nie zabieramy jej do wyniku.
+    if (!naEkranie.current) return;
+    if (wynik.stan === 'gotowy') {
+      ustawPrace('szukamy');
+      // Długi dokument zajmuje panel nawet na 2 sekundy, dlatego najpierw komunikat.
+      await new Promise((ok) => setTimeout(ok, 50));
+      if (!naEkranie.current) return;
+      zacznij(wynik.sprawdzenie);
+      window.location.hash = '/wyniki';
+      return;
+    }
     wToku.current = false;
-    ustawCzyta(false);
-    if (wynik.stan === 'gotowy') ustawSprawdzenie(wynik.sprawdzenie);
-    else ustawKomunikat(wynik.stan);
+    ustawPrace(undefined);
+    ustawKomunikat(wynik.stan);
     if (zakres === 'zaznaczenie') return;
     ustawZaDlugi(wynik.stan === 'za_dlugi');
-    const odczyt = wynik.stan === 'gotowy' ? wynik.sprawdzenie.odczyt : wynik.odczyt;
-    if (odczyt) {
+    if (wynik.odczyt) {
       ustawDokument({
-        pominiete: odczyt.pominiete,
-        powierzenie: wygladaNaPowierzenie(odczyt),
+        pominiete: wynik.odczyt.pominiete,
+        powierzenie: wygladaNaPowierzenie(wynik.odczyt),
         pusty: wynik.stan === 'pusty',
       });
     }
@@ -158,6 +175,8 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
           value={lista?.id ?? ''}
           onChange={(_, { value }) => {
             ustawWybrana(value);
+            // Wynik poprzedniej listy nie może wyglądać jak wynik nowej.
+            wyczysc();
             ustawKomunikat(undefined);
           }}
         >
@@ -200,19 +219,16 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
         </section>
       )}
       <Alert>{komunikat && TEKSTY_STARTU[komunikat]}</Alert>
-      <Przycisk appearance="primary" trwa={czyta} onClick={() => void sprawdz('dokument')}>
+      <Przycisk appearance="primary" trwa={praca !== undefined} onClick={() => void sprawdz('dokument')}>
         Sprawdź dokument
       </Przycisk>
       {zaDlugi && (
-        <Przycisk trwa={czyta} onClick={() => void sprawdz('zaznaczenie')}>
+        <Przycisk trwa={praca !== undefined} onClick={() => void sprawdz('zaznaczenie')}>
           Sprawdź zaznaczenie
         </Przycisk>
       )}
       <p role="status">
-        {czyta && TEKSTY_STARTU.czytamy}
-        {/* Miejsce na pierwszy wynik (W-08): ekran wyników dostanie `sprawdzenie`. */}
-        {sprawdzenie &&
-          `${sprawdzenie.zakres === 'dokument' ? 'Dokument odczytany' : 'Zaznaczenie odczytane'}. Lista „${sprawdzenie.lista.nazwa}”, wersja ${sprawdzenie.lista.wersja}. Wyniki pokażemy w następnej wersji Redacty.`}
+        {praca && TEKSTY_STARTU[praca]}
       </p>
       <Plan {...uprawnienia} />
     </div>

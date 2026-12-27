@@ -33,8 +33,12 @@ const zaznaczona = async (nazwa: RegExp) => {
   const o = await opcja(nazwa);
   await waitFor(() => expect(o.checked).toBe(true));
 };
-const odczytany = (wersja: string, co = 'Dokument odczytany') =>
-  status(`${co}. Lista „Umowa powierzenia”, wersja ${wersja}. Wyniki pokażemy w następnej wersji Redacty.`);
+/** Ekran wyniku na liście w podanej wersji. */
+async function odczytany(wersja: string) {
+  await screen.findByRole('group', { name: 'Pokaż wyniki' });
+  expect(window.location.hash).toBe('#/wyniki');
+  expect(screen.getByText(/^Lista „Umowa powierzenia”/).textContent).toContain(`wersja ${wersja}, stan prawny na 1 stycznia 2026.`);
+}
 
 async function otworzStart(pakiet = umowa) {
   const panel = otworz({ pakiet });
@@ -170,6 +174,9 @@ describe('ostrzeżenia i stany odczytu', () => {
     expect(ostrzezenie({ ...zero, zalaczniki: 1 })?.tresc).toBe('Nie sprawdzimy ich treści.');
     expect(ostrzezenie({ ...zero, nieodczytane: ['naglowek', 'stopka'] })?.tresc).toBe('Nie udało się odczytać: nagłówki i stopki.');
     expect(ostrzezenie(zero)).toBeUndefined();
+    expect(ostrzezenie({ ...zero, zmiany: 3 }, true)?.tresc).toBe(
+      'Nie sprawdziliśmy ich treści. Zatwierdź je na karcie „Recenzja” i sprawdź dokument ponownie.',
+    );
     expect([1, 2, 5, 12, 22].map(liczbaPunktow)).toEqual(['1 punkt', '2 punkty', '5 punktów', '12 punktów', '22 punkty']);
   });
 
@@ -192,7 +199,42 @@ describe('ostrzeżenia i stany odczytu', () => {
     await alarm('Zaznacz dłuższy fragment.');
     word.zaznaczenie = 'Zapis umowy. '.repeat(20);
     kliknij('Sprawdź zaznaczenie');
-    await odczytany('1.0', 'Zaznaczenie odczytane');
+    await odczytany('1.0');
+    expect(screen.getByRole('heading', { level: 2, name: /Sprawdziliśmy tylko zaznaczenie/ })).toBeTruthy();
+    expect(
+      screen.getByText('Tekst wstawiony w śledzonych zmianach i tekst ukryty w zaznaczeniu też mógł zostać sprawdzony.'),
+    ).toBeTruthy();
+  });
+
+  it('zmiana listy czyści poprzednie sprawdzenie, a samo wejście na ekran startowy go nie gubi', async () => {
+    api.listy.listy.push({ ...paczkaList('2.0').listy[0]!, id: 'druga_lista', nazwa: 'Druga lista' });
+    await otworzStart();
+    await zaznaczona(POWIERZENIE);
+    kliknij('Sprawdź dokument');
+    await odczytany('1.0');
+    const przejdz = (adres: string) => act(async () => void (window.location.hash = adres));
+    await przejdz('#/');
+    await opcja(/^Druga lista/);
+    await przejdz('#/wyniki');
+    await odczytany('1.0');
+    await przejdz('#/');
+    const druga = await opcja(/^Druga lista/);
+    act(() => druga.click());
+    await przejdz('#/wyniki');
+    await naglowek(START);
+  });
+
+  it('osoba, która w trakcie odczytu przeszła na inny ekran, nie jest zabierana do wyniku', async () => {
+    const { word } = await otworzStart();
+    await zaznaczona(POWIERZENIE);
+    let oddaj: (pakiet: Uint8Array) => void = () => {};
+    word.pobierzPakiet = () => new Promise((ok) => (oddaj = ok));
+    kliknij('Sprawdź dokument');
+    await status('Czytamy dokument…');
+    await act(async () => void (window.location.hash = '#/proba'));
+    await act(async () => oddaj(umowa));
+    await naglowek('Próba możliwości Worda');
+    expect(window.location.hash).toBe('#/proba');
   });
 
   it('W-07/K4: uszkodzony plik i błąd Worda dają komunikat, a następna próba działa', async () => {

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import type { ListaPanelu, PaczkaList, PowodOdmowy, TrescListy, Uprawnienia } from '../../../../packages/kontrakt/src/index.ts';
+import type { ListaPanelu, PaczkaList, TrescListy } from '../../../../packages/kontrakt/src/index.ts';
 import { regulyListy } from '../../../../packages/kontrakt/src/index.ts';
-import { BladApi } from '../bledy.ts';
+import { wymagajDostepu, type StanOsoby } from '../dostep.ts';
 import { zapiszLog } from '../log.ts';
 import { skrot } from '../proby.ts';
 import { wymagajSesji, wymagajUrzadzenia } from '../sesja.ts';
@@ -13,19 +13,12 @@ export function trasyList(z: Zaleznosci) {
 
   trasy.get('/', wymagajSesji(z), wymagajUrzadzenia, async (c) => {
     const [w] = await z.baza.jakoOsoba(c.get('sesja').kto, (q) =>
-      q<{ stan: Uprawnienia['stan'] | PowodOdmowy; listy: ListaPanelu[] }>(
+      q<{ stan: StanOsoby; listy: ListaPanelu[] }>(
         "select redacta.moj_dostep() ->> 'stan' as stan, redacta.listy_panelu() as listy",
       ),
     );
     if (!w) throw new Error('brak wyniku listy_panelu');
-    if (w.stan === 'cofniety' || w.stan === 'zablokowana') {
-      zapiszLog(c, 'dostep.odmowa', w.stan);
-      throw new BladApi(403, 'brak_dostepu', { powod: w.stan });
-    }
-    if (w.stan === 'czeka') {
-      zapiszLog(c, 'dostep.odmowa', w.stan);
-      throw new BladApi(403, 'brak_dostepu');
-    }
+    wymagajDostepu(c, w.stan);
 
     // Drugi raz wybieramy pola wprost, żeby nowe pole punktu nie wyszło z serwera samo (W-06/K8).
     const listy = w.listy.map(({ id, nazwa, wersja, reguly, od }): ListaPanelu => ({

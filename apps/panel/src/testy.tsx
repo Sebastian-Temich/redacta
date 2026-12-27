@@ -94,6 +94,14 @@ export function udawaneApi() {
       if (naglowki.get('if-none-match') === `"${api.listy.znacznik}"`) return { status: 304 };
       return { status: 200, tresc: api.listy };
     }
+    if (/ \/api\/(sprawdzenia|wzory)/.test(trasa) && api.dostep.status === 200) {
+      const { stan } = api.dostep.tresc as Uprawnienia;
+      if (stan === 'wygasla') return { status: 403, tresc: { kod: 'licencja_wygasla' } };
+      if (trasa === 'GET /api/sprawdzenia/klucz') return { status: 200, tresc: { klucz: '0f'.repeat(32) } };
+      if (trasa === 'POST /api/sprawdzenia') return { status: 200, tresc: { id: tresc.id, kiedy: '2026-12-27T10:00:00.000Z' } };
+      const punkt = /wzory\/([^?]+)/.exec(trasa)?.[1];
+      return { status: 200, tresc: { wzor: (listaPrzykladowa as TrescListy).punkty.find((p) => p.id === punkt)?.wzor ?? null } };
+    }
     return api.dostep;
   };
   vi.stubGlobal('fetch', async (sciezka: string, opcje: RequestInit) => {
