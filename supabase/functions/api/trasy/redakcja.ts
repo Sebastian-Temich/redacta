@@ -10,7 +10,7 @@ import {
 import { akapityZTekstu, sprawdzDokument } from '../../_shared/silnik.js';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
-import { data, idZeSciezki, pola, tekst, uuid, wersja, type Pola } from '../dane.ts';
+import { data, idZeSciezki, operacja, pola, tekst, uuid, wersja, type Pola } from '../dane.ts';
 import { zapiszLog } from '../log.ts';
 import { wymagajSesji } from '../sesja.ts';
 import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
@@ -98,9 +98,11 @@ export function trasyRedakcji(z: Zaleznosci) {
 
   async function zapiszRegulacje(c: Kontekst, id: string | null) {
     const p = await pola(c);
-    const parametry = [id, id && wersja(p), tekst(p, 'nazwa'), tekst(p, 'numer'), tekst(p, 'zrodlo')];
+    const parametry = [
+      id, id && wersja(p), tekst(p, 'nazwa'), tekst(p, 'numer'), tekst(p, 'zrodlo'), id ? null : operacja(p),
+    ];
     const [w] = await wBazie(c, (q) =>
-      q<{ id: string }>('select redacta.regulacja_zapisz($1, $2, $3, $4, $5) as id', parametry),
+      q<{ id: string }>('select redacta.regulacja_zapisz($1, $2, $3, $4, $5, $6) as id', parametry),
     );
     zapiszLog(c, 'lista.zmiana', 'regulacja', w!.id);
     return { id: w!.id };
@@ -293,10 +295,10 @@ export function trasyRedakcji(z: Zaleznosci) {
     if (!bezZnakuZerowego(umowa)) throw new BladApi(422, 'niepoprawne_dane');
     const parametry = [
       id, id && wersja(p, 'rewizja'), id ? null : idListy(p.lista), umowa.nazwa, true,
-      tekst(p, 'tekst', LIMIT_ZNAKOW_DOKUMENTU), JSON.stringify(umowa.oczekiwane),
+      tekst(p, 'tekst', LIMIT_ZNAKOW_DOKUMENTU), JSON.stringify(umowa.oczekiwane), id ? null : operacja(p),
     ];
     const [w] = await wBazie(c, (q) =>
-      q<{ id: string }>('select redacta.umowa_testowa_zapisz($1, $2, $3, $4, $5, $6, $7::text::jsonb) as id', parametry),
+      q<{ id: string }>('select redacta.umowa_testowa_zapisz($1, $2, $3, $4, $5, $6, $7::text::jsonb, $8) as id', parametry),
     );
     zapiszLog(c, 'lista.zmiana', 'umowa_testowa', w!.id);
     return { id: w!.id };

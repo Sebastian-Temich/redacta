@@ -45,4 +45,10 @@ export function uuid(w: unknown): string {
   return w;
 }
 
+/** Identyfikator dodania z panelu: ponowione żądanie nie tworzy drugiego obiektu. */
+export function operacja(p: Pola): string {
+  if (typeof p.operacja !== 'string' || !UUID.test(p.operacja)) throw new BladApi(422, 'niepoprawne_dane');
+  return p.operacja;
+}
+
 export const idZeSciezki = (c: Kontekst) => uuid(c.req.param('id'));

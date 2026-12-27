@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -48,12 +49,14 @@ describe('eksport i import', () => {
       expect(o.status, JSON.stringify(wynik)).toBeLessThan(300);
       return wynik;
     };
-    const r = await wyslij('POST', '/regulacje', { nazwa: 'Ustawa przykładowa', numer: '1', zrodlo: 'https://prawo.example' });
+    const r = await wyslij('POST', '/regulacje', {
+      nazwa: 'Ustawa przykładowa', numer: '1', zrodlo: 'https://prawo.example', operacja: randomUUID(),
+    });
     const p = await wyslij('POST', `/regulacje/${r.id}/przepisy`, { oznaczenie: 'art. 28', tresc: 'Treść', od: '2018-05-25' });
     const { lista: id } = await wyslij('POST', '/listy', { nazwa: 'Lista przykładowa' });
     const tresc = { ...lista, punkty: lista.punkty.map((x) => ({ ...x, przepisy: [p.id] })) };
     await wyslij('PUT', `/listy/${id}/wersje/1.0`, { rewizja: 1, powod: 'Pierwsza treść', tresc });
-    const u = await wyslij('POST', '/umowy-testowe', { ...umowa, lista: id });
+    const u = await wyslij('POST', '/umowy-testowe', { ...umowa, lista: id, operacja: randomUUID() });
     await wyslij('POST', `/listy/${id}/wersje/1.0/testy`, { umowa: u.id });
     await wyslij('POST', `/listy/${id}/wersje/1.0/publikacja`, { rewizja: 2, od: null, uzasadnienie: 'Dane przykładowe' });
     await wyslij('POST', `/listy/${id}/szkic`);

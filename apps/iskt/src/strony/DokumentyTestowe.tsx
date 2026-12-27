@@ -13,6 +13,7 @@ import { useRola } from '../sesja.tsx';
 interface WlasciwosciFormularza {
   listy: ListaKontrolna[];
   zamknij: () => void;
+  odswiez: () => Promise<void>;
   gotowe: (w: Wynik) => Promise<void>;
 }
 
@@ -47,13 +48,15 @@ function OczekiwaneWyniki({ wersja, oczekiwane, zmien, blad }: {
   );
 }
 
-function FormularzUmowy({ umowa, listy, zamknij, gotowe }: { umowa?: UmowaTestowaSzczegoly | undefined } & WlasciwosciFormularza) {
+function FormularzUmowy({ umowa, listy, zamknij, odswiez, gotowe }: { umowa?: UmowaTestowaSzczegoly | undefined } & WlasciwosciFormularza) {
   const zWersja = listy.filter((l) => l.wersje.length > 0);
   const [lista, ustawListe] = useState(umowa?.lista ?? zWersja[0]?.id ?? '');
   const [nazwa, ustawNazwe] = useState(umowa?.nazwa ?? '');
   const [tekst, ustawTekst] = useState(umowa?.tekst ?? '');
   const [fikcyjna, ustawFikcyjna] = useState(umowa !== undefined);
   const [oczekiwane, ustawOczekiwane] = useState(umowa?.oczekiwane ?? {});
+  // Jeden na otwarcie formularza, więc ponowienie po utracie odpowiedzi nie doda drugiego dokumentu.
+  const [operacja] = useState(() => crypto.randomUUID());
   const zapis = useZapis();
   const najnowsza = zWersja.find((l) => l.id === lista)?.wersje[0]?.numer;
   const wersja = useDane<WersjaListy>(`/api/redakcja/listy/${lista}/wersje/${najnowsza}`);
@@ -75,13 +78,13 @@ function FormularzUmowy({ umowa, listy, zamknij, gotowe }: { umowa?: UmowaTestow
               oczekiwane: Object.fromEntries(punkty.flatMap(({ id }) => (oczekiwane[id] ? [[id, oczekiwane[id]]] : []))),
             };
             if (umowa) await zadanie('PUT', `/api/redakcja/umowy-testowe/${umowa.id}`, { ...dane, rewizja: umowa.rewizja });
-            else await zadanie('POST', '/api/redakcja/umowy-testowe', { ...dane, lista });
+            else await zadanie('POST', '/api/redakcja/umowy-testowe', { ...dane, lista, operacja });
             await gotowe(sukces(ZAPISANO));
             return undefined;
           })
         }
       >
-        <Komunikat zapis={zapis} kodyPol={['nazwa_umowy', 'tekst_umowy', 'fikcyjna']} odswiez={zamknij} />
+        <Komunikat zapis={zapis} kodyPol={['nazwa_umowy', 'tekst_umowy', 'fikcyjna']} odswiez={() => void odswiez().then(zamknij)} />
         <div className="siatka">
           <Wybor
             etykieta="Lista"
@@ -196,6 +199,7 @@ export function DokumentyTestowe() {
           umowa={otwarta === 'nowa' ? undefined : otwarta}
           listy={listy.dane}
           zamknij={() => ustawOtwarta(undefined)}
+          odswiez={umowy.odswiez}
           gotowe={async (w) => {
             await umowy.odswiez();
             ustawOtwarta(undefined);

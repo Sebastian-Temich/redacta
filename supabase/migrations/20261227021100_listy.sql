@@ -14,6 +14,8 @@ create table redacta.regulacje (
   nazwa text not null check (nazwa = btrim(nazwa) and char_length(nazwa) between 2 and 200),
   numer text not null check (numer = btrim(numer) and char_length(numer) between 1 and 100),
   zrodlo text not null check (zrodlo ~ '^https://[^\s/]+\.[^\s]+$' and char_length(zrodlo) <= 500),
+  -- Identyfikator dodania nadany przez panel: ponowienie po utracie odpowiedzi nie tworzy drugiego wiersza.
+  operacja uuid unique,
   wersja integer not null default 1,
   utworzono timestamptz not null default now()
 );
@@ -61,6 +63,8 @@ create table redacta.wersje_list (
 );
 create unique index wersje_list_jeden_szkic on redacta.wersje_list (lista_id) where stan = 'szkic';
 create index wersje_list_poprzednia_idx on redacta.wersje_list (poprzednia_id);
+-- Dla `wersja_obowiazujaca`: jeden wiersz z indeksu zamiast wszystkich wersji listy (plany w raporcie T-12).
+create index wersje_list_obowiazujaca_idx on redacta.wersje_list (lista_id, obowiazuje_od desc) where stan = 'opublikowana';
 
 -- Wyłącznie fikcyjne umowy (R9).
 create table redacta.umowy_testowe (
@@ -72,6 +76,8 @@ create table redacta.umowy_testowe (
   tekst_skrot text not null generated always as (redacta.skrot(tekst)) stored,
   -- {"id punktu": "jest" | "brak"}
   oczekiwane jsonb not null check (jsonb_typeof(oczekiwane) = 'object'),
+  -- Jak w regulacjach.
+  operacja uuid unique,
   rewizja integer not null default 1,
   utworzono timestamptz not null default now()
 );
@@ -276,8 +282,10 @@ $$;
 
 -- Regulacje i przepisy --------------------------------------------------------------------------------------
 
-create function redacta.regulacja_zapisz(p_id uuid, p_wersja integer, p_nazwa text, p_numer text, p_zrodlo text)
-returns uuid
+-- Ponowione dodanie z tą samą operacją zwraca istniejący wiersz, a z inną treścią jest konfliktem.
+create function redacta.regulacja_zapisz(
+  p_id uuid, p_wersja integer, p_nazwa text, p_numer text, p_zrodlo text, p_operacja uuid default null
+) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   v_przed redacta.regulacje;
@@ -285,8 +293,16 @@ declare
 begin
   perform redacta.wymagaj_roli('ekspert');
   if p_id is null then
-    insert into redacta.regulacje (nazwa, numer, zrodlo) values (btrim(p_nazwa), btrim(p_numer), btrim(p_zrodlo))
-    returning * into v_po;
+    insert into redacta.regulacje (nazwa, numer, zrodlo, operacja)
+    values (btrim(p_nazwa), btrim(p_numer), btrim(p_zrodlo), p_operacja)
+    on conflict (operacja) do nothing returning * into v_po;
+    if not found then
+      select * into v_po from redacta.regulacje where operacja = p_operacja;
+      if (v_po.nazwa, v_po.numer, v_po.zrodlo) is distinct from (btrim(p_nazwa), btrim(p_numer), btrim(p_zrodlo)) then
+        perform redacta.odmow('RD409', 'operacja_uzyta');
+      end if;
+      return v_po.id;
+    end if;
   else
     select * into v_przed from redacta.regulacje where id = p_id for update;
     if not found then
@@ -464,7 +480,8 @@ $$;
 -- Umowy testowe i wyniki ---------------------------------------------------------------------------------------
 
 create function redacta.umowa_testowa_zapisz(
-  p_id uuid, p_rewizja integer, p_lista text, p_nazwa text, p_fikcyjna boolean, p_tekst text, p_oczekiwane jsonb
+  p_id uuid, p_rewizja integer, p_lista text, p_nazwa text, p_fikcyjna boolean, p_tekst text, p_oczekiwane jsonb,
+  p_operacja uuid default null
 ) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -478,8 +495,18 @@ begin
     perform redacta.odmow('RD422', 'fikcyjna');
   end if;
   if p_id is null then
-    insert into redacta.umowy_testowe (lista_id, nazwa, fikcyjna, tekst, oczekiwane)
-    values (v_lista, btrim(p_nazwa), true, p_tekst, p_oczekiwane) returning * into v_po;
+    insert into redacta.umowy_testowe (lista_id, nazwa, fikcyjna, tekst, oczekiwane, operacja)
+    values (v_lista, btrim(p_nazwa), true, p_tekst, p_oczekiwane, p_operacja)
+    on conflict (operacja) do nothing returning * into v_po;
+    if not found then
+      select * into v_po from redacta.umowy_testowe where operacja = p_operacja;
+      if (v_po.lista_id, v_po.nazwa, v_po.tekst, v_po.oczekiwane)
+        is distinct from (v_lista, btrim(p_nazwa), p_tekst, p_oczekiwane)
+      then
+        perform redacta.odmow('RD409', 'operacja_uzyta');
+      end if;
+      return v_po.id;
+    end if;
   else
     select * into v_przed from redacta.umowy_testowe where id = p_id;
     if not found then
@@ -548,6 +575,12 @@ declare
   v_uzasadnienie constant text := nullif(btrim(p_uzasadnienie), '');
   v_od constant timestamptz := coalesce(p_od::timestamp at time zone 'Europe/Warsaw', now());
 begin
+  -- przepis_zapisz bierze te same wiersze do zmiany, więc nie minie się z publikacją: albo zmieni przepis przed
+  -- nią, albo zobaczy opublikowaną wersję i odmówi. Stała kolejność, żeby dwie publikacje się nie zakleszczyły.
+  perform 1 from redacta.przepisy where id in (
+    select w.id::uuid from jsonb_array_elements(v_wersja.tresc -> 'punkty') as p (punkt)
+    cross join jsonb_array_elements_text(p.punkt -> 'przepisy') as w (id)
+  ) order by id for share;
   if not (redacta.ocena_testow(v_wersja.id) ->> 'zaliczone')::boolean then
     perform redacta.odmow('RD409', 'brak_testow');
   end if;
@@ -618,12 +651,12 @@ grant execute on function
   redacta.redaguje_listy(),
   redacta.wersja_obowiazujaca(text),
   redacta.ocena_testow(uuid),
-  redacta.regulacja_zapisz(uuid, integer, text, text, text),
+  redacta.regulacja_zapisz(uuid, integer, text, text, text, uuid),
   redacta.przepis_zapisz(uuid, integer, uuid, text, text, date, date),
   redacta.lista_dodaj(text, text),
   redacta.szkic_utworz(text),
   redacta.szkic_zapisz(text, text, integer, text, jsonb),
-  redacta.umowa_testowa_zapisz(uuid, integer, text, text, boolean, text, jsonb),
+  redacta.umowa_testowa_zapisz(uuid, integer, text, text, boolean, text, jsonb, uuid),
   redacta.test_zapisz(text, text, uuid, text, text, jsonb, jsonb),
   redacta.wersja_opublikuj(text, text, integer, date, text),
   redacta.wersja_wycofaj(text, text),

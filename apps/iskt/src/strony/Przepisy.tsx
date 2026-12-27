@@ -20,6 +20,8 @@ function OknoRegulacji({ regulacja, odswiez, zamknij, gotowe }: { regulacja?: Re
   const [dane, ustaw] = useState<RegulacjaDane>({
     nazwa: regulacja?.nazwa ?? '', numer: regulacja?.numer ?? '', zrodlo: regulacja?.zrodlo ?? '',
   });
+  // Jeden na otwarcie formularza, więc ponowienie po utracie odpowiedzi nie doda drugiej regulacji.
+  const [operacja] = useState(() => crypto.randomUUID());
   const zapis = useZapis();
   return (
     <Okno tytul={regulacja ? `Zmień regulację: ${regulacja.nazwa}` : 'Dodaj regulację'} zamknij={() => !zapis.trwa && zamknij()}>
@@ -28,7 +30,7 @@ function OknoRegulacji({ regulacja, odswiez, zamknij, gotowe }: { regulacja?: Re
         wyslij={() =>
           void zapis.zapisz(async () => {
             if (regulacja) await zadanie('PUT', `/api/redakcja/regulacje/${regulacja.id}`, { ...dane, wersja: regulacja.wersja });
-            else await zadanie('POST', '/api/redakcja/regulacje', dane);
+            else await zadanie('POST', '/api/redakcja/regulacje', { ...dane, operacja });
             await odswiez();
             gotowe(sukces(ZAPISANO));
             return undefined;

@@ -85,6 +85,9 @@ export function trescBledu(blad: unknown, domyslna = BLAD_ZAPISU): TrescBledu {
   if (!(blad instanceof BladZadania)) return { kod: 'blad', tekst: domyslna, odswiez: false };
   const { kod, szczegoly } = blad;
   if (KONFLIKTY.includes(kod)) return { kod, tekst: KONFLIKT, odswiez: true };
+  if (kod === 'operacja_uzyta') {
+    return { kod, tekst: 'Ten formularz jest już zapisany, ale z inną treścią. Odśwież i sprawdź zapisane dane.', odswiez: true };
+  }
   if (kod === 'osoba_w_innej_organizacji') {
     return { kod, tekst: `Ta osoba jest już na liście organizacji ${szczegoly}.`, odswiez: false };
   }

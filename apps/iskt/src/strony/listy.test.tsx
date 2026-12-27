@@ -117,6 +117,47 @@ describe('szkic', () => {
     expect((screen.getByLabelText('Powód zmiany') as HTMLTextAreaElement).value).toBe('');
   });
 
+  it('w trakcie zapisu i odświeżenia pola są zablokowane, więc nic wpisanego nie ginie', async () => {
+    let zapisano!: () => void;
+    let odswiezono: (() => void) | undefined;
+    let w = wersja();
+    let opoznij = false;
+    await szkic(w, {
+      [`GET ${ADRES}`]: () =>
+        opoznij ? new Promise((ok) => (odswiezono = () => ok({ status: 200, tresc: w }))) : { status: 200, tresc: w },
+      [`PUT ${ADRES}`]: (t: SzkicDane) =>
+        new Promise((ok) => (zapisano = () => {
+          w = wersja({ rewizja: 6, tresc: t.tresc });
+          ok({ status: 200, tresc: { rewizja: 6 } });
+        })),
+    });
+    const pole = () => screen.getByLabelText('Pytanie kontrolne') as HTMLTextAreaElement;
+    const zablokowane = () => pole().closest('fieldset')!.disabled;
+    wpisz('Pytanie kontrolne', 'Czy to pytanie zostanie?');
+    wpisz('Powód zmiany', 'Nowe pytanie');
+    expect(zablokowane()).toBe(false);
+    opoznij = true;
+    kliknij('Zapisz szkic');
+    await waitFor(() => expect(zapisano).toBeTruthy());
+    expect(zablokowane()).toBe(true);
+    zapisano();
+    await waitFor(() => expect(odswiezono).toBeTruthy());
+    expect(zablokowane()).toBe(true);
+    odswiezono!();
+    await status('Szkic jest zapisany.');
+    expect(zablokowane()).toBe(false);
+    expect(pole().value).toBe('Czy to pytanie zostanie?');
+  });
+
+  it('po nieudanym zapisie pola są znów aktywne z wpisanym tekstem', async () => {
+    await szkic(wersja(), { [`PUT ${ADRES}`]: () => ({ status: 500, tresc: {} }) });
+    wpisz('Pytanie kontrolne', 'Czy to pytanie zostanie?');
+    kliknij('Zapisz szkic');
+    await screen.findByRole('alert');
+    const pole = screen.getByLabelText('Pytanie kontrolne') as HTMLTextAreaElement;
+    expect([pole.value, pole.closest('fieldset')!.disabled]).toEqual(['Czy to pytanie zostanie?', false]);
+  });
+
   it.each([
     ['Pytanie kontrolne', '', 'Wpisz pytanie kontrolne.'],
     ['Podstawa prawna', '', 'Uzupełnij podstawę prawną.'],
@@ -316,6 +357,31 @@ describe('przepisy', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Obowiązuje od'));
   });
 
+  it('ponowienie po utracie odpowiedzi ma tę samą operację, a nowy formularz inną', async () => {
+    let status = 500;
+    const { zapisy } = otworz('/przepisy', {
+      'GET /api/redakcja/regulacje': () => ({ status: 200, tresc: [] }),
+      'POST /api/redakcja/regulacje': () => ({ status, tresc: status === 409 ? { kod: 'operacja_uzyta' } : { id: 'r1' } }),
+    }, jako('ekspert'));
+    await screen.findByText(/Nie ma jeszcze przepisów/);
+    kliknij('Dodaj regulację');
+    kliknij('Zapisz regulację');
+    await screen.findByText('Nie udało się zapisać. Wpisane dane zostały. Spróbuj ponownie.');
+    status = 409;
+    kliknij('Zapisz regulację');
+    await screen.findByText('Ten formularz jest już zapisany, ale z inną treścią. Odśwież i sprawdź zapisane dane.');
+    status = 201;
+    kliknij('Zapisz regulację');
+    await screen.findByText('Zapisano.');
+    kliknij('Dodaj regulację');
+    kliknij('Zapisz regulację');
+    await waitFor(() => expect(zapisy()).toHaveLength(4));
+    const operacje = zapisy().map((z) => (z.tresc as { operacja: string }).operacja);
+    expect(operacje[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect([operacje[1], operacje[2]]).toEqual([operacje[0], operacje[0]]);
+    expect(operacje[3]).not.toBe(operacje[0]);
+  });
+
   it('zatwierdzający widzi przepisy bez przycisków zmiany', async () => {
     otworz('/przepisy', { 'GET /api/redakcja/regulacje': () => ({ status: 200, tresc: regulacje }) }, jako('zatwierdzajacy'));
     await screen.findByRole('rowheader', { name: 'art. 28' });
@@ -354,7 +420,9 @@ describe('dokumenty testowe', () => {
     await status('Zapisano.');
     expect(zapisy().at(-1)!.tresc).toEqual({
       lista: 'umowa_powierzenia', nazwa: 'Umowa przykładowa', tekst: 'Tekst przykładowy', fikcyjna: true,
-      oczekiwane: { audyt: 'jest', naruszenia: 'brak' },
+      oczekiwane: { audyt: 'jest', naruszenia: 'brak' }, operacja: expect.any(String),
     });
+    // Odmowa i ponowienie to to samo dodanie.
+    expect(new Set(zapisy().map((z) => (z.tresc as { operacja: string }).operacja)).size).toBe(1);
   });
 });

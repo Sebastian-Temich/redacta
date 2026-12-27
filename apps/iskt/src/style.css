@@ -386,6 +386,12 @@ td ul {
 }
 
 /* Edytor listy, miary z makiety PanelListy.dc.html. */
+.edytor__pola {
+  border: 0;
+  gap: 16px;
+  padding: 0;
+}
+
 .edytor {
   display: grid;
   gap: 24px;

@@ -3,7 +3,7 @@ export * from './dostep.ts';
 export * from './konto.ts';
 export * from './lista.ts';
 export type * from './admin.ts';
-export type * from './redakcja.ts';
+export * from './redakcja.ts';
 
 export const SCIEZKA_ZDROWIA = '/api/health';
 

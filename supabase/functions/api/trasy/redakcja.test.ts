@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import listaPrzykladowa from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import kompletna from '../../../../packages/silnik/dane/umowa-przykladowa-1-kompletna.json';
 import dwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-dwa-braki.json';
-import type {
-  ListaKontrolna, Regulacja, TrescListy, UmowaTestowaSzczegoly, WersjaListy,
+import {
+  BLEDY_WSPOLNE, KONTRAKT_REDAKCJI, type ListaKontrolna, type Regulacja, type TrasaRedakcji, type TrescListy,
+  type UmowaTestowaSzczegoly, type WersjaListy,
 } from '../../../../packages/kontrakt/src/index.ts';
 import { CZAS_STARTU, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
 
@@ -17,13 +19,46 @@ let regulacja: string;
 let przepis: string;
 const log: string[] = [];
 
-async function wywolaj(metoda: string, sciezka: string, tresc?: unknown, kto: { token?: string } = ekspert) {
-  const o = await s.wyslij(metoda, sciezka.startsWith('/api') ? sciezka : `/api/redakcja${sciezka}`, {
-    tresc, ...(kto.token ? { token: kto.token } : {}),
-  });
-  return { status: o.status, tresc: (await o.json()) as Record<string, unknown> };
+const TRASY = Object.keys(KONTRAKT_REDAKCJI) as TrasaRedakcji[];
+/** Odpowiedzi, które wystąpiły w testach tego pliku: „trasa status kod”. */
+const sprawdzone = new Set<string>();
+
+/** Każda odpowiedź tras W-06 ma status, kod błędu i pola z kontraktu, w tym rodzaj każdego pola. */
+function zgodnaZKontraktem(metoda: string, sciezka: string, status: number, tresc: unknown) {
+  const trasa = TRASY.find((t) => new RegExp(`^${t.replace(/:\w+/g, '[^/]+')}$`).test(`${metoda} ${sciezka}`));
+  if (!trasa) return;
+  const { sukces, wyjscie, lista, bledy } = KONTRAKT_REDAKCJI[trasa];
+  if (status >= 400) {
+    const { kod } = tresc as { kod: string };
+    const znane = [...(bledy[status] ?? []), ...((BLEDY_WSPOLNE as Record<number, readonly string[]>)[status] ?? [])];
+    expect(znane, `${trasa} ${status}`).toContain(kod);
+    sprawdzone.add(`${trasa} ${status} ${kod}`);
+    return;
+  }
+  expect(status, trasa).toBe(sukces);
+  expect(Array.isArray(tresc), trasa).toBe(lista);
+  const elementy = (lista ? tresc : [tresc]) as Record<string, unknown>[];
+  for (const e of elementy) {
+    expect(Object.keys(e).sort(), trasa).toEqual(Object.keys(wyjscie).sort());
+    for (const [pole, rodzaj] of Object.entries(wyjscie) as [string, string][]) {
+      const w = e[pole];
+      if (w === null && rodzaj.endsWith('?')) continue;
+      expect(w === null ? 'null' : Array.isArray(w) ? 'array' : typeof w, `${trasa} ${pole}`).toBe(rodzaj.replace('?', ''));
+    }
+  }
+  if (elementy.length > 0) sprawdzone.add(`${trasa} ${status}`);
 }
-async function utworz(sciezka: string, tresc: unknown, kto = ekspert) {
+
+async function wywolaj(metoda: string, sciezka: string, tresc?: unknown, kto: { token?: string } = ekspert) {
+  const adres = sciezka.startsWith('/api') ? sciezka : `/api/redakcja${sciezka}`;
+  const o = await s.wyslij(metoda, adres, { tresc, ...(kto.token ? { token: kto.token } : {}) });
+  const wynik = { status: o.status, tresc: (await o.json()) as Record<string, unknown> };
+  zgodnaZKontraktem(metoda, adres, wynik.status, wynik.tresc);
+  return wynik;
+}
+/** Dodanie obiektu; panel nadaje każdemu formularzowi własną operację. */
+async function utworz(sciezka: string, dane: object | undefined, kto = ekspert) {
+  const tresc = ['/regulacje', '/umowy-testowe'].includes(sciezka) ? { operacja: randomUUID(), ...dane } : dane;
   const o = await wywolaj('POST', sciezka, tresc, kto);
   expect(o, JSON.stringify(o)).toMatchObject({ status: 201 });
   return o.tresc as Record<string, string>;
@@ -114,8 +149,8 @@ describe('dostęp', () => {
       ['POST', '/listy', { nazwa: 'Lista obca' }],
       ['PUT', adres(l), { rewizja, powod: 'Zmiana przykładowa', tresc: tresc() }],
       ['POST', `${adres(l)}/testy`, { umowa: dokumenty[0]!.id }],
-      ['POST', '/umowy-testowe', { ...kompletna, lista: l }],
-      ['POST', '/regulacje', { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example/2' }],
+      ['POST', '/umowy-testowe', { ...kompletna, lista: l, operacja: randomUUID() }],
+      ['POST', '/regulacje', { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example/2', operacja: randomUUID() }],
     ] as const) {
       expect(await wywolaj(metoda, sciezka, dane, zatwierdzajacy)).toEqual(odmowa);
     }
@@ -152,7 +187,7 @@ describe('przepisy', () => {
   it.each([
     [{ nazwa: ' ' }], [{ numer: null }], [{ zrodlo: 'http://prawo.example' }], [{ zrodlo: 'javascript:alert(1)' }],
   ])('regulacja %j daje 422', async (zmiana) => {
-    const dane = { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example', ...zmiana };
+    const dane = { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example', operacja: randomUUID(), ...zmiana };
     expect(await wywolaj('POST', '/regulacje', dane)).toEqual({ status: 422, tresc: { kod: 'regulacja' } });
   });
 
@@ -428,6 +463,198 @@ describe('listy w licencji', () => {
     const l = await lista();
     expect((await zapis(['umowa_powierzenia', l])).status).toBe(200);
     expect((await zapis(['umowa_powierzenia'])).status).toBe(200);
+  });
+});
+
+describe('ponowienie po utracie odpowiedzi', () => {
+  const ile = async (tabela: 'regulacje' | 'umowy_testowe', id: string) => {
+    const [w] = await s.sql<{ wiersze: number; wpisy: number }>(
+      `select (select count(*)::int from redacta.${tabela} where operacja = (select operacja from redacta.${tabela} where id = $1)) as wiersze,
+         (select count(*)::int from redacta.dziennik where obiekt_id = $1) as wpisy`,
+      [id],
+    );
+    return w;
+  };
+
+  it('ta sama regulacja jest zapisana raz, a inna treść z tą samą operacją daje 409', async () => {
+    const dane = { nazwa: 'Ustawa ponowiona', numer: '7', zrodlo: 'https://prawo.example/7', operacja: randomUUID() };
+    const pierwsza = await wywolaj('POST', '/regulacje', dane);
+    expect(pierwsza.status).toBe(201);
+    expect(await wywolaj('POST', '/regulacje', dane)).toEqual(pierwsza);
+    expect(await ile('regulacje', pierwsza.tresc.id as string)).toEqual({ wiersze: 1, wpisy: 1 });
+    expect(await wywolaj('POST', '/regulacje', { ...dane, numer: '8' })).toEqual({
+      status: 409, tresc: { kod: 'operacja_uzyta' },
+    });
+    // Nowy formularz z tą samą treścią to osobne dodanie.
+    expect((await wywolaj('POST', '/regulacje', { ...dane, operacja: randomUUID() })).tresc.id).not.toBe(pierwsza.tresc.id);
+  });
+
+  it('ta sama umowa testowa jest zapisana raz, a inna treść z tą samą operacją daje 409', async () => {
+    const l = await lista();
+    const dane = { ...dwaBraki, lista: l, operacja: randomUUID() };
+    const pierwsza = await wywolaj('POST', '/umowy-testowe', dane);
+    expect(pierwsza.status).toBe(201);
+    expect(await wywolaj('POST', '/umowy-testowe', dane)).toEqual(pierwsza);
+    expect(await ile('umowy_testowe', pierwsza.tresc.id as string)).toEqual({ wiersze: 1, wpisy: 1 });
+    expect((await wersja(l)).dokumenty).toHaveLength(2);
+    expect(await wywolaj('POST', '/umowy-testowe', { ...dane, tekst: `${dwaBraki.tekst}\nZmiana.` })).toEqual({
+      status: 409, tresc: { kod: 'operacja_uzyta' },
+    });
+  });
+
+  it.each([[undefined], ['x'], [7]])('operacja %j daje 422', async (operacja) => {
+    const odmowa = { status: 422, tresc: { kod: 'niepoprawne_dane' } };
+    const regulacjaDane = { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example', operacja };
+    expect(await wywolaj('POST', '/regulacje', regulacjaDane)).toEqual(odmowa);
+    expect(await wywolaj('POST', '/umowy-testowe', { ...kompletna, lista: 'umowa_powierzenia', operacja })).toEqual(odmowa);
+  });
+});
+
+describe('kontrakt', () => {
+  const NIEZNANY = '00000000-0000-4000-8000-00000000ffff';
+  const dlugi = 'x'.repeat(20_001);
+  const adresTrasy = (trasa: TrasaRedakcji, id = NIEZNANY) => {
+    const [metoda, sciezka] = trasa.split(' ') as [string, string];
+    return [metoda, sciezka.replace(':id', id).replace(':numer', '1.0')] as const;
+  };
+
+  it('opisuje dokładnie te trasy /api/redakcja, które ma API', () => {
+    const wApi = s.api.routes.filter((r) => r.method !== 'ALL' && r.path.startsWith('/api/redakcja/')).map((r) => `${r.method} ${r.path}`);
+    expect([...new Set(wApi)].sort()).toEqual(TRASY.filter((t) => t.includes(' /api/redakcja/')).sort());
+  });
+
+  it.each(TRASY)('%s: odmowy wspólne', async (trasa) => {
+    const [metoda, sciezka] = adresTrasy(trasa);
+    const { role } = KONTRAKT_REDAKCJI[trasa];
+    const odmowa = async (kto: { token?: string }, status: number, kod: string) =>
+      expect(await wywolaj(metoda, sciezka, metoda === 'GET' ? undefined : {}, kto)).toMatchObject({ status, tresc: { kod } });
+    await odmowa({}, 401, 'brak_sesji');
+    await odmowa(await s.kontoIskt([...role], false), 403, 'brak_drugiego_skladnika');
+    await odmowa(role.includes('administrator') ? obie : administrator, 403, 'brak_roli');
+
+    const k = await s.kontoIskt([...role]);
+    s.awaria.limit = true;
+    try {
+      await odmowa(k, 503, 'auth_niedostepne');
+    } finally {
+      s.awaria.limit = false;
+    }
+    const baza = vi.spyOn(s.zaleznosci.baza, 'jakoOsoba').mockRejectedValue(new Error('awaria'));
+    await odmowa(k, 500, 'blad_serwera');
+    baza.mockRestore();
+    await s.sql("update auth.sessions set created_at = now() - interval '31 days' where user_id = $1", [k.id]);
+    await odmowa(k, 401, 'sesja_wygasla');
+  });
+
+  it('404 na każdej trasie z identyfikatorem i dla nieznanej listy umowy', async () => {
+    const dane = {
+      wersja: 1, rewizja: 1, nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example', oznaczenie: 'art. 1',
+      od: '2026-01-01', do: null, powod: 'Zmiana przykładowa', umowa: NIEZNANY, uzasadnienie: null,
+    };
+    for (const trasa of TRASY.filter((t) => t.includes(':id'))) {
+      const [metoda, sciezka] = adresTrasy(trasa, trasa.includes('/listy/') ? 'nie_ma' : NIEZNANY);
+      const cialo = trasa.includes('/umowy-testowe') ? { ...kompletna, rewizja: 1 } : trasa.endsWith('/:numer') ? { ...dane, tresc: tresc() } : { ...dane, tresc: 'Treść' };
+      expect(await wywolaj(metoda, sciezka, metoda === 'GET' ? undefined : cialo, obie), trasa).toEqual({
+        status: 404, tresc: { kod: 'nie_znaleziono' },
+      });
+    }
+    const umowa = { ...kompletna, lista: 'nie_ma', operacja: randomUUID() };
+    expect((await wywolaj('POST', '/umowy-testowe', umowa)).status).toBe(404);
+  });
+
+  it('422 dla ciała, które nie jest obiektem, i dla pola złego typu albo za długiego', async () => {
+    const l = await lista();
+    const [{ id: umowa } = { id: '' }] = (await wersja(l)).dokumenty;
+    const { rewizja } = await wersja(l);
+    const reg = { nazwa: 'Ustawa', numer: '1', zrodlo: 'https://prawo.example', operacja: randomUUID(), wersja: 1 };
+    const prz = { oznaczenie: 'art. 77', tresc: 'Treść', od: '2026-01-01', do: null, wersja: 1 };
+    // Bez opublikowanej listy, bo tam zmianę zatrzymuje `przepis_uzyty`.
+    const { id: wolny } = await utworz(`/regulacje/${regulacja}/przepisy`, { ...prz, oznaczenie: 'art. 78' });
+    const um = { ...kompletna, lista: l, operacja: randomUUID(), rewizja: 1 };
+    const zle: [string, string, object, Record<string, unknown>[], string[]][] = [];
+    for (const [metoda, sciezka] of [['POST', '/regulacje'], ['PUT', `/regulacje/${regulacja}`]] as const) {
+      zle.push([metoda, sciezka, reg, [{ nazwa: 7 }, { numer: 7 }, { zrodlo: dlugi }], ['nazwa', 'numer', 'zrodlo']]);
+    }
+    for (const [metoda, sciezka] of [['POST', `/regulacje/${regulacja}/przepisy`], ['PUT', `/przepisy/${wolny}`]] as const) {
+      zle.push([
+        metoda, sciezka, prz,
+        [{ oznaczenie: 7 }, { tresc: dlugi }, { od: 7 }, { do: 7 }, { od: '2026-02-30' }, { tresc: ' ' }],
+        ['oznaczenie', 'tresc', 'od', 'do', 'daty', 'przepis'],
+      ]);
+    }
+    for (const [metoda, sciezka] of [['POST', '/umowy-testowe'], ['PUT', `/umowy-testowe/${umowa}`]] as const) {
+      zle.push([
+        metoda, sciezka, um, [{ fikcyjna: false }, { nazwa: '' }, { tekst: '' }, { oczekiwane: {} }],
+        ['fikcyjna', 'nazwa_umowy', 'tekst_umowy', 'oczekiwane'],
+      ]);
+    }
+    zle.push(['POST', '/listy', {}, [{ nazwa: 7 }], ['nazwa']]);
+    zle.push(['PUT', adres(l), { rewizja, powod: 'Zmiana przykładowa', tresc: tresc() }, [{ powod: 7 }], ['powod']]);
+    zle.push([
+      'POST', `${adres(l)}/publikacja`, { rewizja, od: null, uzasadnienie: null },
+      [{ od: 7 }, { od: '2026-02-30' }, { uzasadnienie: 7 }], ['od', 'daty', 'uzasadnienie'],
+    ]);
+    for (const [metoda, sciezka, dobre, zmiany, kody] of zle) {
+      const kto = sciezka.endsWith('/publikacja') ? zatwierdzajacy : ekspert;
+      for (const [i, zmiana] of zmiany.entries()) {
+        expect(await wywolaj(metoda, sciezka, { ...dobre, ...zmiana }, kto), `${metoda} ${sciezka} ${kody[i]}`).toEqual({
+          status: 422, tresc: { kod: kody[i] },
+        });
+      }
+    }
+    for (const trasa of TRASY.filter((t) => KONTRAKT_REDAKCJI[t].wejscie)) {
+      const [metoda, sciezka] = adresTrasy(trasa, trasa.includes('/listy/') ? l : NIEZNANY);
+      const kto = KONTRAKT_REDAKCJI[trasa].role.includes('administrator') ? administrator : obie;
+      expect(await wywolaj(metoda, sciezka, [], kto), trasa).toEqual({ status: 422, tresc: { kod: 'niepoprawne_dane' } });
+    }
+  });
+
+  it('PUT: zła regulacja i nachodzące daty dają 422, a stara wersja przepisu 409', async () => {
+    const dodaj = async (od: string, koniec: string | null) =>
+      (await utworz(`/regulacje/${regulacja}/przepisy`, { oznaczenie: 'art. 88', tresc: 'Treść', od, do: koniec })).id!;
+    await dodaj('2020-01-01', '2020-12-31');
+    const id = await dodaj('2021-01-01', null);
+    const zmien = (zmiana: object) =>
+      wywolaj('PUT', `/przepisy/${id}`, { wersja: 1, oznaczenie: 'art. 88', tresc: 'Treść', od: '2021-01-01', do: null, ...zmiana });
+    expect(await zmien({ od: '2020-06-01' })).toEqual({ status: 422, tresc: { kod: 'daty_nachodza' } });
+    expect(await zmien({ wersja: 9 })).toEqual({ status: 409, tresc: { kod: 'konflikt_wersji' } });
+    const { wersja: w } = ((await wywolaj('GET', '/regulacje')).tresc as unknown as Regulacja[]).find((r) => r.id === regulacja)!;
+    const dane = { nazwa: 'Ustawa', numer: '1', zrodlo: 'http://prawo.example', wersja: w };
+    expect(await wywolaj('PUT', `/regulacje/${regulacja}`, dane)).toEqual({ status: 422, tresc: { kod: 'regulacja' } });
+  });
+
+  it('409 konflikt_wersji: publikacja starej rewizji i zmiana umowy w trakcie testu', async () => {
+    const l = await sprawdzona();
+    expect(await wywolaj('POST', `${adres(l)}/publikacja`, { rewizja: 1, od: null, uzasadnienie: null }, zatwierdzajacy)).toEqual({
+      status: 409, tresc: { kod: 'konflikt_wersji' },
+    });
+    const [{ id } = { id: '' }] = (await wersja(l)).dokumenty;
+    const { baza } = s.zaleznosci;
+    const prawdziwa = baza.jakoOsoba;
+    let numer = 0;
+    const podglad = vi.spyOn(baza, 'jakoOsoba').mockImplementation(async (kto, praca) => {
+      // Sesja, odczyt treści, zapis wyniku: zmiana wchodzi przed zapisem.
+      if (++numer === 3) await s.sql("update redacta.umowy_testowe set tekst = tekst || ' zmiana' where id = $1", [id]);
+      return prawdziwa(kto, praca);
+    });
+    try {
+      expect(await wywolaj('POST', `${adres(l)}/testy`, { umowa: id })).toEqual({ status: 409, tresc: { kod: 'konflikt_wersji' } });
+    } finally {
+      podglad.mockRestore();
+    }
+    expect((await wersja(l)).dokumenty[0]!.wyniki).toBeNull();
+  });
+
+  // Ostatni w tym bloku: korzysta z odpowiedzi zebranych przez wszystkie testy pliku.
+  it('każdy sukces i każdy kod odmowy z kontraktu ma test', () => {
+    const oczekiwane = TRASY.flatMap((t) => {
+      const { sukces, bledy } = KONTRAKT_REDAKCJI[t];
+      const kody = [bledy, BLEDY_WSPOLNE].flatMap((b) =>
+        Object.entries(b as Record<string, readonly string[]>).flatMap(([status, k]) => k.map((kod) => `${t} ${status} ${kod}`)),
+      );
+      return [`${t} ${sukces}`, ...kody];
+    });
+    expect(oczekiwane.filter((o) => !sprawdzone.has(o))).toEqual([]);
   });
 });
 

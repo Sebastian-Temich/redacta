@@ -67,8 +67,29 @@ select throws_ok(
   'RD422', 'fikcyjna', 'umowa testowa wymaga oświadczenia'
 );
 select isnt(
-  redacta.umowa_testowa_zapisz(null, null, 'lista_testow', 'Umowa przykładowa', true, 'Tekst', '{"audyt":"jest"}'),
+  redacta.umowa_testowa_zapisz(null, null, 'lista_testow', 'Umowa przykładowa', true, 'Tekst', '{"audyt":"jest"}',
+    'eeeeeeee-0000-4000-8000-0000000000a1'),
   null, 'umowa testowa zapisana'
+);
+select is(
+  redacta.umowa_testowa_zapisz(null, null, 'lista_testow', 'Umowa przykładowa', true, 'Tekst', '{"audyt":"jest"}',
+    'eeeeeeee-0000-4000-8000-0000000000a1'),
+  (select id from redacta.umowy_testowe where lista_id = 'lista_testow'), 'ponowione dodanie umowy zwraca tę samą, jedyną umowę'
+);
+select throws_ok(
+  $$select redacta.umowa_testowa_zapisz(null, null, 'lista_testow', 'Umowa przykładowa', true, 'Inny tekst', '{"audyt":"jest"}',
+    'eeeeeeee-0000-4000-8000-0000000000a1')$$,
+  'RD409', 'operacja_uzyta', 'ta sama operacja z inną treścią jest konfliktem'
+);
+select is(
+  redacta.regulacja_zapisz(null, null, 'Druga ustawa', '2', 'https://prawo.example/2', 'eeeeeeee-0000-4000-8000-0000000000a2'),
+  redacta.regulacja_zapisz(null, null, 'Druga ustawa', '2', 'https://prawo.example/2', 'eeeeeeee-0000-4000-8000-0000000000a2'),
+  'ponowione dodanie regulacji zwraca tę samą'
+);
+select throws_ok(
+  $$select redacta.regulacja_zapisz(null, null, 'Trzecia ustawa', '2', 'https://prawo.example/2',
+    'eeeeeeee-0000-4000-8000-0000000000a2')$$,
+  'RD409', 'operacja_uzyta', 'operacja regulacji z inną treścią jest konfliktem'
 );
 select throws_ok(
   $$select redacta.wersja_opublikuj('lista_testow', '1.0', 2, null, null)$$, 'RD403', 'brak_roli', 'ekspert nie publikuje'
