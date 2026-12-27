@@ -35,10 +35,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (10)
+## Wszystkie zadania zrobione (11)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 | 2026-12-27 |
 | #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 | 2026-12-27 |
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 | 2026-12-27 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 | 2026-12-27 |

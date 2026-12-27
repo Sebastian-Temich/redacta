@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "10/14"
+postep_zadania: "11/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #15"
-ostatnia_synchronizacja: 2026-12-27T06:39:38Z
+nastepny_krok: "Start #16"
+ostatnia_synchronizacja: 2026-12-27T07:10:39Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-27T06:39:38Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 10/14
-- **Co się dzieje:** #15 Decyzje przy wynikach (review, od 1 h 3 min)
-- **Następny krok:** Dokończenie #15
-- **Szacowany czas:** ok. 1 h 40 min pracy agentów (4 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 11/14
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #16
+- **Szacowany czas:** ok. 54 min pracy agentów (3 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,24 +28,24 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | review | 1 | #32 | fail | 1 h 3 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 ✓ |
 
-### Zaplanowane (3)
+### Zaplanowane (2)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #16, #17 |
 
-### Zrobione w bieżącym zleceniu (10)
+### Zrobione w bieżącym zleceniu (11)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 |
 | #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 |
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 |
@@ -55,7 +55,8 @@ Nic. Agenci pracują sami.
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 |
 | #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 |
-| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 |
+
+Ostatnie 10 z 11. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 
