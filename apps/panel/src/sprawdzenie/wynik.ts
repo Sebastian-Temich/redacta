@@ -101,8 +101,20 @@ function pierwszeWystapienie(fragmenty: Fragment[], szukany: string, akapit: Fra
   return pierwszy === akapit ? akapit.tekst.indexOf(szukany) : undefined;
 }
 
-/** Kropka w skrócie, np. „art. 28” albo „lit. h”, nie kończy zdania, bo po niej nie ma wielkiej litery. */
-const KONIEC_ZDANIA = /[.!?…]["”»)\]]*(?=\s+["„«(]?\p{Lu}|\s*$)/u;
+/** Możliwy koniec zdania: znak kończący przed wielką literą albo na końcu akapitu. */
+const KONIEC_ZDANIA = /[.!?…]["”»)\]]*(?=\s+["„«(]?\p{Lu}|\s*$)/gu;
+/** Po tych skrótach bywa wielka litera w środku zdania, np. „Dz. Urz. UE”, „tj. Administrator”, „ul. Długa”. */
+const SKROT_PRZED_KROPKA =
+  /(?<![\p{L}\p{N}])(?:dz|urz|u|art|ust|pkt|lit|poz|nr|tj|tzn|tzw|np|m\.in|zob|por|ul|al|pl|sp|dr|mgr|inż|prof|ww)$/iu;
+
+/** Położenie końca zdania, w którym jest `od`, licząc ze znakiem kończącym. */
+function koniecZdania(tekst: string, od: number): number {
+  for (const { 0: znaki, index } of tekst.slice(od).matchAll(KONIEC_ZDANIA)) {
+    const skrot = znaki.startsWith('.') && SKROT_PRZED_KROPKA.test(tekst.slice(0, od + index));
+    if (!skrot) return od + index + znaki.length;
+  }
+  return tekst.trimEnd().length;
+}
 
 /**
  * Tekst, po którym trzeba wstawić zapis, żeby trafił zaraz za znalezione zdanie (W-11/R6). `undefined`: żadnego
@@ -112,9 +124,7 @@ export function kotwicaPoZdaniu({ fragmenty }: Odczyt, miejsca: readonly Miejsce
   for (const { fragment, start, dlugosc } of miejsca) {
     if (!wGlownejTresci(fragment)) continue;
     const { tekst } = fragment;
-    const od = start + dlugosc;
-    const kropka = KONIEC_ZDANIA.exec(tekst.slice(od));
-    const koniec = kropka ? od + kropka.index + kropka[0].trimEnd().length : tekst.trimEnd().length;
+    const koniec = koniecZdania(tekst, start + dlugosc);
     for (const ile of [40, 80, 160, LIMIT_SZUKANIA]) {
       const szukany = tekst.slice(Math.max(0, koniec - ile), koniec).split(/\p{Cc}/u).at(-1)!.trimStart();
       if (szukany && pierwszeWystapienie(fragmenty, szukany, fragment) === koniec - szukany.length) return szukany;
