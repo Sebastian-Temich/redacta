@@ -1,11 +1,17 @@
 import type { Context } from 'hono';
 import type { Auth, UzytkownikAuth } from './auth.ts';
+import type { AuthAdmin } from './auth-admin.ts';
 import type { Baza, Tozsamosc } from './baza.ts';
+import type { Poczta } from './poczta.ts';
 import type { RolaIskt } from '../../../packages/kontrakt/src/index.ts';
 
 export interface Zaleznosci {
   auth: Auth;
   baza: Baza;
+  authAdmin: AuthAdmin;
+  poczta: Poczta;
+  /** Początek odnośników w wiadomościach, np. https://localhost:3443. */
+  adresAplikacji: string;
 }
 
 export interface Sesja {

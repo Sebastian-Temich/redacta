@@ -42,8 +42,14 @@ export function utworzBaze(transakcja: Transakcja): Baza {
   };
 }
 
+/**
+ * Lokalnie CLI podaje nazwę kontenera `supabase_db_PROJEKT`, a Edge Runtime nie rozwiązuje nazw z podkreśleniem
+ * (ENOTFOUND, github.com/supabase/cli/issues/4048). Ten sam kontener ma w sieci Dockera alias `db`.
+ */
+export const adresBazy = (adres: string) => adres.replace(/@supabase_db_[^:/@]+(?=[:/])/, '@db');
+
 export function polaczZBaza(adres: string): Baza {
-  const sql = postgres(adres, { max: 4, idle_timeout: 20, connect_timeout: 10, onnotice: () => {} });
+  const sql = postgres(adresBazy(adres), { max: 4, idle_timeout: 20, connect_timeout: 10, onnotice: () => {} });
   return utworzBaze(
     (praca) =>
       sql.begin((tx) =>

@@ -1,0 +1,103 @@
+import { SCIEZKI_SESJI, type OdpowiedzBledu, type OdpowiedzSesji } from '@redacta/kontrakt';
+
+/** Odmowa API albo brak połączenia (`status` 0). */
+export class BladZadania extends Error {
+  readonly status: number;
+  readonly kod: string;
+  readonly szczegoly: string | undefined;
+
+  constructor(status: number, kod: string, szczegoly?: string) {
+    super(kod);
+    this.name = 'BladZadania';
+    this.status = status;
+    this.kod = kod;
+    this.szczegoly = szczegoly;
+  }
+}
+
+interface Tokeny {
+  token: string;
+  token_odnowienia: string;
+}
+
+const KLUCZ = 'redacta.iskt.sesja';
+const LIMIT_CZASU_MS = 20_000;
+
+/** Tokeny żyją tylko w tej karcie przeglądarki; po jej zamknięciu trzeba zalogować się ponownie. */
+export function tokeny(): Tokeny | undefined {
+  const zapis = sessionStorage.getItem(KLUCZ);
+  return zapis ? (JSON.parse(zapis) as Tokeny) : undefined;
+}
+
+export function zapamietaj({ token, token_odnowienia }: OdpowiedzSesji) {
+  sessionStorage.setItem(KLUCZ, JSON.stringify({ token, token_odnowienia }));
+}
+
+export function zapomnij() {
+  sessionStorage.removeItem(KLUCZ);
+}
+
+/** Zdarzenia dla dostawcy sesji: koniec sesji albo zmiana ról w trakcie pracy. */
+type Zdarzenie = 'koniec' | 'uprawnienia';
+const sluchacze = new Set<(z: Zdarzenie) => void>();
+export function nasluchuj(f: (z: Zdarzenie) => void) {
+  sluchacze.add(f);
+  return () => void sluchacze.delete(f);
+}
+const powiadom = (z: Zdarzenie) => sluchacze.forEach((f) => f(z));
+
+async function wyslij<W>(metoda: string, sciezka: string, tresc: unknown, token: string | undefined): Promise<W> {
+  let odpowiedz: Response;
+  let dane: unknown;
+  try {
+    odpowiedz = await fetch(sciezka, {
+      method: metoda,
+      headers: {
+        ...(tresc === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      ...(tresc === undefined ? {} : { body: JSON.stringify(tresc) }),
+      signal: AbortSignal.timeout(LIMIT_CZASU_MS),
+    });
+    const tekst = await odpowiedz.text();
+    dane = tekst ? JSON.parse(tekst) : undefined;
+  } catch {
+    throw new BladZadania(0, 'brak_polaczenia');
+  }
+  if (odpowiedz.ok) return dane as W;
+  const { kod, szczegoly } = (dane ?? {}) as Partial<OdpowiedzBledu>;
+  throw new BladZadania(odpowiedz.status, kod ?? 'blad_serwera', szczegoly);
+}
+
+let odnawianie: Promise<void> | undefined;
+
+/** Token odnowienia działa raz, więc równoczesne zapytania czekają na jedno odnowienie. */
+function odnow(): Promise<void> {
+  odnawianie ??= wyslij<OdpowiedzSesji>('POST', SCIEZKI_SESJI.odnow, { token_odnowienia: tokeny()?.token_odnowienia }, undefined)
+    .then(zapamietaj)
+    .finally(() => (odnawianie = undefined));
+  return odnawianie;
+}
+
+/** Zapytanie do API. Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia je raz. */
+export async function zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown): Promise<W> {
+  const token = tokeny()?.token;
+  try {
+    return await wyslij<W>(metoda, sciezka, tresc, token);
+  } catch (blad) {
+    if (!(blad instanceof BladZadania) || !token) throw blad;
+    if (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli') powiadom('uprawnienia');
+    if (blad.status !== 401) throw blad;
+    try {
+      // Inne zapytanie mogło już odnowić sesję.
+      if (tokeny()?.token === token) await odnow();
+      return await wyslij<W>(metoda, sciezka, tresc, tokeny()?.token);
+    } catch (drugi) {
+      if (drugi instanceof BladZadania && drugi.status === 401) {
+        zapomnij();
+        powiadom('koniec');
+      }
+      throw drugi;
+    }
+  }
+}

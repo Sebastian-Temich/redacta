@@ -1,0 +1,101 @@
+import type { RolaIskt, RolaOsoby, StanLicencji, TypOrganizacji } from '@redacta/kontrakt';
+import { BladZadania } from './api.ts';
+
+/** Treści z karty W-05 (stany ekranu i komunikaty pól). */
+export const BLAD_ZAPISU = 'Nie udało się zapisać. Wpisane dane zostały. Spróbuj ponownie.';
+export const BLAD_ODCZYTU = 'Nie udało się pobrać danych. Spróbuj ponownie.';
+/** Awaria przy logowaniu i wylogowaniu, treść z karty W-02. */
+export const BLAD_POLACZENIA =
+  'Nie udało się połączyć z serwisem. Wpisane dane zostały. Spróbuj ponownie za chwilę.';
+export const BRAK_UPRAWNIEN = 'Nie masz uprawnień do tej części panelu.';
+export const ZAPISANO = 'Zapisano.';
+export const SZKIC =
+  'Zapisano jako szkic. Szkic nie daje dostępu. Uzupełnij datę końca i umowę powierzenia albo włącz dostęp pokazowy.';
+export const ZAPROSZENIE_BLAD = 'Osoba jest na liście, ale zaproszenie nie wyszło. Wyślij je ponownie.';
+export const zaproszenieWyslane = (email: string) => `Wysłaliśmy zaproszenie na ${email}.`;
+
+/** Kody odmów z API. */
+const BLEDY: Record<string, string> = {
+  nazwa: 'Wpisz nazwę organizacji.',
+  nip: 'Ten NIP jest nieprawidłowy.',
+  nip_istnieje: 'Organizacja z tym NIP już istnieje.',
+  typ: 'Wybierz typ.',
+  jednostka: 'Dodaj co najmniej jedną jednostkę.',
+  jednostka_istnieje: 'Nazwa jednostki powtarza się w tej organizacji.',
+  stanowiska: 'Wpisz liczbę stanowisk od 1 do 10000.',
+  osob_wiecej_niz_stanowisk: 'Osób jest więcej niż stanowisk. Najpierw cofnij komuś dostęp.',
+  kontakt: 'Sprawdź imiona, nazwiska i adresy e-mail kontaktów.',
+  daty: 'Data końca musi być późniejsza.',
+  pokaz_za_dlugi: 'Dostęp pokazowy może trwać najwyżej 30 dni.',
+  brak_umowy: 'Zaznacz, że umowa jest podpisana.',
+  umowa_z_przyszlosci: 'Data podpisania umowy nie może być z przyszłości.',
+  listy: 'Wybierz co najmniej jedną listę.',
+  powod: 'Wpisz powód.',
+  imie_nazwisko: 'Wpisz imię i nazwisko.',
+  email: 'Wpisz poprawny e-mail.',
+  rola: 'Wybierz rolę.',
+  osoba_istnieje: 'Ta osoba jest już na liście.',
+  brak_stanowisk: 'Brak wolnych stanowisk. Cofnij komuś dostęp albo zwiększ licencję.',
+  brak_roli: BRAK_UPRAWNIEN,
+  brak_drugiego_skladnika: BRAK_UPRAWNIEN,
+  ostatni_administrator: 'Ostatniego administratora nie można wyłączyć.',
+  zle_dane: 'E-mail lub hasło są nieprawidłowe.',
+  adres_niepotwierdzony: 'Ten adres nie jest jeszcze potwierdzony. Otwórz link z zaproszenia.',
+  niepoprawne_dane: 'Wpisz poprawny e-mail i hasło.',
+  bledny_kod: 'Kod jest nieprawidłowy albo wygasł. Wpisz nowy kod z aplikacji.',
+  za_duzo_prob: 'Za dużo prób. Spróbuj ponownie za 15 minut.',
+};
+
+/** Dane zmieniły się od otwarcia strony: zapis jest odrzucony, a strona proponuje odświeżenie. */
+const KONFLIKTY = [
+  'konflikt_wersji', 'juz_zablokowana', 'nie_zablokowana', 'juz_cofnieta', 'nie_cofnieta', 'nie_zaproszona',
+  'nie_znaleziono',
+];
+export const KONFLIKT = 'Ktoś inny zmienił te dane. Twoja zmiana nie jest zapisana. Odśwież i wprowadź ją ponownie.';
+
+export interface TrescBledu {
+  kod: string;
+  tekst: string;
+  /** Pokaż przycisk „Odśwież”. */
+  odswiez: boolean;
+}
+
+export function trescBledu(blad: unknown, domyslna = BLAD_ZAPISU): TrescBledu {
+  if (!(blad instanceof BladZadania)) return { kod: 'blad', tekst: domyslna, odswiez: false };
+  const { kod, szczegoly } = blad;
+  if (KONFLIKTY.includes(kod)) return { kod, tekst: KONFLIKT, odswiez: true };
+  if (kod === 'osoba_w_innej_organizacji') {
+    return { kod, tekst: `Ta osoba jest już na liście organizacji ${szczegoly}.`, odswiez: false };
+  }
+  return { kod, tekst: BLEDY[kod] ?? domyslna, odswiez: false };
+}
+
+export const STANY_LICENCJI: Record<StanLicencji, string> = {
+  szkic: 'Szkic',
+  probna: 'Próbna',
+  aktywna: 'Aktywna',
+  zalegla_platnosc: 'Zaległa płatność',
+  wygasla: 'Wygasła',
+  zablokowana: 'Zablokowana',
+};
+export const TYPY: Record<TypOrganizacji, string> = { samorzad: 'Samorząd', firma: 'Firma' };
+export const ROLE_OSOB: Record<RolaOsoby, string> = { uzytkownik: 'Użytkownik', iod: 'IOD' };
+export const ROLE_ISKT: Record<RolaIskt, string> = {
+  administrator: 'Administrator',
+  ekspert: 'Ekspert',
+  zatwierdzajacy: 'Zatwierdzający',
+};
+/** Listy, które można dać w licencji. Same listy powstają w panelu w kolejnym zadaniu. */
+export const LISTY: Record<string, string> = { umowa_powierzenia: 'Umowa powierzenia' };
+
+/** RRRR-MM-DD na DD.MM.RRRR. */
+export const data = (d: string | null) => (d ? d.split('-').reverse().join('.') : 'brak');
+
+export const dzisWWarszawie = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
+
+export function liczba(n: number, jeden: string, kilka: string, wiele: string) {
+  const d = n % 10;
+  const s = n % 100;
+  const forma = n === 1 ? jeden : d >= 2 && d <= 4 && (s < 12 || s > 14) ? kilka : wiele;
+  return `${n} ${forma}`;
+}

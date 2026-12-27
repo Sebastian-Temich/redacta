@@ -30,8 +30,8 @@ export interface Auth {
 const LIMIT_CZASU_MS = 10_000;
 
 /** Klient REST: potrzebujemy kilku wywołań, więc bez pakietu supabase-js i jego pamięci sesji. */
-export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch = fetch): Auth {
-  async function wywolaj<W>(metoda: string, sciezka: string, tresc?: object, token?: string): Promise<WynikAuth<W>> {
+export function klientAuth(adres: string, klucz: string, pobierz: typeof fetch) {
+  return async function wywolaj<W>(metoda: string, sciezka: string, tresc?: object, token?: string): Promise<WynikAuth<W>> {
     let odpowiedz: Response;
     let dane: unknown;
     try {
@@ -57,8 +57,11 @@ export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch =
       return { ok: false, status: odpowiedz.status, kod: typeof error_code === 'string' ? error_code : '' };
     }
     return { ok: true, dane: dane as W };
-  }
+  };
+}
 
+export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch = fetch): Auth {
+  const wywolaj = klientAuth(adres, klucz, pobierz);
   return {
     zaloguj: (email, haslo) => wywolaj('POST', '/token?grant_type=password', { email, password: haslo }),
     odnow: (refresh_token) => wywolaj('POST', '/token?grant_type=refresh_token', { refresh_token }),

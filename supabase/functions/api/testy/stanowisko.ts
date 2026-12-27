@@ -9,13 +9,16 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { NAGLOWEK_URZADZENIA } from '../../../../packages/kontrakt/src/index.ts';
 import { utworzApi } from '../app.ts';
+import { utworzAuthAdmin } from '../auth-admin.ts';
 import { utworzAuth } from '../auth.ts';
 import { utworzBaze, type Zapytanie } from '../baza.ts';
+import type { Poczta, Wiadomosc } from '../poczta.ts';
 
 /** Limit czasu beforeAll: start Postgresa trwa kilka sekund, a na obciążonej maszynie ponad domyślne 10. */
 export const CZAS_STARTU = 60_000;
 
 export const HASLO ='przykladowe-haslo-1';
+const KLUCZ_SYSTEMOWY = 'klucz-systemowy-testowy';
 export const KOD_TOTP = '654321';
 export const KOD_REJESTRACJI = '246802';
 
@@ -70,7 +73,7 @@ export async function utworzStanowisko() {
   const odnowienia = new Map<string, string>();
   const skladniki = new Map<string, Skladnik[]>();
   /** `limit`: Auth odpowiada 429. */
-  const awaria = { wlaczona: false, limit: false };
+  const awaria = { wlaczona: false, limit: false, poczta: false };
   /** Tokeny po terminie (jwt_expiry): Auth odrzuca je na każdej trasie, także przy wylogowaniu. */
   const wygasle = new Set<string>();
   let wywolania = 0;
@@ -124,6 +127,33 @@ export async function utworzStanowisko() {
 
     // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
     const okaziciel = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '');
+    if (trasa === 'POST /invite' || url.pathname.startsWith('/auth/v1/admin/')) {
+      if (okaziciel !== KLUCZ_SYSTEMOWY) return odmowa(401, 'no_authorization');
+      const id = url.pathname.split('/')[5];
+      if (opcje.method === 'GET') {
+        const users = await sql<{ id: string }>(
+          'select id, email, email_confirmed_at from auth.users where id = $1 or email like $2',
+          [id ?? null, id ? null : `%${url.searchParams.get('filter')}%`],
+        );
+        if (!id) return Response.json({ users });
+        return users[0] ? Response.json(users[0]) : odmowa(404, 'user_not_found');
+      }
+      if (opcje.method === 'DELETE') {
+        await sql('delete from auth.users where id = $1', [id]);
+        return Response.json({});
+      }
+      const [jest] = await sql<{ id: string; email_confirmed_at: Date | null }>('select * from auth.users where email = $1', [
+        tresc.email,
+      ]);
+      if (jest && (jest.email_confirmed_at || trasa !== 'POST /invite')) return odmowa(422, 'email_exists');
+      if (jest) return Response.json(jest);
+      const [nowe] = await sql(
+        `insert into auth.users (email, encrypted_password, email_confirmed_at)
+         values ($1, $2, case when $3 then now() end) returning id, email, email_confirmed_at`,
+        [tresc.email, tresc.password ?? null, trasa !== 'POST /invite'],
+      );
+      return Response.json(nowe);
+    }
     const [, srodek, podpis] = okaziciel.split('.');
     if (podpis !== 'podpis' || wygasle.has(okaziciel)) return odmowa(403, 'bad_jwt');
     const pola = JSON.parse(Buffer.from(srodek!, 'base64url').toString()) as { sub: string; session_id: string };
@@ -159,7 +189,17 @@ export async function utworzStanowisko() {
 
   const auth = utworzAuth('http://auth.test', 'klucz-testowy', ((adres: string, opcje: RequestInit) =>
     udawanyAuth(adres, opcje)) as typeof fetch);
-  const api = utworzApi({ auth, baza });
+  const authAdmin = utworzAuthAdmin('http://auth.test', KLUCZ_SYSTEMOWY, ((adres: string, opcje: RequestInit) =>
+    udawanyAuth(adres, opcje)) as typeof fetch);
+  const skrzynka: Wiadomosc[] = [];
+  const poczta: Poczta = {
+    async wyslij(wiadomosc) {
+      if (awaria.poczta) throw new Error(`odrzucono ${wiadomosc.do}`);
+      skrzynka.push(wiadomosc);
+    },
+  };
+  const adresAplikacji = 'https://redacta.test';
+  const api = utworzApi({ auth, baza, authAdmin, poczta, adresAplikacji });
 
   // Pomocnicze -----------------------------------------------------------------------------------------
   const wyslij = (
@@ -214,7 +254,7 @@ export async function utworzStanowisko() {
   };
 
   return {
-    api, auth, baza, sql, wyslij, konto, zalogowany, awaria,
+    api, auth, baza, authAdmin, poczta, adresAplikacji, skrzynka, sql, wyslij, konto, zalogowany, awaria,
     wygas: (t: string) => void wygasle.add(t),
     wywolaniaAuth: () => wywolania,
     zamknij: () => pg.close(),
