@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganizacjaSzczegoly, RolaIskt } from '../../../../packages/kontrakt/src/index.ts';
-import { SCIEZKA_UPRAWNIEN, SCIEZKI_SESJI } from '../../../../packages/kontrakt/src/index.ts';
-import { CZAS_STARTU, KOD_TOTP, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
+import { SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI } from '../../../../packages/kontrakt/src/index.ts';
+import { CZAS_STARTU, KOD_REJESTRACJI, KOD_TOTP, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
 
 let s: Stanowisko;
 let admin: Awaited<ReturnType<typeof kontoIskt>>;
@@ -386,6 +386,132 @@ describe('konta ISKT', () => {
     const tresc = { email: 'bledne@iskt.example', imie_nazwisko: 'Osoba Błędna', role: ['ekspert'], ...zmiany };
     expect(await wywolaj('POST', '/konta', tresc)).toEqual({ status: 422, tresc: { kod } });
     expect(await s.authAdmin.znajdz('bledne@iskt.example')).toBeUndefined();
+  });
+});
+
+describe('zaproszenia i rejestracja razem', () => {
+  const OBCE = 'haslo-obcej-osoby';
+  const WLASNE = 'haslo-wlasciciela-adresu';
+  const post = async (sciezka: string, tresc: object) => {
+    const o = await s.wyslij('POST', sciezka, { tresc });
+    return { status: o.status, tresc: (o.status === 204 ? null : await o.json()) as Record<string, unknown> | null };
+  };
+  const zarejestruj = (email: string, haslo = OBCE) =>
+    post(SCIEZKI_KONTA.rejestracja, { imie_nazwisko: 'Jan Testowy', email, haslo, regulamin: true, klucz: `klucz-${haslo}` });
+  const zapros = (email: string) =>
+    wywolaj('POST', '/konta', { email, imie_nazwisko: 'Ewa Próbna', role: ['administrator', 'ekspert'] });
+  const link = (email: string) => s.pocztaAuth.findLast((w) => w.rodzaj === 'zaproszenie' && w.email === email)!.token!;
+  const zaloguj = (email: string, haslo: string) => post(SCIEZKI_SESJI.zaloguj, { email, haslo });
+  /** „adres_niepotwierdzony” też oznaczałby, że hasło pasuje. */
+  const obceNieDziala = async (email: string, moment: string) => {
+    expect(await zaloguj(email, OBCE), moment).toEqual({ status: 400, tresc: { kod: 'zle_dane' } });
+    const [u] = await s.sql('select encrypted_password = $2 as obce from auth.users where email = $1', [email, OBCE]);
+    expect(u, moment).toEqual({ obce: false });
+  };
+  const KOD_WYSLANY = { status: 200, tresc: { stan: 'kod_wyslany' } };
+
+  it('hasło obcej osoby nie działa w żadnym momencie: przed zaproszeniem, po nim i po kliknięciu linku', async () => {
+    const email = 'przejete@iskt.example';
+    expect(await zarejestruj(email)).toEqual(KOD_WYSLANY);
+    expect(await zapros(email)).toEqual({ status: 201, tresc: { zaproszenie: 'wyslane' } });
+    await obceNieDziala(email, 'po zaproszeniu');
+
+    await s.sql("update auth.users set confirmation_sent_at = now() - interval '2 seconds' where email = $1", [email]);
+    s.pocztaAuth.length = 1 + s.pocztaAuth.findIndex((w) => w.rodzaj === 'zaproszenie' && w.email === email);
+    const wyslane = s.pocztaAuth.length;
+    expect(await zarejestruj(email), 'ta sama odpowiedź API').toEqual(KOD_WYSLANY);
+    expect(await post(SCIEZKI_KONTA.kod, { email })).toEqual(KOD_WYSLANY);
+    expect(s.pocztaAuth, 'nowy kod unieważniłby link').toHaveLength(wyslane);
+    await obceNieDziala(email, 'po ponownej rejestracji');
+
+    expect((await s.auth.potwierdzLink('invite', link(email))).ok, 'link właściciela działa').toBe(true);
+    await obceNieDziala(email, 'po kliknięciu linku');
+    expect(await zarejestruj(email)).toEqual(KOD_WYSLANY);
+    await obceNieDziala(email, 'po rejestracji na potwierdzony adres');
+  });
+
+  it('obca osoba rejestruje się dopiero po zaproszeniu, a właściciel ustawia hasło linkiem i ma role', async () => {
+    const email = 'zaproszone@iskt.example';
+    expect((await zapros(email)).status).toBe(201);
+    expect(await zarejestruj(email)).toEqual(KOD_WYSLANY);
+    await obceNieDziala(email, 'przed kliknięciem linku');
+    expect((await post(SCIEZKI_KONTA.noweHaslo, { token: link(email), haslo: WLASNE, zaproszenie: true })).status).toBe(204);
+    await obceNieDziala(email, 'po ustawieniu hasła');
+    expect(await zaloguj(email, WLASNE)).toMatchObject({ status: 200, tresc: { role: ['administrator', 'ekspert'] } });
+  });
+
+  it('konto założone przez obcą osobę w trakcie zapraszania też traci jej hasło', async () => {
+    const email = 'wyscig@iskt.example';
+    const znajdz = s.authAdmin.znajdz;
+    const podgladanie = vi.spyOn(s.authAdmin, 'znajdz').mockImplementationOnce(async (adres) => {
+      const wynik = await znajdz(adres);
+      podgladanie.mockRestore();
+      await zarejestruj(email);
+      return wynik;
+    });
+    expect((await zapros(email)).status).toBe(201);
+    await obceNieDziala(email, 'po zaproszeniu');
+    expect((await s.auth.potwierdzLink('invite', link(email))).ok).toBe(true);
+    await obceNieDziala(email, 'po kliknięciu linku');
+  });
+
+  it.each(['app_metadata', 'email', 'password,app_metadata'])(
+    'zaproszenie wysłane tuż przed zapisem pól %s przez rejestrację: hasło obcej osoby nie zostaje',
+    async (pola) => {
+      const email = `w-trakcie-${pola.length}@iskt.example`;
+      await zarejestruj(email, 'pierwsze-haslo-obcej-osoby');
+      const zmien = s.authAdmin.zmien;
+      let raz = true;
+      const podgladanie = vi.spyOn(s.authAdmin, 'zmien').mockImplementation(async (id, zmiana) => {
+        if (raz && Object.keys(zmiana).join() === pola) {
+          raz = false;
+          expect((await zapros(email)).status).toBe(201);
+        }
+        return zmien(id, zmiana);
+      });
+      expect(await zarejestruj(email)).toEqual(KOD_WYSLANY);
+      podgladanie.mockRestore();
+      expect(raz).toBe(false);
+      await obceNieDziala(email, 'po obu zapytaniach');
+    },
+  );
+
+  it('rola nadana niepotwierdzonemu kontu po identyfikatorze też odbiera hasło z rejestracji', async () => {
+    const email = 'po-id@iskt.example';
+    await zarejestruj(email);
+    const [u] = await s.sql<{ id: string }>('select id from auth.users where email = $1', [email]);
+    expect((await wywolaj('PUT', `/konta/${u!.id}`, { imie_nazwisko: 'Ewa Próbna', role: ['ekspert'] })).status).toBe(200);
+    await obceNieDziala(email, 'po nadaniu roli');
+    expect(await zarejestruj(email)).toEqual(KOD_WYSLANY);
+    await obceNieDziala(email, 'po ponownej rejestracji');
+  });
+
+  it('gdy zaproszenie nie wyszło, właściciel adresu może się zarejestrować', async () => {
+    const email = 'bez-zaproszenia@iskt.example';
+    vi.spyOn(s.authAdmin, 'zapros').mockResolvedValueOnce({ ok: false, status: 429, kod: 'over_email_send_rate_limit' });
+    expect((await zapros(email)).status).toBe(503);
+    expect(await zarejestruj(email, WLASNE)).toEqual(KOD_WYSLANY);
+    const sesja = await post(SCIEZKI_KONTA.potwierdz, { email, kod: KOD_REJESTRACJI, klucz: `klucz-${WLASNE}` });
+    expect(sesja).toMatchObject({ status: 200, tresc: { role: [] } });
+    expect((await zaloguj(email, WLASNE)).status).toBe(200);
+  });
+
+  it('link z zaproszenia osoby wypełnia formularz, a po rejestracji i kodzie osoba ma dostęp', async () => {
+    const o = await nowa({ nazwa: 'Gmina Zapraszająca' });
+    await wywolaj('PUT', `/organizacje/${o.id}/licencja`, await licencja());
+    const email = 'z-linku@miasto.example';
+    expect((await wywolaj('POST', '/osoby', osoba(o, email))).tresc).toEqual({ zaproszenie: 'wyslane' });
+    // Ten sam odczyt co w apps/www/src/pages/rejestracja.astro.
+    const adres = new URL(/https:\S+$/.exec(s.skrzynka[0]!.tekst)![0]);
+    expect(adres.pathname).toBe('/rejestracja');
+    const token = new URLSearchParams(adres.hash.slice(1)).get('zaproszenie');
+    expect(await post(SCIEZKI_KONTA.zaproszenie, { token })).toEqual({
+      status: 200, tresc: { email, imie_nazwisko: 'Jan Testowy', organizacja: 'Gmina Zapraszająca' },
+    });
+    expect(await zarejestruj(email, WLASNE)).toEqual(KOD_WYSLANY);
+    const sesja = await post(SCIEZKI_KONTA.potwierdz, { email, kod: KOD_REJESTRACJI, klucz: `klucz-${WLASNE}` });
+    const dane = await s.wyslij('GET', SCIEZKI_KONTA.konto, { token: sesja.tresc!.token as string });
+    expect(await dane.json()).toMatchObject({ dostep: { stan: 'aktywna', organizacja: 'Gmina Zapraszająca' } });
   });
 });
 

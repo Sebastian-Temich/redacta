@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { BladHasla, DaneKonta, DaneZaproszenia } from '../../../../packages/kontrakt/src/index.ts';
 import type { WynikAuth } from '../auth.ts';
-import { losoweHaslo, type KontoAuth, type ZmianaKonta } from '../auth-admin.ts';
+import { losoweHaslo, zaproszoneDoIskt, type KontoAuth, type ZmianaKonta } from '../auth-admin.ts';
 import { BladApi } from '../bledy.ts';
 import { potwierdzKodKonta } from '../kody.ts';
 import { zapiszLog } from '../log.ts';
@@ -55,11 +55,21 @@ export function trasyKonta(z: Zaleznosci) {
     throw blad;
   };
 
-  /** Zwraca `undefined`, gdy konto jest już potwierdzone albo znikło, czyli nie wolno go dalej zmieniać. */
-  async function zmienNiepotwierdzone(id: string, zmiana: ZmianaKonta): Promise<KontoAuth | undefined> {
+  /** Hasło konta potwierdzonego i zaproszonego do ISKT zmienia tylko właściciel adresu, linkiem. */
+  const doPrzejecia = (konto: KontoAuth | undefined) =>
+    konto !== undefined && !konto.email_confirmed_at && !zaproszoneDoIskt(konto);
+
+  /** Zwraca `false`, gdy konta nie wolno dalej zmieniać (patrz `doPrzejecia`) albo gdy już go nie ma. */
+  async function zmienNiepotwierdzone(id: string, zmiana: ZmianaKonta): Promise<boolean> {
     const wynik = await authAdmin.zmien(id, zmiana);
     if (!wynik.ok && wynik.status !== 404) throw new BladApi(503, 'auth_niedostepne');
-    return wynik.ok && !wynik.dane.email_confirmed_at ? wynik.dane : undefined;
+    return wynik.ok && doPrzejecia(wynik.dane);
+  }
+
+  /** Dla konta zaproszonego do ISKT nic nie wysyła: nowy kod unieważniłby link z zaproszenia. */
+  async function wyslijKod(email: string) {
+    const konto = await authAdmin.znajdz(email);
+    if (!konto || !zaproszoneDoIskt(konto)) wyslane(await auth.wyslijKod(email));
   }
 
   /**
@@ -79,7 +89,7 @@ export function trasyKonta(z: Zaleznosci) {
 
     const konto = await authAdmin.znajdz(email);
     if (!konto) throw new BladApi(503, 'auth_niedostepne');
-    if (konto.email_confirmed_at) return undefined;
+    if (!doPrzejecia(konto)) return undefined;
     // Znacznik przed sprawdzeniem hasła: kto zmieni hasło później, zmieni też znacznik (patrz /potwierdz).
     if (!(await zmienNiepotwierdzone(konto.id, { app_metadata }))) return undefined;
 
@@ -94,8 +104,10 @@ export function trasyKonta(z: Zaleznosci) {
 
     // Inne hasło. Najpierw unieważnienie starego kodu, żeby nikt nie potwierdził konta w trakcie zmiany.
     if (!(await zmienNiepotwierdzone(konto.id, { email }))) return undefined;
-    if (await zmienNiepotwierdzone(konto.id, { password: haslo, app_metadata })) return konto.id;
-    // Potwierdzenie zaczęte przed unieważnieniem mimo to się udało: hasło z tego żądania nie może zostać.
+    const zmienione = await zmienNiepotwierdzone(konto.id, { password: haslo, app_metadata });
+    // Odczyt po zapisie: odpowiedź na zmianę może mieć stan konta sprzed równoczesnego zaproszenia.
+    if (zmienione && doPrzejecia(await authAdmin.znajdz(email))) return konto.id;
+    // Potwierdzenie albo zaproszenie zdążyło w trakcie: hasło z tego żądania nie może zostać.
     await authAdmin.zmien(konto.id, { password: losoweHaslo() });
     return undefined;
   }
@@ -113,7 +125,7 @@ export function trasyKonta(z: Zaleznosci) {
     if (id) {
       await baza.jakoSystem((q) => q('select redacta.konto_zarejestruj($1, $2, $3)', [id, imie, WERSJA_REGULAMINU]));
     }
-    wyslane(await auth.wyslijKod(email));
+    await wyslijKod(email);
     zapiszLog(c, 'konto.rejestracja');
     return c.json({ stan: 'kod_wyslany' });
   });
@@ -148,7 +160,7 @@ export function trasyKonta(z: Zaleznosci) {
     const pola = await polaZadania(c);
     const email = adresEmail(pola.email);
     if (pola.haslo === undefined) {
-      wyslane(await auth.wyslijKod(email));
+      await wyslijKod(email);
       return c.json({ stan: 'kod_wyslany' });
     }
     const haslo = tekst(pola.haslo, 128);
@@ -160,7 +172,7 @@ export function trasyKonta(z: Zaleznosci) {
     }).catch(zLogiemLimitu(c));
     if (!wynik.ok) throw new BladApi(400, 'zle_dane');
     await przygotuj(email, haslo, klucz);
-    wyslane(await auth.wyslijKod(email));
+    await wyslijKod(email);
     return c.json({ stan: 'kod_wyslany' });
   });
 

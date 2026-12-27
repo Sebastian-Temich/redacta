@@ -72,6 +72,22 @@ async function wiadomoscDo(request: APIRequestContext, adres: string): Promise<s
   return ((await (await request.get(`${SKRZYNKA}/message/${id}`)).json()) as { Text: string }).Text;
 }
 
+/** Czeka, aż najnowsza wiadomość pasuje do wzorca, i zwraca jego pierwszą grupę. */
+async function zWiadomosci(request: APIRequestContext, adres: string, wzor: RegExp): Promise<string> {
+  let wynik = '';
+  await expect
+    .poll(async () => {
+      const o = await request.get(`${SKRZYNKA}/search`, { params: { query: `to:${adres}` } });
+      const id = ((await o.json()) as { messages: { ID: string }[] }).messages[0]?.ID;
+      if (!id) return '';
+      const w = (await (await request.get(`${SKRZYNKA}/message/${id}`)).json()) as { Text: string; HTML: string };
+      wynik = wzor.exec(`${w.Text}\n${w.HTML}`)?.[1] ?? '';
+      return wynik;
+    }, { message: `${wzor} w wiadomości do ${adres}` })
+    .not.toBe('');
+  return wynik;
+}
+
 async function bezBledowDostepnosci(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
@@ -85,7 +101,7 @@ async function dodajOsobe(page: Page, imie: string, email: string) {
   await page.getByRole('button', { name: 'Nadaj dostęp' }).click();
 }
 
-test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu', async ({ page, request }) => {
+test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu', async ({ page, request, browser, baseURL }) => {
   test.setTimeout(240_000);
   const klucz = kluczSystemowy();
   const znak = randomUUID().slice(0, 8);
@@ -216,6 +232,24 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     );
   });
 
+  await test.step('link z zaproszenia wypełnia rejestrację, a osoba po kodzie ma dostęp', async () => {
+    const hash = await zWiadomosci(request, osoba(2), /\/rejestracja(#zaproszenie=[0-9a-f]{64})/);
+    const kontekst = await browser.newContext({ ignoreHTTPSErrors: true, baseURL });
+    const strona = await kontekst.newPage();
+    await strona.goto(`/rejestracja${hash}`);
+    await expect(strona.getByLabel('Imię i nazwisko')).toHaveValue('Osoba 2');
+    await expect(strona.getByLabel('E-mail')).toHaveValue(osoba(2));
+    await strona.getByLabel('Hasło').fill(HASLO);
+    await strona.getByLabel('Akceptuję regulamin').check();
+    await strona.getByRole('button', { name: 'Załóż konto' }).click();
+    await expect(strona).toHaveURL('/potwierdz');
+    await strona.getByLabel('Kod z wiadomości').fill(await zWiadomosci(request, osoba(2), /\b(\d{6})\b/));
+    await strona.getByRole('button', { name: 'Potwierdź' }).click();
+    await expect(strona.locator('#dostep')).toHaveText('Aktywny');
+    await expect(strona.getByRole('main').locator('dl')).toContainText(klient);
+    await kontekst.close();
+  });
+
   await test.step('W-05/K4: „Cofnij” działa od następnego zapytania osoby i zwalnia stanowisko', async () => {
     const zalozone = await request.post(`${AUTH}/admin/users`, {
       headers: { apikey: klucz, authorization: `Bearer ${klucz}` },
@@ -258,6 +292,18 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
 
   await test.step('nowe konto ISKT dostaje zaproszenie, a ostatni administrator zostaje', async () => {
     const ekspert = `e2e-ekspert-${znak}@iskt.example`;
+    // Ktoś obcy zakłada wcześniej konto na ten adres. Jego hasło nie może zadziałać w żadnym momencie.
+    const obce = 'haslo-obcej-osoby';
+    const zarejestrujObcego = async () => {
+      const o = await request.post('/api/konto/rejestracja', {
+        data: { imie_nazwisko: 'Obca Osoba', email: ekspert, haslo: obce, regulamin: true, klucz: 'obcy-klucz' },
+      });
+      expect(o.status()).toBe(200);
+      expect(await o.json()).toEqual({ stan: 'kod_wyslany' });
+    };
+    const logowanie = (haslo: string) => request.post('/api/sesja/zaloguj', { data: { email: ekspert, haslo } });
+    const obceNieDziala = async () => expect(await (await logowanie(obce)).json()).toEqual({ kod: 'zle_dane' });
+    await zarejestrujObcego();
     await menu.getByRole('link', { name: 'Konta ISKT' }).click();
     await page.getByLabel('Imię i nazwisko', { exact: true }).fill('Ewa Ekspercka');
     await page.getByLabel('E-mail', { exact: true }).fill(ekspert);
@@ -265,7 +311,20 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await page.getByRole('button', { name: 'Dodaj konto' }).click();
     await expect(page.getByText(`Wysłaliśmy zaproszenie na ${ekspert}.`)).toBeVisible();
     await expect(wiersz(ekspert)).toContainText('Czeka na ustawienie hasła');
-    await wiadomoscDo(request, ekspert);
+    const hash = await zWiadomosci(request, ekspert, /\/haslo\/nowe(#zaproszenie=[^"\s]+)"/);
+    await obceNieDziala();
+    await zarejestrujObcego();
+    await obceNieDziala();
+
+    const kontekst = await browser.newContext({ ignoreHTTPSErrors: true, baseURL });
+    const strona = await kontekst.newPage();
+    await strona.goto(`/haslo/nowe${hash}`);
+    await strona.getByLabel('Nowe hasło').fill(HASLO);
+    await strona.getByRole('button', { name: 'Zapisz hasło' }).click();
+    await expect(strona).toHaveURL('/iskt/');
+    await kontekst.close();
+    await obceNieDziala();
+    expect((await logowanie(HASLO)).status()).toBe(200);
 
     await page.getByRole('button', { name: 'Zmień: Adam Przykładny' }).click();
     const okno = page.getByRole('dialog');
