@@ -51,6 +51,12 @@ body {
   width: 100%;
 }
 
+/* Field to siatka: bez tego w Safari jej kolumna ma co najmniej szerokość najdłuższej opcji listy. */
+.ekran .fui-Field > *,
+.ekran .fui-Select > select {
+  min-width: 0;
+}
+
 .ekran p,
 .ekran h1,
 .paski p {

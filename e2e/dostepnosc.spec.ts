@@ -226,7 +226,7 @@ async function dojdz(page: Page, cel: Locator, klawisz: 'Tab' | 'Shift+Tab' = 'T
   const maFokus = () => cel.evaluate((e) => e === document.activeElement);
   for (let i = 0; i < 60 && !(await maFokus()); i += 1) await page.keyboard.press(`${alt}${klawisz}`);
   await expect(cel).toBeFocused();
-  const poza = await cel.evaluate((e) => {
+  const poza = () => cel.evaluate((e) => {
     const { left, right, top, bottom } = e.getBoundingClientRect();
     const { clientWidth, clientHeight, scrollWidth } = document.documentElement;
     return [
@@ -236,7 +236,8 @@ async function dojdz(page: Page, cel: Locator, klawisz: 'Tab' | 'Shift+Tab' = 'T
       scrollWidth > clientWidth ? `ekran szerszy niż okno: ${scrollWidth}` : '',
     ].filter(Boolean);
   });
-  expect.soft(poza, `widoczność: ${String(cel)}`).toEqual([]);
+  // WebKit przewija stronę do elementu z fokusem chwilę po naciśnięciu klawisza.
+  await expect.configure({ soft: true }).poll(poza, { message: `widoczność: ${String(cel)}`, timeout: 2_000 }).toEqual([]);
 }
 async function wybierz(page: Page, cel: Locator, klawisz?: 'Tab' | 'Shift+Tab') {
   await dojdz(page, cel, klawisz);

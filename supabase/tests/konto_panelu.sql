@@ -66,8 +66,12 @@ reset role;
 
 update redacta.osoby set stan = 'cofnieta' where email = 'kont1@kont.example';
 select pg_temp.jako('kont1@kont.example');
-select is(redacta.konto_panelu() - 'miesiac', '{"dostep": {"stan": "cofniety"}, "sprawdzenia": 0, "zmiany": []}'::jsonb,
-  'po cofnięciu dostępu nie ma liczb');
+select is(
+  redacta.konto_panelu() - 'miesiac',
+  '{"dostep": {"stan": "cofniety", "plan": null, "listy": [], "wazna_do": null, "pelny_dostep_do": null,
+    "organizacja": null, "jednostka": null}, "sprawdzenia": 0, "zmiany": []}'::jsonb,
+  'po cofnięciu dostępu nie ma jednostki, organizacji ani liczb'
+);
 reset role;
 
 select * from finish();
