@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+  nazwa: string;
+  etykieta: string;
+  typ?: 'text' | 'email' | 'password';
+  autocomplete: HTMLAttributes<'input'>['autocomplete'];
+  podpowiedz?: string;
+  inputmode?: 'numeric';
+}
+
+const { nazwa, etykieta, typ = 'text', autocomplete, podpowiedz, inputmode } = Astro.props;
+const opis = podpowiedz ? `${nazwa}-opis` : undefined;
+---
+
+<div class="pole">
+  <label for={nazwa}>{etykieta}</label>
+  <input
+    id={nazwa}
+    name={nazwa}
+    type={typ}
+    autocomplete={autocomplete}
+    inputmode={inputmode}
+    required
+    aria-describedby={opis}
+    data-opis={opis}
+  />
+  {podpowiedz && <span id={opis} class="podpowiedz">{podpowiedz}</span>}
+</div>

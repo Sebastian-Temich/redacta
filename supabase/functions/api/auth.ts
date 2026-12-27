@@ -10,6 +10,8 @@ export interface UzytkownikAuth {
   id: string;
   email: string;
   factors: { id: string; factor_type: string; status: string }[];
+  /** Zmienia je tylko API kluczem systemowym, nigdy sam użytkownik. */
+  app_metadata?: { rejestracja?: string };
 }
 
 export type WynikAuth<W> = { ok: true; dane: W } | { ok: false; status: number; kod: string };
@@ -21,7 +23,11 @@ export interface Auth {
   wyloguj(token: string): Promise<WynikAuth<unknown>>;
   /** Sprawdza podpis i ważność tokenu. */
   uzytkownik(token: string): Promise<WynikAuth<UzytkownikAuth>>;
+  /** Potwierdzone konto i nieznany adres dostają tę samą odpowiedź, bez wysyłki. */
+  wyslijKod(email: string): Promise<WynikAuth<unknown>>;
+  wyslijLink(email: string): Promise<WynikAuth<unknown>>;
   potwierdzRejestracje(email: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
+  potwierdzLink(rodzaj: 'recovery' | 'invite', token: string): Promise<WynikAuth<TokenyAuth>>;
   dodajTotp(token: string): Promise<WynikAuth<{ id: string; totp: { qr_code: string; secret: string; uri: string } }>>;
   usunSkladnik(token: string, id: string): Promise<WynikAuth<unknown>>;
   potwierdzTotp(token: string, id: string, kod: string): Promise<WynikAuth<TokenyAuth>>;
@@ -71,7 +77,10 @@ export function utworzAuth(adres: string, klucz: string, pobierz: typeof fetch =
       // Auth pomija pole, gdy konto nie ma żadnego składnika.
       return wynik.ok ? { ok: true, dane: { ...wynik.dane, factors: wynik.dane.factors ?? [] } } : wynik;
     },
+    wyslijKod: (email) => wywolaj('POST', '/resend', { type: 'signup', email }),
+    wyslijLink: (email) => wywolaj('POST', '/recover', { email }),
     potwierdzRejestracje: (email, kod) => wywolaj('POST', '/verify', { type: 'signup', email, token: kod }),
+    potwierdzLink: (type, token_hash) => wywolaj('POST', '/verify', { type, token_hash }),
     dodajTotp: (token) =>
       wywolaj('POST', '/factors', { factor_type: 'totp', friendly_name: 'Redacta', issuer: 'Redacta' }, token),
     usunSkladnik: (token, id) => wywolaj('DELETE', `/factors/${encodeURIComponent(id)}`, undefined, token),

@@ -35,7 +35,7 @@ export async function zalozPierwszegoAdministratora(auth: AuthAdmin, sql: Sql, d
   const administratorzy = await sql("select 1 from redacta.role_iskt where rola = 'administrator' limit 1");
   if (administratorzy.length > 0) throw new Error(ISTNIEJE);
 
-  const konto = await auth.utworz(email, dane.haslo);
+  const konto = await auth.utworz({ email, password: dane.haslo, email_confirm: true });
   if (!konto.ok) {
     throw new Error(
       konto.kod === 'email_exists'

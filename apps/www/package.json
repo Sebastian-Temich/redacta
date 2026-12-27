@@ -8,6 +8,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@redacta/kontrakt": "workspace:*",
     "astro": "catalog:"
   },
   "devDependencies": {

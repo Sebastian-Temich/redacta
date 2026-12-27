@@ -3,6 +3,7 @@ import { createMiddleware } from 'hono/factory';
 import type {
   KontoIskt, OrganizacjaNaLiscie, OrganizacjaSzczegoly, RolaIskt, StronaDziennika, WpisDziennika, WynikZaproszenia,
 } from '../../../../packages/kontrakt/src/index.ts';
+import { losoweHaslo, zaproszoneDoIskt, type KontoAuth } from '../auth-admin.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
 import { zapiszLog } from '../log.ts';
@@ -343,6 +344,40 @@ export function trasyAdmina(z: Zaleznosci) {
       q(`select redacta.iskt_ustaw_role($1, $2, ${TABLICA(3)})`, [konto, nazwisko, JSON.stringify(noweRole)]),
     );
 
+  const ZAPROSZONE = { user_metadata: { zaproszenie_iskt: true } } as const;
+
+  /**
+   * Niepotwierdzone konto mógł założyć w rejestracji ktoś obcy, z własnym hasłem i na cudzy adres. Losowe hasło
+   * i znacznik zapisuje jedno zapytanie, więc rejestracja nie ustawi już swojego. Musi być przed zaproszeniem,
+   * bo zmiana hasła unieważnia link.
+   */
+  async function odbierzHaslo(id: string): Promise<KontoAuth> {
+    const w = await z.authAdmin.zmien(id, { password: losoweHaslo(), ...ZAPROSZONE });
+    if (!w.ok) throw new BladApi(503, 'auth_niedostepne');
+    return w.dane;
+  }
+
+  /** Konto z potwierdzonym adresem albo takie, do którego nikt jeszcze nie zna hasła. */
+  async function kontoDoZaproszenia(email: string): Promise<KontoAuth> {
+    let konto = await z.authAdmin.znajdz(email);
+    if (!konto) {
+      const nowe = await z.authAdmin.utworz({ email, password: losoweHaslo(), ...ZAPROSZONE });
+      if (nowe.ok) return nowe.dane;
+      // Ktoś założył je między odczytem a zapisem.
+      if (nowe.kod === 'email_exists') konto = await z.authAdmin.znajdz(email);
+    }
+    if (!konto) throw new BladApi(503, 'auth_niedostepne');
+    return konto.email_confirmed_at ? konto : odbierzHaslo(konto.id);
+  }
+
+  async function zaprosDoIskt(konto: KontoAuth) {
+    const w = await z.authAdmin.zapros(konto.email).catch(() => undefined);
+    if (w?.ok) return;
+    // Bez zaproszenia właściciel adresu ma móc się zwyczajnie zarejestrować.
+    await z.authAdmin.zmien(konto.id, { user_metadata: { zaproszenie_iskt: null } });
+    throw new BladApi(503, 'auth_niedostepne');
+  }
+
   /** Nowe konto dostaje link do ustawienia hasła, a istniejące same role. */
   trasy.post('/konta', async (c) => {
     const p = await pola(c);
@@ -352,17 +387,13 @@ export function trasyAdmina(z: Zaleznosci) {
     const noweRole = role(p);
     if (noweRole.length === 0) throw new BladApi(422, 'rola');
 
-    let zaproszone = true;
-    let konto = await z.authAdmin.znajdz(email);
-    if (konto?.email_confirmed_at) {
-      zaproszone = false;
-      const { id } = konto;
-      const [ma] = await wBazie(c, (q) => q('select 1 from redacta.role_iskt where user_id = $1 limit 1', [id]));
-      if (ma) throw new BladApi(409, 'osoba_istnieje');
+    const konto = await kontoDoZaproszenia(email);
+    const zaproszone = !konto.email_confirmed_at;
+    if (zaproszone) {
+      await zaprosDoIskt(konto);
     } else {
-      const w = await z.authAdmin.zapros(email);
-      if (!w.ok) throw new BladApi(503, 'auth_niedostepne');
-      konto = w.dane;
+      const [ma] = await wBazie(c, (q) => q('select 1 from redacta.role_iskt where user_id = $1 limit 1', [konto.id]));
+      if (ma) throw new BladApi(409, 'osoba_istnieje');
     }
     await ustawRole(c, konto.id, nazwisko, noweRole);
     zapiszLog(c, 'admin.zmiana', 'konto', konto.id);
@@ -373,7 +404,12 @@ export function trasyAdmina(z: Zaleznosci) {
   trasy.put('/konta/:id', async (c) => {
     const id = idZeSciezki(c);
     const p = await pola(c);
-    await ustawRole(c, id, imieNazwisko(p), role(p));
+    const nazwisko = imieNazwisko(p);
+    const noweRole = role(p);
+    const konto = noweRole.length ? await z.authAdmin.konto(id) : undefined;
+    // Zaproszone ma już losowe hasło, a kolejna zmiana unieważniłaby link.
+    if (konto && !konto.email_confirmed_at && !zaproszoneDoIskt(konto)) await odbierzHaslo(id);
+    await ustawRole(c, id, nazwisko, noweRole);
     zapiszLog(c, 'admin.zmiana', 'role', id);
     return c.json({ id });
   });

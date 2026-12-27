@@ -1,0 +1,66 @@
+---
+import Pole from '../components/Pole.astro';
+import Konto from '../layouts/Konto.astro';
+---
+
+<Konto tytul="Zaloguj się">
+  <form method="post" novalidate hidden>
+    <Pole nazwa="email" etykieta="E-mail służbowy" typ="email" autocomplete="username" />
+    <Pole nazwa="haslo" etykieta="Hasło" typ="password" autocomplete="current-password" />
+    <p id="blad" class="blad" role="alert"></p>
+    <p id="status" class="sukces" role="status"></p>
+    <button type="submit" class="przycisk">Zaloguj się</button>
+    <div class="odnosniki">
+      <a class="odnosnik" href="/haslo">Nie pamiętam hasła</a>
+      <a class="odnosnik" href="/rejestracja">Załóż konto</a>
+    </div>
+  </form>
+  <aside class="ramka" slot="ramka">
+    <h2>Dokumenty sprawdzasz w Wordzie</h2>
+    <p>
+      W serwisie zmienisz hasło i zobaczysz, czy masz dostęp. Tego samego e-maila i hasła użyj w panelu Redacta w
+      Wordzie.
+    </p>
+  </aside>
+</Konto>
+
+<script>
+  import { SCIEZKI_KONTA, SCIEZKI_SESJI, type OdpowiedzSesji } from '@redacta/kontrakt';
+  import { pamiecRejestracji, wyslij, zapiszSesje } from '../konto/api.ts';
+  import { element, tekstPola, uruchomFormularz } from '../konto/formularz.ts';
+  import { komunikatBledu, KOMUNIKATY } from '../konto/komunikaty.ts';
+  import { bladLogowania } from '../konto/walidacja.ts';
+
+  const STATUSY: Record<string, string> = {
+    '#usuniete': 'Konto zostało usunięte.',
+    '#haslo': 'Hasło jest zmienione. Zaloguj się nowym hasłem.',
+  };
+  const status = element('#status');
+
+  uruchomFormularz({
+    wTrakcie: 'Logujemy…',
+    sprawdz(pola) {
+      status.textContent = '';
+      return bladLogowania(tekstPola(pola, 'email'), tekstPola(pola, 'haslo'));
+    },
+    async wyslij(pola) {
+      const email = tekstPola(pola, 'email').trim();
+      const haslo = tekstPola(pola, 'haslo');
+      const wynik = await wyslij<OdpowiedzSesji>('POST', SCIEZKI_SESJI.zaloguj, { tresc: { email, haslo } });
+      if (wynik.ok) {
+        zapiszSesje(wynik.dane);
+        return '/konto';
+      }
+      if (wynik.kod === 'adres_niepotwierdzony') {
+        const klucz = crypto.randomUUID();
+        const kod = await wyslij('POST', SCIEZKI_KONTA.kod, { tresc: { email, haslo, klucz } });
+        if (!kod.ok) return { komunikat: komunikatBledu(kod), pola: [] };
+        pamiecRejestracji.zapisz({ email, klucz });
+        return '/potwierdz';
+      }
+      if (wynik.status === 422) return { komunikat: KOMUNIKATY.logowanie, pola: ['email', 'haslo'] };
+      return { komunikat: komunikatBledu(wynik), pola: wynik.status === 400 ? ['email', 'haslo'] : [] };
+    },
+  });
+  status.textContent = STATUSY[location.hash] ?? '';
+</script>

@@ -3,10 +3,15 @@ import Uklad from '../layouts/Uklad.astro';
 ---
 
 <Uklad tytul="Redacta">
-  <h1>Redacta</h1>
-  <p>
-    Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO. Pokazuje braki i podaje podstawę
-    prawną. Tekst dokumentu nie opuszcza komputera.
-  </p>
-  <p>Serwis jest w budowie.</p>
+  <div class="tekst">
+    <h1>Redacta</h1>
+    <p>
+      Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO. Pokazuje braki i podaje podstawę
+      prawną. Tekst dokumentu nie opuszcza komputera.
+    </p>
+    <p class="akcje">
+      <a class="przycisk" href="/rejestracja">Załóż konto</a>
+      <a class="przycisk przycisk--drugi" href="/logowanie">Zaloguj się</a>
+    </p>
+  </div>
 </Uklad>
