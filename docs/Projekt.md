@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 2 Konto i dostęp"
 postep_etapy: "3/5"
-postep_zadania: "3/14"
+postep_zadania: "4/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #8, #9"
-ostatnia_synchronizacja: 2026-12-26T23:33:07Z
+nastepny_krok: "Dokończenie #9"
+ostatnia_synchronizacja: 2026-12-27T00:14:45Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-26T23:33:07Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
-- **Postęp:** Etapy 3/5 · Zadania 3/14
-- **Co się dzieje:** #8 Panel ISKT, klienci, osoby i licencje (worker, od 7 min); #9 Konto w serwisie Redacty (worker, od 7 min)
-- **Następny krok:** Dokończenie #8, #9
-- **Szacowany czas:** ok. 2 h 52 min pracy agentów (11 zadań, średnio 43 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 4/14
+- **Co się dzieje:** #9 Konto w serwisie Redacty (worker, od 48 min)
+- **Następny krok:** Dokończenie #9
+- **Szacowany czas:** ok. 2 h 56 min pracy agentów (10 zadań, średnio 44 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -28,18 +28,17 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | worker | 1 | - | - | 7 min |
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 1 | - | - | 7 min |
+| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 1 | #23 | fail | 48 min |
 
 ### Zaplanowane (9)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #8, #9 |
+| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #9 |
 | #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #10 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #11 |
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #12 |
@@ -47,12 +46,13 @@ Nic. Agenci pracują sami.
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #9, #10, #11, #12, #13, #14, #15, #16, #17 |
 
-### Zrobione w bieżącym zleceniu (3)
+### Zrobione w bieżącym zleceniu (4)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 |
 | #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 |
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 |
