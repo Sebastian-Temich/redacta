@@ -9,3 +9,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #7: Baza klientów, ról i licencji oraz kontrola dostępu w API (PR #21)
 - #8: Panel ISKT, klienci, osoby i licencje (PR #24)
 - #9: Konto w serwisie Redacty (PR #23)
+- #10: Logowanie w Wordzie i ekrany dostępu (PR #25)
