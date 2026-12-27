@@ -53,10 +53,13 @@ export interface DokumentWorda {
 /** Błąd z kodem do tabeli wyników. Komunikat nie zawiera treści dokumentu. */
 export class BladWorda extends Error {
   readonly kod: string;
-  constructor(kod: string, komunikat: string) {
+  /** Dane do tabeli prób, które pomagają ustalić przyczynę. Też bez treści dokumentu, identyfikatorów i osób. */
+  readonly szczegoly: string;
+  constructor(kod: string, komunikat: string, szczegoly = '') {
     super(komunikat);
     this.name = 'BladWorda';
     this.kod = kod;
+    this.szczegoly = szczegoly;
   }
 }
 
