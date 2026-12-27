@@ -13,6 +13,7 @@ import { utworzAuthAdmin } from '../auth-admin.ts';
 import { utworzAuth } from '../auth.ts';
 import { utworzBaze, type Zapytanie } from '../baza.ts';
 import type { Poczta, Wiadomosc } from '../poczta.ts';
+import type { Zaleznosci } from '../srodowisko.ts';
 
 /** Limit czasu beforeAll: start Postgresa trwa kilka sekund, a na obciążonej maszynie ponad domyślne 10. */
 export const CZAS_STARTU = 60_000;
@@ -296,7 +297,11 @@ export async function utworzStanowisko() {
     },
   };
   const adresAplikacji = 'https://redacta.test';
-  const api = utworzApi({ auth, baza, authAdmin, poczta, adresAplikacji });
+  const tlo: Promise<void>[] = [];
+  const zaleznosci: Zaleznosci = {
+    auth, baza, authAdmin, poczta, adresAplikacji, wTle: (praca) => void tlo.push(praca), czasRejestracji: 0,
+  };
+  const api = utworzApi(zaleznosci);
 
   // Pomocnicze -----------------------------------------------------------------------------------------
   const wyslij = (
@@ -351,7 +356,10 @@ export async function utworzStanowisko() {
   };
 
   return {
-    api, auth, baza, authAdmin, poczta, adresAplikacji, skrzynka, pocztaAuth, sql, wyslij, konto, zalogowany, awaria,
+    ...zaleznosci,
+    api, zaleznosci, skrzynka, pocztaAuth, sql, wyslij, konto, zalogowany, awaria,
+    /** Czeka na prace, które API zostawiło na po odpowiedzi. */
+    poOdpowiedzi: async () => void (await Promise.all(tlo.splice(0))),
     wygas: (t: string) => void wygasle.add(t),
     wywolaniaAuth: () => wywolania,
     zamknij: () => pg.close(),

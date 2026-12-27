@@ -5,7 +5,8 @@ import { losoweHaslo, zaproszoneDoIskt, type KontoAuth, type ZmianaKonta } from 
 import { BladApi } from '../bledy.ts';
 import { potwierdzKodKonta } from '../kody.ts';
 import { zapiszLog } from '../log.ts';
-import { skrot, zLimitemProb } from '../proby.ts';
+import { zlozWiadomosc } from '../poczta.ts';
+import { skrot, zajmijPowiadomienie, zLimitemProb } from '../proby.ts';
 import { wymagajSesji } from '../sesja.ts';
 import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 import { adresEmail, odpowiedzSesji, polaZadania, tekst } from './sesja.ts';
@@ -67,9 +68,33 @@ export function trasyKonta(z: Zaleznosci) {
   }
 
   /** Dla konta zaproszonego do ISKT nic nie wysyła: nowy kod unieważniłby link z zaproszenia. */
-  async function wyslijKod(email: string) {
+  async function wyslijKod(email: string): Promise<KontoAuth | undefined> {
     const konto = await authAdmin.znajdz(email);
     if (!konto || !zaproszoneDoIskt(konto)) wyslane(await auth.wyslijKod(email));
+    return konto;
+  }
+
+  /** Ktoś rejestruje adres, który ma już konto (W-02). Wynik widać tylko w logu, nigdy w odpowiedzi. */
+  async function wyslijMaszJuzKonto(c: Kontekst, email: string): Promise<void> {
+    try {
+      if (!(await zajmijPowiadomienie(baza, email))) return;
+      await z.poczta.wyslij(
+        zlozWiadomosc({
+          do: email,
+          temat: 'Masz już konto',
+          akapity: [
+            'Ktoś próbował założyć konto w Redakcie z tym adresem, ale konto już istnieje. Nic się w nim nie zmieniło.',
+            'Jeśli to Ty, zaloguj się albo ustaw nowe hasło. Jeśli nie, zignoruj tę wiadomość.',
+          ],
+          odnosniki: [
+            { adres: `${z.adresAplikacji}/logowanie`, tekst: 'Zaloguj się' },
+            { adres: `${z.adresAplikacji}/haslo`, tekst: 'Nie pamiętam hasła' },
+          ],
+        }),
+      );
+    } catch {
+      zapiszLog(c, 'poczta.blad', 'masz_juz_konto');
+    }
   }
 
   /**
@@ -121,12 +146,16 @@ export function trasyKonta(z: Zaleznosci) {
     const haslo = noweHaslo(pola.haslo);
     if (pola.regulamin !== true) throw new BladApi(422, 'regulamin');
 
+    // Nowe konto i wysyłka kodu trwają dłużej niż odczyt istniejącego, więc każda odpowiedź czeka tyle samo.
+    const najwczesniej = new Promise((ok) => setTimeout(ok, z.czasRejestracji));
     const id = await przygotuj(email, haslo, klucz);
     if (id) {
       await baza.jakoSystem((q) => q('select redacta.konto_zarejestruj($1, $2, $3)', [id, imie, WERSJA_REGULAMINU]));
     }
-    await wyslijKod(email);
+    const konto = await wyslijKod(email);
     zapiszLog(c, 'konto.rejestracja');
+    await najwczesniej;
+    if (konto?.email_confirmed_at) z.wTle(wyslijMaszJuzKonto(c, email));
     return c.json({ stan: 'kod_wyslany' });
   });
 

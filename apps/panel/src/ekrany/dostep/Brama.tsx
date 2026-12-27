@@ -1,0 +1,70 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { KontekstSesji, useSesja } from '../../sesja/kontekst.ts';
+import { utworzPamiec } from '../../sesja/pamiec.ts';
+import { utworzSesje } from '../../sesja/sesja.ts';
+import type { DokumentWorda, Srodowisko } from '../../word/interfejs.ts';
+import { Kod } from '../logowanie/Kod.tsx';
+import { Logowanie } from '../logowanie/Logowanie.tsx';
+import { Awaria, Blokada, Czeka, Paski, Sprawdzanie, StaryWord, Wygasla } from './Ekrany.tsx';
+
+/** Najniższy zestaw funkcji Worda, z którym działa Redacta (W-03/K6). */
+export const WYMAGANE_WORDAPI = '1.6';
+
+/** Ekrany przed wejściem do panelu. `children` widzi tylko osoba z dostępem. */
+export function Brama({ word, children }: { word: DokumentWorda; children: ReactNode }) {
+  const [srodowisko, ustawSrodowisko] = useState<Srodowisko>();
+  useEffect(() => {
+    let aktualne = true;
+    void word.srodowisko().then((s) => {
+      if (aktualne) ustawSrodowisko(s);
+    });
+    return () => {
+      aktualne = false;
+    };
+  }, [word]);
+
+  if (!srodowisko) return <Sprawdzanie />;
+  if (srodowisko.wWordzie && !word.obsluguje(WYMAGANE_WORDAPI)) return <StaryWord />;
+  return <ZSesja partycja={srodowisko.partycja}>{children}</ZSesja>;
+}
+
+function ZSesja({ partycja, children }: { partycja: string; children: ReactNode }) {
+  const [sesja] = useState(() => utworzSesje(utworzPamiec(partycja, () => window.localStorage)));
+  useEffect(() => sesja.uruchom(), [sesja]);
+  return (
+    <KontekstSesji value={sesja}>
+      <Etapy>{children}</Etapy>
+    </KontekstSesji>
+  );
+}
+
+function Etapy({ children }: { children: ReactNode }) {
+  const { etap } = useSesja();
+  const [sameBraki, ustawSameBraki] = useState(false);
+  switch (etap.etap) {
+    case 'sprawdzanie':
+      return <Sprawdzanie />;
+    case 'logowanie':
+      return <Logowanie />;
+    case 'kod':
+      return <Kod email={etap.email} {...(etap.blad === undefined ? {} : { blad: etap.blad })} />;
+    case 'odmowa':
+      return <Blokada />;
+    case 'awaria':
+      return <Awaria />;
+    case 'dostep': {
+      const { uprawnienia, email, zPamieci } = etap;
+      if (uprawnienia.stan === 'czeka') return <Czeka email={email} zPamieci={zPamieci} />;
+      return (
+        <>
+          <Paski uprawnienia={uprawnienia} zPamieci={zPamieci} />
+          {uprawnienia.stan === 'wygasla' && !sameBraki ? (
+            <Wygasla uprawnienia={uprawnienia} pokazBraki={() => ustawSameBraki(true)} />
+          ) : (
+            children
+          )}
+        </>
+      );
+    }
+  }
+}

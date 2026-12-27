@@ -51,6 +51,7 @@ import Konto from '../layouts/Konto.astro';
   import { element, tekstPola, uruchomFormularz } from '../konto/formularz.ts';
   import { komunikatBledu } from '../konto/komunikaty.ts';
   import { bladRejestracji } from '../konto/walidacja.ts';
+  import { wypelnijRejestracje } from '../konto/zaproszenie.ts';
 
   // Jeden klucz na otwarcie strony: powtórzona wysyłka dotyczy tej samej rejestracji.
   const klucz = crypto.randomUUID();
@@ -89,18 +90,15 @@ import Konto from '../layouts/Konto.astro';
     },
   });
 
-  // Powrót przez „Zmień e-mail”.
-  const imie = element<HTMLInputElement>('#imie');
-  const email = element<HTMLInputElement>('#email');
-  email.value ||= pamiecRejestracji.czytaj()?.email ?? '';
-
-  // Link z zaproszenia: /rejestracja#zaproszenie=TOKEN. Nieważny nie przeszkadza w założeniu konta.
+  // Link z zaproszenia: /rejestracja#zaproszenie=TOKEN.
   const token = new URLSearchParams(location.hash.slice(1)).get('zaproszenie');
-  if (token) {
-    void wyslij<DaneZaproszenia>('POST', SCIEZKI_KONTA.zaproszenie, { tresc: { token } }).then((wynik) => {
-      if (!wynik.ok) return;
-      imie.value ||= wynik.dane.imie_nazwisko;
-      email.value ||= wynik.dane.email;
-    });
-  }
+  void wypelnijRejestracje(
+    { imie: element<HTMLInputElement>('#imie'), email: element<HTMLInputElement>('#email') },
+    pamiecRejestracji.czytaj()?.email,
+    token
+      ? wyslij<DaneZaproszenia>('POST', SCIEZKI_KONTA.zaproszenie, { tresc: { token } }).then((w) =>
+          w.ok ? w.dane : undefined,
+        )
+      : undefined,
+  );
 </script>

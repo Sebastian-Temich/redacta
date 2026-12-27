@@ -12,6 +12,10 @@ export interface Zaleznosci {
   poczta: Poczta;
   /** Początek odnośników w wiadomościach, np. https://localhost:3443. */
   adresAplikacji: string;
+  /** Praca po wysłaniu odpowiedzi. Sama obsługuje swoje błędy. */
+  wTle(praca: Promise<void>): void;
+  /** Najkrótszy czas odpowiedzi rejestracji w ms, żeby nie zdradzał, czy adres ma konto (W-02 R5). */
+  czasRejestracji: number;
 }
 
 export interface Sesja {

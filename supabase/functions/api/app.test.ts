@@ -26,15 +26,6 @@ it('nieznana trasa daje 404 z kodem', async () => {
   expect(await o.json()).toEqual({ kod: 'nie_znaleziono' });
 });
 
-it.each([
-  ['POST', '/api/urzadzenia'],
-  ['POST', '/api/urzadzenia/kod'],
-])('%s %s jest zarejestrowane i odpowiada 501', async (metoda, sciezka) => {
-  const o = await api().request(sciezka, { method: metoda });
-  expect(o.status).toBe(501);
-  expect(await o.json()).toEqual({ kod: 'nie_zaimplementowano' });
-});
-
 it('błąd daje 500 z identyfikatorem, a treść błędu nie trafia do odpowiedzi ani logu', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   const a = api();

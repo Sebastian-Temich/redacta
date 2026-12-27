@@ -260,7 +260,7 @@ export function trasyAdmina(z: Zaleznosci) {
             'Załóż konto z tym adresem e-mail i potwierdź go kodem. Zaproszenie jest ważne 7 dni.',
           ],
           // Token po „#” nie trafia do logów serwera, tak jak w szablonach Supabase Auth.
-          odnosnik: { adres: `${z.adresAplikacji}/rejestracja#zaproszenie=${token}`, tekst: 'Załóż konto' },
+          odnosniki: [{ adres: `${z.adresAplikacji}/rejestracja#zaproszenie=${token}`, tekst: 'Załóż konto' }],
         }),
       );
     } catch {

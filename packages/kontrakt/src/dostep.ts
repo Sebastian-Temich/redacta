@@ -19,6 +19,14 @@ export const SCIEZKI_SESJI = {
 
 export const SCIEZKA_UPRAWNIEN = '/api/uprawnienia';
 
+/** Kod na nowym komputerze. Oba zapytania wymagają sesji i nagłówka NAGLOWEK_URZADZENIA. */
+export const SCIEZKI_URZADZEN = {
+  /** Wysyła kod na adres konta. Nowy kod unieważnia poprzedni. */
+  kod: '/api/urzadzenia/kod',
+  /** `{ kod }`; 204 oznacza potwierdzony komputer. */
+  potwierdz: '/api/urzadzenia/potwierdz',
+} as const;
+
 export type RolaIskt = 'administrator' | 'ekspert' | 'zatwierdzajacy';
 
 export interface StanSesji {

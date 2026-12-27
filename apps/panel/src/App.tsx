@@ -1,7 +1,11 @@
 import { FluentProvider } from '@fluentui/react-components';
-import { Suspense, useSyncExternalStore } from 'react';
+import { Suspense, useRef, useSyncExternalStore } from 'react';
+import { Brama } from './ekrany/dostep/Brama.tsx';
 import { ekrany as wszystkieEkrany, type Ekran } from './ekrany.tsx';
+import { PoPierwszymEkranie } from './komponenty.tsx';
 import { motyw } from './motyw.ts';
+import type { DokumentWorda } from './word/interfejs.ts';
+import { wordOffice } from './word/office.ts';
 
 function sluchajAdresu(zmiana: () => void) {
   window.addEventListener('hashchange', zmiana);
@@ -21,31 +25,41 @@ export function sciezkaZAdresu({ hash, search }: Pick<Location, 'hash' | 'search
 
 const adresPoHash = () => sciezkaZAdresu(window.location);
 
-export function Powloka({ ekrany, sciezka }: { ekrany: [Ekran, ...Ekran[]]; sciezka: string }) {
+interface Widok {
+  ekrany: [Ekran, ...Ekran[]];
+  sciezka: string;
+  word: DokumentWorda;
+}
+
+export function Powloka({ ekrany, sciezka, word }: Widok) {
   const biezacy = ekrany.find((e) => e.sciezka === sciezka) ?? ekrany[0];
+  const poPierwszym = useRef(false);
+  const tresc = (
+    <Suspense fallback="Wczytywanie…">
+      <biezacy.Widok />
+    </Suspense>
+  );
   return (
     <FluentProvider theme={motyw} className="panel">
-      <header>
-        <img src="/panel/logo.svg" alt="Redacta" />
-        <nav aria-label="Główna">
-          {ekrany.map((e) => (
-            <a key={e.sciezka} href={`#${e.sciezka}`} aria-current={e === biezacy ? 'page' : undefined}>
-              {e.etykieta}
-            </a>
-          ))}
-        </nav>
-      </header>
-      <main>
-        <Suspense fallback="Wczytywanie…">
-          <biezacy.Widok />
-        </Suspense>
-      </main>
+      <PoPierwszymEkranie value={poPierwszym}>
+        <header>
+          <img src="/panel/logo.svg" alt="Redacta" />
+          <nav aria-label="Główna">
+            {ekrany.map((e) => (
+              <a key={e.sciezka} href={`#${e.sciezka}`} aria-current={e === biezacy ? 'page' : undefined}>
+                {e.etykieta}
+              </a>
+            ))}
+          </nav>
+        </header>
+        <main>{biezacy.bezLogowania ? tresc : <Brama word={word}>{tresc}</Brama>}</main>
+      </PoPierwszymEkranie>
     </FluentProvider>
   );
 }
 
 // Adres po # zamiast biblioteki tras: Office.js usuwa history.pushState, z którego one korzystają.
-export function App() {
+export function App({ ekrany = wszystkieEkrany, word = wordOffice }: Partial<Omit<Widok, 'sciezka'>>) {
   const sciezka = useSyncExternalStore(sluchajAdresu, adresPoHash);
-  return <Powloka ekrany={wszystkieEkrany} sciezka={sciezka} />;
+  return <Powloka ekrany={ekrany} sciezka={sciezka} word={word} />;
 }

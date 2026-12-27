@@ -37,6 +37,90 @@ body {
   padding: 16px;
 }
 
+.ekran {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+  overflow-wrap: anywhere;
+}
+
+.ekran p,
+.ekran h1,
+.paski p {
+  margin: 0;
+}
+
+.ekran h1 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.ekran h1:focus {
+  outline: none;
+}
+
+/* Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. */
+.ekran p:empty {
+  margin-top: -12px;
+}
+
+.ekran .blad {
+  color: #a4262c;
+}
+
+.ramka {
+  background: #f9f2eb;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.ramka h2 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.odnosniki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.pasek {
+  background: #fff4ce;
+  border-left: 4px solid #8a6d00;
+  color: #3b2f00;
+  padding: 8px 12px;
+}
+
+.paski .pasek {
+  margin-bottom: 8px;
+}
+
+.listy {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.plan {
+  margin: 0;
+}
+
+.plan div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.plan dt {
+  font-weight: 600;
+}
+
+.plan dd {
+  margin: 0;
+}
+
 .proby {
   padding-left: 20px;
 }

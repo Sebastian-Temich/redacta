@@ -37,7 +37,10 @@ async function smtp(odbiorcaOk = true) {
 }
 
 const wiadomosc = (adres: string) =>
-  zlozWiadomosc({ do: adres, temat: 'Kod', akapity: ['A & <b>'], odnosnik: { adres: 'https://x.test/?a="b"', tekst: 'Otwórz' } });
+  zlozWiadomosc({
+    do: adres, temat: 'Kod', akapity: ['A & <b>'],
+    odnosniki: [{ adres: 'https://x.test/?a="b"', tekst: 'Otwórz' }, { adres: 'https://x.test/drugi', tekst: 'Drugi' }],
+  });
 
 it('wysyła wiadomość do jednego odbiorcy przez SMTP', async () => {
   const { linie, poczta } = await smtp();
@@ -53,11 +56,12 @@ it('odrzucony odbiorca i nieosiągalny serwer kończą się wyjątkiem', async (
   await expect(poczta.wyslij(wiadomosc('jan@example.com'))).rejects.toThrow();
 });
 
-it('treść HTML jest zabezpieczona, a wersja tekstowa ma pełny odnośnik', () => {
+it('treść HTML jest zabezpieczona, a wersja tekstowa ma pełne odnośniki', () => {
   const w = wiadomosc('jan@example.com');
   expect(w.html).toContain('<p>A &amp; &lt;b&gt;</p>');
   expect(w.html).toContain('href="https://x.test/?a=&quot;b&quot;"');
-  expect(w.tekst).toBe('Kod\n\nA & <b>\n\nOtwórz: https://x.test/?a="b"');
+  expect(w.html).toContain('href="https://x.test/drugi"');
+  expect(w.tekst).toBe('Kod\n\nA & <b>\n\nOtwórz: https://x.test/?a="b"\n\nDrugi: https://x.test/drugi');
 });
 
 it('puste SMTP_HOST oznacza lokalną skrzynkę, a pełne ustawienia idą z SMTP_*', () => {
