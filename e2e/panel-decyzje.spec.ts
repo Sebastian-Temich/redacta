@@ -136,6 +136,7 @@ const decyzje = async (sprawdzenie: string) => [
 interface Word {
   akapity: string[];
   zmiany: { type: string; text: string }[];
+  komentarze: { content: string }[];
   tryb: string;
   zapisy: string[];
   ochrona: string;
@@ -147,6 +148,11 @@ const word = (page: Page) =>
     const { akapity, zmiany, tryb, zapisy } = (globalThis as unknown as Okno).atrapaWorda;
     return { akapity, zmiany: zmiany.map(({ type, text }) => ({ type, text })), tryb, zapisy };
   });
+
+const KOMENTARZ =
+  'Redacta: Prawo do audytu. Przykładowe zalecenie: dopisz prawo do audytu. Podstawa: Art. 28 ust. 3 lit. h RODO.';
+const trescKomentarzy = (page: Page) =>
+  page.evaluate(() => (globalThis as unknown as Okno).atrapaWorda.komentarze.map((k) => k.content));
 
 async function sprawdzEkran(page: Page) {
   const rozmiar = page.viewportSize()!;
@@ -195,6 +201,25 @@ test('W-11/K1, K2, K3, K6, K8: od wyniku przez punkt do decyzji, wstawienie raz 
   for (const tekst of [FRAZA, 'kategorie danych', WZOR]) {
     for (const k of [tekst, encodeURIComponent(tekst)]) expect(ruch.filter((z) => z.includes(k)), k).toEqual([]);
   }
+});
+
+test('W-11/K3, E-003: komentarz ma treść z listy, powstaje raz, a „Cofnij” go usuwa', async ({ page, request }) => {
+  const ruch: string[] = [];
+  page.on('request', (z) => void ruch.push(`${z.url()} ${z.postData() ?? ''}`));
+  const { id } = await sprawdzUmowe(page, request);
+  await punkt(page, AUDYT).click();
+  await przycisk(page, 'Dodaj komentarz').dblclick();
+  await expect(page.getByText('Komentarz dodany. W raporcie: do przeglądu.')).toBeFocused();
+  expect(await trescKomentarzy(page)).toEqual([KOMENTARZ]);
+  await expect.poll(() => decyzje(id)).toEqual([{ punkt_id: 'audyt', decyzja: 'komentarz', powod: null, numer: 1 }]);
+  await sprawdzEkran(page);
+
+  await przycisk(page, 'Cofnij').click();
+  await expect(przycisk(page, 'Dodaj komentarz')).toBeVisible();
+  expect(await trescKomentarzy(page)).toEqual([]);
+  expect(await word(page)).toMatchObject({ akapity: AKAPITY, zmiany: [], tryb: 'Off' });
+  await expect.poll(async () => (await decyzje(id))[0]!.decyzja).toBeNull();
+  expect(ruch.filter((z) => z.includes(KOMENTARZ) || z.includes(FRAZA))).toEqual([]);
 });
 
 test('W-11/K4: krytycznego wyniku nie da się pominąć bez powodu, także przez API', async ({ page, request }) => {
@@ -251,12 +276,15 @@ test('W-11/K7: po przerwanym połączeniu i zgubionej odpowiedzi decyzja zapisuj
   expect((await word(page)).zmiany).toEqual([{ type: 'Added', text: WZOR }]);
 });
 
-test('W-11/K5: w chronionym dokumencie nie da się wstawić zapisu, a pominąć można', async ({ page, request }) => {
+test('W-11/K5: w chronionym dokumencie nie da się wstawić zapisu ani komentarza, a pominąć można', async ({ page, request }) => {
   const { id } = await sprawdzUmowe(page, request);
   await page.evaluate(() => Object.assign((globalThis as unknown as Okno).atrapaWorda, { ochrona: 'AllowOnlyReading', pulpit: 4 }));
   await punkt(page, AUDYT).click();
   await expect(page.getByText(/^Dokument jest chroniony, więc nie możemy w nim nic wstawić\./)).toBeVisible();
-  await expect(przycisk(page, 'Wstaw zapis')).toBeDisabled();
+  for (const nazwa of ['Wstaw zapis', 'Dodaj komentarz']) {
+    await expect(przycisk(page, nazwa)).toBeDisabled();
+    await expect(przycisk(page, nazwa)).toHaveAccessibleDescription(/^Dokument jest chroniony/);
+  }
   await sprawdzEkran(page);
   await przycisk(page, 'Pomiń').click();
   await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeVisible();

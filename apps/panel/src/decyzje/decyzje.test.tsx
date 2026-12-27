@@ -109,8 +109,7 @@ describe('dostępne decyzje', () => {
     expect(przycisk('Wstaw zapis')!.getAttribute('aria-disabled')).toBe('true');
   });
 
-  // Treść komentarza ustala właściciel. Działanie przycisku sprawdza komentarz.test.tsx na podstawionej treści.
-  it.skip('E-003: przy każdym punkcie jest „Dodaj komentarz”', async () => {
+  it('E-003:przy każdym punkcie jest „Dodaj komentarz”', async () => {
     await otworzWynik();
     for (const nazwa of [AUDYT, KRYTYCZNY]) {
       await otworzPunkt(nazwa);
@@ -135,7 +134,7 @@ describe('wstawianie zapisu', () => {
     const { word } = await otworzWynik();
     word.kursor = { akapit: 1, znak: 0 };
     await otworzPunkt(AUDYT);
-    expect(screen.getByText('Najpierw kliknij w dokumencie miejsce, do którego ma trafić zapis.')).toBeTruthy();
+    expect(screen.getByText('Najpierw kliknij w dokumencie miejsce, do którego ma trafić zapis albo komentarz.')).toBeTruthy();
     const wstaw = przycisk('Wstaw zapis')!;
     act(() => {
       wstaw.click();

@@ -4,7 +4,8 @@ import type { Decyzja, DecyzjaPunktu, PowodPominiecia, RegulaPunktu } from '@red
 export const TEKSTY_DECYZJI = {
   podpisWstawienia: 'Wstawimy go w trybie śledzenia zmian.',
   /** Odpowiedź Z1 w karcie W-11: panel prosi o wskazanie miejsca. */
-  miejsce: 'Najpierw kliknij w dokumencie miejsce, do którego ma trafić zapis.',
+  miejsce: 'Najpierw kliknij w dokumencie miejsce, do którego ma trafić zapis albo komentarz.',
+  miejsceKomentarza: 'Najpierw kliknij w dokumencie miejsce, do którego ma trafić komentarz.',
   wTrakcie: 'Wstawiamy…',
   pytanieOPowod: 'Dlaczego pomijasz krytyczny wynik?',
   chroniony:
@@ -58,8 +59,14 @@ export function sukces(decyzja: Decyzja, tresc = ''): string {
   }[decyzja];
 }
 
-/**
- * Treść komentarza do dokumentu. Karta W-11 jej nie podaje, pytanie E-003 czeka na właściciela. Dopóki funkcja
- * zwraca `undefined`, panel nie pokazuje przycisku „Dodaj komentarz”.
- */
-export const trescKomentarza: (punkt: RegulaPunktu) => string | undefined = () => undefined;
+/** Początek każdego komentarza Redacty. Po nim ponowne sprawdzenie odróżnia go od komentarzy ludzi. */
+export const PODPIS_KOMENTARZA = 'Redacta: ';
+const zdanie = (tekst: string) => {
+  const t = tekst.replace(/\s+/g, ' ').trim();
+  return t && !/[.!?…]$/.test(t) ? `${t}.` : t;
+};
+/** Treść komentarza do dokumentu, w całości z listy (E-003). Bez podstawy albo zalecenia zdanie odpada. */
+export function trescKomentarza({ nazwa, zalecenie = '', podstawa }: RegulaPunktu): string {
+  const zPodstawa = zdanie(podstawa) && `Podstawa: ${zdanie(podstawa)}`;
+  return PODPIS_KOMENTARZA + [zdanie(nazwa), zdanie(zalecenie), zPodstawa].filter(Boolean).join(' ');
+}

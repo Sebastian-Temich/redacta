@@ -183,9 +183,11 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
       ) : (
         <>
           <p id="chroniony" role="status" className={chroniony ? 'uwaga' : ''}>{chroniony && TEKSTY_DECYZJI.chroniony}</p>
+          {wMiejscuKursora && !chroniony && (
+            <p>{wzor === undefined ? TEKSTY_DECYZJI.miejsceKomentarza : TEKSTY_DECYZJI.miejsce}</p>
+          )}
           {wzor !== undefined && (
             <>
-              {wMiejscuKursora && !chroniony && <p id="miejsce">{TEKSTY_DECYZJI.miejsce}</p>}
               <Przycisk
                 appearance="primary"
                 trwa={trwa}
@@ -199,11 +201,9 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
             </>
           )}
           <div className="para">
-            {komentarz !== undefined && (
-              <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(punkt, komentarz))} {...nieaktywne}>
-                Dodaj komentarz
-              </Przycisk>
-            )}
+            <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(punkt, komentarz))} {...nieaktywne}>
+              Dodaj komentarz
+            </Przycisk>
             <Przycisk
               ref={przyciskPomin}
               trwa={trwa}
@@ -224,7 +224,7 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
           </div>
           <Alert>{blad && blad !== 'chroniony' && BLEDY_DECYZJI[blad]}</Alert>
           {blad === 'wstawienie' && wzor !== undefined && <Kopiuj nazwa="Kopiuj zapis" tresc={wzor} />}
-          {blad === 'komentarz' && komentarz !== undefined && <Kopiuj nazwa="Kopiuj treść" tresc={komentarz} />}
+          {blad === 'komentarz' && <Kopiuj nazwa="Kopiuj treść" tresc={komentarz} />}
         </>
       )}
     </section>

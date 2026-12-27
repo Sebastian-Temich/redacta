@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** „Dodaj komentarz” z podstawioną treścią. Właściwą treść ustali odpowiedź na E-003. */
+/** „Dodaj komentarz” z treścią z listy (E-003). */
 import type { ZapisDecyzji } from '@redacta/kontrakt';
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -9,12 +9,10 @@ import {
   alarm, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, udawaneApi, wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../testy.tsx';
 import { BladWorda } from '../word/interfejs.ts';
+import { trescKomentarza } from './teksty.ts';
 
-const TRESC = 'Komentarz testowy';
-vi.mock('./teksty.ts', async (oryginal) => ({
-  ...(await oryginal<typeof import('./teksty.ts')>()),
-  trescKomentarza: () => 'Komentarz testowy',
-}));
+const TRESC =
+  'Redacta: Prawo do audytu. Przykładowe zalecenie: dopisz prawo do audytu. Podstawa: Art. 28 ust. 3 lit. h RODO.';
 
 let api: UdawaneApi;
 beforeEach(() => {
@@ -41,6 +39,41 @@ async function otworzAudyt() {
   await waitFor(() => expect(api.historia).toHaveLength(1));
   return word;
 }
+
+it('E-003: treść bez podstawy pomija zdanie o niej i nie ma podwójnych kropek', () => {
+  const punkt = { id: 'a', nazwa: 'Audyt', pytanie: '', podstawa: 'Art. 28 RODO.', waga: 'istotny', frazy: [] } as const;
+  const tresc = (zmiany: object) => trescKomentarza({ ...punkt, frazy: [], ...zmiany });
+  expect(tresc({ zalecenie: 'Dopisz audyt.' })).toBe('Redacta: Audyt. Dopisz audyt. Podstawa: Art. 28 RODO.');
+  expect(tresc({ zalecenie: 'Dopisz audyt', podstawa: ' ' })).toBe('Redacta: Audyt. Dopisz audyt.');
+  expect(tresc({})).toBe('Redacta: Audyt. Podstawa: Art. 28 RODO.');
+});
+
+it('ponowne sprawdzenie nie bierze komentarza Redacty za brakujący zapis, a komentarz człowieka tak', async () => {
+  const word = await otworzAudyt();
+  word.pobierzPakiet = () => Promise.resolve(plik(Z_KOMENTARZEM));
+  await idz('#/');
+  await naglowek('Co sprawdzić w tym dokumencie?');
+  await kliknijGotowy('Sprawdź dokument');
+  await naglowek('Brakuje 2 zapisów');
+
+  word.pobierzPakiet = () => Promise.resolve(plik({ 'word/comments.xml': komentarze('Prawo do audytu jest w aneksie') }));
+  await idz('#/');
+  await naglowek('Co sprawdzić w tym dokumencie?');
+  await kliknijGotowy('Sprawdź dokument');
+  await naglowek('Brakuje 1 zapisu');
+});
+
+it('punkt bez wzoru też można skomentować, w miejscu kursora', async () => {
+  const word = await otworzAudyt();
+  await idz('#/szczegol?punkt=forma');
+  await naglowek('Forma umowy');
+  await kliknijGotowy('Dodaj komentarz');
+  await screen.findByText(DODANY);
+  expect(word.komentarze).toEqual([
+    'Redacta: Forma umowy. Przykładowe zalecenie: dopisz formę umowy. Podstawa: Art. 28 ust. 9 RODO.',
+  ]);
+  expect(JSON.stringify(api.zapytania)).not.toContain('Redacta: ');
+});
 
 it('W-11/K3: „Cofnij” usuwa komentarz, a skrót dokumentu nadąża za zmianą Redacty', async () => {
   const word = await otworzAudyt();

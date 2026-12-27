@@ -1,6 +1,7 @@
 /** Wynik sprawdzenia policzony na komputerze (W-08). Miejsca i cytaty zostają w pamięci panelu. */
 import type { RegulaPunktu, StanPunktu } from '@redacta/kontrakt';
 import { sprawdzDokument } from '@redacta/silnik';
+import { PODPIS_KOMENTARZA } from '../decyzje/teksty.ts';
 import type { Fragment, Odczyt } from '../odczyt/dokument.ts';
 
 /** `fragment.tekst.slice(start, start + dlugosc)` to znaleziony zapis. */
@@ -15,7 +16,9 @@ export interface PunktWyniku extends RegulaPunktu {
   miejsca: Miejsce[];
 }
 
-export function policz(punkty: readonly RegulaPunktu[], { fragmenty }: Odczyt): PunktWyniku[] {
+export function policz(punkty: readonly RegulaPunktu[], odczyt: Odczyt): PunktWyniku[] {
+  // Komentarz Redacty podaje nazwę brakującego zapisu, więc bez tego sam zamieniłby „Brakuje zapisu” w „Zapis jest”.
+  const fragmenty = odczyt.fragmenty.filter((f) => f.czesc !== 'komentarz' || !f.tekst.startsWith(PODPIS_KOMENTARZA));
   const wyniki = sprawdzDokument(fragmenty.map((f) => f.tekst), punkty);
   return punkty.map((punkt, i) => {
     const { stan, polozenia } = wyniki[i]!;
