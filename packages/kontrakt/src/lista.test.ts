@@ -7,6 +7,7 @@ import {
   bledyTresciListy, bledyUmowyTestowej, czyRegulyListy, regulyListy, sprawdzFraze, type TrescListy,
 } from './index.ts';
 
+const PRZEPIS = '00000000-0000-4000-8000-0000000000c1';
 const wzorcowa = lista as TrescListy;
 const zPunktem = (zmiana: object) => ({ ...wzorcowa, punkty: [{ ...wzorcowa.punkty[0], ...zmiana }] });
 
@@ -38,6 +39,10 @@ describe('schemat listy', () => {
     [{ warunek: undefined }, 'warunek', 'brak'],
     [{ wzor: 'x'.repeat(4001) }, 'wzor', 'dlugosc'],
     [{ dodatkowe: 1 }, 'dodatkowe', 'nieznane'],
+    [{ przepisy: [] }, 'przepisy', 'brak'],
+    [{ przepisy: ['art. 28'] }, 'przepisy', 'format'],
+    [{ przepisy: [PRZEPIS, PRZEPIS] }, 'przepisy', 'powtorzone'],
+    [{ przepisy: Array.from({ length: 21 }, () => PRZEPIS) }, 'przepisy', 'dlugosc'],
   ])('punkt %j: błąd pola %s', (zmiana, pole, kod) => {
     expect(bledyTresciListy(zPunktem(zmiana))).toEqual([{ pole: `punkty[0].${pole}`, kod }]);
   });
@@ -86,6 +91,12 @@ describe('reguły dla panelu Worda', () => {
       if (wzor) expect(tresc).not.toContain(wzor);
       expect(reguly.punkty).toContainEqual(reszta);
     }
+  });
+
+  it('identyfikatory przepisów są poprawne w treści, a nie wychodzą w regułach', () => {
+    const tresc = zPunktem({ przepisy: [PRZEPIS] }) as TrescListy;
+    expect(bledyTresciListy(tresc)).toEqual([]);
+    expect(JSON.stringify(regulyListy(tresc))).not.toContain(PRZEPIS);
   });
 
   it('pełna treść listy nie przechodzi jako reguły', () => {

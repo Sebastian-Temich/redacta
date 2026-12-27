@@ -54,7 +54,9 @@ select set_eq(
     'sesja_aktywna', 'ma_role_iskt', 'moja_organizacja', 'moja_jednostka', 'stan_licencji', 'organizacja_zapisz',
     'licencja_zapisz', 'licencja_zablokuj', 'licencja_odblokuj', 'osoba_dodaj', 'osoba_cofnij', 'osoba_przywroc',
     'osoba_zmien', 'zaproszenie_ponow', 'zaproszenie_wynik', 'iskt_ustaw_role', 'konto_usun', 'urzadzenie_zapisz',
-    'urzadzenie_wydaj_kod', 'urzadzenie_potwierdz', 'sesja_sprawdz', 'moj_dostep'
+    'urzadzenie_wydaj_kod', 'urzadzenie_potwierdz', 'sesja_sprawdz', 'moj_dostep', 'redaguje_listy',
+    'wersja_obowiazujaca', 'ocena_testow', 'regulacja_zapisz', 'przepis_zapisz', 'lista_dodaj', 'szkic_utworz',
+    'szkic_zapisz', 'umowa_testowa_zapisz', 'test_zapisz', 'wersja_opublikuj', 'wersja_wycofaj', 'ustaw_wlasne_szkice'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );

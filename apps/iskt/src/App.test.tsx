@@ -73,7 +73,8 @@ it('W-05/K5: administrator bez drugiego składnika widzi konfigurację kodu zami
   expect(wywolania.map((w) => w.trasa).filter((t) => t.includes('/admin'))).toEqual([]);
 });
 
-it.each<[RolaIskt[], string[]]>([[[], ['Start']], [['ekspert'], ['Start']]])(
+const REDAKCJA = ['Start', 'Przepisy', 'Listy', 'Dokumenty testowe'];
+it.each<[RolaIskt[], string[]]>([[[], ['Start']], [['ekspert'], REDAKCJA], [['zatwierdzajacy'], REDAKCJA]])(
   'role %j: brak uprawnień do klientów, także pod bezpośrednim adresem',
   async (role, pozycje) => {
     const { wywolania } = otworz('/klienci', lista, { stan: { ...ADMINISTRATOR, role } });

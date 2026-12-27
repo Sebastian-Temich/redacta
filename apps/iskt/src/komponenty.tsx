@@ -170,14 +170,38 @@ export function Zapisz({ trwa, children, wToku = 'Zapisujemy…' }: { trwa: bool
   );
 }
 
-/** Formularz wysyłany przez API. Po błędzie fokus trafia na pierwsze błędne pole. */
-export function Formularz({ zapis, wyslij, children, ...reszta }: {
+/**
+ * Formularz wysyłany przez API. Od wysłania do końca `zapisz` (razem z odświeżeniem) wszystkie pola są zablokowane, bo
+ * tekst wpisany w tym czasie zginąłby po wczytaniu danych albo zamknięciu. Po błędzie fokus trafia na pierwsze błędne pole.
+ */
+export function Formularz({ zapis, zablokowany = false, wyslij, children, ...reszta }: {
   zapis: Zapis;
+  /** Trwa inna czynność na stronie, po której ten formularz może zniknąć albo wczytać się od nowa. */
+  zablokowany?: boolean;
   wyslij: () => void;
   children: ReactNode;
 } & Omit<ComponentProps<'form'>, 'onSubmit'>) {
   const ref = useRef<HTMLFormElement>(null);
-  const { wynik } = zapis;
+  const oddajFokus = useRef<HTMLElement | null>(null);
+  const { wynik, trwa } = zapis;
+  const blokada = trwa || zablokowany;
+  // Zablokowane pole traci fokus, więc na czas blokady przejmuje go formularz, a potem oddaje.
+  useLayoutEffect(() => {
+    const formularz = ref.current!;
+    const aktywny = document.activeElement as HTMLElement | null;
+    if (blokada) {
+      // Safari nie daje fokusu klikniętemu przyciskowi, wtedy aktywne jest `body`.
+      const przycisk = formularz.querySelector<HTMLElement>('[type="submit"]');
+      const oddaj = aktywny === document.body ? (trwa ? przycisk : null) : formularz.contains(aktywny) ? aktywny : null;
+      if (!oddaj) return;
+      oddajFokus.current = oddaj;
+      formularz.focus();
+    } else if (oddajFokus.current) {
+      // Komunikat o wyniku mógł już wziąć fokus.
+      if (aktywny === formularz || aktywny === document.body) oddajFokus.current.focus();
+      oddajFokus.current = null;
+    }
+  }, [blokada, trwa]);
   // Przed narysowaniem, żeby komunikat i fokus pojawiły się razem.
   useLayoutEffect(() => {
     if (wynik?.rodzaj === 'blad') ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -188,12 +212,15 @@ export function Formularz({ zapis, wyslij, children, ...reszta }: {
       ref={ref}
       method="post"
       noValidate
+      aria-busy={blokada || undefined}
+      // Tylko w trakcie blokady, żeby okno nie dawało formularzowi fokusu przy otwarciu.
+      tabIndex={blokada ? -1 : undefined}
       onSubmit={(e) => {
         e.preventDefault();
-        wyslij();
+        if (!blokada) wyslij();
       }}
     >
-      {children}
+      <fieldset className="formularz__pola" role="presentation" disabled={blokada}>{children}</fieldset>
     </form>
   );
 }

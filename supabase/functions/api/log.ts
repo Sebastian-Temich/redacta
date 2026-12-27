@@ -24,6 +24,15 @@ export type Zdarzenie =
   | 'admin.zmiana'
   | 'admin.konflikt'
   | 'admin.odmowa'
+  | 'lista.zmiana'
+  | 'lista.szkic'
+  | 'lista.test'
+  | 'lista.publikacja'
+  | 'lista.publikacja_odmowa'
+  | 'lista.wycofanie'
+  | 'lista.niezmienna'
+  | 'lista.konflikt'
+  | 'lista.odmowa'
   | 'poczta.blad';
 
 /**

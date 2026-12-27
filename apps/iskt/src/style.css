@@ -98,7 +98,7 @@ main {
 }
 
 main > *,
-form > *,
+.formularz__pola > *,
 section > * {
   margin: 0;
 }
@@ -155,6 +155,13 @@ fieldset {
   margin: 0;
   min-width: 0;
   padding: 14px 16px;
+}
+
+/* Wspólna blokada pól w `Formularz`: bez ramki, z odstępami formularza. */
+.formularz__pola {
+  border: 0;
+  gap: 16px;
+  padding: 0;
 }
 
 legend {
@@ -217,7 +224,7 @@ legend {
   width: 100%;
 }
 
-.pole select:disabled {
+.pole :disabled {
   background: #e6ecea;
 }
 
@@ -385,6 +392,92 @@ td ul {
   white-space: nowrap;
 }
 
+/* Edytor listy, miary z makiety PanelListy.dc.html. */
+.edytor {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1080px) {
+  .edytor {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.punkty {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.punkty button {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #dde4e3;
+  color: var(--tekst);
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.punkty button[aria-current='true'],
+.punkty button[data-zmieniony='true'] {
+  background: #e3efed;
+}
+
+.punkty button[aria-current='true'] {
+  font-weight: 600;
+}
+
+.punkt {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wybrane {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.konflikt {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.konflikt dl,
+.konflikt dd,
+.konflikt ul,
+.podglad dl {
+  margin: 0;
+}
+
+.konflikt dd,
+.podglad dd {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.podglad summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+}
+
+.podglad dt {
+  font-weight: 600;
+}
+
+.podglad dd {
+  margin: 0 0 10px;
+}
+
+.stan--opublikowana,
 .stan--aktywna {
   background: #ddf0e6;
   color: #1d5c46;

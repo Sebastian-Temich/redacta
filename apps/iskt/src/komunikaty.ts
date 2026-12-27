@@ -1,4 +1,6 @@
-import type { RolaIskt, RolaOsoby, StanLicencji, TypOrganizacji } from '@redacta/kontrakt';
+import type {
+  RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypOrganizacji, Waga,
+} from '@redacta/kontrakt';
 import { BladZadania } from './api.ts';
 
 /** Treści z karty W-05 (stany ekranu i komunikaty pól). */
@@ -44,12 +46,31 @@ const BLEDY: Record<string, string> = {
   niepoprawne_dane: 'Wpisz poprawny e-mail i hasło.',
   bledny_kod: 'Kod jest nieprawidłowy albo wygasł. Wpisz nowy kod z aplikacji.',
   za_duzo_prob: 'Za dużo prób. Spróbuj ponownie za 15 minut.',
+  regulacja: 'Podaj nazwę, numer i link do źródła.',
+  przepis: 'Podaj oznaczenie, tekst i datę początku.',
+  daty_nachodza: 'Daty tego przepisu nakładają się na inną wersję.',
+  przepis_uzyty: 'Ten przepis jest w opublikowanej liście. Podaj datę końca i dodaj nową wersję przepisu.',
+  nazwa_listy: 'Wpisz nazwę listy.',
+  lista_istnieje: 'Lista o tej nazwie już istnieje.',
+  niepelny_punkt: 'Uzupełnij podstawę prawną i warunek spełnienia.',
+  lista_bez_punktow: 'Dodaj co najmniej jeden punkt.',
+  powod_zmiany: 'Wpisz powód zmiany.',
+  wersja_niezmienna: 'Opublikowanej wersji nie można zmienić. Utwórz szkic następnej.',
+  fikcyjna: 'Potwierdź, że dokument jest fikcyjny.',
+  nazwa_umowy: 'Wpisz nazwę dokumentu.',
+  tekst_umowy: 'Wklej tekst dokumentu, najwyżej 180 000 znaków.',
+  oczekiwane: 'Wybierz oczekiwany wynik każdego punktu.',
+  brak_testow: 'Uruchom testy, aby odblokować zatwierdzenie.',
+  wlasny_szkic: 'Ten szkic musi zatwierdzić inna osoba niż jego autor.',
+  uzasadnienie: 'Wpisz uzasadnienie zatwierdzenia własnego szkicu.',
+  data_publikacji: 'Data publikacji musi być późniejsza niż dzisiaj.',
+  zaplanowana_wersja: 'Inna wersja ma już późniejszą datę publikacji. Najpierw ją wycofaj.',
 };
 
 /** Dane zmieniły się od otwarcia strony: zapis jest odrzucony, a strona proponuje odświeżenie. */
 const KONFLIKTY = [
   'konflikt_wersji', 'juz_zablokowana', 'nie_zablokowana', 'juz_cofnieta', 'nie_cofnieta', 'nie_zaproszona',
-  'nie_znaleziono',
+  'nie_znaleziono', 'szkic_istnieje', 'nie_opublikowana',
 ];
 export const KONFLIKT = 'Ktoś inny zmienił te dane. Twoja zmiana nie jest zapisana. Odśwież i wprowadź ją ponownie.';
 
@@ -64,6 +85,9 @@ export function trescBledu(blad: unknown, domyslna = BLAD_ZAPISU): TrescBledu {
   if (!(blad instanceof BladZadania)) return { kod: 'blad', tekst: domyslna, odswiez: false };
   const { kod, szczegoly } = blad;
   if (KONFLIKTY.includes(kod)) return { kod, tekst: KONFLIKT, odswiez: true };
+  if (kod === 'operacja_uzyta') {
+    return { kod, tekst: 'Ten formularz jest już zapisany, ale z inną treścią. Odśwież i sprawdź zapisane dane.', odswiez: true };
+  }
   if (kod === 'osoba_w_innej_organizacji') {
     return { kod, tekst: `Ta osoba jest już na liście organizacji ${szczegoly}.`, odswiez: false };
   }
@@ -85,11 +109,35 @@ export const ROLE_ISKT: Record<RolaIskt, string> = {
   ekspert: 'Ekspert',
   zatwierdzajacy: 'Zatwierdzający',
 };
-/** Listy, które można dać w licencji. Same listy powstają w panelu w kolejnym zadaniu. */
-export const LISTY: Record<string, string> = { umowa_powierzenia: 'Umowa powierzenia' };
+export const STANY_WERSJI: Record<StanWersji, string> = {
+  szkic: 'Szkic',
+  opublikowana: 'Opublikowana',
+  wycofana: 'Wycofana',
+};
+export const NAZWY_WAG: Record<Waga, string> = { krytyczny: 'Krytyczny', istotny: 'Istotny', zalecany: 'Zalecany' };
+export const STANY_PUNKTU: Record<StanPunktu, string> = { jest: 'Zapis jest', brak: 'Brakuje zapisu' };
+
+/** Treści z karty W-06. */
+export const BLAD_TESTOW = 'Nie udało się uruchomić testów. Szkic jest zapisany.';
+export const BRAK_WERSJI = 'Żadna wersja tej listy nie obowiązuje, więc klienci nie widzą jej w Wordzie.';
+/** Pierwszy błąd pola punktu listy. */
+export const BLEDY_PUNKTU: Record<string, string> = {
+  nazwa: 'Wpisz nazwę punktu.',
+  pytanie: 'Wpisz pytanie kontrolne.',
+  przepisy: 'Wybierz co najmniej jeden przepis.',
+  podstawa: 'Uzupełnij podstawę prawną.',
+  waga: 'Wybierz wagę.',
+  frazy: 'Dodaj co najmniej jedną frazę.',
+  warunek: 'Uzupełnij warunek spełnienia.',
+  wzor: 'Zapis jest za długi.',
+};
 
 /** RRRR-MM-DD na DD.MM.RRRR. */
 export const data = (d: string | null) => (d ? d.split('-').reverse().join('.') : 'brak');
+
+const czas = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' });
+/** Chwila z API na datę i godzinę w Polsce. */
+export const chwila = (iso: string) => czas.format(new Date(iso));
 
 export const dzisWWarszawie = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
 

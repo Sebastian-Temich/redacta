@@ -1,4 +1,4 @@
-import type { KontoIskt, KontoIsktDane, RolaIskt, WynikZaproszenia } from '@redacta/kontrakt';
+import type { KontoIskt, KontoIsktDane, RolaIskt, UstawieniaPublikacji, WynikZaproszenia } from '@redacta/kontrakt';
 import { useId, useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
@@ -107,6 +107,38 @@ function ZmianaKonta({ konto, odswiez, zamknij, gotowe }: {
   );
 }
 
+/** W-06/R5: przed pierwszym klientem ISKT wyłącza zatwierdzanie własnych szkiców. */
+function ZatwierdzanieWlasnych() {
+  const { dane, blad, odswiez } = useDane<UstawieniaPublikacji>('/api/admin/ustawienia');
+  const zapis = useZapis();
+  return (
+    <section aria-labelledby="publikacja-list">
+      <h2 id="publikacja-list">Publikacja list</h2>
+      {!dane ? (
+        <Ladowanie blad={blad} ponow={() => void odswiez()} />
+      ) : (
+        // Zapis od razu po zmianie, więc nie ma przycisku wysyłania.
+        <Formularz zapis={zapis} wyslij={() => undefined} aria-labelledby="publikacja-list">
+          <Komunikat zapis={zapis} />
+          <Zaznaczenie
+            etykieta="Autor może zatwierdzić własny szkic"
+            podpowiedz="Wymaga roli zatwierdzającego i uzasadnienia, które trafia do dziennika."
+            checked={dane.wlasne_szkice}
+            onChange={(e) => {
+              const wlasne_szkice = e.target.checked;
+              void zapis.zapisz(async () => {
+                await zadanie('PUT', '/api/admin/ustawienia', { wlasne_szkice } satisfies UstawieniaPublikacji);
+                await odswiez();
+                return sukces(ZAPISANO);
+              });
+            }}
+          />
+        </Formularz>
+      )}
+    </section>
+  );
+}
+
 export function Konta() {
   const { dane, blad, odswiez } = useDane<KontoIskt[]>('/api/admin/konta');
   const zapis = useZapis();
@@ -143,6 +175,7 @@ export function Konta() {
             ))}
           </Tabela>
           <NoweKonto odswiez={odswiez} />
+          <ZatwierdzanieWlasnych />
           {zmieniane && (
             <ZmianaKonta
               konto={zmieniane}

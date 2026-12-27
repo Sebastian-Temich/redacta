@@ -3,6 +3,7 @@ import { BladApi } from './bledy.ts';
 import type { Srodowisko, Zaleznosci } from './srodowisko.ts';
 import { trasyAdmina } from './trasy/admin.ts';
 import { trasyKonta } from './trasy/konto.ts';
+import { trasyRedakcji } from './trasy/redakcja.ts';
 import { trasySesji } from './trasy/sesja.ts';
 import { trasyUprawnien } from './trasy/uprawnienia.ts';
 import { trasyUrzadzen } from './trasy/urzadzenia.ts';
@@ -25,6 +26,7 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/konto', trasyKonta(z));
   api.route('/urzadzenia', trasyUrzadzen(z));
   api.route('/admin', trasyAdmina(z));
+  api.route('/redakcja', trasyRedakcji(z));
 
   api.notFound((c) => c.json({ kod: 'nie_znaleziono' }, 404));
 

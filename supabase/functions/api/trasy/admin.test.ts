@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganizacjaSzczegoly, RolaIskt } from '../../../../packages/kontrakt/src/index.ts';
 import { SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI } from '../../../../packages/kontrakt/src/index.ts';
-import { CZAS_STARTU, KOD_REJESTRACJI, KOD_TOTP, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
+import { CZAS_STARTU, KOD_REJESTRACJI, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
 
 let s: Stanowisko;
 let admin: Awaited<ReturnType<typeof kontoIskt>>;
@@ -22,16 +22,7 @@ beforeEach(() => {
   s.skrzynka.length = 0;
 });
 
-/** Konto ISKT; z `totp` sesja jest potwierdzona kodem. */
-async function kontoIskt(role: RolaIskt[], totp = true) {
-  const k = await s.zalogowany({ jednostka: null });
-  await s.sql("insert into redacta.konta (user_id, imie_nazwisko) values ($1, 'Adam Przykładny')", [k.id]);
-  for (const rola of role) await s.sql('insert into redacta.role_iskt (user_id, rola) values ($1, $2)', [k.id, rola]);
-  if (!totp) return k;
-  const { id } = (await (await s.wyslij('POST', SCIEZKI_SESJI.totpRozpocznij, k)).json()) as { id: string };
-  const o = await s.wyslij('POST', SCIEZKI_SESJI.totpPotwierdz, { ...k, tresc: { id, kod: KOD_TOTP } });
-  return { ...k, token: ((await o.json()) as { token: string }).token };
-}
+const kontoIskt = (role: RolaIskt[], totp?: boolean) => s.kontoIskt(role, totp);
 
 async function wywolaj(metoda: string, sciezka: string, tresc?: unknown, kto: { token?: string } = admin) {
   const o = await s.wyslij(metoda, `/api/admin${sciezka}`, { tresc, ...(kto.token ? { token: kto.token } : {}) });

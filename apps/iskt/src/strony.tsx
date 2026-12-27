@@ -1,18 +1,22 @@
 import type { RolaIskt } from '@redacta/kontrakt';
 import type { ComponentType } from 'react';
+import { DokumentyTestowe } from './strony/DokumentyTestowe.tsx';
 import { Dziennik } from './strony/Dziennik.tsx';
 import { Klient } from './strony/Klient.tsx';
 import { Klienci } from './strony/Klienci.tsx';
 import { Konta } from './strony/Konta.tsx';
+import { Listy } from './strony/Listy.tsx';
 import { NowaOrganizacja } from './strony/NowaOrganizacja.tsx';
+import { Przepisy } from './strony/Przepisy.tsx';
+import { Wersja } from './strony/Wersja.tsx';
 
 export interface Strona {
   /** Adres względem /iskt, np. /klienci. */
   sciezka: string;
   /** Pozycja w menu; strona bez etykiety (np. szczegóły) ma tylko adres. */
   etykieta?: string;
-  /** Rola potrzebna do strony; to samo sprawdza API. */
-  rola?: RolaIskt;
+  /** Strona wymaga jednej z tych ról; to samo sprawdza API. */
+  role?: readonly RolaIskt[];
   Widok: ComponentType;
 }
 
@@ -25,12 +29,19 @@ function Start() {
   );
 }
 
+const ADMINISTRATOR: RolaIskt[] = ['administrator'];
+const REDAKCJA: RolaIskt[] = ['ekspert', 'zatwierdzajacy'];
+
 /** Strony panelu i zarazem pozycje menu. Kolejne zadania dopisują tu swoje. */
 export const strony: Strona[] = [
   { sciezka: '/', etykieta: 'Start', Widok: Start },
-  { sciezka: '/klienci', etykieta: 'Klienci', rola: 'administrator', Widok: Klienci },
-  { sciezka: '/klienci/nowa', rola: 'administrator', Widok: NowaOrganizacja },
-  { sciezka: '/klienci/:id', rola: 'administrator', Widok: Klient },
-  { sciezka: '/konta', etykieta: 'Konta ISKT', rola: 'administrator', Widok: Konta },
-  { sciezka: '/dziennik', etykieta: 'Dziennik', rola: 'administrator', Widok: Dziennik },
+  { sciezka: '/klienci', etykieta: 'Klienci', role: ADMINISTRATOR, Widok: Klienci },
+  { sciezka: '/klienci/nowa', role: ADMINISTRATOR, Widok: NowaOrganizacja },
+  { sciezka: '/klienci/:id', role: ADMINISTRATOR, Widok: Klient },
+  { sciezka: '/przepisy', etykieta: 'Przepisy', role: REDAKCJA, Widok: Przepisy },
+  { sciezka: '/listy', etykieta: 'Listy', role: REDAKCJA, Widok: Listy },
+  { sciezka: '/listy/:id/wersje/:wersja', role: REDAKCJA, Widok: Wersja },
+  { sciezka: '/dokumenty-testowe', etykieta: 'Dokumenty testowe', role: REDAKCJA, Widok: DokumentyTestowe },
+  { sciezka: '/konta', etykieta: 'Konta ISKT', role: ADMINISTRATOR, Widok: Konta },
+  { sciezka: '/dziennik', etykieta: 'Dziennik', role: ADMINISTRATOR, Widok: Dziennik },
 ];
