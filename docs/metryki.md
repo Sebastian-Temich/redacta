@@ -35,3 +35,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #28 (#12 Panel ISKT, przepisy, listy, testy i publikacja) | 0 | 5 | 1 | 0 | 0 |
 | review PR #29 (#13 Wybór listy i odczyt dokumentu z ostrzeżeniami) | 1 | 3 | 0 | 0 | 0 |
 | review PR #30 (#14 Wynik sprawdzenia i wzór zapisu) | 0 | 3 | 0 | 0 | 0 |
+| QA M3 | 0 | 0 | 0 | 0 | 0 |

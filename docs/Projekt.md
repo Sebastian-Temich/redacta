@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "10/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #15"
-ostatnia_synchronizacja: 2026-12-27T05:15:39Z
+nastepny_krok: "Dokończenie #15"
+ostatnia_synchronizacja: 2026-12-27T05:36:02Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-27T05:15:39Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 3/5 · Zadania 10/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #15
+- **Co się dzieje:** #15 Decyzje przy wynikach (worker, od 0 min)
+- **Następny krok:** Dokończenie #15
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (4 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #14 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (3)
 
@@ -71,5 +71,6 @@ Zamknięte (2): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Decyzje](decyzje.md)
 - [Raport QA M1](08-qa/raport-M1.md)
 - [Raport QA M2](08-qa/raport-M2.md)
+- [Raport QA M3](08-qa/raport-M3.md)
 - Karty funkcji: [W-02](00-intake/funkcje/W-02.md), [W-03](00-intake/funkcje/W-03.md), [W-04](00-intake/funkcje/W-04.md), [W-05](00-intake/funkcje/W-05.md), [W-06](00-intake/funkcje/W-06.md), [W-07](00-intake/funkcje/W-07.md), [W-08](00-intake/funkcje/W-08.md), [W-11](00-intake/funkcje/W-11.md), [W-12](00-intake/funkcje/W-12.md), [W-13](00-intake/funkcje/W-13.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

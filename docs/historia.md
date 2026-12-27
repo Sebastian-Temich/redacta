@@ -5,16 +5,16 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-27T01:43Z: `shctl doctor` ok, 0 błędów, 47 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
+2026-12-27T05:36Z: `shctl doctor` ok, 0 błędów, 46 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
 
-- Kamień 2 zakończony: #7–#10 scalone, QA PASS (`docs/08-qa/raport-M2.md`), błędów krytycznych i istotnych brak. Kamień 1 zakończony wcześniej.
+- Kamień 3 zakończony: #11–#14 scalone, QA PASS (`docs/08-qa/raport-M3.md`, PR #31), zgłoszeń brak. QA na liście przykładowej: prawdziwa lista i umowy testowe to warunek odbioru (`decyzje.md`). Kamienie 1 i 2 zakończone wcześniej.
 - Prawdziwy Word niesprawdzony: czeka na próbę właściciela (O-1, `docs/07-realizacja/proba-word.md`).
-- Kamień 3 trwa: #11 u workera, potem #12, #13 i #14 po kolei. Eskalacji brak.
+- Kamień 4 trwa: #15 u workera, potem #16, #17 i #18 po kolei. Eskalacji brak.
 - Lokalna baza zatrzymana: `shctl db start` pada na szablonach poczty. Poprawka gotowa poza repo, czeka na PR w `sh-system` (blok dla właściciela, potem „gotowe: shctl”).
-- Limit Codexa do 27 grudnia 3:06 czasu lokalnego; review robi wtedy Claude (`gdy_limit: drugi_silnik`).
+- Limit Codexa do 27 grudnia 8:04 czasu lokalnego; review robi wtedy Claude (`gdy_limit: drugi_silnik`).
 - Autoryzacja: plan PR #3 i zgoda właściciela na kamień 2 przed próbą w Wordzie (`decyzje.md`).
-- Następny krok: PR #11, CI, review, zamknięcie, potem #12.
-- U właściciela: blok `shctl`; próba w Wordzie i decyzja W-01/K5; zatwierdzenie treści listy i umów testowych przed QA kamienia 3; opcjonalnie E-002 i nazwa przycisku.
+- Następny krok: PR #15, CI, review, zamknięcie, potem #16.
+- U właściciela: blok `shctl`; próba w Wordzie i decyzja W-01/K5; zatwierdzenie treści listy i umów testowych przed odbiorem; opcjonalnie E-002 i nazwa przycisku.
 
 ## Dziennik etapów
 
