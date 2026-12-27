@@ -184,9 +184,11 @@ test('O-7, O-8, O-9: decyzje trafiają do raportu, a po wygaszeniu licencji w pa
     expect(await dokument(word)).toEqual({ akapity: AKAPITY, zmiany: [], komentarze: 1 });
     await wrocDoWynikow(word);
 
+    // Wzór ma puste miejsce „[liczba]”, więc komunikat każe je uzupełnić (karta W-11, stan „Sukces z uzupełnieniem”).
     await otworzPunkt(word, NARUSZENIA);
     await przycisk(word, 'Wstaw zapis').click();
-    await expect(word.getByText('Zapis wstawiony jako śledzona zmiana.')).toBeVisible();
+    await expect(word.getByText('Zapis wstawiony. Uzupełnij w dokumencie miejsce w nawiasie.')).toBeVisible();
+    expect((await dokument(word)).zmiany).toEqual([{ type: 'Added', text: wzor('naruszenia') }]);
     await wrocDoWynikow(word);
 
     await otworzPunkt(word, KRYTYCZNY);
