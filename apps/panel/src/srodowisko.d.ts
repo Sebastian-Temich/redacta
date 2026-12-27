@@ -6,12 +6,33 @@ declare const __ADRES_ISKT__: string;
 
 // pdfmake nie ma typów; opisujemy tylko to, czego używa panel.
 declare module 'pdfmake/build/pdfmake.js' {
+  export interface TrescPdf {
+    text?: string | TrescPdf[];
+    stack?: TrescPdf[];
+    svg?: string;
+    width?: number;
+    /** Całość na jednej stronie. */
+    unbreakable?: boolean;
+    style?: string;
+    fontSize?: number;
+    bold?: boolean;
+    color?: string;
+    background?: string;
+    margin?: number[];
+    lineHeight?: number;
+  }
   const pdfMake: {
     addVirtualFileSystem(pliki: Record<string, string>): void;
     createPdf(definicja: {
       compress?: boolean;
+      pageSize?: 'A4';
+      pageMargins?: number[];
+      language?: string;
       info?: { title: string };
-      content: { text: string; fontSize?: number }[];
+      defaultStyle?: TrescPdf;
+      styles?: Record<string, TrescPdf>;
+      content: TrescPdf[];
+      footer?: (strona: number, stron: number) => TrescPdf;
     }): { getBlob(): Promise<Blob> };
   };
   export default pdfMake;

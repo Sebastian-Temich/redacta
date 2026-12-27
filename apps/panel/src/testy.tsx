@@ -86,6 +86,9 @@ export function udawaneApi() {
       api.sesjaZyje = false;
       return { status: 204 };
     }
+    if (trasa === 'GET /api/konto') {
+      return { status: 200, tresc: { imie_nazwisko: 'Jan Testowy', email: EMAIL, dostep: api.dostep.tresc } };
+    }
     if (trasa === 'POST /api/urzadzenia/kod') return { status: 200, tresc: { stan: 'kod_wyslany' } };
     if (trasa === 'POST /api/urzadzenia/potwierdz') {
       if (tresc.kod !== KOD) return { status: 400, tresc: { kod: 'bledny_kod' } };

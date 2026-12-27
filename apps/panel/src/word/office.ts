@@ -276,6 +276,20 @@ export const wordOffice: DokumentWorda = {
       await kontekst.sync();
     }),
 
+  async nazwaDokumentu() {
+    if (!wWordzie()) throw poza();
+    // Word podaje adres w chmurze albo ścieżkę na dysku, zależnie od miejsca zapisu.
+    const adres = Office.context.document.url ?? '';
+    const zAdresu = /^(https?|file):/i.test(adres);
+    const nazwa = (zAdresu ? adres.split(/[?#]/)[0]! : adres).split(/[/\\]/).at(-1)!;
+    if (!zAdresu) return nazwa;
+    try {
+      return decodeURIComponent(nazwa);
+    } catch {
+      return nazwa;
+    }
+  },
+
   otworzKopie: (pakiet) =>
     wDokumencie(async (kontekst) => {
       kontekst.application.createDocument(naBase64(pakiet)).open();

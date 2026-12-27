@@ -6,6 +6,7 @@ type Czynnosc = Exclude<keyof DokumentWorda, 'srodowisko' | 'obsluguje'>;
 /** Word do testów: dokument z pliku .docx w pamięci. `bledy` każe wybranej czynności zakończyć się błędem. */
 export class AtrapaWorda implements DokumentWorda {
   akapity: string[];
+  nazwa = 'umowa-przykładowa.docx';
   komentarze: string[] = [];
   /** Wstawione zapisy według zakładki. */
   zapisy = new Map<string, string>();
@@ -98,6 +99,10 @@ export class AtrapaWorda implements DokumentWorda {
       if (!this.komentarze.includes(tresc)) throw new BladWorda('brak_komentarza', 'Najpierw dodaj komentarz.');
       this.komentarze = this.komentarze.filter((k) => k !== tresc);
     });
+  }
+
+  nazwaDokumentu() {
+    return this.wykonaj('nazwaDokumentu', () => this.nazwa);
   }
 
   otworzKopie(pakiet: Uint8Array) {

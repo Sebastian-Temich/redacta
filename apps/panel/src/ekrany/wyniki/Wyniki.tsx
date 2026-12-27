@@ -1,5 +1,5 @@
 import type { StanPunktu } from '@redacta/kontrakt';
-import { ToggleButton } from '@fluentui/react-components';
+import { Button, ToggleButton } from '@fluentui/react-components';
 import { BLEDY_DECYZJI, opisDecyzji, TEKSTY_DECYZJI } from '../../decyzje/teksty.ts';
 import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
 import { useSprawdzenie, ZWynikiem, type Biezace, type Filtr } from '../../sprawdzenie/kontekst.tsx';
@@ -111,6 +111,7 @@ function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
         ))}
       </div>
       {widoczne.length > 0 ? <Lista punkty={widoczne} zmienione={zmienione} decyzje={decyzje} /> : <p>{TEKSTY_WYNIKU.brakPunktow}</p>}
+      <Button as="a" appearance="primary" href="#/raport">Utwórz raport</Button>
       <p className="stopka">
         Lista „{lista.nazwa}”, wersja {lista.wersja}, stan prawny na {data(lista.stan_prawny)}. {TEKSTY_WYNIKU.zastrzezenie}
       </p>
