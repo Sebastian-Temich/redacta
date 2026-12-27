@@ -1,9 +1,11 @@
 /** Konto w serwisie: umowa między API a serwisem Redacty (W-02). */
-import type { PowodOdmowy, Uprawnienia } from './dostep.ts';
+import { czyUprawnienia, type PowodOdmowy, type Uprawnienia } from './dostep.ts';
 
 export const SCIEZKI_KONTA = {
   /** GET: dane konta i dostęp. DELETE: usunięcie konta. */
   konto: '/api/konto',
+  /** GET: „Moje konto” w panelu Worda (`KontoPanelu`). Wymaga sesji i potwierdzonego komputera. */
+  panel: '/api/konto/panel',
   rejestracja: '/api/konto/rejestracja',
   potwierdz: '/api/konto/potwierdz',
   kod: '/api/konto/kod',
@@ -37,6 +39,53 @@ export interface DaneKonta {
   imie_nazwisko: string | null;
   email: string;
   dostep: Uprawnienia | { stan: PowodOdmowy };
+}
+
+/** Lista, której obowiązująca wersja różni się od tej z ostatniego sprawdzenia osoby (W-13/K2, W-08/R6). */
+export interface ZmianaListy {
+  lista: string;
+  nazwa: string;
+  /** Wersja z ostatniego sprawdzenia osoby. */
+  wersja: string;
+  /** Ile punktów zmieniono, dodano albo usunięto. */
+  punkty: number;
+}
+
+export interface KontoPanelu {
+  dostep: Uprawnienia;
+  /** Bieżący miesiąc w Warszawie, RRRR-MM. */
+  miesiac: string;
+  /** Sprawdzenia całej jednostki w tym miesiącu: sama liczba, bez limitu i bez osób (W-13 Z1). */
+  sprawdzenia: number;
+  zmiany: ZmianaListy[];
+}
+
+/** Kontrakt trasy `SCIEZKI_KONTA.panel`. Test API pilnuje, że każdy kod ma swój test. */
+export const KONTRAKT_KONTA_PANELU = {
+  sukces: [200],
+  bledy: {
+    401: ['brak_sesji', 'sesja_wygasla'],
+    /** `brak_dostepu` ma `powod`, gdy dostęp jest cofnięty albo zablokowany, a nie ma go konto spoza listy osób. */
+    403: ['kod_wymagany', 'brak_dostepu'],
+    500: ['blad_serwera'],
+    503: ['auth_niedostepne'],
+  },
+} as const;
+
+const czyLiczba = (w: unknown) => Number.isInteger(w) && (w as number) >= 0;
+
+export function czyKontoPanelu(dane: unknown): dane is KontoPanelu {
+  if (typeof dane !== 'object' || dane === null) return false;
+  const d = dane as Record<string, unknown>;
+  return (
+    czyUprawnienia(d.dostep) &&
+    typeof d.miesiac === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(d.miesiac) &&
+    czyLiczba(d.sprawdzenia) &&
+    Array.isArray(d.zmiany) &&
+    d.zmiany.every((z: Partial<ZmianaListy> | null) =>
+      typeof z === 'object' && z !== null && [z.lista, z.nazwa, z.wersja].every((w) => typeof w === 'string') && czyLiczba(z.punkty),
+    )
+  );
 }
 
 export interface DaneZaproszenia {

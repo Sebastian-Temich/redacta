@@ -1,0 +1,96 @@
+import { Button } from '@fluentui/react-components';
+import { useRef } from 'react';
+import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
+import { useSesja } from '../../sesja/kontekst.ts';
+import type { Etap } from '../../sesja/sesja.ts';
+import { data } from '../../teksty.ts';
+import { Napisz } from '../dostep/Ekrany.tsx';
+import { daneZ, sprawdzeniaW, STATUSY, TEKSTY_KONTA, wiadomosc, zmianaListy } from './teksty.ts';
+import { useKonto } from './useKonto.ts';
+
+/** „Moje konto”: licencja, liczba sprawdzeń jednostki i zmiany w listach (W-13). */
+export function Konto() {
+  const { etap } = useSesja();
+  return etap.etap === 'dostep' ? <MojeKonto {...etap} /> : null;
+}
+
+function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dostep' }>) {
+  const { sesja } = useSesja();
+  const { dane, blad, pobierz } = useKonto(uprawnienia);
+  const ponowienie = useCzynnosc();
+  const wylogowanie = useCzynnosc();
+  const ekran = useRef<HTMLDivElement>(null);
+  // Do czasu odpowiedzi widać to, co panel już wie ze sprawdzenia dostępu.
+  const { organizacja, jednostka, stan, wazna_do } = dane?.konto.dostep ?? uprawnienia;
+  const wiersze: [string, string | number | null | undefined][] = [
+    ['Organizacja', organizacja],
+    ['Jednostka', jednostka],
+    ['Status', STATUSY[stan]],
+    ['Ważna do', wazna_do && data(wazna_do)],
+    ...(dane ? [[sprawdzeniaW(dane.konto.miesiac), dane.konto.sprawdzenia] as [string, number]] : []),
+  ];
+
+  const ponow = () =>
+    void ponowienie.wykonaj(async () => {
+      await pobierz();
+      // Po udanej próbie przycisk znika, więc fokus wraca na nagłówek.
+      setTimeout(() => {
+        if (document.activeElement === document.body) ekran.current?.querySelector('h1')?.focus();
+      });
+    });
+  const wyloguj = () =>
+    void wylogowanie.wykonaj(async () => {
+      await sesja.wyloguj();
+      // Następna osoba zaczyna od startu, a nie od konta.
+      window.location.hash = '/';
+    });
+
+  return (
+    <div className="ekran" ref={ekran}>
+      <Naglowek>{TEKSTY_KONTA.tytul}</Naglowek>
+      <p>
+        Zalogowano jako <strong>{email}</strong>
+      </p>
+      <p role="status">
+        {dane ? dane.zPamieci !== undefined && daneZ(dane.zPamieci) : !blad && TEKSTY_KONTA.wTrakcie}
+      </p>
+      <Alert>{blad && TEKSTY_KONTA.blad}</Alert>
+      {/* Bez połączenia ten sam przycisk jest już w pasku nad ekranem. */}
+      {blad && !zPamieci && (
+        <Przycisk trwa={ponowienie.trwa} wTrakcie={TEKSTY_KONTA.wTrakcie} onClick={ponow}>
+          {TEKSTY_KONTA.ponow}
+        </Przycisk>
+      )}
+      <dl className="plan">
+        {wiersze.map(([nazwa, wartosc]) => wartosc !== null && wartosc !== undefined && (
+          <div key={nazwa}>
+            <dt>{nazwa}</dt>
+            <dd>{wartosc}</dd>
+          </div>
+        ))}
+      </dl>
+      {dane && (
+        <section className="ramka" aria-labelledby="zmiany-list">
+          <h2 id="zmiany-list">{TEKSTY_KONTA.zmiany}</h2>
+          {dane.konto.zmiany.length === 0 && <p>{TEKSTY_KONTA.bezZmian}</p>}
+          {dane.konto.zmiany.map((z) => <p key={z.lista}>{zmianaListy(z)}</p>)}
+        </section>
+      )}
+      <section aria-labelledby="zmiana-licencji">
+        <h2 id="zmiana-licencji">{TEKSTY_KONTA.licencja}</h2>
+        <p>{TEKSTY_KONTA.licencjaOpis}</p>
+      </section>
+      <Napisz {...wiadomosc(organizacja, jednostka, email)}>{TEKSTY_KONTA.napisz}</Napisz>
+      <p id="haslo-opis">{TEKSTY_KONTA.hasloOpis}</p>
+      <Alert>{wylogowanie.blad === undefined ? null : trescBledu(wylogowanie.blad)}</Alert>
+      <div className="para">
+        <Button as="a" href="/haslo" target="_blank" rel="noopener noreferrer" aria-describedby="haslo-opis">
+          {TEKSTY_KONTA.haslo}
+        </Button>
+        <Przycisk trwa={wylogowanie.trwa} wTrakcie={TEKSTY_KONTA.wylogowujemy} onClick={wyloguj}>
+          {TEKSTY_KONTA.wyloguj}
+        </Przycisk>
+      </div>
+    </div>
+  );
+}

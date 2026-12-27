@@ -54,7 +54,9 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
           </nav>
         </header>
         <KontekstWorda value={word}>
-          <main>{biezacy.bezLogowania ? tresc : <Brama word={word}>{tresc}</Brama>}</main>
+          <main>
+            {biezacy.bezLogowania ? tresc : <Brama word={word} poWygasnieciu={biezacy.poWygasnieciu ?? false}>{tresc}</Brama>}
+          </main>
         </KontekstWorda>
       </PoPierwszymEkranie>
     </FluentProvider>

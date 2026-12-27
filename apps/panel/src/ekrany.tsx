@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { Konto } from './ekrany/konto/Konto.tsx';
 import { Raport } from './ekrany/raport/Raport.tsx';
 import { Start } from './ekrany/start/Start.tsx';
 import { Szczegol } from './ekrany/szczegol/Szczegol.tsx';
@@ -13,6 +14,8 @@ export interface Ekran {
   bezLogowania?: boolean;
   /** Ekran, do którego wchodzi się z innego ekranu, a nie z nawigacji. */
   bezMenu?: boolean;
+  /** Ekran działa też po wygaśnięciu licencji, bez wyboru „Pokaż same braki”. */
+  poWygasnieciu?: boolean;
 }
 
 /** Ekrany panelu i zarazem pozycje nawigacji (poza `bezMenu`). Kolejne zadania dopisują tu swoje; pierwszy jest domyślny. */
@@ -21,6 +24,7 @@ export const ekrany: [Ekran, ...Ekran[]] = [
   { sciezka: '/wyniki', etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },
   { sciezka: '/szczegol', etykieta: 'Punkt', Widok: Szczegol, bezMenu: true },
   { sciezka: '/raport', etykieta: 'Raport', Widok: Raport, bezMenu: true },
+  { sciezka: '/konto', etykieta: 'Moje konto', Widok: Konto, poWygasnieciu: true },
   // Przy __PROBA__ równym false Vite usuwa ten import, więc ekranu nie ma w zwykłym buildzie.
   ...(__PROBA__
     ? [

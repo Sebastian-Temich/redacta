@@ -1,7 +1,7 @@
 /** Pomocnicze do testów ekranów: panel w przeglądarce udawanej przez happy-dom, atrapa Worda i udawane API. */
 import {
   regulyListy, type ListaPanelu, type NoweSprawdzenie, type PaczkaList, type SprawdzenieZHistorii, type StanDostepu,
-  type TrescListy, type Uprawnienia, type ZapisDecyzji,
+  type TrescListy, type Uprawnienia, type ZapisDecyzji, type ZmianaListy,
 } from '@redacta/kontrakt';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
@@ -42,6 +42,8 @@ export function udawaneApi() {
   const api = {
     dostep: { status: 200, tresc: uprawnienia('aktywna') as unknown },
     listy: paczkaList('1.0'),
+    /** „Moje konto” bez `dostep`, który jest wyżej. */
+    konto: { miesiac: '2026-12', sprawdzenia: 12, zmiany: [] as ZmianaListy[] },
     /** Zapisane sprawdzenia, od najnowszego. */
     historia: [] as SprawdzenieZHistorii[],
     /** Sesja po stronie serwera; `false` to na przykład 30 dni. */
@@ -96,6 +98,11 @@ export function udawaneApi() {
       return { status: 204 };
     }
     if (!api.potwierdzone.has(urzadzenie)) return { status: 403, tresc: { kod: 'kod_wymagany' } };
+    if (trasa === 'GET /api/konto/panel' && api.dostep.status === 200) {
+      const dostep = api.dostep.tresc as Uprawnienia;
+      if (dostep.stan === 'czeka') return { status: 403, tresc: { kod: 'brak_dostepu' } };
+      return { status: 200, tresc: { ...api.konto, dostep } };
+    }
     if (trasa === 'GET /api/listy' && api.dostep.status === 200) {
       if (naglowki.get('if-none-match') === `"${api.listy.znacznik}"`) return { status: 304 };
       return { status: 200, tresc: api.listy };

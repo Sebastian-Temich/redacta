@@ -1,13 +1,14 @@
 import { Hono } from 'hono';
-import type { BladHasla, DaneKonta, DaneZaproszenia } from '../../../../packages/kontrakt/src/index.ts';
+import type { BladHasla, DaneKonta, DaneZaproszenia, KontoPanelu } from '../../../../packages/kontrakt/src/index.ts';
 import type { WynikAuth } from '../auth.ts';
 import { losoweHaslo, zaproszoneDoIskt, type KontoAuth, type ZmianaKonta } from '../auth-admin.ts';
 import { BladApi } from '../bledy.ts';
+import { wymagajDostepu, type StanOsoby } from '../dostep.ts';
 import { potwierdzKodKonta } from '../kody.ts';
 import { zapiszLog } from '../log.ts';
 import { zlozWiadomosc } from '../poczta.ts';
 import { skrot, zajmijPowiadomienie, zLimitemProb } from '../proby.ts';
-import { wymagajSesji } from '../sesja.ts';
+import { wymagajSesji, wymagajUrzadzenia } from '../sesja.ts';
 import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 import { adresEmail, odpowiedzSesji, polaZadania, tekst } from './sesja.ts';
 
@@ -247,6 +248,16 @@ export function trasyKonta(z: Zaleznosci) {
     );
     if (!w) throw new Error('brak wyniku moj_dostep');
     return c.json({ imie_nazwisko: w.imie_nazwisko, email: uzytkownik.email, dostep: w.dostep } satisfies DaneKonta);
+  });
+
+  // Liczby jednostki i zmiany list nie są danymi samego konta, więc tu nowy komputer wymaga kodu.
+  trasy.get('/panel', sesjaWymagana, wymagajUrzadzenia, async (c) => {
+    const [w] = await baza.jakoOsoba(c.get('sesja').kto, (q) =>
+      q<{ konto: Omit<KontoPanelu, 'dostep'> & { dostep: { stan: StanOsoby } } }>('select redacta.konto_panelu() as konto'),
+    );
+    if (!w) throw new Error('konto_panelu bez wyniku');
+    wymagajDostepu(c, w.konto.dostep.stan);
+    return c.json(w.konto);
   });
 
   trasy.delete('/', sesjaWymagana, async (c) => {

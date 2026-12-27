@@ -11,6 +11,8 @@ import { BladZadania } from '../../sesja/klient.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
 import { data } from '../../teksty.ts';
 import { useWord } from '../../word/kontekst.ts';
+import { zmianaListy } from '../konto/teksty.ts';
+import { useKonto } from '../konto/useKonto.ts';
 import { Poprzednie } from './Poprzednie.tsx';
 import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_STARTU } from './teksty.ts';
 
@@ -79,6 +81,7 @@ export function Start() {
 function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   const word = useWord();
   const { listy, blad, pobierz } = useListy(uprawnienia);
+  const { dane: konto } = useKonto(uprawnienia);
   /** Wybór użytkownika; dopóki go nie ma, działa podpowiedź z dokumentu. */
   const [wybrana, ustawWybrana] = useState<string>();
   const [dokument, ustawDokument] = useState<{ pominiete: Pominiete; powierzenie: boolean; pusty: boolean }>();
@@ -204,6 +207,10 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
         </RadioGroup>
       )}
       {listy?.filter((l) => !maWersje(l)).map((l) => <Text as="p" key={l.id}>{bezWersji(l.nazwa)}</Text>)}
+      {/* W-08/R6. Bez tych danych start działa dalej, a błąd pokazuje „Moje konto”. */}
+      <div role="status">
+        {konto?.konto.zmiany.map((z) => <p key={z.lista} className="uwaga">{zmianaListy(z)}</p>)}
+      </div>
       <p role="status">{niePasuje && TEKSTY_STARTU.niePasuje}</p>
       <div role="status">
         {uwaga && (

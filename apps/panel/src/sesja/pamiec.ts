@@ -1,4 +1,6 @@
-import { czyPaczkaList, czyUprawnienia, type PaczkaList, type Uprawnienia } from '@redacta/kontrakt';
+import {
+  czyKontoPanelu, czyPaczkaList, czyUprawnienia, type KontoPanelu, type PaczkaList, type Uprawnienia,
+} from '@redacta/kontrakt';
 
 export interface Tokeny {
   token: string;
@@ -69,6 +71,7 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
       usun('sesja');
       usun('uprawnienia');
       usun('listy');
+      usun('konto');
       usun('kod');
     },
 
@@ -82,10 +85,11 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
     },
 
     zapiszUprawnienia: (uprawnienia: Uprawnienia) => zapisz('uprawnienia', { kiedy: teraz(), uprawnienia }),
-    /** Po odmowie dostępu znikają też reguły list. */
+    /** Po odmowie dostępu znikają też reguły list i dane konta. */
     usunUprawnienia() {
       usun('uprawnienia');
       usun('listy');
+      usun('konto');
     },
     /** Ostatnia odpowiedź serwera, nie starsza niż 24 godziny (W-03 R5). */
     uprawnienia(): Uprawnienia | undefined {
@@ -98,6 +102,13 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
     listy(): PaczkaList | undefined {
       const z = czytaj('listy') as { kiedy?: unknown; paczka?: unknown } | undefined;
       return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyPaczkaList(z.paczka) ? z.paczka : undefined;
+    },
+
+    zapiszKonto: (konto: KontoPanelu) => zapisz('konto', { kiedy: teraz(), konto }),
+    /** Dane „Mojego konta” na czas bez połączenia, nie starsze niż 24 godziny, tak jak dostęp (W-13). */
+    konto(): { kiedy: number; konto: KontoPanelu } | undefined {
+      const z = czytaj('konto') as { kiedy?: unknown; konto?: unknown } | undefined;
+      return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyKontoPanelu(z.konto) ? { kiedy: z.kiedy as number, konto: z.konto } : undefined;
     },
 
     zapiszWyslanieKodu: (email: string) => zapisz('kod', { kiedy: teraz(), email }),

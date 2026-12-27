@@ -15,7 +15,7 @@ export const StaryWord = () => (
 );
 
 /** Przycisk z gotową wiadomością do ISKT w programie pocztowym użytkownika. */
-function Napisz({ temat, tresc, children }: { temat: string; tresc: string; children: string }) {
+export function Napisz({ temat, tresc, children }: { temat: string; tresc: string; children: string }) {
   const [otwarto, ustawOtwarto] = useState(false);
   return (
     <>

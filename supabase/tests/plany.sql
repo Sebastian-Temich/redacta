@@ -87,6 +87,10 @@ select doesnt_match(
     'v_osoba', quote_literal(s.osoba_id) || '::uuid'), 'p_sprawdzenie', quote_literal(s.id) || '::uuid')),
   'Seq Scan on (sprawdzenia|wyniki_sprawdzen)', 'zapis decyzji używa indeksów'
 ) from (select osoba_id, id from redacta.sprawdzenia limit 1) s;
+select doesnt_match(
+  pg_temp.plan('konto_panelu', pg_temp.tresc('konto_panelu')), 'Seq Scan on sprawdzenia',
+  '„Moje konto” liczy sprawdzenia jednostki z indeksu'
+);
 -- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
 select isnt(
   pg_temp.plan(

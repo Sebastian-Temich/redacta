@@ -151,6 +151,10 @@ form {
   width: 100%;
 }
 
+.pole input:disabled {
+  background: #e6ecea;
+}
+
 input[aria-invalid] {
   border-color: #a3271f;
   outline-color: #a3271f;

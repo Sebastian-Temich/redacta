@@ -12,8 +12,14 @@ import { Awaria, Blokada, Czeka, Paski, Sprawdzanie, StaryWord, Wygasla } from '
 /** Najniższy zestaw funkcji Worda, z którym działa Redacta (W-03/K6). */
 export const WYMAGANE_WORDAPI = '1.6';
 
+interface Ekran {
+  /** Bieżący ekran działa też po wygaśnięciu licencji. */
+  poWygasnieciu: boolean;
+  children: ReactNode;
+}
+
 /** Ekrany przed wejściem do panelu. `children` widzi tylko osoba z dostępem. */
-export function Brama({ word, children }: { word: DokumentWorda; children: ReactNode }) {
+export function Brama({ word, ...ekran }: { word: DokumentWorda } & Ekran) {
   const [srodowisko, ustawSrodowisko] = useState<Srodowisko>();
   useEffect(() => {
     let aktualne = true;
@@ -27,20 +33,20 @@ export function Brama({ word, children }: { word: DokumentWorda; children: React
 
   if (!srodowisko) return <Sprawdzanie />;
   if (srodowisko.wWordzie && !word.obsluguje(WYMAGANE_WORDAPI)) return <StaryWord />;
-  return <ZSesja partycja={srodowisko.partycja}>{children}</ZSesja>;
+  return <ZSesja partycja={srodowisko.partycja} {...ekran} />;
 }
 
-function ZSesja({ partycja, children }: { partycja: string; children: ReactNode }) {
+function ZSesja({ partycja, ...ekran }: { partycja: string } & Ekran) {
   const [sesja] = useState(() => utworzSesje(utworzPamiec(partycja, () => window.localStorage)));
   useEffect(() => sesja.uruchom(), [sesja]);
   return (
     <KontekstSesji value={sesja}>
-      <Etapy>{children}</Etapy>
+      <Etapy {...ekran} />
     </KontekstSesji>
   );
 }
 
-function Etapy({ children }: { children: ReactNode }) {
+function Etapy(ekran: Ekran) {
   const { etap } = useSesja();
   switch (etap.etap) {
     case 'sprawdzanie':
@@ -57,21 +63,17 @@ function Etapy({ children }: { children: ReactNode }) {
       const { uprawnienia, email, zPamieci } = etap;
       if (uprawnienia.stan === 'czeka') return <Czeka email={email} zPamieci={zPamieci} />;
       // Klucz: inna osoba na tym samym komputerze zaczyna bez wyboru i sprawdzenia poprzedniej.
-      return (
-        <ZDostepem key={email} uprawnienia={uprawnienia} zPamieci={zPamieci}>
-          {children}
-        </ZDostepem>
-      );
+      return <ZDostepem key={email} uprawnienia={uprawnienia} zPamieci={zPamieci} {...ekran} />;
     }
   }
 }
 
-function ZDostepem({ uprawnienia, zPamieci, children }: { uprawnienia: Uprawnienia; zPamieci: boolean; children: ReactNode }) {
+function ZDostepem({ uprawnienia, zPamieci, poWygasnieciu, children }: { uprawnienia: Uprawnienia; zPamieci: boolean } & Ekran) {
   const [sameBraki, ustawSameBraki] = useState(false);
   return (
     <ZeSprawdzeniem>
       <Paski uprawnienia={uprawnienia} zPamieci={zPamieci} />
-      {uprawnienia.stan === 'wygasla' && !sameBraki ? (
+      {uprawnienia.stan === 'wygasla' && !sameBraki && !poWygasnieciu ? (
         <Wygasla uprawnienia={uprawnienia} pokazBraki={() => ustawSameBraki(true)} />
       ) : (
         children
