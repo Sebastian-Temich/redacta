@@ -7,7 +7,7 @@ postep_zadania: "10/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #15"
-ostatnia_synchronizacja: 2026-12-27T05:36:02Z
+ostatnia_synchronizacja: 2026-12-27T06:06:02Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-27T05:36:02Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 3/5 · Zadania 10/14
-- **Co się dzieje:** #15 Decyzje przy wynikach (worker, od 0 min)
+- **Co się dzieje:** #15 Decyzje przy wynikach (worker, od 30 min)
 - **Następny krok:** Dokończenie #15
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (4 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,7 +32,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
+| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | worker | 1 | #32 | pending | 30 min |
 
 ### Zaplanowane (3)
 
@@ -61,7 +61,7 @@ Nic. Agenci pracują sami.
 
 Otwartych brak.
 
-Zamknięte (2): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md).
+Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md).
 
 ## Dokumenty
 
