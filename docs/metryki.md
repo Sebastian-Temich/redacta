@@ -43,3 +43,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #32 (#15 Decyzje przy wynikach) | 0 | 4 | 0 | 0 | 0 |
 | review PR #33 (#16 Raport PDF) | 0 | 2 | 1 | 0 | 0 |
 | review PR #34 (#17 Moje konto w panelu i dostępność całości) | 0 | 1 | 3 | 0 | 0 |
+| QA M4 | 0 | 1 | 0 | 0 | 0 |

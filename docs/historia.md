@@ -5,16 +5,15 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-27T05:36Z: `shctl doctor` ok, 0 błędów, 46 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
+2026-12-27T11:14Z: `shctl doctor` ok, 0 błędów, 42 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
 
-- Kamień 3 zakończony: #11–#14 scalone, QA PASS (`docs/08-qa/raport-M3.md`, PR #31), zgłoszeń brak. QA na liście przykładowej: prawdziwa lista i umowy testowe to warunek odbioru (`decyzje.md`). Kamienie 1 i 2 zakończone wcześniej.
-- Prawdziwy Word niesprawdzony: czeka na próbę właściciela (O-1, `docs/07-realizacja/proba-word.md`).
-- Kamień 4 trwa: #15 u workera, potem #16, #17 i #18 po kolei. Eskalacji brak.
-- Lokalna baza zatrzymana: `shctl db start` pada na szablonach poczty. Poprawka gotowa poza repo, czeka na PR w `sh-system` (blok dla właściciela, potem „gotowe: shctl”).
-- Limit Codexa do 27 grudnia 8:04 czasu lokalnego; review robi wtedy Claude (`gdy_limit: drugi_silnik`).
-- Autoryzacja: plan PR #3 i zgoda właściciela na kamień 2 przed próbą w Wordzie (`decyzje.md`).
-- Następny krok: PR #15, CI, review, zamknięcie, potem #16.
-- U właściciela: blok `shctl`; próba w Wordzie i decyzja W-01/K5; zatwierdzenie treści listy i umów testowych przed odbiorem; opcjonalnie E-002 i nazwa przycisku.
+- Kamień 4 zakończony: #15–#18 scalone, QA PASS (`docs/08-qa/raport-M4.md`, PR #36), zgłoszeń brak. Wszystkie 14 zadań i QA czterech kamieni zamknięte.
+- Bieżący etap: `wydanie`, gałąź `stage/wydanie`. Zadań, eskalacji i wstrzymań brak.
+- Niesprawdzone przed odbiorem: prawdziwy Word (O-1, W-01, W-15/K3), osoba spoza zespołu (O-10), prawdziwa lista i umowy testowe.
+- Szkic listy i 22 umów jest poza repo i czeka na zatwierdzenie właściciela, potem import i publikacja według `docs/wydanie/techniczna/pokaz.md`.
+- Lokalna baza działa na potrzeby testów właściciela; nie resetować bez pytania.
+- Autoryzacja: plan PR #3 (`decyzje.md`), do odbioru zlecenia.
+- Następny krok: PR wydania, CI, review etapu, odbiór właściciela.
 
 ## Dziennik etapów
 
@@ -32,6 +31,8 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-26 `06-zadania`: done
 - 2026-12-27 `08-qa`: in-progress
 - 2026-12-27 `08-qa`: review
+- 2026-12-27 `08-qa`: done
+- 2026-12-27 `wydanie`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

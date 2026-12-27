@@ -2,12 +2,12 @@
 projekt: redacta
 tryb: M
 etap_opis: "Odbiór i wydanie"
-postep_etapy: "3/5"
+postep_etapy: "4/5"
 postep_zadania: "14/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-27T10:07:22Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-27T11:14:14Z
 ---
 
 # redacta
@@ -17,9 +17,9 @@ ostatnia_synchronizacja: 2026-12-27T10:07:22Z
 ## Gdzie jesteśmy
 
 - **Etap:** Odbiór i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 14/14
-- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu odbiór i wydanie
+- **Postęp:** Etapy 4/5 · Zadania 14/14
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -61,5 +61,6 @@ Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Raport QA M1](08-qa/raport-M1.md)
 - [Raport QA M2](08-qa/raport-M2.md)
 - [Raport QA M3](08-qa/raport-M3.md)
+- [Raport QA M4](08-qa/raport-M4.md)
 - Karty funkcji: [W-02](00-intake/funkcje/W-02.md), [W-03](00-intake/funkcje/W-03.md), [W-04](00-intake/funkcje/W-04.md), [W-05](00-intake/funkcje/W-05.md), [W-06](00-intake/funkcje/W-06.md), [W-07](00-intake/funkcje/W-07.md), [W-08](00-intake/funkcje/W-08.md), [W-11](00-intake/funkcje/W-11.md), [W-12](00-intake/funkcje/W-12.md), [W-13](00-intake/funkcje/W-13.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

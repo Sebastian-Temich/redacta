@@ -71,3 +71,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | T-17 | `docs/00-intake/funkcje/W-15.md` nie istnieje; wymaganie jest tylko w specyfikacji. | otwarta |
 | 2026-12-27 | T-18 | Przed pokazem warto ustawić `REDACTA_ADRES_ISKT`, bo bez niego „Napisz do ISKT” otwiera wiadomość na adres przykładowy. | otwarta |
 | 2026-12-27 | T-18 | Commit przeznaczony na pokaz warto oznaczyć tagiem; repo nie ma jeszcze żadnego. | otwarta |
+| 2026-12-27 | QA M4 | Limit 8 minut na instalację przeglądarek w jobie `e2e` nie przerywa od razu instalacji pakietów systemowych, która działa z uprawnieniami administratora; w przebiegu 52092771479 krok trwał 25 minut. Nie dotyczy aplikacji. | otwarta |
