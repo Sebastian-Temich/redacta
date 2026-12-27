@@ -1,0 +1,19 @@
+{
+  "nazwa": "Umowa przykładowa 2: brak audytu i naruszeń",
+  "fikcyjna": true,
+  "tekst": "UMOWA POWIERZENIA (dokument przykładowy, dane fikcyjne)\nSzkoła Przykładowa i Zmyślone Usługi Biurowe zawierają umowę.\n1. Przedmiot umowy: prowadzenie dziennika zajęć.\n2. Okres obowiązywania: rok szkolny 2026/2027.\n3. Umowa obejmuje kategorie danych wymienione w załączniku nr 1.\n4. Wykonawca przetwarza dane tylko na polecenie Administratora.\n5. Wykonawca zapewnia poufność danych.\n6. Wykonawca stosuje środki bezpieczeństwa z art. 32 RODO.\n7. Wykonawca nie korzysta z innego podmiotu przetwarzającego bez zgody Szkoły.\n8. Wykonawca przekazuje Szkole żądania osób w ciągu 3 dni.\n9. Audytor wewnętrzny Szkoły prowadzi rejestr umów.\n10. Zwrot danych następuje w ostatnim dniu umowy.\n11. Zmiany umowy są nieważne bez zachowania formy elektronicznej.",
+  "oczekiwane": {
+    "przedmiot": "jest",
+    "czas": "jest",
+    "rodzaj-danych": "jest",
+    "polecenie": "jest",
+    "tajemnica": "jest",
+    "bezpieczenstwo": "jest",
+    "dalsze-powierzenie": "jest",
+    "prawa-osob": "jest",
+    "naruszenia": "brak",
+    "zwrot-danych": "jest",
+    "audyt": "brak",
+    "forma": "jest"
+  }
+}

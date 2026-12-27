@@ -1,0 +1,19 @@
+{
+  "nazwa": "Umowa przykładowa 1: wszystkie zapisy",
+  "fikcyjna": true,
+  "tekst": "UMOWA POWIERZENIA (dokument przykładowy, dane fikcyjne)\nGmina Przykładowo i Fikcyjna Spółka Testowa zawierają umowę.\n§ 1. Przedmiotem umowy jest obsługa zapisów na zajęcia. Celem przetwarzania jest prowadzenie list uczestników.\n§ 2. Umowa jest zawarta na czas  określony, do 31 grudnia 2027 r.\n§ 3. Rodzaje danych: imię, nazwisko i numer telefonu. Kategorie osób: uczestnicy zajęć.\n§ 4. Spółka działa wyłącznie na udokumentowane polecenie Gminy.\n§ 5. Pracownicy Spółki zobowiązują się do zachowania tajemnicy.\n§ 6. Spółka stosuje środki techniczne opisane w załączniku.\n§ 7. Dalsze powierzenie wymaga pisemnej zgody Gminy.\n§ 8. Spółka pomaga Gminie w realizacji praw osób, których dane dotyczą.\n§ 9. Spółka zgłasza naruszenie w ciągu 24 godzin.\n§ 10. Po zakończeniu umowy Spółka usuwa dane w ciągu 14 dni.\n§ 11. Gmina może przeprowadzić audyt po zawiadomieniu Spółki.\n§ 12. Zmiany wymagają formy pisemnej.",
+  "oczekiwane": {
+    "przedmiot": "jest",
+    "czas": "jest",
+    "rodzaj-danych": "jest",
+    "polecenie": "jest",
+    "tajemnica": "jest",
+    "bezpieczenstwo": "jest",
+    "dalsze-powierzenie": "jest",
+    "prawa-osob": "jest",
+    "naruszenia": "jest",
+    "zwrot-danych": "jest",
+    "audyt": "jest",
+    "forma": "jest"
+  }
+}

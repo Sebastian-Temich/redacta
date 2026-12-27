@@ -1,0 +1,19 @@
+{
+  "nazwa": "Umowa przykładowa 3: inny dokument, same braki",
+  "fikcyjna": true,
+  "tekst": "UMOWA NAJMU SALI (dokument przykładowy, dane fikcyjne)\nDom Kultury w Zmyślonej wynajmuje salę Stowarzyszeniu Przykład.\n1. Czynsz wynosi 100 zł za dzień i jest płatny z góry.\n2. Najemca oddaje salę w stanie, w jakim ją otrzymał. Trwania najmu czas liczy się w dniach.\n3. W sali mieści się najwyżej 50 osób. Prawo\nkontroli stanu sali ma dozorca.\n4. Klucze wydaje dozorca.",
+  "oczekiwane": {
+    "przedmiot": "brak",
+    "czas": "brak",
+    "rodzaj-danych": "brak",
+    "polecenie": "brak",
+    "tajemnica": "brak",
+    "bezpieczenstwo": "brak",
+    "dalsze-powierzenie": "brak",
+    "prawa-osob": "brak",
+    "naruszenia": "brak",
+    "zwrot-danych": "brak",
+    "audyt": "brak",
+    "forma": "brak"
+  }
+}
