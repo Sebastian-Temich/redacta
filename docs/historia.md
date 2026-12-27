@@ -38,10 +38,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (14)
+## Wszystkie zadania zrobione (15)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 | 2026-12-27 |
 | #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 | 2026-12-27 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 | 2026-12-27 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 | 2026-12-27 |

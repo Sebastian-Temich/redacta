@@ -219,3 +219,7 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-18 | Gdzie użytkownik zgłasza problemy? | prowadzącemu pokaz, bo „Napisz do ISKT” ma domyślnie adres przykładowy. |
 | 2026-12-27 | T-18 | Co z polami `docs/wydanie/DoD.md`? | bez zmian, bo plik jest poza zakresem plików z polecenia orkiestratora. |
 | 2026-12-27 | T-18 | Dodatkowe źródła | kod `apps/`, `scripts/`, `supabase/`, `docs/07-realizacja/proba-word.md`, `T-17.md`, karty W-04 i W-12. |
+| 2026-12-27 | T-38 | Kiedy czytać dane odpowiedzi? | Dopiero po odmowie, osobnym odczytem. Pierwszy odczyt i warunek usuwania zostają takie same, więc próba odtwarza ten sam błąd, a droga bez błędu nie ma dodatkowych wywołań. |
+| 2026-12-27 | T-38 | Co, gdy Word nie odda danych odpowiedzi? | Kod nadal `komentarz_zmieniony`, w szczegółach liczby i „Word nie oddał danych odpowiedzi: KOD”. To też wskazówka co do przyczyny. |
+| 2026-12-27 | T-38 | Które liczby pokazać, gdy drugi odczyt da inną listę? | Liczba odpowiedzi pochodzi z pierwszego odczytu, na którym oparła się odmowa, a opisy z drugiego. Różnica między nimi oznacza, że lista się zmieniła. |
+| 2026-12-27 | T-38 | Jak porównywać treść? | Bez odstępów na początku i końcu, tak jak dotychczasowy warunek. Brak treści liczy się jako pusta. |

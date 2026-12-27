@@ -19,7 +19,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #16 | Raport PDF | done | 2 | 4 Decyzje, raport i wydanie | #33 merged | pass |
 | #17 | Moje konto w panelu i dostępność całości | done | 3 | 4 Decyzje, raport i wydanie | #34 merged | pass |
 | #18 | Dokumentacja wydania pokazowego | done | 1 | 4 Decyzje, raport i wydanie | #35 merged | pass |
-| #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | in-progress | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | done | 1 | 4 Decyzje, raport i wydanie | #39 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
