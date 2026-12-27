@@ -14,7 +14,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #11 | Silnik szukania zapisów i lista przykładowa | done | 1 | 3 Sprawdzenie umowy | #27 merged | pass |
 | #12 | Panel ISKT, przepisy, listy, testy i publikacja | done | 3 | 3 Sprawdzenie umowy | #28 merged | pass |
 | #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | done | 1 | 3 Sprawdzenie umowy | #29 merged | pass |
-| #14 | Wynik sprawdzenia i wzór zapisu | in-progress | 0 | 3 Sprawdzenie umowy | - | - |
+| #14 | Wynik sprawdzenia i wzór zapisu | done | 1 | 3 Sprawdzenie umowy | #30 merged | pass |
 | #15 | Decyzje przy wynikach | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 | #16 | Raport PDF | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 | #17 | Moje konto w panelu i dostępność całości | todo | 0 | 4 Decyzje, raport i wydanie | - | - |

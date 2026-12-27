@@ -13,3 +13,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #11: Silnik szukania zapisów i lista przykładowa (PR #27)
 - #12: Panel ISKT, przepisy, listy, testy i publikacja (PR #28)
 - #13: Wybór listy i odczyt dokumentu z ostrzeżeniami (PR #29)
+- #14: Wynik sprawdzenia i wzór zapisu (PR #30)
