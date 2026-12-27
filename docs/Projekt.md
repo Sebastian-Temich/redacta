@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "8/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #13"
-ostatnia_synchronizacja: 2026-12-27T03:33:25Z
+nastepny_krok: "Dokończenie #13"
+ostatnia_synchronizacja: 2026-12-27T03:33:50Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-27T03:33:25Z
 
 - **Etap:** Realizacja, kamień 3 Sprawdzenie umowy
 - **Postęp:** Etapy 3/5 · Zadania 8/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #13
+- **Co się dzieje:** #13 Wybór listy i odczyt dokumentu z ostrzeżeniami (worker, od 0 min)
+- **Następny krok:** Dokończenie #13
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (6 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #12 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (5)
 
