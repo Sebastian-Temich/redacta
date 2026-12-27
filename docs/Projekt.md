@@ -7,7 +7,7 @@ postep_zadania: "5/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #10"
-ostatnia_synchronizacja: 2026-12-27T00:39:03Z
+ostatnia_synchronizacja: 2026-12-27T01:07:43Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-27T00:39:03Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 5/14
-- **Co się dzieje:** #10 Logowanie w Wordzie i ekrany dostępu (worker, od 0 min)
+- **Co się dzieje:** #10 Logowanie w Wordzie i ekrany dostępu (worker, od 28 min)
 - **Następny krok:** Dokończenie #10
 - **Szacowany czas:** ok. 2 h 30 min pracy agentów (9 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,7 +32,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
+| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | worker | 1 | #25 | pending | 28 min |
 
 ### Zaplanowane (8)
 
@@ -61,7 +61,7 @@ Nic. Agenci pracują sami.
 
 Otwartych brak.
 
-Zamknięte (1): [E-001](07-realizacja/escalations/E-001.md).
+Zamknięte (2): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md).
 
 ## Dokumenty
 

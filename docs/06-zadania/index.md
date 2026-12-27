@@ -10,7 +10,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #7 | Baza klientów, ról i licencji oraz kontrola dostępu w API | done | 2 | 2 Konto i dostęp | #21 merged | pass |
 | #8 | Panel ISKT, klienci, osoby i licencje | done | 1 | 2 Konto i dostęp | #24 merged | pass |
 | #9 | Konto w serwisie Redacty | done | 1 | 2 Konto i dostęp | #23 merged | pass |
-| #10 | Logowanie w Wordzie i ekrany dostępu | in-progress | 0 | 2 Konto i dostęp | - | - |
+| #10 | Logowanie w Wordzie i ekrany dostępu | in-progress | 1 | 2 Konto i dostęp | #25 open | pending |
 | #11 | Silnik szukania zapisów i lista przykładowa | todo | 0 | 3 Sprawdzenie umowy | - | - |
 | #12 | Panel ISKT, przepisy, listy, testy i publikacja | todo | 0 | 3 Sprawdzenie umowy | - | - |
 | #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | todo | 0 | 3 Sprawdzenie umowy | - | - |
