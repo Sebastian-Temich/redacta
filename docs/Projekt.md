@@ -1,13 +1,13 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Odbiór i wydanie"
+etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
 postep_etapy: "4/5"
-postep_zadania: "14/14"
+postep_zadania: "14/15"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-27T11:17:01Z
+ostatnia_synchronizacja: 2026-12-27T19:22:26Z
 ---
 
 # redacta
@@ -16,19 +16,24 @@ ostatnia_synchronizacja: 2026-12-27T11:17:01Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
-- **Postęp:** Etapy 4/5 · Zadania 14/14
-- **Co się dzieje:** etap odbiór i wydanie w review
+- **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
+- **Postęp:** Etapy 4/5 · Zadania 14/15
+- **Co się dzieje:** nic w toku
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
+- **Szacowany czas:** ok. 54 min pracy agentów (1 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 0 min)  
+1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 8 h 5 min)  
    Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #37`
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | brak |
 
 ### Zrobione w bieżącym zleceniu (14)
 

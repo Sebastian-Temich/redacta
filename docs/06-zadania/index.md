@@ -19,6 +19,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #16 | Raport PDF | done | 2 | 4 Decyzje, raport i wydanie | #33 merged | pass |
 | #17 | Moje konto w panelu i dostępność całości | done | 3 | 4 Decyzje, raport i wydanie | #34 merged | pass |
 | #18 | Dokumentacja wydania pokazowego | done | 1 | 4 Decyzje, raport i wydanie | #35 merged | pass |
+| #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -42,4 +43,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T12 | #16 | Raport PDF | #15 |
 | T13 | #17 | Moje konto w panelu i dostępność całości | #16 |
 | T14 | #18 | Dokumentacja wydania pokazowego | #5, #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17 |
+| QA-M4-1 | #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | - |
 <!-- shctl:mapa:end -->
