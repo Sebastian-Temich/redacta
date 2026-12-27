@@ -21,11 +21,14 @@ export interface UstawieniaPoczty {
   nadawca: string;
 }
 
-/** Puste SMTP_HOST oznacza skrzynkę lokalnego Supabase; to jej adres w sieci Dockera (project_id z config.toml). */
+/**
+ * Puste SMTP_HOST oznacza skrzynkę lokalnego Supabase pod jej aliasem w sieci Dockera. Nazwy kontenera
+ * (`supabase_inbucket_redacta`) Edge Runtime nie rozwiązuje z powodu podkreśleń, tak jak nazwy bazy w baza.ts.
+ */
 export function ustawieniaPoczty(zmienna: (nazwa: string) => string | undefined): UstawieniaPoczty {
   const nadawca = zmienna('SMTP_NADAWCA') || 'Redacta <redacta@example.com>';
   const host = zmienna('SMTP_HOST');
-  if (!host) return { host: 'supabase_inbucket_redacta', port: 1025, nadawca };
+  if (!host) return { host: 'inbucket', port: 1025, nadawca };
   const uzytkownik = zmienna('SMTP_USER');
   const haslo = zmienna('SMTP_PASS');
   return {

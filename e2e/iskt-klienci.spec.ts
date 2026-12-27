@@ -34,13 +34,13 @@ function kluczSystemowy(): string {
 }
 
 /** Kod TOTP (RFC 6238, SHA-1, 30 s, 6 cyfr) z klucza w base32, tak jak liczy go aplikacja w telefonie. */
-function kodTotp(sekret: string): string {
+function kodTotp(sekret: string, okno = 0): string {
   const bity = [...sekret.replace(/=+$/, '')]
     .map((z) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(z).toString(2).padStart(5, '0'))
     .join('');
   const klucz = Buffer.from((bity.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
   const licznik = Buffer.alloc(8);
-  licznik.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  licznik.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + okno));
   const skrot = createHmac('sha1', klucz).update(licznik).digest();
   const przesuniecie = skrot.at(-1)! & 15;
   return String((skrot.readUInt32BE(przesuniecie) & 0x7fffffff) % 1_000_000).padStart(6, '0');
@@ -144,7 +144,8 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await page.getByRole('button', { name: 'Wyloguj się' }).click();
     await zaloguj();
     await expect(page.getByRole('heading', { name: 'Wpisz kod' })).toBeVisible();
-    await page.getByLabel('Kod z aplikacji').fill(kodTotp(sekret));
+    // Kod z następnego okna: ten z konfiguracji mógł już zostać zużyty, a Auth przyjmuje okna sąsiednie.
+    await page.getByLabel('Kod z aplikacji').fill(kodTotp(sekret, 1));
     await page.getByRole('button', { name: 'Potwierdź' }).click();
     await expect(menu.getByRole('link', { name: 'Klienci' })).toBeVisible();
   });

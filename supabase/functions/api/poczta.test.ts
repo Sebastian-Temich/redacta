@@ -61,7 +61,7 @@ it('treść HTML jest zabezpieczona, a wersja tekstowa ma pełny odnośnik', () 
 });
 
 it('puste SMTP_HOST oznacza lokalną skrzynkę, a pełne ustawienia idą z SMTP_*', () => {
-  expect(ustawieniaPoczty(() => '')).toMatchObject({ host: 'supabase_inbucket_redacta', port: 1025 });
+  expect(ustawieniaPoczty(() => '')).toMatchObject({ host: 'inbucket', port: 1025 });
   const env: Record<string, string> = {
     SMTP_HOST: 'smtp.example.com', SMTP_PORT: '465', SMTP_USER: 'u', SMTP_PASS: 'h', SMTP_NADAWCA: 'R <r@example.com>',
   };

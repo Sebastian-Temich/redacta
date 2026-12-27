@@ -23,6 +23,13 @@ body {
   min-height: 100vh;
 }
 
+/* Menu nad treścią: bez rozciągania obu części na wysokość ekranu. */
+@media (max-width: 779px) {
+  #aplikacja {
+    align-content: flex-start;
+  }
+}
+
 header {
   background: var(--akcent);
   color: #fff;

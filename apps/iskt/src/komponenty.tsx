@@ -63,7 +63,7 @@ export const bladPola = ({ wynik }: Zapis, ...kody: string[]) =>
 export function Komunikat({ zapis, kodyPol = [], odswiez }: { zapis: Zapis; kodyPol?: string[]; odswiez?: () => void }) {
   const { wynik } = zapis;
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Po udanym zapisie formularz albo przycisk może zniknąć, więc fokus przechodzi na wynik.
     if (wynik && wynik.rodzaj !== 'blad') ref.current?.focus();
   }, [wynik]);
@@ -178,7 +178,8 @@ export function Formularz({ zapis, wyslij, children, ...reszta }: {
 } & Omit<ComponentProps<'form'>, 'onSubmit'>) {
   const ref = useRef<HTMLFormElement>(null);
   const { wynik } = zapis;
-  useEffect(() => {
+  // Przed narysowaniem, żeby komunikat i fokus pojawiły się razem.
+  useLayoutEffect(() => {
     if (wynik?.rodzaj === 'blad') ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [wynik]);
   return (
