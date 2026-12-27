@@ -46,7 +46,7 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
         <header>
           <img src="/panel/logo.svg" alt="Redacta" />
           <nav aria-label="Główna">
-            {ekrany.map((e) => (
+            {ekrany.filter((e) => !e.bezMenu).map((e) => (
               <a key={e.sciezka} href={`#${e.sciezka}`} aria-current={e === biezacy ? 'page' : undefined}>
                 {e.etykieta}
               </a>

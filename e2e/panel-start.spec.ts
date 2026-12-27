@@ -74,8 +74,15 @@ function losowyNip(): string {
 const naglowek = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true });
 const przycisk = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true });
 const powierzenie = (page: Page) => page.getByRole('radio', { name: /^Umowa powierzenia/ });
-const odczytany = (page: Page, wersja: string, co = 'Dokument odczytany') =>
-  expect(page.getByRole('status').filter({ hasText: `${co}. Lista „Umowa powierzenia”, wersja ${wersja}.` })).toBeVisible();
+/** Ekran wyniku na liście w podanej wersji (W-08). */
+async function odczytany(page: Page, wersja: string) {
+  await expect(page.getByRole('group', { name: 'Pokaż wyniki' })).toBeVisible();
+  await expect(page.getByText(`Lista „Umowa powierzenia”, wersja ${wersja}, stan prawny na`)).toBeVisible();
+}
+async function wrocDoWyboru(page: Page) {
+  await page.getByRole('link', { name: 'Wybór listy' }).click();
+  await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+}
 
 /** Osoba z licencją loguje się na znanym komputerze i widzi ekran startowy z otwartym dokumentem. */
 async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8Array, adres = '') {
@@ -170,9 +177,9 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
   expect(po.zapisy, 'polecenia zmieniające dokument').toEqual([]);
   expect(po).toEqual(przed);
 
-  // Także przy następnych zapytaniach, po powrocie do panelu.
+  // Także przy następnych zapytaniach, po powrocie do wyboru listy.
   const listy = page.waitForResponse((o) => new URL(o.url()).pathname === '/api/listy');
-  await wrocDoPanelu(page);
+  await wrocDoWyboru(page);
   await listy;
   await Promise.all(zapytania);
   expect(ruch.some((z) => z.includes('/api/listy')), 'nagranie obejmuje API').toBe(true);
@@ -242,6 +249,9 @@ test('W-06/K4, K5: nowa wersja trafia do panelu, rozpoczęte sprawdzenie kończy
   await page.evaluate(() => (globalThis as unknown as { oddaj: () => void }).oddaj());
   await odczytany(page, stara);
 
+  await wrocDoWyboru(page);
+  await expect(page.getByText(`wersja ${nowa}`)).toBeVisible();
+  await expect(powierzenie(page)).toBeChecked();
   await przycisk(page, 'Sprawdź dokument').click();
   await odczytany(page, nowa);
 
@@ -275,11 +285,16 @@ test('W-07/K4: za długi dokument pokazuje limit i pozwala sprawdzić zaznaczeni
     (globalThis as unknown as Atrapa).atrapaWorda.zaznaczenie = 'Zapis umowy.\r'.repeat(20);
   });
   await przycisk(page, 'Sprawdź zaznaczenie').click();
-  await odczytany(page, wersja, 'Zaznaczenie odczytane');
+  await odczytany(page, wersja);
+  await expect(page.getByRole('heading', { level: 2, name: 'Sprawdziliśmy tylko zaznaczenie' })).toBeVisible();
 
   await page.evaluate(() => {
     (globalThis as unknown as Atrapa).atrapaWorda.pakiet = btoa('uszkodzony plik');
   });
+  await wrocDoWyboru(page);
+  await powierzenie(page).focus();
+  await page.keyboard.press('Space');
+  await expect(powierzenie(page)).toBeChecked();
   await przycisk(page, 'Sprawdź dokument').click();
   await alarm('Nie udało się odczytać dokumentu. Zapisz go, otwórz ponownie i spróbuj jeszcze raz.');
 });

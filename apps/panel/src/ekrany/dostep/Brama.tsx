@@ -1,7 +1,9 @@
+import type { Uprawnienia } from '@redacta/kontrakt';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KontekstSesji, useSesja } from '../../sesja/kontekst.ts';
 import { utworzPamiec } from '../../sesja/pamiec.ts';
 import { utworzSesje } from '../../sesja/sesja.ts';
+import { ZeSprawdzeniem } from '../../sprawdzenie/kontekst.tsx';
 import type { DokumentWorda, Srodowisko } from '../../word/interfejs.ts';
 import { Kod } from '../logowanie/Kod.tsx';
 import { Logowanie } from '../logowanie/Logowanie.tsx';
@@ -40,7 +42,6 @@ function ZSesja({ partycja, children }: { partycja: string; children: ReactNode 
 
 function Etapy({ children }: { children: ReactNode }) {
   const { etap } = useSesja();
-  const [sameBraki, ustawSameBraki] = useState(false);
   switch (etap.etap) {
     case 'sprawdzanie':
       return <Sprawdzanie />;
@@ -55,16 +56,26 @@ function Etapy({ children }: { children: ReactNode }) {
     case 'dostep': {
       const { uprawnienia, email, zPamieci } = etap;
       if (uprawnienia.stan === 'czeka') return <Czeka email={email} zPamieci={zPamieci} />;
+      // Klucz: inna osoba na tym samym komputerze zaczyna bez wyboru i sprawdzenia poprzedniej.
       return (
-        <>
-          <Paski uprawnienia={uprawnienia} zPamieci={zPamieci} />
-          {uprawnienia.stan === 'wygasla' && !sameBraki ? (
-            <Wygasla uprawnienia={uprawnienia} pokazBraki={() => ustawSameBraki(true)} />
-          ) : (
-            children
-          )}
-        </>
+        <ZDostepem key={email} uprawnienia={uprawnienia} zPamieci={zPamieci}>
+          {children}
+        </ZDostepem>
       );
     }
   }
+}
+
+function ZDostepem({ uprawnienia, zPamieci, children }: { uprawnienia: Uprawnienia; zPamieci: boolean; children: ReactNode }) {
+  const [sameBraki, ustawSameBraki] = useState(false);
+  return (
+    <ZeSprawdzeniem>
+      <Paski uprawnienia={uprawnienia} zPamieci={zPamieci} />
+      {uprawnienia.stan === 'wygasla' && !sameBraki ? (
+        <Wygasla uprawnienia={uprawnienia} pokazBraki={() => ustawSameBraki(true)} />
+      ) : (
+        children
+      )}
+    </ZeSprawdzeniem>
+  );
 }

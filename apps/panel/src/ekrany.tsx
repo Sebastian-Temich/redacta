@@ -1,5 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import { Start } from './ekrany/start/Start.tsx';
+import { Szczegol } from './ekrany/szczegol/Szczegol.tsx';
+import { Wyniki } from './ekrany/wyniki/Wyniki.tsx';
 
 export interface Ekran {
   /** Adres po znaku #, np. /panel/#/proba. */
@@ -8,11 +10,15 @@ export interface Ekran {
   Widok: ComponentType;
   /** Ekran techniczny, który nie używa konta ani serwera. Pozostałe są za logowaniem (ekrany/dostep/Brama.tsx). */
   bezLogowania?: boolean;
+  /** Ekran, do którego wchodzi się z innego ekranu, a nie z nawigacji. */
+  bezMenu?: boolean;
 }
 
-/** Ekrany panelu i zarazem pozycje nawigacji. Kolejne zadania dopisują tu swoje; pierwszy jest domyślny. */
+/** Ekrany panelu i zarazem pozycje nawigacji (poza `bezMenu`). Kolejne zadania dopisują tu swoje; pierwszy jest domyślny. */
 export const ekrany: [Ekran, ...Ekran[]] = [
   { sciezka: '/', etykieta: 'Start', Widok: Start },
+  { sciezka: '/wyniki', etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },
+  { sciezka: '/szczegol', etykieta: 'Punkt', Widok: Szczegol, bezMenu: true },
   // Przy __PROBA__ równym false Vite usuwa ten import, więc ekranu nie ma w zwykłym buildzie.
   ...(__PROBA__
     ? [

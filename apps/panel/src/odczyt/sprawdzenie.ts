@@ -8,7 +8,7 @@ export type ListaZWersja = ListaPanelu & { wersja: string; reguly: NonNullable<L
 
 /** Wejście dla silnika i ekranu wyników. Tekst zostaje w pamięci panelu (W-07/R5). */
 export interface Sprawdzenie {
-  lista: { id: string; nazwa: string; wersja: string };
+  lista: { id: string; nazwa: string; wersja: string; stan_prawny: string };
   /** Tylko punkty, których przepisy już obowiązują. */
   punkty: RegulaPunktu[];
   zakres: Zakres;
@@ -65,5 +65,5 @@ export async function rozpocznij(word: DokumentWorda, lista: ListaZWersja, zakre
   if (zakres === 'zaznaczenie' && liczZnaki(odczyt) < MIN_ZAZNACZENIE) return { stan: 'za_krotkie_zaznaczenie' };
   const stan = ocen(odczyt);
   if (stan !== 'gotowy') return { stan, odczyt };
-  return { stan, sprawdzenie: { lista: { id, nazwa, wersja }, punkty, zakres, odczyt } };
+  return { stan, sprawdzenie: { lista: { id, nazwa, wersja, stan_prawny: lista.reguly.stan_prawny }, punkty, zakres, odczyt } };
 }

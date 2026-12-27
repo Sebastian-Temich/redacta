@@ -26,6 +26,16 @@ insert into redacta.osoby (organizacja_id, jednostka_id, user_id, imie_nazwisko,
 insert into auth.audit_log_entries (id, payload)
   select gen_random_uuid(), json_build_object('actor_id', md5('u' || nr % 20000)::uuid, 'action', 'login')
   from generate_series(1, 200000) as nr;
+-- 200 000 sprawdzeń, po 10 na osobę, każde z 3 punktami.
+insert into redacta.wersje_list (id, lista_id, numer, tresc)
+  values ('ffffffff-0000-4000-8000-000000000001', 'umowa_powierzenia', '9999.1', '{"punkty": []}');
+insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot, kiedy)
+  select o.id, gen_random_uuid(), o.organizacja_id, o.jednostka_id, 'ffffffff-0000-4000-8000-000000000001', 'dokument',
+    repeat('a', 64), now() - n * interval '1 day'
+  from redacta.osoby o cross join generate_series(1, 10) as n where o.email like '%@plany.example';
+insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
+  select osoba_id, id, p, 'jest' from redacta.sprawdzenia cross join unnest(array['audyt', 'czas', 'forma']) as p;
+analyze redacta.sprawdzenia, redacta.wyniki_sprawdzen;
 analyze redacta.organizacje, redacta.jednostki, redacta.licencje, redacta.osoby, redacta.urzadzenia;
 -- Bez uprawnień do ANALYZE w schemacie auth planista szacuje liczbę wierszy z rozmiaru tabeli.
 analyze auth.users, auth.sessions, auth.audit_log_entries;
@@ -63,6 +73,11 @@ insert into zapytania values
 
 set local client_min_messages = notice;
 select unalike(pg_temp.plan(nazwa, tresc), '%Seq Scan%', 'zapytanie używa indeksów: ' || nazwa) from zapytania;
+-- Wersji list jest kilka, więc ich pełny odczyt jest w porządku; tabele sprawdzeń rosną.
+select doesnt_match(
+  pg_temp.plan('sprawdzenia_moje', pg_temp.tresc('sprawdzenia_moje')), 'Seq Scan on (sprawdzenia|wyniki_sprawdzen)',
+  'historia sprawdzeń używa indeksów'
+);
 -- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
 select isnt(
   pg_temp.plan(
