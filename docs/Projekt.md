@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "5/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #10"
-ostatnia_synchronizacja: 2026-12-27T00:38:40Z
+nastepny_krok: "Dokończenie #10"
+ostatnia_synchronizacja: 2026-12-27T00:39:03Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-27T00:38:40Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 5/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #10
+- **Co się dzieje:** #10 Logowanie w Wordzie i ekrany dostępu (worker, od 0 min)
+- **Następny krok:** Dokończenie #10
 - **Szacowany czas:** ok. 2 h 30 min pracy agentów (9 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #8 ✓, #9 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (8)
 
