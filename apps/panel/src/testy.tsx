@@ -164,9 +164,11 @@ export function posprzataj() {
 
 export const naglowek = (name: string) => screen.findByRole('heading', { level: 1, name });
 export const kliknij = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-/** Klika, gdy skończy się trwająca czynność, która blokuje przycisk. */
+/** Czeka na przycisk i na koniec czynności, która go blokuje, np. zapisu decyzji. */
+export const gotowy = (name: string) =>
+  waitFor(() => expect(screen.getByRole('button', { name }).getAttribute('aria-disabled')).not.toBe('true'));
 export async function kliknijGotowy(name: string) {
-  await waitFor(() => expect(screen.getByRole('button', { name }).getAttribute('aria-disabled')).not.toBe('true'));
+  await gotowy(name);
   kliknij(name);
 }
 export const wpisz = (etykieta: string, value: string) =>

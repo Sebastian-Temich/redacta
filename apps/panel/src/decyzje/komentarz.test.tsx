@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import umowaDwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-dwa-braki.json';
 import { komentarze, plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
 import {
-  alarm, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, udawaneApi, wrocDoPanelu, zalogowany, type UdawaneApi,
+  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, udawaneApi, wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../testy.tsx';
 import { BladWorda } from '../word/interfejs.ts';
 import { trescKomentarza } from './teksty.ts';
@@ -69,6 +69,7 @@ it('punkt bez wzoru też można skomentować, w miejscu kursora', async () => {
   await naglowek('Forma umowy');
   await kliknijGotowy('Dodaj komentarz');
   await screen.findByText(DODANY);
+  await gotowy('Cofnij');
   expect(word.komentarze).toEqual([
     'Redacta: Forma umowy. Przykładowe zalecenie: dopisz formę umowy. Podstawa: Art. 28 ust. 9 RODO.',
   ]);
@@ -81,6 +82,7 @@ it('W-11/K3: „Cofnij” usuwa komentarz, a skrót dokumentu nadąża za zmian�
   word.pobierzPakiet = () => Promise.resolve(plik(Z_KOMENTARZEM));
   kliknij('Dodaj komentarz');
   await screen.findByText(DODANY);
+  await gotowy('Cofnij');
   expect(word.komentarze).toEqual([TRESC]);
   expect(decyzje()).toHaveLength(1);
   expect(decyzje()[0]!.skrot).toMatch(/^[0-9a-f]{64}$/);
@@ -90,7 +92,7 @@ it('W-11/K3: „Cofnij” usuwa komentarz, a skrót dokumentu nadąża za zmian�
 
   word.pobierzPakiet = () => Promise.resolve(plik());
   await kliknijGotowy('Cofnij');
-  await screen.findByRole('button', { name: 'Dodaj komentarz' });
+  await gotowy('Dodaj komentarz');
   expect(word.komentarze).toEqual([]);
   await waitFor(() => expect(api.historia[0]!.decyzje).toEqual({}));
   expect(api.historia[0]!.skrot).toBe(skrot);
@@ -101,6 +103,7 @@ it('gdy tekst zmienił też użytkownik, skrót zostaje dawny, a panel proponuje
   word.pobierzPakiet = () => Promise.resolve(plik(Z_KOMENTARZEM, [...akapity, 'Nowe zdanie.']));
   kliknij('Dodaj komentarz');
   await screen.findByText(DODANY);
+  await gotowy('Cofnij');
   expect(decyzje()).toEqual([{ numer: 1, decyzja: 'komentarz' }]);
   await idz('#/wyniki');
   await screen.findByText(/^Dokument zmienił się po sprawdzeniu/);
@@ -110,9 +113,11 @@ it('W-11/K3: komentarz usunięty albo zmieniony ręcznie: panel to wyjaśnia, a 
   const word = await otworzAudyt();
   kliknij('Dodaj komentarz');
   await screen.findByText(DODANY);
+  await gotowy('Cofnij');
   word.komentarze = [];
   await kliknijGotowy('Cofnij');
   await alarm('Komentarz zmienił się w dokumencie, więc go nie usunęliśmy. Usuń go ręcznie.');
+  await gotowy('Dodaj komentarz');
   expect(api.historia[0]!.decyzje).toEqual({});
 });
 

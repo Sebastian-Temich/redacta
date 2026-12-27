@@ -6,7 +6,7 @@ import umowaDwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-
 import lista from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import { plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
 import {
-  alarm, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, udawaneApi, uprawnienia, wrocDoPanelu,
+  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, udawaneApi, uprawnienia, wrocDoPanelu,
   zalogowany, type UdawaneApi,
 } from '../testy.tsx';
 import type { AtrapaWorda } from '../word/atrapa.ts';
@@ -51,7 +51,12 @@ const przycisk = (name: string) => screen.queryByRole('button', { name });
 const wiersz = (nazwa: string) => screen.getByRole('link', { name: new RegExp(`^${nazwa}`) }).textContent;
 const decyzje = () => api.zapytania.filter((z) => z.trasa.startsWith('PUT ')).map((z) => z.tresc as ZapisDecyzji);
 const ileRazy = (word: AtrapaWorda, tresc: string) => word.akapity.join('\n').split(tresc).length - 1;
-const komunikat = (tresc: string) => screen.findByText(tresc);
+/** Komunikat po decyzji. Widać go od razu po zmianie w dokumencie, a zapis kończy się chwilę później. */
+async function komunikat(tresc: string) {
+  const p = await screen.findByText(tresc);
+  await gotowy('Cofnij');
+  return p;
+}
 
 describe('dostępne decyzje', () => {
   it('W-11/K8: „Treść wystarcza” jest tylko przy znalezionym zapisie, a decyzja się zapisuje', async () => {
@@ -151,6 +156,21 @@ describe('wstawianie zapisu', () => {
     expect(wiersz(AUDYT)).toContain('Wstawiono zapis');
   });
 
+  it('drugie kliknięcie z dwukliku nie cofa decyzji i nie zabiera fokusu, gdy widok już się zmienił', async () => {
+    const { word } = await otworzWynik();
+    await otworzPunkt(AUDYT);
+    fireEvent.click(przycisk('Wstaw zapis')!, { detail: 1 });
+    const p = await komunikat('Zapis wstawiony jako śledzona zmiana.');
+    await waitFor(() => expect(document.activeElement).toBe(p));
+    // `false`: domyślne działanie, czyli przeniesienie fokusu, jest zatrzymane.
+    expect(fireEvent.mouseDown(p, { detail: 2 })).toBe(false);
+    fireEvent.click(przycisk('Cofnij')!, { detail: 2 });
+    await act(async () => {});
+    expect(word.wywolania).not.toContain('cofnijZapis');
+    fireEvent.click(przycisk('Cofnij')!, { detail: 1 });
+    await gotowy('Wstaw zapis');
+  });
+
   it('wzór z pustym miejscem prosi o uzupełnienie', async () => {
     await otworzWynik();
     await otworzPunkt(NARUSZENIA);
@@ -168,7 +188,7 @@ describe('wstawianie zapisu', () => {
     await screen.findByText(/^Zapis wstawiony/);
     expect(word.akapity[nr]).toContain(`. ${wzor('rodzaj-danych')}`);
     await kliknijGotowy('Cofnij');
-    await screen.findByRole('button', { name: 'Wstaw zapis' });
+    await gotowy('Wstaw zapis');
     expect(word.akapity[nr]).toBe(przed);
 
     word.akapity[nr] = 'Inny tekst.';
@@ -218,7 +238,7 @@ describe('cofanie', () => {
     kliknij('Wstaw zapis');
     await komunikat('Zapis wstawiony jako śledzona zmiana.');
     await kliknijGotowy('Cofnij');
-    await screen.findByRole('button', { name: 'Wstaw zapis' });
+    await gotowy('Wstaw zapis');
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Decyzja'));
     expect(word.akapity).toEqual(przed);
     expect(decyzje().map((d) => d.decyzja)).toEqual(['wstawiono', null]);
@@ -233,6 +253,7 @@ describe('cofanie', () => {
     word.akapity[0] = word.akapity[0]!.replace('Przykładowy zapis', 'Poprawiony zapis');
     await kliknijGotowy('Cofnij');
     await alarm('Tekst zapisu zmienił się w dokumencie, więc go nie usunęliśmy. Usuń go ręcznie.');
+    await gotowy('Wstaw zapis');
     expect(word.akapity[0]).toContain('Poprawiony zapis');
     expect(api.historia[0]!.decyzje).toEqual({});
   });
@@ -263,6 +284,7 @@ describe('pominięcie i zapis', () => {
     expect(decyzje()).toEqual([]);
 
     fireEvent.change(powod(), { target: { value: 'uzgodnienie' } });
+    await waitFor(() => expect(api.historia).toHaveLength(1));
     const trasa = `PUT /api/sprawdzenia/${api.historia[0]!.id}/decyzje/rodzaj-danych`;
     let pusc: (o: { status: number; tresc?: unknown }) => void = () => {};
     api.zamiast[trasa] = new Promise((ok) => (pusc = ok));

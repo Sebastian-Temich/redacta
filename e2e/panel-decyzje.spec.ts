@@ -241,7 +241,7 @@ test('W-11/K4: krytycznego wyniku nie da się pominąć bez powodu, także przez
 
   await powod.selectOption('Strony uzgodniły inaczej');
   await przycisk(page, 'Pomiń wynik').click();
-  await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeVisible();
+  await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeFocused();
   expect(await decyzje(id)).toEqual([{ punkt_id: 'rodzaj-danych', decyzja: 'pominieto', powod: 'uzgodnienie', numer: 1 }]);
 });
 

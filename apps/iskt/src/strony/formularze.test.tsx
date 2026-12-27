@@ -250,7 +250,8 @@ describe('listy', () => {
   const LISTY = { adres: '/listy', role: ['ekspert'] as RolaIskt[] };
   const dane = { 'GET /api/redakcja/listy': [lista], [`GET ${ADRES}`]: wersja, 'GET /api/redakcja/regulacje': regulacje };
   const nazwa = async () => {
-    await screen.findByLabelText('Nazwa listy');
+    // Pole jest od razu, a ten przycisk dopiero po wczytaniu list.
+    await screen.findByRole('button', { name: 'Utwórz szkic: Umowa powierzenia' });
     wpisz('Nazwa listy', 'Regulamin');
   };
 

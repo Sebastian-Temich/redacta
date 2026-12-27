@@ -162,7 +162,19 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
 
   const nieaktywne = chroniony ? { disabledFocusable: true, 'aria-describedby': 'chroniony' } : {};
   return (
-    <section aria-labelledby="decyzja" className="decyzja">
+    <section
+      aria-labelledby="decyzja"
+      className="decyzja"
+      // Po pierwszym kliknięciu widok się zmienia, więc drugie z dwukliku trafiłoby w „Cofnij” albo zabrało fokus.
+      onMouseDownCapture={(e) => {
+        if (e.detail > 1) e.preventDefault();
+      }}
+      onClickCapture={(e) => {
+        if (e.detail < 2) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
       <h2 id="decyzja" ref={tytul} tabIndex={-1}>Decyzja</h2>
       {decyzja ? (
         <PoDecyzji
