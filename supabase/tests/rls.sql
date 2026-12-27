@@ -58,7 +58,7 @@ select set_eq(
     'wersja_obowiazujaca', 'ocena_testow', 'regulacja_zapisz', 'przepis_zapisz', 'lista_dodaj', 'szkic_utworz',
     'szkic_zapisz', 'umowa_testowa_zapisz', 'test_zapisz', 'wersja_opublikuj', 'wersja_wycofaj', 'ustaw_wlasne_szkice',
     'listy_panelu', 'moja_osoba', 'klucz_skrotu', 'sprawdzenie_zapisz', 'sprawdzenia_moje', 'wzor_punktu',
-    'decyzja_zapisz'
+    'decyzja_zapisz', 'konto_panelu'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );

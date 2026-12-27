@@ -139,8 +139,10 @@ describe('aplikacje pod jednym adresem', () => {
     ['/logowanie', 'STRONA LOGOWANIE'],
     ['/iskt/', 'STRONA ISKT'],
     ['/iskt/klienci/7', 'STRONA ISKT'],
+    ['/iskt/listy/umowa_powierzenia/wersje/1.0', 'STRONA ISKT'],
+    ['/iskt/listy/umowa_powierzenia/wersje/12.10?a=1', 'STRONA ISKT'],
     ['/iskt/assets/a.js', 'SKRYPT'],
-    ['/panel/', 'STRONA PANEL'],
+    ['/panel/','STRONA PANEL'],
     ['/panel/?et=1', 'STRONA PANEL'],
   ])('%s podaje właściwą aplikację', async (sciezka, tresc) => {
     const o = await pobierz(sciezka);
@@ -156,7 +158,9 @@ describe('aplikacje pod jednym adresem', () => {
 
   it('nieznana strona serwisu to 404, a brakujący plik aplikacji nie dostaje index.html', async () => {
     expect(await pobierz('/nie-ma')).toMatchObject({ kod: 404, tresc: 'STRONA 404' });
-    expect((await pobierz('/iskt/assets/brak.js')).kod).toBe(404);
+    for (const plik of ['brak.js', 'brak.css', 'brak-1.0.js', 'brak.woff2']) {
+      expect(await pobierz(`/iskt/assets/${plik}`), plik).toMatchObject({ kod: 404, tresc: '{"kod":"nie_znaleziono"}' });
+    }
   });
 
   it.each(['/../tajne.txt', '/%2e%2e/tajne.txt', '/..%2ftajne.txt', '/iskt/..%2f..%2ftajne.txt', '/%00', '/%zz'])(

@@ -32,7 +32,7 @@ interface Opcje {
   wyslij: (pola: FormData) => Promise<string | BladFormularza | undefined>;
 }
 
-/** Pokazuje formularz (bez skryptu jest ukryty) i obsługuje wysyłkę, blokadę przycisku, błędy i fokus. */
+/** Pokazuje formularz (bez skryptu jest ukryty) i obsługuje wysyłkę, blokadę pól i przycisku, błędy i fokus. */
 export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
   const formularz = element<HTMLFormElement>('form');
   const przycisk = element<HTMLButtonElement>('form button[type="submit"]');
@@ -60,7 +60,9 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
     (pola[0] ? pole(pola[0]) : przycisk)?.focus();
   }
 
+  /** Pola też, bo tekst zmieniony w trakcie zapisu zginąłby bez śladu. */
   function zajety(tak: boolean) {
+    for (const p of formularz.querySelectorAll('input')) p.disabled = tak;
     przycisk.disabled = tak;
     przycisk.textContent = tak ? wTrakcie : napis;
   }
@@ -74,13 +76,21 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
       return false;
     }
     zajety(true);
-    const wynik = await wyslij(pola);
+    let wynik: Awaited<ReturnType<Opcje['wyslij']>>;
+    try {
+      wynik = await wyslij(pola);
+    } catch (nieoczekiwany) {
+      zajety(false);
+      throw nieoczekiwany;
+    }
     if (typeof wynik === 'string') {
       location.assign(wynik);
       return true;
     }
     zajety(false);
     if (wynik) pokaz(wynik);
+    // Zablokowane pole straciło fokus, więc klawiatura wróciłaby na początek strony.
+    else if (!formularz.hidden && document.activeElement === document.body) przycisk.focus();
     return false;
   });
 

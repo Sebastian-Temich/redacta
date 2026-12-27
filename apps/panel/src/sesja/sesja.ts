@@ -1,9 +1,15 @@
 import {
-  czyPaczkaList, czyUprawnienia, SCIEZKA_LIST, SCIEZKA_UPRAWNIEN, SCIEZKI_SESJI, SCIEZKI_URZADZEN,
-  type ListaPanelu, type OdpowiedzSesji, type PowodOdmowy, type Uprawnienia,
+  czyKontoPanelu, czyPaczkaList, czyUprawnienia, SCIEZKA_LIST, SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI,
+  SCIEZKI_URZADZEN, type KontoPanelu, type ListaPanelu, type OdpowiedzSesji, type PowodOdmowy, type Uprawnienia,
 } from '@redacta/kontrakt';
 import { BladZadania, utworzKlienta } from './klient.ts';
 import type { Pamiec } from './pamiec.ts';
+
+export interface DaneKontaPanelu {
+  konto: KontoPanelu;
+  /** Serwer nie odpowiada, a to dane z tej chwili (W-13, częściowy sukces). */
+  zPamieci?: number;
+}
 
 /** Co panel wie o osobie i jej dostępie; każdy etap ma swój ekran (W-03). */
 export type Etap =
@@ -183,6 +189,26 @@ export function utworzSesje(pamiec: Pamiec) {
       } catch (blad) {
         if (!(blad instanceof BladZadania)) throw blad;
         if (zapisane && moj === numer && (blad.status === 0 || blad.status >= 500)) return zapisane.listy;
+        await poOdmowie(blad, moj);
+        throw blad;
+      }
+    },
+
+    /**
+     * Dane „Mojego konta” i zmiany list (W-13). Bez połączenia oddaje zapisane w ostatnich 24 godzinach, a bez nich
+     * kończy się wyjątkiem `BladZadania`.
+     */
+    async konto(): Promise<DaneKontaPanelu> {
+      const moj = numer;
+      try {
+        const konto = await klient.zadanie('GET', SCIEZKI_KONTA.panel);
+        if (!czyKontoPanelu(konto)) throw new BladZadania(200, 'nieznana_odpowiedz');
+        if (moj === numer && pamiec.tokeny()) pamiec.zapiszKonto(konto);
+        return { konto };
+      } catch (blad) {
+        if (!(blad instanceof BladZadania)) throw blad;
+        const zapisane = moj === numer && (blad.status === 0 || blad.status >= 500) ? pamiec.konto() : undefined;
+        if (zapisane) return { konto: zapisane.konto, zPamieci: zapisane.kiedy };
         await poOdmowie(blad, moj);
         throw blad;
       }

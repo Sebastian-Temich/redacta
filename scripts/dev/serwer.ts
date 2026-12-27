@@ -146,6 +146,9 @@ async function znajdzPlik(katalog: string, sciezka: string): Promise<string | un
   return undefined;
 }
 
+/** Rozszerzenie pliku ma literę (.js, .woff2). Numer wersji w adresie strony, np. /wersje/1.0, to nie plik. */
+const toPlik = (sciezka: string) => /[a-z]/i.test(path.extname(sciezka));
+
 async function podajPlik(
   zadanie: IncomingMessage,
   odpowiedz: ServerResponse,
@@ -159,7 +162,7 @@ async function podajPlik(
   const katalog = path.resolve(zrodlo.katalog);
   let kod = 200;
   let plik = await znajdzPlik(katalog, sciezka);
-  if (!plik && zrodlo.spa && path.extname(sciezka) === '') plik = await znajdzPlik(katalog, 'index.html');
+  if (!plik && zrodlo.spa && !toPlik(sciezka)) plik = await znajdzPlik(katalog, 'index.html');
   if (!plik) {
     kod = 404;
     if (!zrodlo.spa) plik = await znajdzPlik(katalog, '404.html');

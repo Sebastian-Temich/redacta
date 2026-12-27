@@ -45,6 +45,18 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Pole ma własną szerokość w znakach, więc przy powiększeniu 200% (160 px) wychodziłoby poza panel. */
+.ekran input:not([type='radio']),
+.ekran select {
+  width: 100%;
+}
+
+/* Field to siatka: bez tego w Safari jej kolumna ma co najmniej szerokość najdłuższej opcji listy. */
+.ekran .fui-Field > *,
+.ekran .fui-Select > select {
+  min-width: 0;
+}
+
 .ekran p,
 .ekran h1,
 .paski p {
@@ -64,6 +76,11 @@ body {
 /* Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. */
 .ekran p:empty {
   margin-top: -12px;
+}
+
+.ramka p + p,
+[role='status'] > .uwaga + .uwaga {
+  margin-top: 8px;
 }
 
 .ekran .blad {

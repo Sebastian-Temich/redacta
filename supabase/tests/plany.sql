@@ -87,6 +87,34 @@ select doesnt_match(
     'v_osoba', quote_literal(s.osoba_id) || '::uuid'), 'p_sprawdzenie', quote_literal(s.id) || '::uuid')),
   'Seq Scan on (sprawdzenia|wyniki_sprawdzen)', 'zapis decyzji używa indeksów'
 ) from (select osoba_id, id from redacta.sprawdzenia limit 1) s;
+-- „Moje konto” liczy sprawdzenia i porównuje listy tylko przy licencji, więc osoba dostaje aktywną, sprawdzenie z dziś
+-- i nową wersję listy z 40 punktami, w której 2 są zmienione.
+update redacta.wersje_list set stan = 'opublikowana', obowiazuje_od = now() - interval '1 hour', tresc = (
+  select jsonb_build_object('punkty', jsonb_agg(jsonb_build_object('id', 'p' || n, 'pytanie', repeat('Treść ', 50))))
+  from generate_series(1, 40) as n
+) where id = 'ffffffff-0000-4000-8000-000000000001';
+insert into redacta.wersje_list (lista_id, numer, stan, obowiazuje_od, tresc)
+  select lista_id, '9999.2', 'opublikowana', now(),
+    jsonb_set(jsonb_set(tresc, '{punkty,0,pytanie}', '"Nowa treść"'), '{punkty,1,pytanie}', '"Nowa treść"')
+  from redacta.wersje_list where id = 'ffffffff-0000-4000-8000-000000000001';
+update redacta.licencje l set rodzaj = 'aktywna', wazna_od = current_date - 100, wazna_do = current_date + 100,
+  umowa_data = current_date - 100, listy = array['umowa_powierzenia']
+  from redacta.osoby o where o.organizacja_id = l.organizacja_id and o.email = 'u777@plany.example';
+insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot)
+  select id, gen_random_uuid(), organizacja_id, jednostka_id, 'ffffffff-0000-4000-8000-000000000001', 'dokument', repeat('a', 64)
+  from redacta.osoby where email = 'u777@plany.example';
+select cmp_ok((redacta.konto_panelu() ->> 'sprawdzenia')::integer, '>', 0, '„Moje konto” w pomiarze liczy sprawdzenia');
+select is(
+  redacta.konto_panelu() -> 'zmiany',
+  '[{"lista": "umowa_powierzenia", "nazwa": "Umowa powierzenia", "wersja": "9999.1", "punkty": 2}]'::jsonb,
+  '„Moje konto” w pomiarze porównuje listy'
+);
+create temporary table plan_konta as select pg_temp.plan('konto_panelu', pg_temp.tresc('konto_panelu')) as plan;
+select doesnt_match(plan, 'Seq Scan on sprawdzenia', '„Moje konto” czyta sprawdzenia z indeksu') from plan_konta;
+select matches(
+  plan, 'sprawdzenia_jednostka_idx on sprawdzenia s +\(cost=[^)]*\) \(actual', '„Moje konto” liczy sprawdzenia jednostki z jej indeksu'
+) from plan_konta;
+select doesnt_match(plan, 'never executed', 'pomiar „Mojego konta” wykonuje wszystkie gałęzie') from plan_konta;
 -- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
 select isnt(
   pg_temp.plan(
