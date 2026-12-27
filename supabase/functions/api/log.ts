@@ -8,6 +8,8 @@ export type Zdarzenie =
   | 'sesja.koniec'
   | 'sesja.totp'
   | 'sesja.kod'
+  | 'urzadzenie.kod'
+  | 'urzadzenie.potwierdzone'
   | 'dostep.ok'
   | 'dostep.brak'
   | 'dostep.sesja'

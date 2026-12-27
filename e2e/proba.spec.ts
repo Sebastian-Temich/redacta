@@ -42,7 +42,7 @@ test('przycisk Próba z karty Redacta otwiera ekran próby, a adres /panel/#/pro
 test('w zwykłym buildzie nie ma ekranu Próba ani pozycji w nawigacji', async ({ page }) => {
   for (const adres of ['/panel/#/proba', '/panel/?ekran=proba']) {
     await page.goto(adres);
-    await expect(page.getByRole('heading', { level: 1, name: 'Redacta w Wordzie' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Zaloguj się do Redacty' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Próba' })).toHaveCount(0);
   }
 });

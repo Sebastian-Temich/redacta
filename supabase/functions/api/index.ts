@@ -4,11 +4,13 @@ import { utworzAuthAdmin } from './auth-admin.ts';
 import { polaczZBaza } from './baza.ts';
 import { ustawieniaPoczty, utworzPoczte } from './poczta.ts';
 
-// Typy Deno nie są zainstalowane, a z całego API środowiska potrzebne są dwie funkcje.
+// Typy Deno nie są zainstalowane, a z całego API środowiska potrzebne są trzy funkcje.
 declare const Deno: {
   serve(obsluga: (zadanie: Request) => Response | Promise<Response>): void;
   env: { get(nazwa: string): string | undefined };
 };
+/** Bez waitUntil środowisko mogłoby zatrzymać funkcję zaraz po odpowiedzi. */
+declare const EdgeRuntime: { waitUntil(praca: Promise<unknown>): void };
 
 /** Te zmienne ustawia środowisko Edge Functions, bez wpisów w .env.local. */
 function zmienna(nazwa: string): string {
@@ -23,5 +25,7 @@ const api = utworzApi({
   authAdmin: utworzAuthAdmin(zmienna('SUPABASE_URL'), zmienna('SUPABASE_SERVICE_ROLE_KEY')),
   poczta: utworzPoczte(ustawieniaPoczty((nazwa) => Deno.env.get(nazwa))),
   adresAplikacji: Deno.env.get('REDACTA_ADRES') || 'https://localhost:3443',
+  wTle: (praca) => EdgeRuntime.waitUntil(praca),
+  czasRejestracji: 1_500,
 });
 Deno.serve((zadanie) => api.fetch(zadanie));

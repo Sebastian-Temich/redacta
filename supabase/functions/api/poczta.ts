@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-/** Wiadomość z API: zaproszenia (W-05), a potem kody urządzeń (W-03). */
+/** Wiadomość z API: zaproszenia (W-05), kody nowych komputerów (W-03) i „Masz już konto” (W-02). */
 export interface Wiadomosc {
   do: string;
   temat: string;
@@ -67,19 +67,19 @@ export function zlozWiadomosc(w: {
   do: string;
   temat: string;
   akapity: string[];
-  odnosnik?: { adres: string; tekst: string };
+  odnosniki?: { adres: string; tekst: string }[];
 }): Wiadomosc {
-  const { odnosnik } = w;
+  const { odnosniki = [] } = w;
   return {
     do: w.do,
     temat: w.temat,
-    tekst: [w.temat, ...w.akapity, ...(odnosnik ? [`${odnosnik.tekst}: ${odnosnik.adres}`] : [])].join('\n\n'),
+    tekst: [w.temat, ...w.akapity, ...odnosniki.map((o) => `${o.tekst}: ${o.adres}`)].join('\n\n'),
     html: `<!doctype html>
 <html lang="pl">
   <body style="font-family: 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.5; color: #14201f">
     <h1 style="font-size: 22px">${html(w.temat)}</h1>
 ${w.akapity.map((a) => `    <p>${html(a)}</p>`).join('\n')}
-${odnosnik ? `    <p><a href="${html(odnosnik.adres)}" style="color: #0b4f4a">${html(odnosnik.tekst)}</a></p>\n` : ''}  </body>
+${odnosniki.map((o) => `    <p><a href="${html(o.adres)}" style="color: #0b4f4a">${html(o.tekst)}</a></p>\n`).join('')}  </body>
 </html>
 `,
   };

@@ -1,16 +1,33 @@
-import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
-import { Powloka, sciezkaZAdresu } from './App.tsx';
-import { ekrany } from './ekrany.tsx';
+// @vitest-environment happy-dom
+import { screen } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
+import { sciezkaZAdresu } from './App.tsx';
+import { ekrany, type Ekran } from './ekrany.tsx';
+import { naglowek, otworz, posprzataj, udawaneApi, zalogowany } from './testy.tsx';
 
-it('ekran dopisany do listy ma pozycję w nawigacji i otwiera się pod swoim adresem', () => {
-  const lista: typeof ekrany = [
-    ...ekrany,
-    { sciezka: '/nowy', etykieta: 'Nowy ekran', Widok: () => <h1>Treść nowego ekranu</h1> },
-  ];
-  const html = renderToStaticMarkup(<Powloka ekrany={lista} sciezka="/nowy" />);
-  expect(html).toContain('<a href="#/nowy" aria-current="page">Nowy ekran</a>');
-  expect(html).toContain('Treść nowego ekranu');
+afterEach(posprzataj);
+
+const lista: [Ekran, ...Ekran[]] = [
+  ...ekrany,
+  { sciezka: '/nowy', etykieta: 'Nowy ekran', Widok: () => <h1>Treść nowego ekranu</h1> },
+];
+
+it('ekran dopisany do listy ma pozycję w nawigacji i otwiera się pod swoim adresem', async () => {
+  zalogowany(udawaneApi());
+  window.location.hash = '#/nowy';
+  otworz({ ekrany: lista });
+  await naglowek('Treść nowego ekranu');
+  const pozycja = screen.getByRole('link', { name: 'Nowy ekran' });
+  expect(pozycja.getAttribute('href')).toBe('#/nowy');
+  expect(pozycja.getAttribute('aria-current')).toBe('page');
+});
+
+it('ekran dopisany do listy jest domyślnie za logowaniem', async () => {
+  udawaneApi();
+  window.location.hash = '#/nowy';
+  otworz({ ekrany: lista });
+  await naglowek('Zaloguj się do Redacty');
+  expect(screen.queryByText('Treść nowego ekranu')).toBeNull();
 });
 
 it('przycisk z karty Worda wskazuje ekran przez ?ekran=, a adres po # ma pierwszeństwo', () => {
@@ -20,7 +37,9 @@ it('przycisk z karty Worda wskazuje ekran przez ?ekran=, a adres po # ma pierwsz
   expect(sciezkaZAdresu({ hash: '', search: '' })).toBe('/');
 });
 
-it('nieznany adres pokazuje ekran startowy', () => {
-  const html = renderToStaticMarkup(<Powloka ekrany={ekrany} sciezka="/nie-ma" />);
-  expect(html).toContain('Redacta w Wordzie');
+it('nieznany adres pokazuje ekran startowy', async () => {
+  zalogowany(udawaneApi());
+  window.location.hash = '#/nie-ma';
+  otworz();
+  await naglowek('Co sprawdzić w tym dokumencie?');
 });

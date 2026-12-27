@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const strony = [
   { sciezka: '/', naglowek: 'Redacta', start: '/' },
   { sciezka: '/iskt/', naglowek: 'Panel ISKT', start: '/iskt/' },
-  { sciezka: '/panel/', naglowek: 'Redacta w Wordzie', start: '/panel/#/' },
+  { sciezka: '/panel/', naglowek: 'Zaloguj się do Redacty', start: '/panel/#/' },
 ];
 
 const serwery = [

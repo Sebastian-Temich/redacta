@@ -9,6 +9,40 @@ export async function skrot(tekst: string): Promise<string> {
 /** Ten sam wynik co redacta.skrot_adresu w bazie. */
 export const skrotAdresu = (email: string) => skrot(email.trim().toLowerCase());
 
+const wykonajProbe = (baza: Baza, funkcja: 'proba_rozpocznij' | 'proba_cofnij', klucz: string) =>
+  baza.jakoSystem((q) => q<{ wynik: boolean }>(`select redacta.${funkcja}($1, 'kod') as wynik`, [klucz]));
+
+/**
+ * Wysyła kod urządzenia najwyżej pięć razy w 15 minut na adres. Osobny klucz, żeby prośby o kod nie wstrzymywały
+ * logowania. Odmowa i awaria nie zużywają limitu.
+ */
+export async function zLimitemWysylki(baza: Baza, email: string, wyslij: () => Promise<void>): Promise<void> {
+  const klucz = await skrot(`kod-urzadzenia:${email.trim().toLowerCase()}`);
+  const [rozpoczeta] = await wykonajProbe(baza, 'proba_rozpocznij', klucz);
+  if (!rozpoczeta?.wynik) throw new BladApi(429, 'za_duzo_prob');
+  try {
+    await wyslij();
+  } catch (blad) {
+    await wykonajProbe(baza, 'proba_cofnij', klucz);
+    throw blad;
+  }
+}
+
+/**
+ * Najwyżej jedna wiadomość „Masz już konto” na adres w 15 minut. Baza wstrzymuje klucz po piątej próbie, więc
+ * wszystkie zapisujemy od razu, w jednej transakcji. `false`: wiadomość niedawno wyszła.
+ */
+export async function zajmijPowiadomienie(baza: Baza, email: string): Promise<boolean> {
+  const klucz = await skrot(`masz-juz-konto:${email}`);
+  return baza.jakoSystem(async (q) => {
+    const proba = () => q<{ wynik: boolean }>("select redacta.proba_rozpocznij($1, 'kod') as wynik", [klucz]);
+    const [pierwsza] = await proba();
+    if (!pierwsza?.wynik) return false;
+    for (let i = 0; i < 4; i += 1) await proba();
+    return true;
+  });
+}
+
 /**
  * Wykonuje próbę hasła albo kodu z limitem: pięć błędnych wstrzymuje kolejne na 15 minut (ADR-002).
  * Próba liczy się z góry, więc równoległe zapytania nie ominą limitu.

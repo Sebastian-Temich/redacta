@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import {
   SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI, sprawdzHaslo, type OdpowiedzSesji,
 } from '../../../../packages/kontrakt/src/index.ts';
+import { utworzApi } from '../app.ts';
 import { BladApi } from '../bledy.ts';
 import { skrotAdresu } from '../proby.ts';
 import { CZAS_STARTU, HASLO, JEDNOSTKA_A, KOD_REJESTRACJI, utworzStanowisko, type Stanowisko } from '../testy/stanowisko.ts';
@@ -21,6 +22,8 @@ beforeEach(() => {
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void log.push(a.map(String).join(' ')));
   }
   s.pocztaAuth.length = 0;
+  s.skrzynka.length = 0;
+  s.awaria.poczta = false;
   s.awaria.wlaczona = false;
   s.awaria.limit = false;
 });
@@ -284,6 +287,89 @@ describe('rejestracja i kod', () => {
     await s.sql("update redacta.zaproszenia set wazne_do = now() - interval '1 second'");
     expect((await post(SCIEZKI_KONTA.zaproszenie, { token })).status).toBe(404);
     expect((await post(SCIEZKI_KONTA.zaproszenie, { token: 'nieznany' })).status).toBe(404);
+  });
+});
+
+describe('wiadomość „Masz już konto” (E-001)', () => {
+  const surowa = async (adres: string) => {
+    const o = await s.wyslij('POST', SCIEZKI_KONTA.rejestracja, { tresc: dane(adres) });
+    return { status: o.status, naglowki: [...o.headers], tresc: await o.text() };
+  };
+
+  it('idzie na adres z potwierdzonym kontem, z odnośnikami do logowania i „Nie pamiętam hasła”', async () => {
+    const { email } = await s.konto();
+    await zarejestruj(email.toUpperCase());
+    await s.poOdpowiedzi();
+    expect(s.skrzynka).toHaveLength(1);
+    expect(s.skrzynka[0]).toMatchObject({ do: email, temat: 'Masz już konto' });
+    expect(s.skrzynka[0]!.tekst).toContain('Zaloguj się: https://redacta.test/logowanie');
+    expect(s.skrzynka[0]!.tekst).toContain('Nie pamiętam hasła: https://redacta.test/haslo');
+    expect(s.pocztaAuth, 'bez kodu').toEqual([]);
+  });
+
+  it('nie idzie na nowy ani niepotwierdzony adres', async () => {
+    const email = nowyAdres();
+    await zarejestruj(email);
+    await minelaSekunda(email);
+    await zarejestruj(email);
+    await zarejestruj((await s.konto({ potwierdzone: false })).email);
+    await s.poOdpowiedzi();
+    expect(s.skrzynka).toEqual([]);
+  });
+
+  it('odpowiedź jest identyczna także wtedy, gdy wysyłka się nie uda', async () => {
+    const nowa = await surowa(nowyAdres());
+    s.awaria.poczta = true;
+    const { email } = await s.konto();
+    expect(await surowa(email)).toEqual(nowa);
+    await s.poOdpowiedzi();
+    expect(s.skrzynka).toEqual([]);
+    expect(log.join('\n')).toContain('"powod":"masz_juz_konto"');
+    expect(log.join('\n')).not.toContain(email);
+  });
+
+  it('na jeden adres wychodzi jedna na 15 minut, a inne adresy i logowanie nie są wstrzymane', async () => {
+    const { email } = await s.konto();
+    const drugi = (await s.konto()).email;
+    const [pierwsza] = await Promise.all([surowa(email), surowa(email), surowa(email)]);
+    await s.poOdpowiedzi();
+    expect(await surowa(email)).toEqual(pierwsza);
+    await surowa(drugi);
+    await s.poOdpowiedzi();
+    expect(s.skrzynka.map((w) => w.do)).toEqual([email, drugi]);
+    expect((await zaloguj(email)).status).toBe(200);
+
+    await s.sql(`update redacta.proby_logowania set ostatnia = ostatnia - interval '16 minutes',
+      wstrzymane_do = wstrzymane_do - interval '16 minutes'`);
+    await surowa(email);
+    await s.poOdpowiedzi();
+    expect(s.skrzynka).toHaveLength(3);
+  });
+
+  it('odpowiedź nie czeka na wysyłkę, a jej najkrótszy czas jest taki sam dla nowego i istniejącego adresu', async () => {
+    let wyslano = false;
+    let zwolnij = () => {};
+    const tlo: Promise<void>[] = [];
+    const api = utworzApi({
+      ...s.zaleznosci,
+      czasRejestracji: 400,
+      wTle: (praca) => void tlo.push(praca),
+      poczta: { wyslij: () => new Promise<void>((ok) => (zwolnij = ok)).then(() => void (wyslano = true)) },
+    });
+    for (const adres of [nowyAdres(), (await s.konto()).email]) {
+      const start = performance.now();
+      const o = await api.request(SCIEZKI_KONTA.rejestracja, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dane(adres)),
+      });
+      expect(o.status).toBe(200);
+      expect(performance.now() - start).toBeGreaterThanOrEqual(395);
+    }
+    expect(tlo).toHaveLength(1);
+    expect(wyslano).toBe(false);
+    await vi.waitFor(() => {
+      zwolnij();
+      expect(wyslano).toBe(true);
+    });
   });
 });
 

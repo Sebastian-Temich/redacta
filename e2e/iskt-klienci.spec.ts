@@ -3,6 +3,7 @@ import { createHash, createHmac, randomInt, randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Test zakłada administratora w lokalnej bazie, więc nie działa na obcym adresie.
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
@@ -247,6 +248,21 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await strona.getByRole('button', { name: 'Potwierdź' }).click();
     await expect(strona.locator('#dostep')).toHaveText('Aktywny');
     await expect(strona.getByRole('main').locator('dl')).toContainText(klient);
+
+    // W-05/K1: ta sama osoba loguje się w panelu Worda i widzi swój plan.
+    await otworzWAtrapieWorda(strona);
+    await strona.goto('/panel/');
+    await strona.getByLabel('E-mail służbowy').fill(osoba(2));
+    await strona.getByLabel('Hasło', { exact: true }).fill(HASLO);
+    await strona.getByRole('main').getByRole('button', { name: 'Zaloguj się' }).click();
+    await strona
+      .getByLabel('Kod z wiadomości')
+      .fill(await zWiadomosci(request, osoba(2), /panelu Redacta w Wordzie:\s*(\d{6})/));
+    await strona.getByRole('button', { name: 'Potwierdź' }).click();
+    await expect(naglowek(strona, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+    await expect(strona.getByRole('main')).toContainText(klient);
+    await expect(strona.getByRole('main')).toContainText('Licencja organizacji');
+    await expect(strona.getByRole('list', { name: 'Listy kontrolne' })).toHaveText('Umowa powierzenia');
     await kontekst.close();
   });
 
