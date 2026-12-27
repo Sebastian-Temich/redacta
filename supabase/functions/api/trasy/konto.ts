@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { BladHasla, DaneKonta, DaneZaproszenia } from '../../../../packages/kontrakt/src/index.ts';
-import type { UzytkownikAuth, WynikAuth, ZmianaKonta } from '../auth.ts';
+import type { WynikAuth } from '../auth.ts';
+import { losoweHaslo, type KontoAuth, type ZmianaKonta } from '../auth-admin.ts';
 import { BladApi } from '../bledy.ts';
 import { potwierdzKodKonta } from '../kody.ts';
 import { zapiszLog } from '../log.ts';
@@ -25,8 +26,6 @@ function noweHaslo(wartosc: unknown): string {
   return haslo;
 }
 
-const losoweHaslo = () => `${crypto.randomUUID()}${crypto.randomUUID()}`;
-
 /**
  * Wynik wysyłki wiadomości. Auth odmawia drugiej w tej samej sekundzie tylko dla adresu z kontem,
  * więc taka odmowa nie może zmienić odpowiedzi (W-02 R5).
@@ -42,7 +41,7 @@ function wyslane(wynik: WynikAuth<unknown>): boolean {
 
 /** Konto w serwisie Redacty (W-02). */
 export function trasyKonta(z: Zaleznosci) {
-  const { auth, baza } = z;
+  const { auth, authAdmin, baza } = z;
   const trasy = new Hono<Srodowisko>();
   const sesjaWymagana = wymagajSesji(z);
 
@@ -57,8 +56,8 @@ export function trasyKonta(z: Zaleznosci) {
   };
 
   /** Zwraca `undefined`, gdy konto jest już potwierdzone albo znikło, czyli nie wolno go dalej zmieniać. */
-  async function zmienNiepotwierdzone(id: string, zmiana: ZmianaKonta): Promise<UzytkownikAuth | undefined> {
-    const wynik = await auth.zmienKonto(id, zmiana);
+  async function zmienNiepotwierdzone(id: string, zmiana: ZmianaKonta): Promise<KontoAuth | undefined> {
+    const wynik = await authAdmin.zmien(id, zmiana);
     if (!wynik.ok && wynik.status !== 404) throw new BladApi(503, 'auth_niedostepne');
     return wynik.ok && !wynik.dane.email_confirmed_at ? wynik.dane : undefined;
   }
@@ -71,14 +70,14 @@ export function trasyKonta(z: Zaleznosci) {
   async function przygotuj(email: string, haslo: string, klucz: string): Promise<string | undefined> {
     const app_metadata = { rejestracja: await skrot(klucz) };
     // Wyjątek: przy dwóch równoczesnych zapytaniach drugie dostaje z Auth 500, a konto już jest.
-    const nowe = await auth.utworzKonto(email, haslo, app_metadata.rejestracja).catch(() => undefined);
+    const nowe = await authAdmin.utworz({ email, password: haslo, app_metadata }).catch(() => undefined);
     if (nowe?.ok) return nowe.dane.id;
     if (nowe && nowe.kod !== 'email_exists') {
       const zlyAdres = nowe.kod === 'validation_failed' || nowe.kod === 'email_address_invalid';
       throw zlyAdres ? new BladApi(422, 'niepoprawne_dane') : new BladApi(503, 'auth_niedostepne');
     }
 
-    const konto = await auth.znajdzKonto(email);
+    const konto = await authAdmin.znajdz(email);
     if (!konto) throw new BladApi(503, 'auth_niedostepne');
     if (konto.email_confirmed_at) return undefined;
     // Znacznik przed sprawdzeniem hasła: kto zmieni hasło później, zmieni też znacznik (patrz /potwierdz).
@@ -97,7 +96,7 @@ export function trasyKonta(z: Zaleznosci) {
     if (!(await zmienNiepotwierdzone(konto.id, { email }))) return undefined;
     if (await zmienNiepotwierdzone(konto.id, { password: haslo, app_metadata })) return konto.id;
     // Potwierdzenie zaczęte przed unieważnieniem mimo to się udało: hasło z tego żądania nie może zostać.
-    await auth.zmienKonto(konto.id, { password: losoweHaslo() });
+    await authAdmin.zmien(konto.id, { password: losoweHaslo() });
     return undefined;
   }
 
@@ -134,7 +133,7 @@ export function trasyKonta(z: Zaleznosci) {
     if (konto.dane.app_metadata?.rejestracja !== (await skrot(klucz))) {
       // Hasło podał ktoś inny niż osoba z kodem. Zostaje losowe, a właściciel adresu ustawi własne linkiem.
       const haslo = losoweHaslo();
-      const zmiana = await auth.zmienKonto(konto.dane.id, { password: haslo });
+      const zmiana = await authAdmin.zmien(konto.dane.id, { password: haslo });
       const nowe = zmiana.ok ? await auth.zaloguj(email, haslo) : zmiana;
       if (!nowe.ok) throw new BladApi(503, 'auth_niedostepne');
       tokeny = nowe.dane;
@@ -181,7 +180,7 @@ export function trasyKonta(z: Zaleznosci) {
       throw new BladApi(400, 'link_wygasl');
     }
     const konto = await auth.uzytkownik(link.dane.access_token);
-    const zmiana = konto.ok ? await auth.zmienKonto(konto.dane.id, { password: haslo }) : konto;
+    const zmiana = konto.ok ? await authAdmin.zmien(konto.dane.id, { password: haslo }) : konto;
     if (!zmiana.ok) throw new BladApi(503, 'auth_niedostepne');
     zapiszLog(c, 'konto.haslo');
     return c.body(null, 204);

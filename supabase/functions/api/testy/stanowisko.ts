@@ -9,13 +9,16 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { NAGLOWEK_URZADZENIA } from '../../../../packages/kontrakt/src/index.ts';
 import { utworzApi } from '../app.ts';
+import { utworzAuthAdmin } from '../auth-admin.ts';
 import { utworzAuth } from '../auth.ts';
 import { utworzBaze, type Zapytanie } from '../baza.ts';
+import type { Poczta, Wiadomosc } from '../poczta.ts';
 
 /** Limit czasu beforeAll: start Postgresa trwa kilka sekund, a na obciążonej maszynie ponad domyślne 10. */
 export const CZAS_STARTU = 60_000;
 
 export const HASLO ='przykladowe-haslo-1';
+const KLUCZ_SYSTEMOWY = 'klucz-systemowy-testowy';
 export const KOD_TOTP = '654321';
 export const KOD_REJESTRACJI = '246802';
 
@@ -28,7 +31,8 @@ const SCHEMAT_AUTH = `
   create table auth.users (
     id uuid primary key default gen_random_uuid(), email text, encrypted_password text,
     email_confirmed_at timestamptz, confirmation_token text, confirmation_sent_at timestamptz, is_sso_user boolean not null default false,
-    raw_app_meta_data jsonb not null default '{}', created_at timestamptz default now()
+    raw_app_meta_data jsonb not null default '{}', raw_user_meta_data jsonb not null default '{}',
+    invited_at timestamptz, created_at timestamptz default now()
   );
   create unique index users_email_partial_key on auth.users (email) where is_sso_user = false;
   create table auth.sessions (
@@ -43,6 +47,14 @@ const SCHEMAT_AUTH = `
 `;
 
 const SUPABASE = fileURLToPath(new URL('../../../', import.meta.url));
+
+interface TrescAdmina {
+  email?: string;
+  password?: string;
+  email_confirm?: boolean;
+  app_metadata?: object;
+  user_metadata?: object;
+}
 
 interface Skladnik {
   id: string;
@@ -71,9 +83,9 @@ export async function utworzStanowisko() {
   const odnowienia = new Map<string, string>();
   const skladniki = new Map<string, Skladnik[]>();
   /** `limit`: Auth odpowiada 429. */
-  const awaria = { wlaczona: false, limit: false };
-  /** Wiadomości wysłane przez Auth i jednorazowe tokeny z linków. */
-  const poczta: { rodzaj: 'kod' | 'link'; email: string; token?: string }[] = [];
+  const awaria = { wlaczona: false, limit: false, poczta: false };
+  /** Wiadomości wysłane przez Auth (te z API są w `skrzynka`) i tokeny z linków do zmiany hasła. */
+  const pocztaAuth: { rodzaj: 'kod' | 'link' | 'zaproszenie'; email: string; token?: string }[] = [];
   const linki = new Map<string, string>();
   /** Tokeny po terminie (jwt_expiry): Auth odrzuca je na każdej trasie, także przy wylogowaniu. */
   const wygasle = new Set<string>();
@@ -100,8 +112,72 @@ export async function utworzStanowisko() {
        and (confirmation_sent_at is null or confirmation_sent_at <= now() - interval '1 second') returning id`,
       [email, KOD_REJESTRACJI],
     );
-    if (u) poczta.push({ rodzaj: 'kod', email });
+    if (u) pocztaAuth.push({ rodzaj: 'kod', email });
     return u !== undefined;
+  };
+
+  const KONTO = `id, email, email_confirmed_at, invited_at, raw_app_meta_data as app_metadata,
+    raw_user_meta_data as user_metadata`;
+  /** Zaproszenia i trasy /admin/users. */
+  const zKluczemSystemowym = async (trasa: string, url: URL, tresc: TrescAdmina): Promise<Response> => {
+    const id = url.pathname.split('/')[5];
+    if (trasa === 'POST /invite') {
+      const [jest] = await sql<{ email_confirmed_at: Date | null }>('select * from auth.users where email = $1', [tresc.email]);
+      if (jest?.email_confirmed_at) return odmowa(422, 'email_exists');
+      if (!jest) await sql('insert into auth.users (email) values ($1)', [tresc.email]);
+      const token = `zaproszenie-${randomUUID()}`;
+      const [u] = await sql(
+        `update auth.users set invited_at = now(), confirmation_sent_at = now(), confirmation_token = $2
+         where email = $1 returning ${KONTO}`,
+        [tresc.email, token],
+      );
+      pocztaAuth.push({ rodzaj: 'zaproszenie', email: tresc.email!, token });
+      return Response.json(u);
+    }
+    if (tresc.password !== undefined && (tresc.password.length < 12 || Buffer.byteLength(tresc.password) > 72)) {
+      return odmowa(422, 'weak_password');
+    }
+    if (trasa === 'POST /admin/users') {
+      const [u] = await sql(
+        `insert into auth.users (email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
+         values ($1, $2, case when $3 then now() end, $4::jsonb, $5::jsonb) on conflict do nothing returning ${KONTO}`,
+        [
+          tresc.email, tresc.password, tresc.email_confirm ?? false,
+          JSON.stringify(tresc.app_metadata ?? {}), JSON.stringify(tresc.user_metadata ?? {}),
+        ],
+      );
+      return u ? Response.json(u) : odmowa(422, 'email_exists');
+    }
+    if (trasa === 'GET /admin/users') {
+      const users = await sql(
+        `select ${KONTO} from auth.users where email like '%' || $1 || '%' order by created_at desc limit $2`,
+        [url.searchParams.get('filter'), Number(url.searchParams.get('per_page') ?? 50)],
+      );
+      return Response.json({ users, aud: 'authenticated' });
+    }
+    if (trasa.startsWith('DELETE ')) {
+      await sql('delete from auth.users where id = $1', [id]);
+      return Response.json({});
+    }
+    if (trasa.startsWith('PUT ')) {
+      // Zmiana hasła i podanie adresu unieważniają kody i linki (supabase/auth: UpdatePassword, ClearAllPendingTokens).
+      const uniewaznia = tresc.password !== undefined || tresc.email !== undefined;
+      if (uniewaznia) for (const [token, konto] of linki) if (konto === id) linki.delete(token);
+      await sql(
+        `update auth.users set encrypted_password = coalesce($2, encrypted_password),
+           raw_app_meta_data = jsonb_strip_nulls(raw_app_meta_data || $3::jsonb),
+           raw_user_meta_data = jsonb_strip_nulls(raw_user_meta_data || $4::jsonb),
+           confirmation_token = case when $5 then null else confirmation_token end,
+           confirmation_sent_at = case when $5 then null else confirmation_sent_at end
+         where id = $1`,
+        [
+          id, tresc.password ?? null, JSON.stringify(tresc.app_metadata ?? {}), JSON.stringify(tresc.user_metadata ?? {}),
+          uniewaznia,
+        ],
+      );
+    }
+    const [u] = await sql(`select ${KONTO} from auth.users where id = $1`, [id]);
+    return u ? Response.json(u) : odmowa(404, 'user_not_found');
   };
 
   const udawanyAuth = async (adres: string, opcje: RequestInit): Promise<Response> => {
@@ -136,11 +212,19 @@ export async function utworzStanowisko() {
       if (u && trasa === 'POST /recover') {
         const token = `link-${randomUUID()}`;
         linki.set(token, u.id);
-        poczta.push({ rodzaj: 'link', email: tresc.email!, token });
+        pocztaAuth.push({ rodzaj: 'link', email: tresc.email!, token });
       } else if (u && !u.email_confirmed_at && !(await wyslijKod(tresc.email!))) {
         return odmowa(429, 'over_email_send_rate_limit');
       }
       return Response.json({});
+    }
+    if (trasa === 'POST /verify' && tresc.type === 'invite') {
+      const [u] = await sql<{ id: string }>(
+        `update auth.users set email_confirmed_at = now(), confirmation_token = null
+         where confirmation_token = $1 and invited_at is not null returning id`,
+        [tresc.token_hash],
+      );
+      return u ? nowaSesja(u.id) : odmowa(403, 'otp_expired');
     }
     if (trasa === 'POST /verify' && tresc.token_hash) {
       const id = linki.get(tresc.token_hash);
@@ -160,42 +244,9 @@ export async function utworzStanowisko() {
 
     // Pozostałe trasy wymagają tokenu. Sesji tu nie sprawdzamy, żeby testy pokazały kontrolę po stronie API.
     const okaziciel = (new Headers(opcje.headers).get('authorization') ?? '').replace('Bearer ', '');
-    if (url.pathname.includes('/admin/') && okaziciel !== 'klucz-serwisowy') return odmowa(403, 'not_admin');
-    if (trasa === 'POST /admin/users') {
-      const nowy = JSON.parse(opcje.body as string) as { email: string; password: string; app_metadata: object };
-      if (nowy.password.length < 12 || Buffer.byteLength(nowy.password) > 72) return odmowa(422, 'weak_password');
-      const [u] = await sql(
-        `insert into auth.users (email, encrypted_password, raw_app_meta_data) values ($1, $2, $3::jsonb)
-         on conflict do nothing returning id, email`,
-        [nowy.email, nowy.password, JSON.stringify(nowy.app_metadata)],
-      );
-      return u ? Response.json(u) : odmowa(422, 'email_exists');
-    }
-    if (trasa === 'GET /admin/users') {
-      const users = await sql(
-        `select id, email, email_confirmed_at from auth.users where email like '%' || $1 || '%'
-         order by created_at desc limit $2`,
-        [url.searchParams.get('filter'), Number(url.searchParams.get('per_page') ?? 50)],
-      );
-      return Response.json({ users, aud: 'authenticated' });
-    }
-    if (trasa.startsWith('PUT /admin/users/')) {
-      const zmiana = JSON.parse(opcje.body as string) as { password?: string; email?: string; app_metadata?: object };
-      // Zmiana hasła i podanie adresu unieważniają wysłany kod (supabase/auth: UpdatePassword, ClearAllPendingTokens).
-      const [u] = await sql(
-        `update auth.users set encrypted_password = coalesce($2, encrypted_password),
-           raw_app_meta_data = raw_app_meta_data || $3::jsonb,
-           confirmation_token = case when $4 then null else confirmation_token end,
-           confirmation_sent_at = case when $4 then null else confirmation_sent_at end
-         where id = $1 returning id, email, email_confirmed_at`,
-        [
-          url.pathname.split('/').at(-1),
-          zmiana.password ?? null,
-          JSON.stringify(zmiana.app_metadata ?? {}),
-          zmiana.password !== undefined || zmiana.email !== undefined,
-        ],
-      );
-      return u ? Response.json(u) : odmowa(404, 'user_not_found');
+    if (trasa === 'POST /invite' || url.pathname.startsWith('/auth/v1/admin/')) {
+      if (okaziciel !== KLUCZ_SYSTEMOWY) return odmowa(401, 'no_authorization');
+      return zKluczemSystemowym(trasa, url, opcje.body ? (JSON.parse(opcje.body as string) as TrescAdmina) : {});
     }
     const [, srodek, podpis] = okaziciel.split('.');
     if (podpis !== 'podpis' || wygasle.has(okaziciel)) return odmowa(403, 'bad_jwt');
@@ -233,9 +284,19 @@ export async function utworzStanowisko() {
     return tokeny(pola.sub, pola.session_id, 'aal2');
   };
 
-  const auth = utworzAuth('http://auth.test', 'klucz-testowy', 'klucz-serwisowy', ((adres: string, opcje: RequestInit) =>
+  const auth = utworzAuth('http://auth.test', 'klucz-testowy', ((adres: string, opcje: RequestInit) =>
     udawanyAuth(adres, opcje)) as typeof fetch);
-  const api = utworzApi({ auth, baza });
+  const authAdmin = utworzAuthAdmin('http://auth.test', KLUCZ_SYSTEMOWY, ((adres: string, opcje: RequestInit) =>
+    udawanyAuth(adres, opcje)) as typeof fetch);
+  const skrzynka: Wiadomosc[] = [];
+  const poczta: Poczta = {
+    async wyslij(wiadomosc) {
+      if (awaria.poczta) throw new Error(`odrzucono ${wiadomosc.do}`);
+      skrzynka.push(wiadomosc);
+    },
+  };
+  const adresAplikacji = 'https://redacta.test';
+  const api = utworzApi({ auth, baza, authAdmin, poczta, adresAplikacji });
 
   // Pomocnicze -----------------------------------------------------------------------------------------
   const wyslij = (
@@ -290,7 +351,7 @@ export async function utworzStanowisko() {
   };
 
   return {
-    api, auth, baza, sql, wyslij, konto, zalogowany, awaria, poczta,
+    api, auth, baza, authAdmin, poczta, adresAplikacji, skrzynka, pocztaAuth, sql, wyslij, konto, zalogowany, awaria,
     wygas: (t: string) => void wygasle.add(t),
     wywolaniaAuth: () => wywolania,
     zamknij: () => pg.close(),

@@ -20,7 +20,7 @@ beforeEach(() => {
   for (const m of ['log', 'info', 'warn', 'error', 'debug'] as const) {
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void log.push(a.map(String).join(' ')));
   }
-  s.poczta.length = 0;
+  s.pocztaAuth.length = 0;
   s.awaria.wlaczona = false;
   s.awaria.limit = false;
 });
@@ -55,7 +55,7 @@ const minelaSekunda = (email: string) =>
 const ile = async (email: string) => (await s.sql('select id from auth.users where email = $1', [email])).length;
 const wyslanyLink = async (email: string) => {
   expect(await post(SCIEZKI_KONTA.haslo, { email })).toEqual({ status: 200, tresc: { stan: 'link_wyslany' } });
-  return s.poczta.at(-1)!.token!;
+  return s.pocztaAuth.at(-1)!.token!;
 };
 
 describe('rejestracja i kod', () => {
@@ -66,7 +66,7 @@ describe('rejestracja i kod', () => {
       status: 200,
       tresc: { stan: 'kod_wyslany' },
     });
-    expect(s.poczta).toEqual([{ rodzaj: 'kod', email }]);
+    expect(s.pocztaAuth).toEqual([{ rodzaj: 'kod', email }]);
     const sesja = await potwierdz(email, { kod: `${KOD_REJESTRACJI.slice(0, 3)} ${KOD_REJESTRACJI.slice(3)}` });
     expect(sesja).toMatchObject({ status: 200, tresc: { token: expect.any(String), role: [] } });
     expect(await konto((sesja.tresc as unknown as OdpowiedzSesji).token)).toMatchObject({
@@ -124,7 +124,7 @@ describe('rejestracja i kod', () => {
     [{ regulamin: 'tak' }, 'regulamin'],
   ])('niepoprawne pola %j dają 422 i nic nie wysyłają', async (pola, kod) => {
     expect(await zarejestruj('blad@gmina.example', pola)).toEqual({ status: 422, tresc: { kod } });
-    expect(s.poczta).toEqual([]);
+    expect(s.pocztaAuth).toEqual([]);
   });
 
   it('W-02/K4: nowy, niepotwierdzony i istniejący adres dają identyczną odpowiedź', async () => {
@@ -152,7 +152,7 @@ describe('rejestracja i kod', () => {
   it('po wysłaniu kodu nic nie zmienia hasła: kod z wiadomości działa od razu po rejestracji', async () => {
     const email = nowyAdres();
     await zarejestruj(email);
-    expect(s.poczta).toEqual([{ rodzaj: 'kod', email }]);
+    expect(s.pocztaAuth).toEqual([{ rodzaj: 'kod', email }]);
     const [u] = await s.sql('select confirmation_token as kod, confirmation_sent_at is not null as czas from auth.users where email = $1', [email]);
     expect(u).toEqual({ kod: KOD_REJESTRACJI, czas: true });
     expect((await potwierdz(email)).status).toBe(200);
@@ -164,7 +164,7 @@ describe('rejestracja i kod', () => {
     const wyniki = await Promise.all([zarejestruj(email), zarejestruj(email)]);
     expect(wyniki.map((w) => w.status)).toEqual([200, 200]);
     expect(await ile(email)).toBe(1);
-    expect(s.poczta).toHaveLength(1);
+    expect(s.pocztaAuth).toHaveLength(1);
     expect((await potwierdz(email)).status).toBe(200);
   });
 
@@ -193,8 +193,8 @@ describe('rejestracja i kod', () => {
     'potwierdzenie adresu tuż przed zmianą pola %s: konto zachowuje hasło właściciela',
     async (pole) => {
       const k = await s.konto({ potwierdzone: false });
-      const zmien = s.auth.zmienKonto;
-      vi.spyOn(s.auth, 'zmienKonto').mockImplementation(async (id, zmiana) => {
+      const zmien = s.authAdmin.zmien;
+      vi.spyOn(s.authAdmin, 'zmien').mockImplementation(async (id, zmiana) => {
         if (Object.keys(zmiana).join() === pole) {
           await s.sql('update auth.users set email_confirmed_at = now() where id = $1', [id]);
         }
@@ -203,15 +203,15 @@ describe('rejestracja i kod', () => {
       expect(await zarejestruj(k.email, { haslo: 'haslo-obcej-osoby' })).toEqual({ status: 200, tresc: { stan: 'kod_wyslany' } });
       expect((await zaloguj(k.email, 'haslo-obcej-osoby')).status).toBe(400);
       expect((await zaloguj(k.email)).status).toBe(200);
-      expect(s.poczta).toEqual([]);
+      expect(s.pocztaAuth).toEqual([]);
     },
   );
 
   it('przy zmianie hasła stary kod jest już nieważny, a potwierdzenie zaczęte wcześniej nie zostawia obcego hasła', async () => {
     const k = await s.konto({ potwierdzone: false });
-    const zmien = s.auth.zmienKonto;
+    const zmien = s.authAdmin.zmien;
     let kod: unknown;
-    vi.spyOn(s.auth, 'zmienKonto').mockImplementation(async (id, zmiana) => {
+    vi.spyOn(s.authAdmin, 'zmien').mockImplementation(async (id, zmiana) => {
       if (zmiana.password === 'haslo-obcej-osoby') {
         [{ kod }] = (await s.sql('select confirmation_token as kod from auth.users where id = $1', [id])) as [{ kod: unknown }];
         await s.sql('update auth.users set email_confirmed_at = now() where id = $1', [id]);
@@ -237,9 +237,9 @@ describe('rejestracja i kod', () => {
   it('błąd Auth przy równoczesnym zakładaniu tego samego konta nie psuje rejestracji', async () => {
     const email = nowyAdres();
     await zarejestruj(email);
-    vi.spyOn(s.auth, 'utworzKonto').mockRejectedValue(new BladApi(503, 'auth_niedostepne'));
+    vi.spyOn(s.authAdmin, 'utworz').mockRejectedValue(new BladApi(503, 'auth_niedostepne'));
     expect((await zarejestruj(email)).status).toBe(200);
-    expect(s.poczta).toHaveLength(1);
+    expect(s.pocztaAuth).toHaveLength(1);
     expect((await potwierdz(email)).status).toBe(200);
     expect((await zaloguj(email)).status).toBe(200);
   });
@@ -264,7 +264,7 @@ describe('rejestracja i kod', () => {
       tresc: { kod: 'zle_dane' },
     });
     expect((await post(SCIEZKI_KONTA.kod, { email, haslo: HASLO, klucz: 'inna' })).status).toBe(200);
-    expect(s.poczta).toHaveLength(2);
+    expect(s.pocztaAuth).toHaveLength(2);
     expect((await potwierdz(email, { klucz: 'inna' })).status).toBe(200);
     expect((await zaloguj(email)).status).toBe(200);
   });

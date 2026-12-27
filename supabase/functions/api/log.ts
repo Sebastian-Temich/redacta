@@ -18,9 +18,18 @@ export type Zdarzenie =
   | 'konto.limit_prob'
   | 'konto.haslo'
   | 'konto.usuniecie'
-  | 'konto.blad';
+  | 'konto.blad'
+  | 'admin.zmiana'
+  | 'admin.konflikt'
+  | 'admin.odmowa'
+  | 'poczta.blad';
 
-/** Log ma tylko zdarzenie, identyfikator żądania i stały kod powodu. Nigdy danych z żądania. */
-export function zapiszLog(c: Kontekst, zdarzenie: Zdarzenie, powod?: string) {
-  console.log(JSON.stringify({ zdarzenie, id: c.get('id'), ...(powod ? { powod } : {}) }));
+/**
+ * Log ma tylko zdarzenie, identyfikator żądania, stały kod powodu i identyfikator zmienionego obiektu.
+ * Nigdy danych z żądania.
+ */
+export function zapiszLog(c: Kontekst, zdarzenie: Zdarzenie, powod?: string, obiekt?: string) {
+  console.log(
+    JSON.stringify({ zdarzenie, id: c.get('id'), ...(powod ? { powod } : {}), ...(obiekt ? { obiekt } : {}) }),
+  );
 }

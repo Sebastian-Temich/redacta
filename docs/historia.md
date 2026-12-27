@@ -33,10 +33,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (3)
+## Wszystkie zadania zrobione (4)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 | 2026-12-27 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 | 2026-12-26 |
 | #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 | 2026-12-26 |
 | #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 | 2026-12-26 |

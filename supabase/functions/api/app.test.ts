@@ -29,8 +29,6 @@ it('nieznana trasa daje 404 z kodem', async () => {
 it.each([
   ['POST', '/api/urzadzenia'],
   ['POST', '/api/urzadzenia/kod'],
-  ['GET', '/api/admin'],
-  ['GET', '/api/admin/organizacje'],
 ])('%s %s jest zarejestrowane i odpowiada 501', async (metoda, sciezka) => {
   const o = await api().request(sciezka, { method: metoda });
   expect(o.status).toBe(501);
@@ -58,6 +56,7 @@ it('funkcja w Deno używa tych samych wersji pakietów co testy', () => {
   expect(imports).toEqual({
     hono: `npm:hono@${devDependencies.hono}`,
     'hono/factory': `npm:hono@${devDependencies.hono}/factory`,
+    nodemailer: `npm:nodemailer@${devDependencies.nodemailer}`,
     postgres: `npm:postgres@${devDependencies.postgres}`,
   });
 });

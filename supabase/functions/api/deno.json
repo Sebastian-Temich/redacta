@@ -2,6 +2,7 @@
   "imports": {
     "hono": "npm:hono@5.0.4",
     "hono/factory": "npm:hono@5.0.4/factory",
+    "nodemailer": "npm:nodemailer@10.6.7",
     "postgres": "npm:postgres@3.4.11"
   }
 }
