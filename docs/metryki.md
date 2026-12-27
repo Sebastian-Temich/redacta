@@ -8,6 +8,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #6 Próba możliwości Worda | M | 38min | 1 | 2 | 0 | PR #20 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | M | 1h 2min | 1 | 2 | 0 | PR #21 |
 | #8 Panel ISKT, klienci, osoby i licencje | M | 48min | 1 | 1 | 0 | PR #24 |
+| #9 Konto w serwisie Redacty | M | 1h 12min | 1 | 1 | 0 | PR #23, pytania: 1 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -23,3 +24,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M1 | 0 | 0 | 1 | 0 | 0 |
 | review PR #21 (#7 Baza klientów, ról i licencji oraz kontrola dostępu w API) | 1 | 5 | 0 | 0 | 0 |
 | review PR #24 (#8 Panel ISKT, klienci, osoby i licencje) | 0 | 6 | 0 | 0 | 0 |
+| review PR #23 (#9 Konto w serwisie Redacty) | 0 | 4 | 0 | 1 | 0 |
