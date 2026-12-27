@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import listaPrzykladowa from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import {
-  czyHistoria, czyKluczSkrotu, czyWzorPunktu, czyZapisane, KONTRAKT_HISTORII, KONTRAKT_KLUCZA, KONTRAKT_WZORU,
-  KONTRAKT_ZAPISU, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, sciezkaWzoru, type NoweSprawdzenie, type SprawdzenieZHistorii,
-  type TrescListy,
+  czyHistoria, czyKluczSkrotu, czyWzorPunktu, czyZapisane, KONTRAKT_DECYZJI, KONTRAKT_HISTORII, KONTRAKT_KLUCZA,
+  KONTRAKT_WZORU, KONTRAKT_ZAPISU, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, sciezkaDecyzji, sciezkaWzoru, type NoweSprawdzenie,
+  type SprawdzenieZHistorii, type TrescListy, type ZapisDecyzji,
 } from '../../../../packages/kontrakt/src/index.ts';
 import {
   CZAS_STARTU, JEDNOSTKA_A, JEDNOSTKA_B, ORGANIZACJA_A, ORGANIZACJA_B, utworzStanowisko, type Stanowisko,
@@ -21,6 +21,7 @@ const wyniki = Object.fromEntries(TRESC.punkty.map((p) => [p.id, p.id === 'audyt
 const TRASY = {
   zapis: { kontrakt: KONTRAKT_ZAPISU, ksztalt: czyZapisane as (d: unknown) => boolean, byly: new Set<string>() },
   historia: { kontrakt: KONTRAKT_HISTORII, ksztalt: czyHistoria as (d: unknown) => boolean, byly: new Set<string>() },
+  decyzja: { kontrakt: KONTRAKT_DECYZJI, ksztalt: czyZapisane as (d: unknown) => boolean, byly: new Set<string>() },
   klucz: { kontrakt: KONTRAKT_KLUCZA, ksztalt: czyKluczSkrotu as (d: unknown) => boolean, byly: new Set<string>() },
   wzor: { kontrakt: KONTRAKT_WZORU, ksztalt: czyWzorPunktu as (d: unknown) => boolean, byly: new Set<string>() },
 };
@@ -37,7 +38,8 @@ beforeEach(async () => {
   for (const m of ['log', 'error'] as const) {
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void log.push(a.map(String).join(' ')));
   }
-  await s.sql('delete from redacta.sprawdzenia');
+  // Razem z wynikami i decyzjami; kasowanie po wierszu trwałoby po teście planów kilkanaście sekund.
+  await s.sql('truncate redacta.sprawdzenia cascade');
   await s.sql("set session_replication_role = 'replica'");
   await s.sql('delete from redacta.wersje_list');
   await s.sql("set session_replication_role = 'origin'");
@@ -81,7 +83,22 @@ const historia = (kto: Osoba) => wyslij('historia', 'GET', SCIEZKA_SPRAWDZEN, kt
 const klucz = (kto: Osoba) => wyslij('klucz', 'GET', SCIEZKA_KLUCZA, kto);
 const wzor = (kto: Osoba, punkt = 'audyt', wersja = '1.0', lista = LISTA) =>
   wyslij('wzor', 'GET', sciezkaWzoru(punkt, lista, wersja), kto);
-const wszystkie = [zapisz, historia, klucz, (k: Osoba) => wzor(k)];
+const zdecyduj = (kto: Osoba, id: string, punkt: string, tresc: unknown) =>
+  wyslij('decyzja', 'PUT', sciezkaDecyzji(id, punkt), kto, tresc);
+/** Sprawdzenie zapisane w bazie: krytyczne „przedmiot” i istotne „naruszenia” są w umowie, a istotnego „audyt” brakuje. */
+async function zeSprawdzeniem(kto: Osoba, zmiany: Partial<NoweSprawdzenie> = {}) {
+  const dane = nowe(zmiany);
+  expect((await zapisz(kto, dane)).status).toBe(200);
+  return {
+    id: dane.id,
+    zdecyduj: (punkt: string, tresc: unknown, jako = kto) => zdecyduj(jako, dane.id, punkt, tresc),
+    decyzje: async () => ((await historia(kto)).dane as SprawdzenieZHistorii[]).find((h) => h.id === dane.id)!.decyzje,
+  };
+}
+const wszystkie = [
+  zapisz, historia, klucz, (k: Osoba) => wzor(k),
+  (k: Osoba) => zdecyduj(k, randomUUID(), 'audyt', { numer: 1, decyzja: 'wstawiono' }),
+];
 /** Dzień po terminie: 1 oznacza licencję, która skończyła się wczoraj. */
 const poTerminie = (dni: number) =>
   s.sql(
@@ -170,7 +187,7 @@ it('zapis trafia do historii osoby, a log ma tylko listę i wersję', async () =
   const o = await zapisz(k, dane);
   expect(o.status).toBe(200);
   const [w] = (await historia(k)).dane as SprawdzenieZHistorii[];
-  expect(w).toEqual({ ...dane, kiedy: expect.any(String) });
+  expect(w).toEqual({ ...dane, kiedy: expect.any(String), decyzje: {} });
   expect(new Date(w!.kiedy).toISOString()).toBe((o.dane as { kiedy: string }).kiedy);
   expect(log.join()).toMatch(/"zdarzenie":"sprawdzenie.zapis".*"powod":"1.0","obiekt":"umowa_powierzenia"/);
   expect(log.join()).not.toContain(dane.skrot);
@@ -237,10 +254,94 @@ it('W-08/K3: zapis odrzuca tekst dokumentu w każdym polu i nie pokazuje go w lo
   expect(log.join()).not.toContain(zdanie);
 });
 
-it('sprawdzenie rozpoczęte przed wycofaniem wersji nadal się zapisuje', async () => {
+it('sprawdzenie rozpoczęte przed wycofaniem wersji nadal się zapisuje, razem z decyzją', async () => {
   const k = await s.zalogowany();
   await s.sql("update redacta.wersje_list set stan = 'wycofana' where numer = '1.0'");
-  expect((await zapisz(k)).status).toBe(200);
+  const spr = await zeSprawdzeniem(k);
+  expect((await spr.zdecyduj('audyt', { numer: 1, decyzja: 'komentarz' })).status).toBe(200);
+});
+
+it('W-11/K4: pominięcie wyniku krytycznego bez powodu nie zapisuje się, a z powodem i przy istotnym tak', async () => {
+  const k = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  expect(await spr.zdecyduj('przedmiot', { numer: 1, decyzja: 'pominieto' })).toMatchObject({ status: 422, kod: 'brak_powodu' });
+  expect(await spr.decyzje()).toEqual({});
+  expect((await spr.zdecyduj('przedmiot', { numer: 2, decyzja: 'pominieto', powod: 'inny_dokument' })).status).toBe(200);
+  expect((await spr.zdecyduj('audyt', { numer: 3, decyzja: 'pominieto' })).status).toBe(200);
+  expect(await spr.decyzje()).toEqual({
+    przedmiot: { decyzja: 'pominieto', powod: 'inny_dokument' }, audyt: { decyzja: 'pominieto', powod: null },
+  });
+  expect(log.join()).toMatch(/"zdarzenie":"decyzja.zapis".*"powod":"pominieto","obiekt":"audyt"/);
+});
+
+it('W-11/K7: ponowienie zapisuje decyzję raz, a spóźnione żądanie nie przywraca cofniętej', async () => {
+  const k = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  const wstawiono: ZapisDecyzji = { numer: 1, decyzja: 'wstawiono' };
+  const odpowiedzi = await Promise.all([1, 2, 3].map(() => spr.zdecyduj('audyt', wstawiono)));
+  expect(odpowiedzi.map((o) => o.status)).toEqual([200, 200, 200]);
+  expect(new Set(odpowiedzi.map((o) => JSON.stringify(o.dane))).size).toBe(1);
+  expect(await spr.zdecyduj('audyt', { numer: 1, decyzja: 'komentarz' })).toMatchObject({ status: 409, kod: 'operacja_uzyta' });
+  expect(await spr.decyzje()).toEqual({ audyt: { decyzja: 'wstawiono', powod: null } });
+
+  expect((await spr.zdecyduj('audyt', { numer: 2, decyzja: null })).status).toBe(200);
+  expect(await spr.zdecyduj('audyt', wstawiono)).toMatchObject({ status: 409, kod: 'operacja_uzyta' });
+  expect(await spr.decyzje()).toEqual({});
+  expect(await s.sql('select count(*)::int as ile from redacta.decyzje')).toEqual([{ ile: 1 }]);
+});
+
+it('W-11/K8: „Treść wystarcza” zapisuje się tylko przy znalezionym zapisie', async () => {
+  const k = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  expect(await spr.zdecyduj('audyt', { numer: 1, decyzja: 'sprawdzone' })).toMatchObject({ status: 422, kod: 'niepoprawne_dane' });
+  expect((await spr.zdecyduj('przedmiot', { numer: 2, decyzja: 'sprawdzone' })).status).toBe(200);
+  expect(await spr.decyzje()).toEqual({ przedmiot: { decyzja: 'sprawdzone', powod: null } });
+});
+
+it('ADR-006: decyzja, która zmieniła dokument, aktualizuje jego skrót, a ponowienie i odmowa nie', async () => {
+  const k = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  const skrot = async () => ((await historia(k)).dane as SprawdzenieZHistorii[])[0]!.skrot;
+  await spr.zdecyduj('audyt', { numer: 1, decyzja: 'komentarz', skrot: 'b'.repeat(64) });
+  expect(await skrot()).toBe('b'.repeat(64));
+  await spr.zdecyduj('naruszenia', { numer: 2, decyzja: 'komentarz', skrot: 'c'.repeat(64) });
+  await spr.zdecyduj('audyt', { numer: 1, decyzja: 'komentarz', skrot: 'b'.repeat(64) });
+  expect(await skrot()).toBe('c'.repeat(64));
+  await spr.zdecyduj('naruszenia', { numer: 3, decyzja: 'sprawdzone' });
+  expect(await skrot()).toBe('c'.repeat(64));
+});
+
+it('decyzja przy cudzym albo nieznanym sprawdzeniu, nieznanym punkcie i po zmianie jednostki daje 404', async () => {
+  const k = await s.zalogowany();
+  const kolega = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  const tresc = { numer: 1, decyzja: 'komentarz' };
+  const brak = { status: 404, kod: 'nie_znaleziono' };
+  expect(await spr.zdecyduj('audyt', tresc, kolega)).toMatchObject(brak);
+  expect(await spr.zdecyduj('Zdanie z umowy', tresc)).toMatchObject(brak);
+  expect(await zdecyduj(k, 'nie-uuid', 'audyt', tresc)).toMatchObject(brak);
+  expect(await zdecyduj(k, randomUUID(), 'audyt', tresc)).toMatchObject(brak);
+  await s.sql('update redacta.jednostki set stanowiska = 1000 where id = $1', [JEDNOSTKA_A2]);
+  await s.sql('update redacta.osoby set jednostka_id = $2 where user_id = $1', [k.id, JEDNOSTKA_A2]);
+  expect(await spr.zdecyduj('audyt', tresc)).toMatchObject(brak);
+  expect(await s.sql('select * from redacta.decyzje')).toEqual([]);
+  expect(log.join()).not.toContain('Zdanie z umowy');
+});
+
+it('decyzja odrzuca wolny tekst, a po odebraniu listy z licencji odmawia', async () => {
+  const k = await s.zalogowany();
+  const spr = await zeSprawdzeniem(k);
+  const zdanie = 'Zdanie kontrolne z umowy';
+  for (const tresc of [
+    { numer: 1, decyzja: zdanie }, { numer: 1, decyzja: 'pominieto', powod: zdanie }, { numer: 1, decyzja: 'komentarz', tresc: zdanie },
+    { decyzja: 'komentarz' }, [],
+  ]) {
+    expect(await spr.zdecyduj('audyt', tresc)).toMatchObject({ status: 422, kod: 'niepoprawne_dane' });
+  }
+  expect(log.join()).not.toContain(zdanie);
+  await s.sql("insert into redacta.listy (id, nazwa) values ('lista_obca', 'Lista obca') on conflict do nothing");
+  await s.sql("update redacta.licencje set listy = array['lista_obca'] where organizacja_id = $1", [ORGANIZACJA_A]);
+  expect(await spr.zdecyduj('audyt', { numer: 1, decyzja: 'komentarz' })).toMatchObject({ status: 403, kod: 'lista_spoza_licencji' });
 });
 
 it('klucz skrótu jest wspólny dla organizacji i inny w każdej, także dla nowej', async () => {
@@ -295,6 +396,11 @@ it('historia, zapis i odczyt przez RLS używają indeksów przy 60 000 sprawdze�
      select osoba_id, id, p, 'jest' from redacta.sprawdzenia cross join unnest(array['audyt', 'czas', 'forma']) as p
      on conflict do nothing`,
   );
+  await s.sql(
+    `insert into redacta.decyzje (osoba_id, sprawdzenie_id, punkt_id, numer, decyzja)
+     select osoba_id, sprawdzenie_id, punkt_id, 1, 'komentarz' from redacta.wyniki_sprawdzen where punkt_id in ('audyt', 'czas')`,
+  );
+  await s.sql('analyze redacta.decyzje');
   await s.sql('analyze redacta.sprawdzenia');
   await s.sql('analyze redacta.wyniki_sprawdzen');
   await s.sql('analyze redacta.osoby');
@@ -316,16 +422,26 @@ it('historia, zapis i odczyt przez RLS używają indeksów przy 60 000 sprawdze�
       'explain (costs off) select * from redacta.sprawdzenia where osoba_id = $1 and id = $2', [o!.id, randomUUID()],
     )
   ).map((w) => w['QUERY PLAN']).join('\n');
+  // Odczyt sprawdzenia przed zapisem decyzji, z wartościami w miejscu parametrów funkcji.
+  const [zapisDecyzji] = await s.sql<{ prosrc: string }>("select prosrc from pg_proc where proname = 'decyzja_zapisz'");
+  const odczytDecyzji = /select w\.lista_id[^;]*;/.exec(zapisDecyzji!.prosrc)![0]
+    .replace(/into v_lista, v_stan, v_waga/, '')
+    .replaceAll('p_punkt', "'audyt'").replace('v_osoba', `'${o!.id}'`).replace('p_sprawdzenie', `'${randomUUID()}'`);
+  const decyzja = (
+    await s.sql<{ 'QUERY PLAN': string }>(`explain (costs off) ${odczytDecyzji}`)
+  ).map((w) => w['QUERY PLAN']).join('\n');
   await s.sql("select set_config('request.jwt.claims', '', false)");
   const plany = {
     historia: historiaWlasciciela,
     ponowienie,
+    decyzja,
+    'RLS decyzji': await plan('select * from redacta.decyzje'),
     'RLS sprawdzeń': await plan('select * from redacta.sprawdzenia order by kiedy desc limit 50'),
     'RLS wyników': await plan('select * from redacta.wyniki_sprawdzen'),
   };
   for (const [nazwa, tresc] of Object.entries(plany)) {
     expect(tresc, nazwa).toMatch(/Index/);
-    expect(tresc, nazwa).not.toMatch(/Seq Scan on (sprawdzenia|wyniki_sprawdzen|osoby)/);
+    expect(tresc, nazwa).not.toMatch(/Seq Scan on (sprawdzenia|wyniki_sprawdzen|decyzje|osoby)/);
   }
 }, 60_000);
 

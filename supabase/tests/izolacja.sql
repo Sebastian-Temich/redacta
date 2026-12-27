@@ -70,6 +70,8 @@ insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wer
   from redacta.osoby where email like '%@_.example';
 insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
   select osoba_id, id, 'audyt', 'brak' from redacta.sprawdzenia;
+insert into redacta.decyzje (osoba_id, sprawdzenie_id, punkt_id, numer, decyzja)
+  select osoba_id, id, 'audyt', 1, 'komentarz' from redacta.sprawdzenia;
 
 -- Co widzi rola: liczba wierszy własnych i cudzych w każdej tabeli. Kolumna wlasny mówi, czy wiersz
 -- należy do osoby A (jej organizacji, jednostki albo konta).
@@ -96,7 +98,8 @@ insert into wlasnosc values
   ('ustawienia', 'false'),
   ('klucze_organizacji', 'false'),
   ('sprawdzenia', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
-  ('wyniki_sprawdzen', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$);
+  ('wyniki_sprawdzen', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
+  ('decyzje', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$);
 grant select on wlasnosc to authenticated, anon;
 
 select set_eq(
@@ -148,11 +151,11 @@ select pg_temp.jako('admin@iskt.example');
 select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 2::bigint, 'administrator widzi wszystkich klientów: ' || tabela)
 from wlasnosc where tabela not in (
   'akceptacje_regulaminu', 'urzadzenia', 'proby_logowania', 'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe',
-  'wyniki_testow', 'ustawienia', 'klucze_organizacji', 'sprawdzenia', 'wyniki_sprawdzen'
+  'wyniki_testow', 'ustawienia', 'klucze_organizacji', 'sprawdzenia', 'wyniki_sprawdzen', 'decyzje'
 );
 select is(public.test_zlicz(tabela, 'true'), 0::bigint, 'administrator nie czyta treści list ani sprawdzeń: ' || tabela)
 from wlasnosc where tabela in (
-  'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow', 'sprawdzenia', 'wyniki_sprawdzen'
+  'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow', 'sprawdzenia', 'wyniki_sprawdzen', 'decyzje'
 );
 select is(public.test_zlicz('ustawienia', 'true'), 1::bigint, 'administrator widzi ustawienie publikacji');
 select is(public.test_zlicz(tabela, 'not (' || warunek || ')'), 0::bigint, 'administrator nie widzi cudzych: ' || tabela)

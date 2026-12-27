@@ -1,6 +1,7 @@
 /** Pomocnicze do testów ekranów: panel w przeglądarce udawanej przez happy-dom, atrapa Worda i udawane API. */
 import {
-  regulyListy, type ListaPanelu, type PaczkaList, type StanDostepu, type TrescListy, type Uprawnienia,
+  regulyListy, type ListaPanelu, type NoweSprawdzenie, type PaczkaList, type SprawdzenieZHistorii, type StanDostepu,
+  type TrescListy, type Uprawnienia, type ZapisDecyzji,
 } from '@redacta/kontrakt';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
@@ -41,6 +42,8 @@ export function udawaneApi() {
   const api = {
     dostep: { status: 200, tresc: uprawnienia('aktywna') as unknown },
     listy: paczkaList('1.0'),
+    /** Zapisane sprawdzenia, od najnowszego. */
+    historia: [] as SprawdzenieZHistorii[],
     /** Sesja po stronie serwera; `false` to na przykład 30 dni. */
     sesjaZyje: true,
     polaczenie: true,
@@ -98,7 +101,22 @@ export function udawaneApi() {
       const { stan } = api.dostep.tresc as Uprawnienia;
       if (stan === 'wygasla') return { status: 403, tresc: { kod: 'licencja_wygasla' } };
       if (trasa === 'GET /api/sprawdzenia/klucz') return { status: 200, tresc: { klucz: '0f'.repeat(32) } };
-      if (trasa === 'POST /api/sprawdzenia') return { status: 200, tresc: { id: tresc.id, kiedy: '2026-12-27T10:00:00.000Z' } };
+      if (trasa === 'GET /api/sprawdzenia') return { status: 200, tresc: api.historia };
+      if (trasa === 'POST /api/sprawdzenia') {
+        const nowe = { ...(tresc as unknown as NoweSprawdzenie), kiedy: '2026-12-27T10:00:00.000Z', decyzje: {} };
+        if (!api.historia.some((h) => h.id === nowe.id)) api.historia.unshift(nowe);
+        return { status: 200, tresc: { id: nowe.id, kiedy: nowe.kiedy } };
+      }
+      const [, id, przy] = /^PUT \/api\/sprawdzenia\/([^/]+)\/decyzje\/(.+)$/.exec(trasa) ?? [];
+      if (przy) {
+        const zapisane = api.historia.find((h) => h.id === id);
+        if (!zapisane) return { status: 404, tresc: { kod: 'nie_znaleziono' } };
+        const { decyzja, powod = null, skrot } = tresc as unknown as ZapisDecyzji;
+        if (decyzja) zapisane.decyzje[przy] = { decyzja, powod };
+        else delete zapisane.decyzje[przy];
+        if (skrot) zapisane.skrot = skrot;
+        return { status: 200, tresc: { id, kiedy: zapisane.kiedy } };
+      }
       const punkt = /wzory\/([^?]+)/.exec(trasa)?.[1];
       return { status: 200, tresc: { wzor: (listaPrzykladowa as TrescListy).punkty.find((p) => p.id === punkt)?.wzor ?? null } };
     }
@@ -146,6 +164,13 @@ export function posprzataj() {
 
 export const naglowek = (name: string) => screen.findByRole('heading', { level: 1, name });
 export const kliknij = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** Czeka na przycisk i na koniec czynności, która go blokuje, np. zapisu decyzji. */
+export const gotowy = (name: string) =>
+  waitFor(() => expect(screen.getByRole('button', { name }).getAttribute('aria-disabled')).not.toBe('true'));
+export async function kliknijGotowy(name: string) {
+  await gotowy(name);
+  kliknij(name);
+}
 export const wpisz = (etykieta: string, value: string) =>
   fireEvent.change(screen.getByLabelText(etykieta), { target: { value } });
 export const alarm = (tekst: string) =>
@@ -158,6 +183,14 @@ export async function zaloguj(haslo = HASLO) {
   wpisz('Hasło', haslo);
   kliknij('Zaloguj się');
 }
+/** Przejście pod adres po #. Przeglądarka zgłasza zmianę adresu z opóźnieniem, więc czekamy na zdarzenie. */
+export const idz = (adres: string) =>
+  act(async () => {
+    if (window.location.hash === adres) return;
+    const zmiana = new Promise((ok) => window.addEventListener('hashchange', ok, { once: true }));
+    window.location.hash = adres;
+    await zmiana;
+  });
 /** Powrót do panelu po chwili pracy w dokumencie. */
 export async function wrocDoPanelu(poMs = 60_000) {
   vi.setSystemTime(Date.now() + poMs);

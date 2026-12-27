@@ -35,7 +35,9 @@ insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wer
   from redacta.osoby o cross join generate_series(1, 10) as n where o.email like '%@plany.example';
 insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
   select osoba_id, id, p, 'jest' from redacta.sprawdzenia cross join unnest(array['audyt', 'czas', 'forma']) as p;
-analyze redacta.sprawdzenia, redacta.wyniki_sprawdzen;
+insert into redacta.decyzje (osoba_id, sprawdzenie_id, punkt_id, numer, decyzja)
+  select osoba_id, sprawdzenie_id, punkt_id, 1, 'komentarz' from redacta.wyniki_sprawdzen where punkt_id <> 'forma';
+analyze redacta.sprawdzenia, redacta.wyniki_sprawdzen, redacta.decyzje;
 analyze redacta.organizacje, redacta.jednostki, redacta.licencje, redacta.osoby, redacta.urzadzenia;
 -- Bez uprawnień do ANALYZE w schemacie auth planista szacuje liczbę wierszy z rozmiaru tabeli.
 analyze auth.users, auth.sessions, auth.audit_log_entries;
@@ -75,9 +77,16 @@ set local client_min_messages = notice;
 select unalike(pg_temp.plan(nazwa, tresc), '%Seq Scan%', 'zapytanie używa indeksów: ' || nazwa) from zapytania;
 -- Wersji list jest kilka, więc ich pełny odczyt jest w porządku; tabele sprawdzeń rosną.
 select doesnt_match(
-  pg_temp.plan('sprawdzenia_moje', pg_temp.tresc('sprawdzenia_moje')), 'Seq Scan on (sprawdzenia|wyniki_sprawdzen)',
-  'historia sprawdzeń używa indeksów'
+  pg_temp.plan('sprawdzenia_moje', pg_temp.tresc('sprawdzenia_moje')), 'Seq Scan on (sprawdzenia|wyniki_sprawdzen|decyzje)',
+  'historia sprawdzeń z decyzjami używa indeksów'
 );
+select doesnt_match(
+  pg_temp.plan('decyzja_zapisz, odczyt sprawdzenia', replace(replace(replace(replace(
+    substring(pg_temp.tresc('decyzja_zapisz') from 'select w\.lista_id[^;]*'),
+    'into v_lista, v_stan, v_waga', ''), 'p_punkt', '''audyt'''),
+    'v_osoba', quote_literal(s.osoba_id) || '::uuid'), 'p_sprawdzenie', quote_literal(s.id) || '::uuid')),
+  'Seq Scan on (sprawdzenia|wyniki_sprawdzen)', 'zapis decyzji używa indeksów'
+) from (select osoba_id, id from redacta.sprawdzenia limit 1) s;
 -- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
 select isnt(
   pg_temp.plan(

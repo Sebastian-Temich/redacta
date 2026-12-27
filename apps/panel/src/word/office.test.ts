@@ -67,10 +67,73 @@ describe('wstawienie i cofnięcie śledzonej zmiany', () => {
   it('gdy nieśledzonego zapisu nie da się usunąć, komunikat mówi, jak zrobić to ręcznie', async () => {
     stan = otworz({ niesledz: true, tryb: 'TrackMineOnly', psuj: 'delete' });
     await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({
-      kod: 'zmiana_niesledzona',
+      kod: 'zapis_pozostal',
       message: expect.stringContaining('otwórz umowę od nowa'),
     });
     expect(stan.tryb).toBe('TrackMineOnly');
+  });
+
+  it('W-11: błąd już po wstawieniu tekstu też zostawia dokument bez zmian', async () => {
+    const przed = [...stan.akapity];
+    stan = otworz({ tryb: 'TrackMineOnly' });
+    // Pierwszy odczyt zmian po wstawieniu zapisu kończy się błędem.
+    const word = (globalThis as unknown as { Word: { run(p: (k: unknown) => unknown): unknown } }).Word;
+    const { run } = word;
+    let wywolanie = 0;
+    word.run = (praca) =>
+      run((k) => {
+        wywolanie += 1;
+        if (wywolanie !== 2) return praca(k);
+        const kontekst = k as { sync(): Promise<void> };
+        const sync = kontekst.sync.bind(kontekst);
+        kontekst.sync = async () => {
+          if (stan.zmiany.length > 0) throw Object.assign(new Error('Atrapa'), { code: 'GeneralException' });
+          return sync();
+        };
+        return praca(k);
+      });
+    await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({ code: 'GeneralException' });
+    expect(stan).toMatchObject({ akapity: przed, zmiany: [], zakladki: {}, tryb: 'TrackMineOnly' });
+  });
+
+  it('W-11/R6: bez wskazanego tekstu wstawia w miejscu kursora', async () => {
+    stan = otworz({ kursor: { akapit: 0, start: 5, dlugosc: 0 } });
+    await wordOffice.wstawZapis(ZAPIS);
+    expect(stan.akapity[0]).toBe(`Wstęp${ZAPIS}`);
+    expect(stan.zmiany).toHaveLength(1);
+    expect(stan.tryb).toBe('Off');
+  });
+
+  it('W-11/R4: dwa zapisy z własnymi zakładkami cofa się osobno, także przy takiej samej treści', async () => {
+    const przed = [...stan.akapity];
+    await wordOffice.wstawZapis(ZAPIS, KOTWICA, '_RedactaA');
+    await wordOffice.wstawZapis(' Drugi zapis.', KOTWICA, '_RedactaB');
+    await wordOffice.wstawZapis(ZAPIS, 'Wstęp', '_RedactaC');
+    await wordOffice.cofnijZapis(ZAPIS, '_RedactaA');
+    expect(stan.akapity).toEqual([`Wstęp${ZAPIS}`, `Tu jest ${KOTWICA} Drugi zapis., dalej tekst.`]);
+    await wordOffice.cofnijZapis(' Drugi zapis.', '_RedactaB');
+    await wordOffice.cofnijZapis(ZAPIS, '_RedactaC');
+    expect(stan).toMatchObject({ akapity: przed, zmiany: [], zakladki: {} });
+  });
+
+  it('zapis podzielony przez Worda na kilka zmian cofa się w całości', async () => {
+    const przed = [...stan.akapity];
+    await wordOffice.wstawZapis('Pierwszy. Drugi.', KOTWICA);
+    const [cala] = stan.zmiany as { text: string; start: number; dlugosc: number }[];
+    const czesci = [
+      { ...cala!, text: 'Pierwszy.', dlugosc: 9 }, { ...cala!, text: ' Drugi.', start: cala!.start + 9, dlugosc: 7 },
+    ];
+    stan.zmiany = czesci;
+    await wordOffice.cofnijZapis('Pierwszy. Drugi.');
+    expect(stan.akapity).toEqual(przed);
+  });
+
+  it('W-11/K3: zapisu zmienionego ręcznie nie rusza', async () => {
+    await wordOffice.wstawZapis(ZAPIS, KOTWICA);
+    stan.zmiany[0]!.text = ' [Zapis zmieniony.]';
+    const przed = [...stan.akapity];
+    await expect(wordOffice.cofnijZapis(ZAPIS)).rejects.toMatchObject({ kod: 'zmiana_nieodnaleziona' });
+    expect(stan.akapity).toEqual(przed);
   });
 
   it('dwa równoczesne wstawienia dają jeden zapis, a trzecie po nich odmowę', async () => {
@@ -123,6 +186,31 @@ it('usuwa tylko komentarz Redacty', async () => {
   expect(stan.komentarze).toHaveLength(2);
   await wordOffice.usunKomentarz('nasz');
   expect(stan.komentarze).toEqual([{ content: 'cudzy' }]);
+});
+
+it('W-11/R4: z identyfikatorem usuwa jeden z takich samych komentarzy, a zmienionego i z odpowiedzią nie rusza', async () => {
+  const pierwszy = await wordOffice.dodajKomentarz('nasz', KOTWICA);
+  await wordOffice.dodajKomentarz('nasz');
+  expect(stan.komentarze).toHaveLength(2);
+  await wordOffice.usunKomentarz('nasz', pierwszy);
+  expect(stan.komentarze).toMatchObject([{ content: 'nasz', id: 'k2' }]);
+  await expect(wordOffice.usunKomentarz('nasz', pierwszy)).rejects.toMatchObject({ kod: 'brak_komentarza' });
+  Object.assign(stan.komentarze[0]!, { odpowiedzi: [{}] });
+  await expect(wordOffice.usunKomentarz('nasz', 'k2')).rejects.toMatchObject({ kod: 'komentarz_zmieniony' });
+  Object.assign(stan.komentarze[0]!, { odpowiedzi: [], content: 'zmieniony' });
+  await expect(wordOffice.usunKomentarz('nasz', 'k2')).rejects.toMatchObject({ kod: 'komentarz_zmieniony' });
+  expect(stan.komentarze).toHaveLength(1);
+});
+
+it('W-11/K5: rozpoznaje dokument tylko do odczytu i chroniony, bez zmiany dokumentu', async () => {
+  for (const [ustawienia, wynik] of [
+    [{}, false], [{ tylkoOdczyt: true }, true], [{ pulpit: 4 }, false], [{ pulpit: 4, ochrona: 'AllowOnlyReading' }, true],
+    [{ pulpit: 4, ochrona: 'AllowOnlyRevisions' }, false], [{ pulpit: 3, ochrona: 'AllowOnlyReading' }, false],
+  ] as const) {
+    stan = otworz(ustawienia);
+    expect(await wordOffice.tylkoDoOdczytu(), JSON.stringify(ustawienia)).toBe(wynik);
+    expect(stan.zapisy).toEqual([]);
+  }
 });
 
 describe('pobranie pliku .docx', () => {

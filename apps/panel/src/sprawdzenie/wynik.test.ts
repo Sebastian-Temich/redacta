@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { podsumowanie } from '../ekrany/wyniki/teksty.ts';
 import { czytajPakiet, czytajZaznaczenie } from '../odczyt/dokument.ts';
 import { komentarze, plikDocx, stopka, tabela, zdanie } from '../odczyt/plikTestowy.ts';
-import { cytat, policz, porownaj, tekstDokumentu, tekstDoPrzejscia } from './wynik.ts';
+import { bezKomentarzy, cytat, kotwicaPoZdaniu, policz, porownaj, tekstDokumentu, tekstDoPrzejscia } from './wynik.ts';
 
 const punkt = (id: string, ...frazy: string[]): RegulaPunktu => ({
   id, nazwa: id, pytanie: 'Czy jest zapis?', podstawa: 'przykład', waga: 'istotny', frazy,
@@ -45,6 +45,62 @@ it('przejście nie szuka tekstu z tabulatorem ani dłuższego niż limit Worda',
   expect(tekstDoPrzejscia(o, { fragment, start: 23, dlugosc: 5 })).toBe('x audyt');
   const dlugi = { ...fragment, tekst: 'a'.repeat(300) };
   expect(tekstDoPrzejscia({ ...o, fragmenty: [dlugi] }, { fragment: dlugi, start: 0, dlugosc: 256 })).toBeUndefined();
+});
+
+it('W-11/R6: zapis trafia zaraz za znalezione zdanie, a skróty go nie kończą', () => {
+  const kotwica = (o: ReturnType<typeof czytaj>) => kotwicaPoZdaniu(o, policz([AUDYT], o)[0]!.miejsca);
+  const w = (tresc: string) => kotwica(czytaj(tresc));
+  expect(w(zdanie('Audyt według art. 28 ust. 3 lit. h. Inne zdanie.'))).toBe('Audyt według art. 28 ust. 3 lit. h.');
+  expect(w(zdanie('Audyt bez kropki'))).toBe('Audyt bez kropki');
+  // Powtórzone zdanie: kotwica rośnie, aż wskaże właściwe miejsce, a nie wcześniejsze.
+  const powtorka = zdanie('Raz w roku odbywa się to na koszt strony wskazanej poniżej.');
+  const dlugie = 'Audyt raz w roku odbywa się to na koszt strony wskazanej poniżej.';
+  expect(w(powtorka + zdanie(dlugie))).toBe(dlugie);
+  // Nie da się odróżnić pierwszego miejsca, więc liczy się następne.
+  expect(w(zdanie('Zewnętrzny audyt') + zdanie('audyt') + zdanie('Audyt roczny.'))).toBe('Zewnętrzny audyt');
+  expect(kotwica(czytaj(zdanie('Umowa'), { 'word/footer1.xml': stopka('Audyt raz w roku') }))).toBeUndefined();
+  expect(w(zdanie(`Audyt ${'x'.repeat(400)}.`))!.length).toBeLessThanOrEqual(255);
+});
+
+it.each([
+  'Audyt według RODO (Dz. Urz. UE L 119) raz w roku.',
+  'Audyt według ustawy (Dz. U. Nr 5 poz. A) raz w roku.',
+  'Audyt według RODO (Dz.Urz. UE) i ustawy (Dz.U. Nr 5) raz w roku.',
+  'Audyt odbywa się przy pl. Wolności.',
+  'Audyt robi strona, tj. Administrator.',
+  'Audyt robi np. Administrator albo m.in. Inspektor.',
+  'Audyt odbywa się przy ul. Długiej.',
+  'Audyt robi dr Nowak, dr. Nowakowi pomaga ww. Inspektor.',
+  'Audyt według art. IV ust. II pkt. III lit. A umowy.',
+  'Audyt robi Urz. Miasta (tj. Administrator)!',
+])('W-11/R6: wielka litera po skrócie nie kończy zdania: %s', (pierwsze) => {
+  const o = czytaj(zdanie(`${pierwsze} Inne zdanie. Trzecie.`));
+  // Kotwica to końcówka zdania, więc liczy się miejsce, w którym się kończy.
+  const kotwica = kotwicaPoZdaniu(o, policz([AUDYT], o)[0]!.miejsca)!;
+  expect(o.fragmenty[0]!.tekst.indexOf(kotwica) + kotwica.length).toBe(pierwsze.length);
+});
+
+it('W-11/R6: słowo zakończone jak skrót kończy zdanie, a skrót na końcu akapitu nie gubi miejsca', () => {
+  const w = (tresc: string) => {
+    const o = czytaj(zdanie(tresc));
+    return kotwicaPoZdaniu(o, policz([AUDYT], o)[0]!.miejsca);
+  };
+  expect(w('Audyt robi zespół z biur. Inne zdanie.')).toBe('Audyt robi zespół z biur.');
+  expect(w('Audyt opisuje konsul. Inne zdanie.')).toBe('Audyt opisuje konsul.');
+  expect(w('Audyt według Dz. U.')).toBe('Audyt według Dz. U.');
+  for (const adres of ['iod@firma.pl', 'www.firma.pl', 'biuro@moja-firma.com.pl']) {
+    expect(w(`Audyt: ${adres}. Inne zdanie.`)).toBe(`Audyt: ${adres}.`);
+  }
+});
+
+it('komentarz Redacty nie jest zmianą dokumentu, a taki sam wpisany w treści tak', () => {
+  const przed = czytaj(zdanie('Umowa'));
+  const wynik = policz([AUDYT], przed);
+  const po = czytaj(zdanie('Umowa'), { 'word/comments.xml': komentarze('Uwaga o audycie') });
+  expect(porownaj(wynik, przed, po)).toEqual(new Set());
+  expect(porownaj(wynik, przed, bezKomentarzy(po, ['Uwaga o audycie']))).toBeUndefined();
+  const wTresci = czytaj(zdanie('Umowa') + zdanie('Uwaga o audycie'));
+  expect(porownaj(wynik, przed, bezKomentarzy(wTresci, ['Uwaga o audycie']))).toEqual(new Set());
 });
 
 it('zmiana tekstu wskazuje tylko punkty, których dotyczy', () => {

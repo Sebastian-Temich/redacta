@@ -257,8 +257,10 @@ test('W-06/K4, K5: nowa wersja trafia do panelu, rozpoczęte sprawdzenie kończy
 
   await wycofaj([nowa]);
   await page.reload();
-  await expect(page.getByText(`wersja ${stara}`)).toBeVisible();
-  await expect(page.getByText(`wersja ${nowa}`)).toHaveCount(0);
+  // Sam wybór list: poprzednie sprawdzenie tego dokumentu niżej słusznie podaje wersję, na której je zrobiono.
+  const wybor = page.getByRole('radiogroup', { name: 'Listy kontrolne' });
+  await expect(wybor.getByText(`wersja ${stara}`)).toBeVisible();
+  await expect(wybor.getByText(`wersja ${nowa}`)).toHaveCount(0);
 
   await wycofaj([stara]);
   await page.reload();

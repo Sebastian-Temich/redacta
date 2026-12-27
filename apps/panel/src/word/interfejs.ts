@@ -23,12 +23,25 @@ export interface DokumentWorda {
   czytajZaznaczenie(): Promise<string>;
   przejdzDo(tekst: string): Promise<void>;
   podkresl(tekst: string): Promise<void>;
-  /** Wstawia zapis jako śledzoną zmianę i przywraca poprzedni tryb śledzenia, także po błędzie. */
-  wstawZapis(tresc: string, poTekscie: string): Promise<void>;
-  /** Odrzuca wyłącznie zmianę wstawioną przez wstawZapis. */
-  cofnijZapis(tresc: string): Promise<void>;
-  dodajKomentarz(tresc: string, doTekstu: string): Promise<void>;
-  usunKomentarz(tresc: string): Promise<void>;
+  /** Dokument otwarty do odczytu albo chroniony hasłem przed zmianą treści. Samo pytanie niczego nie zmienia. */
+  tylkoDoOdczytu(): Promise<boolean>;
+  /**
+   * Wstawia zapis jako śledzoną zmianę i przywraca poprzedni tryb śledzenia, także po błędzie. Bez `poTekscie`
+   * wstawia w miejscu kursora. `zakladka` odróżnia od siebie zapisy w jednym dokumencie.
+   *
+   * Po błędzie dokument jest taki jak przedtem, poza kodami `zapis_pozostal` (tekstu nie udało się usunąć)
+   * i `tryb_nieprzywrocony` (zapis jest wstawiony, ale śledzenie zmian ma inne ustawienie).
+   */
+  wstawZapis(tresc: string, poTekscie?: string, zakladka?: string): Promise<void>;
+  /**
+   * Odrzuca wyłącznie zmianę wstawioną przez wstawZapis z tą zakładką. Gdy ktoś zmienił albo usunął ten tekst,
+   * kończy się kodem z `ZMIENIONE_RECZNIE` i niczego nie rusza.
+   */
+  cofnijZapis(tresc: string, zakladka?: string): Promise<void>;
+  /** Bez `doTekstu` komentuje miejsce kursora. Zwraca identyfikator komentarza. */
+  dodajKomentarz(tresc: string, doTekstu?: string): Promise<string>;
+  /** Usuwa komentarz o tej treści, a z `id` tylko ten jeden, i tylko bez odpowiedzi innych osób. */
+  usunKomentarz(tresc: string, id?: string): Promise<void>;
   otworzKopie(pakiet: Uint8Array): Promise<void>;
   /** Zamienia teksty w otwartym dokumencie i zwraca liczbę zamian. */
   zamien(pary: [z: string, na: string][]): Promise<number>;
@@ -43,6 +56,11 @@ export class BladWorda extends Error {
     this.kod = kod;
   }
 }
+
+/** Cofnięcie niemożliwe, bo użytkownik zmienił, zaakceptował albo usunął to, co wstawiła Redacta. */
+export const ZMIENIONE_RECZNIE: readonly string[] = [
+  'brak_zapisu', 'zmiana_nieodnaleziona', 'brak_komentarza', 'komentarz_zmieniony',
+];
 
 /** Kod błędu z naszego kodu, z Office.js (tekst albo numer) albo nazwa wyjątku. */
 export function kodBledu(blad: unknown): string {

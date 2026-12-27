@@ -35,6 +35,7 @@ export type Zdarzenie =
   | 'lista.konflikt'
   | 'lista.odmowa'
   | 'sprawdzenie.zapis'
+  | 'decyzja.zapis'
   | 'wzor.pobrany'
   | 'poczta.blad';
 
