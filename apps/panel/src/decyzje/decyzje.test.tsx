@@ -159,14 +159,21 @@ describe('wstawianie zapisu', () => {
   it('drugie kliknięcie z dwukliku nie cofa decyzji i nie zabiera fokusu, gdy widok już się zmienił', async () => {
     const { word } = await otworzWynik();
     await otworzPunkt(AUDYT);
+    fireEvent.mouseDown(przycisk('Wstaw zapis')!, { detail: 1 });
     fireEvent.click(przycisk('Wstaw zapis')!, { detail: 1 });
     const p = await komunikat('Zapis wstawiony jako śledzona zmiana.');
     await waitFor(() => expect(document.activeElement).toBe(p));
-    // `false`: domyślne działanie, czyli przeniesienie fokusu, jest zatrzymane.
-    expect(fireEvent.mouseDown(p, { detail: 2 })).toBe(false);
+    // `false`: domyślne działanie, czyli przeniesienie fokusu, jest zatrzymane, także w tle pod krótszą sekcją.
+    for (const cel of [p, document.body]) expect(fireEvent.mouseDown(cel, { detail: 2 })).toBe(false);
     fireEvent.click(przycisk('Cofnij')!, { detail: 2 });
     await act(async () => {});
     expect(word.wywolania).not.toContain('cofnijZapis');
+
+    // Dwuklik zaczęty poza przyciskami dalej zaznacza słowo.
+    const tytul = screen.getByRole('heading', { level: 1 });
+    for (const detail of [1, 2]) expect(fireEvent.mouseDown(tytul, { detail })).toBe(true);
+
+    fireEvent.mouseDown(przycisk('Cofnij')!, { detail: 1 });
     fireEvent.click(przycisk('Cofnij')!, { detail: 1 });
     await gotowy('Wstaw zapis');
   });

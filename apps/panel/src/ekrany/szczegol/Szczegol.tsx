@@ -1,6 +1,7 @@
 import { czyWzorPunktu, sciezkaWzoru } from '@redacta/kontrakt';
 import { Button } from '@fluentui/react-components';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useDwuklikJakKlikniecie } from '../../decyzje/dwuklik.ts';
 import { PanelDecyzji } from '../../decyzje/PanelDecyzji.tsx';
 import { Alert, Naglowek, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import type { Odczyt } from '../../odczyt/dokument.ts';
@@ -177,6 +178,8 @@ const punktZAdresu = () => new URLSearchParams(window.location.hash.split('?')[1
 export function Szczegol() {
   // „Następny wynik” zmienia tylko punkt w adresie, a ekran zostaje ten sam.
   const id = useSyncExternalStore(sluchajAdresu, punktZAdresu);
+  // Tutaj, a nie w panelu decyzji: dwuklik w „Następny wynik” kończy się już na nowym punkcie.
+  useDwuklikJakKlikniecie();
   return (
     <ZWynikiem>
       {({ punkty, ...reszta }) => {
