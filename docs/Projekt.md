@@ -7,7 +7,7 @@ postep_zadania: "4/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #9"
-ostatnia_synchronizacja: 2026-12-27T00:14:45Z
+ostatnia_synchronizacja: 2026-12-27T00:37:53Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-27T00:14:45Z
 
 - **Etap:** Realizacja, kamień 2 Konto i dostęp
 - **Postęp:** Etapy 3/5 · Zadania 4/14
-- **Co się dzieje:** #9 Konto w serwisie Redacty (worker, od 48 min)
+- **Co się dzieje:** #9 Konto w serwisie Redacty (review, od 1 h 11 min)
 - **Następny krok:** Dokończenie #9
 - **Szacowany czas:** ok. 2 h 56 min pracy agentów (10 zadań, średnio 44 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -32,7 +32,7 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | worker | 1 | #23 | fail | 48 min |
+| #9 Konto w serwisie Redacty | 2 Konto i dostęp | review | 1 | #23 | pass | 1 h 11 min |
 
 ### Zaplanowane (9)
 
