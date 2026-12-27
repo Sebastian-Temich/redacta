@@ -120,7 +120,7 @@ function Punkt({ punkt, sprawdzenie, zmienione }: Omit<Biezace, 'punkty'> & { pu
   const { lista, odczyt } = sprawdzenie;
   return (
     <div className="ekran">
-      <a href="#/wyniki">Wszystkie wyniki</a>
+      <a className="powrot" href="#/wyniki">Wszystkie wyniki</a>
       <Naglowek>{punkt.nazwa}</Naglowek>
       <p className="meta">
         <Ikona stan={punkt.stan} />

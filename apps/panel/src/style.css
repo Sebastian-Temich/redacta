@@ -130,19 +130,12 @@ body {
   margin: 0 0 4px;
 }
 
-.uwaga a {
-  color: #0b4f4a;
-}
-
-.ekran > a,
-.uwaga a {
-  display: inline-block;
-  padding: 4px 0;
-}
-
-.ekran > a {
+/* Klasa zamiast „.ekran a”: przyciski Fluent bywają odnośnikami i mają własny kolor. */
+.powrot {
   align-self: flex-start;
   color: #0b4f4a;
+  display: inline-block;
+  padding: 4px 0;
 }
 
 .ekran section > h2 {

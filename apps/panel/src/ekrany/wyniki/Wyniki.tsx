@@ -19,7 +19,7 @@ export const DokumentZmieniony = ({ zmienione }: Pick<Biezace, 'zmienione'>) => 
   <div role="status">
     {zmienione && (
       <p className="uwaga">
-        {TEKSTY_WYNIKU.dokumentZmieniony} <a href="#/">Wróć do sprawdzania</a>
+        {TEKSTY_WYNIKU.dokumentZmieniony} <a className="powrot" href="#/">Wróć do sprawdzania</a>
       </p>
     )}
   </div>
@@ -63,7 +63,7 @@ function Wynik({ sprawdzenie, punkty, zmienione }: Biezace) {
   const widoczne = wybrane(filtr);
   return (
     <div className="ekran">
-      <a href="#/">Wybór listy</a>
+      <a className="powrot" href="#/">Wybór listy</a>
       <div role="status">
         <Naglowek>{tytul}</Naglowek>
         <p>{tresc}</p>
