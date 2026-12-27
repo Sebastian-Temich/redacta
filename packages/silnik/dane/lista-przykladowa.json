@@ -1,0 +1,136 @@
+{
+  "nazwa": "Umowa powierzenia (lista przykładowa, treść fikcyjna)",
+  "stan_prawny": "2026-01-01",
+  "punkty": [
+    {
+      "id": "przedmiot",
+      "nazwa": "Przedmiot i cel",
+      "pytanie": "Czy umowa mówi, co i po co jest powierzane?",
+      "podstawa": "Art. 28 ust. 3 RODO",
+      "waga": "krytyczny",
+      "frazy": ["przedmiot umowy", "przedmiotem umowy", "cel* przetwarzania"],
+      "zalecenie": "Przykładowe zalecenie: dopisz przedmiot i cel.",
+      "warunek": "Przykładowy warunek: umowa podaje przedmiot i cel.",
+      "wzor": "Przykładowy zapis: przedmiotem umowy jest obsługa [nazwa usługi]."
+    },
+    {
+      "id": "czas",
+      "nazwa": "Czas trwania",
+      "pytanie": "Czy umowa mówi, jak długo trwa powierzenie?",
+      "podstawa": "Art. 28 ust. 3 RODO",
+      "waga": "istotny",
+      "frazy": ["czas trwania", "okres obowiązywania", "na czas określony", "na czas nieokreślony"],
+      "zalecenie": "Przykładowe zalecenie: dopisz czas trwania.",
+      "warunek": "Przykładowy warunek: umowa podaje czas trwania.",
+      "wzor": "Przykładowy zapis: umowa trwa do [data]."
+    },
+    {
+      "id": "rodzaj-danych",
+      "nazwa": "Rodzaj danych i osoby",
+      "pytanie": "Czy umowa wymienia rodzaje danych i kategorie osób?",
+      "podstawa": "Art. 28 ust. 3 RODO",
+      "waga": "krytyczny",
+      "frazy": ["rodzaj* danych", "kategori* osób", "kategori* danych"],
+      "zalecenie": "Przykładowe zalecenie: dopisz rodzaje danych.",
+      "warunek": "Przykładowy warunek: umowa wymienia rodzaje danych i osoby.",
+      "wzor": "Przykładowy zapis: rodzaj danych to [lista]."
+    },
+    {
+      "id": "polecenie",
+      "nazwa": "Udokumentowane polecenie",
+      "pytanie": "Czy dane są przetwarzane tylko na polecenie administratora?",
+      "podstawa": "Art. 28 ust. 3 lit. a RODO",
+      "waga": "krytyczny",
+      "frazy": ["udokumentowane polecenie", "udokumentowanych poleceń", "na polecenie administratora"],
+      "zalecenie": "Przykładowe zalecenie: dopisz działanie na polecenie.",
+      "warunek": "Przykładowy warunek: umowa wymaga udokumentowanego polecenia.",
+      "wzor": "Przykładowy zapis: dane są przetwarzane na udokumentowane polecenie."
+    },
+    {
+      "id": "tajemnica",
+      "nazwa": "Zachowanie tajemnicy",
+      "pytanie": "Czy osoby z dostępem do danych zachowują tajemnicę?",
+      "podstawa": "Art. 28 ust. 3 lit. b RODO",
+      "waga": "istotny",
+      "frazy": ["zachowani* tajemnicy", "w tajemnicy", "poufnoś*"],
+      "zalecenie": "Przykładowe zalecenie: dopisz obowiązek tajemnicy.",
+      "warunek": "Przykładowy warunek: umowa zobowiązuje do tajemnicy.",
+      "wzor": "Przykładowy zapis: osoby z dostępem zachowują dane w tajemnicy."
+    },
+    {
+      "id": "bezpieczenstwo",
+      "nazwa": "Środki bezpieczeństwa",
+      "pytanie": "Czy umowa mówi, jak dane są zabezpieczone?",
+      "podstawa": "Art. 28 ust. 3 lit. c, art. 32 RODO",
+      "waga": "krytyczny",
+      "frazy": ["środk* bezpieczeństwa", "środk* techniczn*", "art. 32"],
+      "zalecenie": "Przykładowe zalecenie: dopisz środki bezpieczeństwa.",
+      "warunek": "Przykładowy warunek: umowa opisuje środki bezpieczeństwa.",
+      "wzor": "Przykładowy zapis: środki bezpieczeństwa opisuje załącznik [numer]."
+    },
+    {
+      "id": "dalsze-powierzenie",
+      "nazwa": "Zgoda na dalsze powierzenie",
+      "pytanie": "Czy umowa określa zasady dalszego powierzenia?",
+      "podstawa": "Art. 28 ust. 2 i 4 RODO",
+      "waga": "krytyczny",
+      "frazy": ["dalsz* powierzeni*", "inn* podmiot* przetwarzając*", "podpowierzeni*"],
+      "zalecenie": "Przykładowe zalecenie: dopisz zasady dalszego powierzenia.",
+      "warunek": "Przykładowy warunek: umowa wymaga zgody na dalsze powierzenie.",
+      "wzor": "Przykładowy zapis: dalsze powierzenie wymaga zgody administratora."
+    },
+    {
+      "id": "prawa-osob",
+      "nazwa": "Pomoc w realizacji praw osób",
+      "pytanie": "Czy podmiot pomaga odpowiadać na żądania osób?",
+      "podstawa": "Art. 28 ust. 3 lit. e RODO",
+      "waga": "istotny",
+      "frazy": ["praw osób", "żądani* osób", "żądani* osoby"],
+      "zalecenie": "Przykładowe zalecenie: dopisz pomoc przy żądaniach osób.",
+      "warunek": "Przykładowy warunek: umowa przewiduje pomoc przy żądaniach."
+    },
+    {
+      "id": "naruszenia",
+      "nazwa": "Termin zgłaszania naruszeń",
+      "pytanie": "Czy podmiot zgłasza administratorowi naruszenia?",
+      "podstawa": "Art. 28 ust. 3 lit. f, art. 33 ust. 2 RODO",
+      "waga": "istotny",
+      "frazy": ["naruszeni*", "incydent*"],
+      "zalecenie": "Przykładowe zalecenie: dopisz termin zgłoszenia.",
+      "warunek": "Przykładowy warunek: umowa podaje termin zgłoszenia naruszenia.",
+      "wzor": "Przykładowy zapis: naruszenie jest zgłaszane w ciągu [liczba] godzin."
+    },
+    {
+      "id": "zwrot-danych",
+      "nazwa": "Usunięcie lub zwrot danych",
+      "pytanie": "Czy umowa mówi, co się dzieje z danymi po jej zakończeniu?",
+      "podstawa": "Art. 28 ust. 3 lit. g RODO",
+      "waga": "krytyczny",
+      "frazy": ["usu* dane","zwrac* dane", "zwrot danych", "usunięci* danych"],
+      "zalecenie": "Przykładowe zalecenie: dopisz usunięcie albo zwrot.",
+      "warunek": "Przykładowy warunek: umowa przewiduje usunięcie albo zwrot.",
+      "wzor": "Przykładowy zapis: po zakończeniu umowy podmiot usuwa dane."
+    },
+    {
+      "id": "audyt",
+      "nazwa": "Prawo do audytu",
+      "pytanie": "Czy administrator może sprawdzić podmiot przetwarzający?",
+      "podstawa": "Art. 28 ust. 3 lit. h RODO",
+      "waga": "istotny",
+      "frazy": ["audyt", "audytu", "audyty", "prawo kontroli", "inspekcj*"],
+      "zalecenie": "Przykładowe zalecenie: dopisz prawo do audytu.",
+      "warunek": "Przykładowy warunek: umowa daje prawo do audytu.",
+      "wzor": "Przykładowy zapis: administrator może przeprowadzić audyt."
+    },
+    {
+      "id": "forma",
+      "nazwa": "Forma umowy",
+      "pytanie": "Czy umowa ma formę pisemną, także elektroniczną?",
+      "podstawa": "Art. 28 ust. 9 RODO",
+      "waga": "zalecany",
+      "frazy": ["form* pisemn*", "form* elektroniczn*", "pod rygorem nieważności"],
+      "zalecenie": "Przykładowe zalecenie: dopisz formę umowy.",
+      "warunek": "Przykładowy warunek: umowa podaje swoją formę."
+    }
+  ]
+}
