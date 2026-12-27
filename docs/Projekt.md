@@ -7,7 +7,7 @@ postep_zadania: "14/15"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-27T19:22:26Z
+ostatnia_synchronizacja: 2026-12-27T19:22:59Z
 ---
 
 # redacta
@@ -18,22 +18,22 @@ ostatnia_synchronizacja: 2026-12-27T19:22:26Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 4/5 · Zadania 14/15
-- **Co się dzieje:** nic w toku
+- **Co się dzieje:** #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza (worker, od 0 min)
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
 - **Szacowany czas:** ok. 54 min pracy agentów (1 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 8 h 5 min)  
+1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 8 h 6 min)  
    Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #37`
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (14)
 
