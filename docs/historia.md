@@ -31,6 +31,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-26 `06-zadania`: iteracja 2 (FAIL review PR #4)
 - 2026-12-26 `06-zadania`: done
 - 2026-12-27 `08-qa`: in-progress
+- 2026-12-27 `08-qa`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
