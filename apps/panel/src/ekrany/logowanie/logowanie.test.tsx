@@ -84,11 +84,13 @@ describe('logowanie', () => {
     await alarm(POLACZENIE);
   });
 
-  it('niepotwierdzony adres nie udaje awarii i prowadzi do serwisu', async () => {
+  it('niepotwierdzony adres: komunikat i odnośnik do logowania w serwisie (E-002)', async () => {
     api.zamiast['POST /api/sesja/zaloguj'] = { status: 403, tresc: { kod: 'adres_niepotwierdzony' } };
     otworz();
     await zaloguj();
-    expect((await screen.findByRole('link', { name: 'Potwierdź e-mail' })).getAttribute('href')).toBe('/logowanie');
+    await alarm('Najpierw potwierdź e-mail w serwisie Redacta. Potwierdź e-mail');
+    const odnosnik = screen.getByRole('link', { name: 'Potwierdź e-mail' });
+    expect([odnosnik.getAttribute('href'), odnosnik.getAttribute('target')]).toEqual(['/logowanie', '_blank']);
   });
 
   it.each([

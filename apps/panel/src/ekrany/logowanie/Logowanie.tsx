@@ -2,6 +2,7 @@ import { Field, Input, Link, Text } from '@fluentui/react-components';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
+import { TEKSTY } from '../../teksty.ts';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -78,8 +79,10 @@ export function Logowanie() {
       </Field>
       <Alert id={idBledu}>
         {blad === undefined ? null : blad === 'adres_niepotwierdzony' ? (
-          // Treść komunikatu czeka na odpowiedź właściciela (E-002). Logowanie w serwisie wysyła nowy kod.
-          <DoSerwisu adres="/logowanie">Potwierdź e-mail</DoSerwisu>
+          // Logowanie w serwisie wysyła nowy kod (E-002).
+          <>
+            {TEKSTY.niepotwierdzony} <DoSerwisu adres="/logowanie">Potwierdź e-mail</DoSerwisu>
+          </>
         ) : (
           trescBledu(blad)
         )}

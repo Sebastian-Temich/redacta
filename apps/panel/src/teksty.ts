@@ -2,6 +2,8 @@
 export const TEKSTY = {
   dane: 'Wpisz poprawny e-mail i hasło.',
   zleDane: 'E-mail lub hasło są nieprawidłowe.',
+  /** Odpowiedź właściciela na E-002. */
+  niepotwierdzony: 'Najpierw potwierdź e-mail w serwisie Redacta.',
   kod: 'Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.',
   polaczenie: 'Nie możemy połączyć się z Redactą. Sprawdź internet i spróbuj ponownie.',
   limit: 'Za dużo prób. Spróbuj ponownie za 15 minut.',
