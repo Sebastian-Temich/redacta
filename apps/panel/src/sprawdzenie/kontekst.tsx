@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import type { SprawdzenieZHistorii } from '@redacta/kontrakt';
+import { komentarzeRedacty, useDecyzje, type Czynnosci, type Decyzje } from '../decyzje/useDecyzje.ts';
+import type { Odczyt } from '../odczyt/dokument.ts';
 import { odczytaj, type Sprawdzenie } from '../odczyt/sprawdzenie.ts';
 import { useSesja } from '../sesja/kontekst.ts';
 import { useWord } from '../word/kontekst.ts';
-import { policz, porownaj, type PunktWyniku } from './wynik.ts';
+import { bezKomentarzy, policz, porownaj, type PunktWyniku } from './wynik.ts';
 import { utworzZapis, type StanZapisu } from './zapis.ts';
 
 export type Filtr = 'wszystkie' | 'brak' | 'jest';
@@ -12,9 +15,15 @@ export interface Biezace {
   punkty: PunktWyniku[];
   /** Punkty z innym tekstem niż przy sprawdzeniu; pusty zbiór: dokument zmienił się w innym miejscu. */
   zmienione?: ReadonlySet<string>;
+  /** Identyfikator zapisu na serwerze. Po wygaśnięciu licencji go nie ma, a wtedy nie ma też decyzji (W-04 R5). */
+  id?: string;
+  decyzje: Decyzje;
 }
 
 interface Kontekst {
+  czynnosci: Czynnosci;
+  /** Ostatnie zapisane sprawdzenie tego samego dokumentu (W-08/K4). */
+  znajdzPoprzednie(odczyt: Odczyt): Promise<SprawdzenieZHistorii | undefined>;
   biezace: Biezace | undefined;
   filtr: Filtr;
   ustawFiltr(filtr: Filtr): void;
@@ -47,10 +56,10 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
   const zacznij = useCallback(
     (sprawdzenie: Sprawdzenie) => {
       const punkty = policz(sprawdzenie.punkty, sprawdzenie.odczyt);
-      ustawBiezace({ sprawdzenie, punkty });
-      ustawFiltr('wszystkie');
       // Po wygaśnięciu zostają same braki na komputerze (W-04 R5).
-      if (!wygasla) kolejka.dodaj(sprawdzenie, punkty);
+      const id = wygasla ? undefined : kolejka.dodaj(sprawdzenie, punkty);
+      ustawBiezace({ sprawdzenie, punkty, decyzje: {}, ...(id === undefined ? {} : { id }) });
+      ustawFiltr('wszystkie');
     },
     [kolejka, wygasla],
   );
@@ -71,21 +80,24 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
     if (!b || b.sprawdzenie.zakres !== 'dokument' || !/^#\/(wyniki|szczegol)/.test(window.location.hash)) return;
     void odczytaj(word).then((nowy) => {
       if (!nowy) return;
-      const zmienione = porownaj(b.punkty, b.sprawdzenie.odczyt, nowy);
-      ustawBiezace((teraz) =>
-        teraz?.sprawdzenie === b.sprawdzenie
-          ? { sprawdzenie: b.sprawdzenie, punkty: b.punkty, ...(zmienione ? { zmienione } : {}) }
-          : teraz,
-      );
+      ustawBiezace((teraz) => {
+        // Decyzja w trakcie odczytu: nie wiadomo, czy plik jest sprzed niej, więc porówna go następny powrót.
+        if (teraz?.sprawdzenie !== b.sprawdzenie || teraz.decyzje !== b.decyzje) return teraz;
+        const po = { ...teraz };
+        delete po.zmienione;
+        const zmienione = porownaj(b.punkty, b.sprawdzenie.odczyt, bezKomentarzy(nowy, komentarzeRedacty(b.decyzje)));
+        return zmienione ? { ...po, zmienione } : po;
+      });
     });
   }, [uprawnienia, kolejka, word]);
+  const czynnosci = useDecyzje(word, kolejka, ostatnie, ustawBiezace);
 
   const wartosc = useMemo(
     () => ({
-      biezace, filtr, ustawFiltr, zacznij, wyczysc,
+      biezace, filtr, ustawFiltr, zacznij, wyczysc, czynnosci, znajdzPoprzednie: kolejka.poprzednie,
       zapis: { ...zapis, mozna: kolejka.czeka(), ponow: () => void kolejka.ponow() },
     }),
-    [biezace, filtr, zacznij, wyczysc, zapis, kolejka],
+    [biezace, filtr, zacznij, wyczysc, czynnosci, zapis, kolejka],
   );
   return <KontekstSprawdzenia value={wartosc}>{children}</KontekstSprawdzenia>;
 }

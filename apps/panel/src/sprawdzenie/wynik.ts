@@ -40,6 +40,21 @@ export function porownaj(punkty: PunktWyniku[], dawny: Odczyt, nowy: Odczyt): Re
   return new Set(punkty.filter((p, i) => podpis(p) !== podpis(teraz[i]!)).map((p) => p.id));
 }
 
+/** Odczyt bez komentarzy, które dodała Redacta: jej własna zmiana nie jest zmianą dokumentu po sprawdzeniu. */
+export function bezKomentarzy(odczyt: Odczyt, tresci: readonly string[]): Odczyt {
+  const fragmenty = [...odczyt.fragmenty];
+  for (const wiersz of tresci.flatMap((t) => t.split('\n')).filter((t) => t.trim())) {
+    const i = fragmenty.findIndex((f) => f.czesc === 'komentarz' && f.tekst.trim() === wiersz.trim());
+    if (i >= 0) fragmenty.splice(i, 1);
+  }
+  return { ...odczyt, fragmenty };
+}
+
+const KOLEJNOSC = { krytyczny: 0, istotny: 1, zalecany: 2 } as const;
+/** Kolejność z ekranu wyników: krytyczne na górze. */
+export const wedlugWagi = (punkty: readonly PunktWyniku[]) =>
+  [...punkty].sort((a, b) => KOLEJNOSC[a.waga] - KOLEJNOSC[b.waga]);
+
 const OTOCZENIE = 120;
 
 /** Znaleziony zapis z kawałkiem akapitu dookoła. */
@@ -72,8 +87,35 @@ export function tekstDoPrzejscia({ fragmenty }: Odczyt, { fragment, start, dlugo
     const po = tekst.slice(koniec, koniec + zapas).split(/\p{Cc}/u)[0]!;
     const szukany = przed + tekst.slice(start, koniec) + po;
     if (szukany.length > LIMIT_SZUKANIA || /\p{Cc}/u.test(szukany)) return undefined;
-    const pierwszy = fragmenty.find((f) => wGlownejTresci(f) && f.tekst.includes(szukany));
-    if (pierwszy === fragment && tekst.indexOf(szukany) === start - przed.length) return szukany;
+    if (pierwszeWystapienie(fragmenty, szukany, fragment) === start - przed.length) return szukany;
+  }
+  return undefined;
+}
+
+/** Położenie w akapicie, o ile to pierwsze miejsce, które Word znajdzie w głównej treści. */
+function pierwszeWystapienie(fragmenty: Fragment[], szukany: string, akapit: Fragment): number | undefined {
+  const pierwszy = fragmenty.find((f) => wGlownejTresci(f) && f.tekst.includes(szukany));
+  return pierwszy === akapit ? akapit.tekst.indexOf(szukany) : undefined;
+}
+
+/** Kropka w skrócie, np. „art. 28” albo „lit. h”, nie kończy zdania, bo po niej nie ma wielkiej litery. */
+const KONIEC_ZDANIA = /[.!?…]["”»)\]]*(?=\s+["„«(]?\p{Lu}|\s*$)/u;
+
+/**
+ * Tekst, po którym trzeba wstawić zapis, żeby trafił zaraz za znalezione zdanie (W-11/R6). `undefined`: żadnego
+ * miejsca nie da się wskazać w Wordzie, np. zapis jest tylko w stopce, więc miejsce wybiera użytkownik.
+ */
+export function kotwicaPoZdaniu({ fragmenty }: Odczyt, miejsca: readonly Miejsce[]): string | undefined {
+  for (const { fragment, start, dlugosc } of miejsca) {
+    if (!wGlownejTresci(fragment)) continue;
+    const { tekst } = fragment;
+    const od = start + dlugosc;
+    const kropka = KONIEC_ZDANIA.exec(tekst.slice(od));
+    const koniec = kropka ? od + kropka.index + kropka[0].trimEnd().length : tekst.trimEnd().length;
+    for (const ile of [40, 80, 160, LIMIT_SZUKANIA]) {
+      const szukany = tekst.slice(Math.max(0, koniec - ile), koniec).split(/\p{Cc}/u).at(-1)!.trimStart();
+      if (szukany && pierwszeWystapienie(fragmenty, szukany, fragment) === koniec - szukany.length) return szukany;
+    }
   }
   return undefined;
 }

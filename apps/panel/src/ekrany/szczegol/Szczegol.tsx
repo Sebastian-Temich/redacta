@@ -1,6 +1,7 @@
 import { czyWzorPunktu, sciezkaWzoru } from '@redacta/kontrakt';
 import { Button } from '@fluentui/react-components';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { PanelDecyzji } from '../../decyzje/PanelDecyzji.tsx';
 import { Alert, Naglowek, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import type { Odczyt } from '../../odczyt/dokument.ts';
 import { BladZadania } from '../../sesja/klient.ts';
@@ -59,7 +60,7 @@ function Miejsca({ odczyt, miejsca }: { odczyt: Odczyt; miejsca: Miejsce[] }) {
 type StanWzoru = { wzor: string | null } | { blad: string } | undefined;
 
 /** Wzór zapisu z serwera, tylko przy ważnej licencji. Na serwer idzie identyfikator punktu, listy i wersji. */
-function Wzor({ punkt, lista, wersja }: { punkt: string; lista: string; wersja: string }) {
+function useWzor(punkt: string, { id: lista, wersja }: { id: string; wersja: string }) {
   const { sesja, etap } = useSesja();
   const wygasla = etap.etap === 'dostep' && etap.uprawnienia.stan === 'wygasla';
   const [stan, ustawStan] = useState<StanWzoru>();
@@ -82,7 +83,14 @@ function Wzor({ punkt, lista, wersja }: { punkt: string; lista: string; wersja: 
       aktualne = false;
     };
   }, [sesja, punkt, lista, wersja, wygasla, proba]);
+  const ponow = () => {
+    ustawStan(undefined);
+    ustawProbe((n) => n + 1);
+  };
+  return { stan, wygasla, ponow, tresc: (!wygasla && stan && 'wzor' in stan && stan.wzor) || undefined };
+}
 
+function Wzor({ stan, wygasla, ponow, tresc }: ReturnType<typeof useWzor>) {
   // Punkt bez wzoru: zostaje samo zalecenie.
   if (!wygasla && stan && 'wzor' in stan && stan.wzor === null) return null;
   const blad = wygasla ? 'licencja_wygasla' : stan && 'blad' in stan ? stan.blad : undefined;
@@ -96,19 +104,10 @@ function Wzor({ punkt, lista, wersja }: { punkt: string; lista: string; wersja: 
       <h2 id="wzor">Proponowany zapis</h2>
       <p role="status">{wyjasnienie ?? (!stan && TEKSTY_WYNIKU.wzorPobieranie)}</p>
       <Alert>{blad && !wyjasnienie && TEKSTY_WYNIKU.wzorBlad}</Alert>
-      {blad && !wyjasnienie && (
-        <Button
-          onClick={() => {
-            ustawStan(undefined);
-            ustawProbe((n) => n + 1);
-          }}
-        >
-          Spróbuj ponownie
-        </Button>
-      )}
-      {!wygasla && stan && 'wzor' in stan && (
+      {blad && !wyjasnienie && <Button onClick={ponow}>Spróbuj ponownie</Button>}
+      {tresc && (
         <>
-          <p className="tresc">{stan.wzor}</p>
+          <p className="tresc">{tresc}</p>
           <p className="podpis">{TEKSTY_WYNIKU.wzorUwaga}</p>
         </>
       )}
@@ -116,14 +115,24 @@ function Wzor({ punkt, lista, wersja }: { punkt: string; lista: string; wersja: 
   );
 }
 
-function Punkt({ punkt, sprawdzenie, zmienione }: Omit<Biezace, 'punkty'> & { punkt: PunktWyniku }) {
+function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty'> & { punkt: PunktWyniku }) {
   const { lista, odczyt } = sprawdzenie;
+  const word = useWord();
+  const wzor = useWzor(punkt.id, lista);
+  const decyzja = decyzje[punkt.id];
+
+  // Word od razu pokazuje znaleziony zapis (W-11, przebieg). Nieudane przejście wyjaśnia dopiero przycisk.
+  useEffect(() => {
+    const szukany = punkt.miejsca.map((m) => tekstDoPrzejscia(odczyt, m)).find((t) => t !== undefined);
+    if (szukany !== undefined) word.przejdzDo(szukany).catch(() => {});
+  }, [word, odczyt, punkt.miejsca]);
+
   return (
     <div className="ekran">
       <a className="powrot" href="#/wyniki">Wszystkie wyniki</a>
       <Naglowek>{punkt.nazwa}</Naglowek>
       <p className="meta">
-        <Ikona stan={punkt.stan} />
+        <Ikona stan={decyzja ? 'gotowe' : punkt.stan} />
         <span>
           {STANY[punkt.stan]}
           {zmienione?.has(punkt.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}. {WAGA[punkt.waga]}
@@ -144,25 +153,36 @@ function Punkt({ punkt, sprawdzenie, zmienione }: Omit<Biezace, 'punkty'> & { pu
           <p>{punkt.zalecenie}</p>
         </section>
       )}
-      {punkt.stan === 'brak' && <Wzor punkt={punkt.id} lista={lista.id} wersja={lista.wersja} />}
+      <Wzor {...wzor} />
+      <PanelDecyzji punkt={punkt} wzor={wzor.tresc} />
     </div>
   );
 }
 
 function NieznanyPunkt() {
   useEffect(() => {
-    window.location.hash = '/wyniki';
+    // Przy wyjściu na inny ekran adres nie ma już punktu, a ten ekran może jeszcze być na stronie.
+    if (window.location.hash.startsWith('#/szczegol')) window.location.hash = '/wyniki';
   }, []);
   return null;
 }
 
-/** Jeden punkt wyniku: miejsce w dokumencie, podstawa, zalecenie i wzór (W-08). Punkt wskazuje adres po #. */
-export const Szczegol = () => (
-  <ZWynikiem>
-    {({ punkty, ...reszta }) => {
-      const id = new URLSearchParams(window.location.hash.split('?')[1]).get('punkt');
-      const punkt = punkty.find((p) => p.id === id);
-      return punkt ? <Punkt key={punkt.id} punkt={punkt} {...reszta} /> : <NieznanyPunkt />;
-    }}
-  </ZWynikiem>
-);
+function sluchajAdresu(zmiana: () => void) {
+  window.addEventListener('hashchange', zmiana);
+  return () => window.removeEventListener('hashchange', zmiana);
+}
+const punktZAdresu = () => new URLSearchParams(window.location.hash.split('?')[1]).get('punkt');
+
+/** Jeden punkt wyniku: miejsce, podstawa, zalecenie, wzór i decyzja (W-08, W-11). Punkt wskazuje adres po #. */
+export function Szczegol() {
+  // „Następny wynik” zmienia tylko punkt w adresie, a ekran zostaje ten sam.
+  const id = useSyncExternalStore(sluchajAdresu, punktZAdresu);
+  return (
+    <ZWynikiem>
+      {({ punkty, ...reszta }) => {
+        const punkt = punkty.find((p) => p.id === id);
+        return punkt ? <Punkt key={punkt.id} punkt={punkt} {...reszta} /> : <NieznanyPunkt />;
+      }}
+    </ZWynikiem>
+  );
+}

@@ -18,6 +18,13 @@
     komentarze: [],
     podkreslenia: [],
     zaznaczenie: undefined,
+    /** Gdzie użytkownik postawił kursor. */
+    kursor: { akapit: 0, start: 0, dlugosc: 0 },
+    /** Dokument otwarty tylko do odczytu. */
+    tylkoOdczyt: false,
+    /** Ochrona hasłem, np. AllowOnlyReading. Zna ją tylko Word na komputerze (`pulpit`: numer WordApiDesktop). */
+    ochrona: 'NoProtection',
+    pulpit: 0,
     zakladki: {},
     kopie: [],
     zamkniete: 0,
@@ -56,6 +63,12 @@
 
   /** Miejsca znalezione przez search(). Jak w Wordzie przesuwają się, gdy zmienia się tekst przed nimi. */
   const znalezione = [];
+  /** Zmiana długości tekstu przesuwa wszystkie miejsca za nią w tym samym akapicie. */
+  function przesun(akapit, od, ile, poza) {
+    for (const m of new Set([...znalezione, ...stan.zmiany, ...Object.values(stan.zakladki), stan.kursor])) {
+      if (m !== poza && m.akapit === akapit && m.start >= od) m.start += ile;
+    }
+  }
 
   /** Obiekt z właściwościami dostępnymi dopiero po load() i sync(). */
   class Obiekt {
@@ -106,7 +119,10 @@
       return stan.akapity[akapit].slice(start, start + dlugosc);
     }
     select() {
-      this.context.zlec('select', () => (stan.zaznaczenie = this.tekst()));
+      this.context.zlec('select', () => {
+        stan.zaznaczenie = this.tekst();
+        stan.kursor = { ...this.miejsce() };
+      });
     }
     get paragraphs() {
       return {
@@ -124,8 +140,7 @@
         const a = stan.akapity[akapit];
         const od = gdzie === 'After' ? start + dlugosc : start;
         stan.akapity[akapit] = a.slice(0, od) + tekst + a.slice(start + dlugosc);
-        for (const m of znalezione)
-          if (m.akapit === akapit && m.start >= start + dlugosc) m.start += od + tekst.length - (start + dlugosc);
+        przesun(akapit, start + dlugosc, od + tekst.length - (start + dlugosc), this.miejsce());
         nowe = { akapit, start: od, dlugosc: tekst.length };
         if (stan.tryb !== 'Off' && !stan.niesledz) stan.zmiany.push({ type: 'Added', ...nowe, text: tekst });
       });
@@ -136,15 +151,23 @@
         const { akapit, start, dlugosc } = this.miejsce();
         const a = stan.akapity[akapit];
         // Przy włączonym śledzeniu Word tylko oznacza tekst jako usunięty.
-        if (stan.tryb === 'Off') stan.akapity[akapit] = a.slice(0, start) + a.slice(start + dlugosc);
-        else stan.zmiany.push({ type: 'Deleted', akapit, start, dlugosc, text: this.tekst() });
+        if (stan.tryb === 'Off') {
+          stan.akapity[akapit] = a.slice(0, start) + a.slice(start + dlugosc);
+          stan.zmiany = stan.zmiany.filter((z) => !(z.akapit === akapit && z.start === start && z.dlugosc === dlugosc));
+          przesun(akapit, start + dlugosc, -dlugosc);
+        } else stan.zmiany.push({ type: 'Deleted', akapit, start, dlugosc, text: this.tekst() });
       });
     }
     insertBookmark(nazwa) {
       this.context.zlec('insertBookmark', () => (stan.zakladki[nazwa] = this.miejsce()));
     }
     insertComment(content) {
-      this.context.zlec('insertComment', () => stan.komentarze.push({ content, tekst: this.tekst() }));
+      const komentarz = { content };
+      this.context.zlec('insertComment', () => {
+        Object.assign(komentarz, { id: `k${++numerKomentarza}`, tekst: this.tekst() });
+        stan.komentarze.push(komentarz);
+      });
+      return new Komentarz(this.context, komentarz);
     }
     getTrackedChanges() {
       return kolekcja(this.context, () => {
@@ -174,13 +197,16 @@
           const a = stan.akapity[zmiana.akapit];
           stan.akapity[zmiana.akapit] = a.slice(0, zmiana.start) + a.slice(zmiana.start + zmiana.dlugosc);
           stan.zmiany = stan.zmiany.filter((z) => z !== zmiana);
+          przesun(zmiana.akapit, zmiana.start + zmiana.dlugosc, -zmiana.dlugosc);
         });
     }
   }
 
+  let numerKomentarza = 0;
   class Komentarz extends Obiekt {
     constructor(kontekst, komentarz) {
-      super(kontekst, { content: () => komentarz.content });
+      super(kontekst, { content: () => komentarz.content, id: () => komentarz.id });
+      this.replies = kolekcja(kontekst, () => komentarz.odpowiedzi ?? []);
       this.delete = () =>
         kontekst.zlec('delete', () => (stan.komentarze = stan.komentarze.filter((k) => k !== komentarz)));
     }
@@ -211,7 +237,7 @@
 
   class Dokument extends Obiekt {
     constructor(kontekst) {
-      super(kontekst, { changeTrackingMode: () => stan.tryb });
+      super(kontekst, { changeTrackingMode: () => stan.tryb, protectionType: () => stan.ochrona });
       this.body = new Tresc(kontekst);
     }
     ustaw(nazwa, wartosc) {
@@ -219,7 +245,7 @@
       stan.tryby.push(wartosc);
     }
     getSelection() {
-      return {
+      return Object.assign(new Zakres(this.context, () => stan.kursor), {
         getReviewedText: () => {
           let wartosc;
           this.context.zlec('getReviewedText', () => (wartosc = stan.zaznaczenie ?? ''));
@@ -230,7 +256,7 @@
             },
           };
         },
-      };
+      });
     }
     getBookmarkRangeOrNullObject(nazwa) {
       return new Zakres(this.context, () => stan.zakladki[nazwa]);
@@ -246,13 +272,16 @@
     onReady: () => Promise.resolve({ host: 'Word', platform: stan.platforma }),
     AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
     FileType: { Compressed: 'compressed' },
+    DocumentMode: { ReadOnly: 'readOnly', ReadWrite: 'readWrite' },
     context: {
       partitionKey: 'partycja-',
       diagnostics: { host: 'Word', platform: stan.platforma, version: stan.wersja },
       requirements: {
-        isSetSupported: (zestaw, wersja) => zestaw === 'WordApi' && Number(wersja.split('.')[1]) <= stan.wordApi,
+        isSetSupported: (zestaw, wersja) =>
+          Number(wersja.split('.')[1]) <= ({ WordApi: stan.wordApi, WordApiDesktop: stan.pulpit }[zestaw] ?? 0),
       },
       document: {
+        mode: stan.tylkoOdczyt ? 'readOnly' : 'readWrite',
         getFileAsync: (_typ, { sliceSize }, gotowe) => {
           const dane = Array.from(atob(stan.pakiet), (z) => z.charCodeAt(0));
           // Mniejsze fragmenty niż w Wordzie, żeby odczyt składał plik z wielu części.

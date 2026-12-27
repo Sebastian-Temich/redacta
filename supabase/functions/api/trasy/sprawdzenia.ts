@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import {
-  czyNoweSprawdzenie, type KluczSkrotu, type SprawdzenieZHistorii, type WzorPunktu, type ZapisaneSprawdzenie,
+  czyNoweSprawdzenie, czyZapisDecyzji, type KluczSkrotu, type SprawdzenieZHistorii, type WzorPunktu, type ZapisaneSprawdzenie,
 } from '../../../../packages/kontrakt/src/index.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
-import { pola } from '../dane.ts';
+import { pola, uuid } from '../dane.ts';
 import { stanOsoby, wymagajLicencji } from '../dostep.ts';
 import { zapiszLog } from '../log.ts';
 import { wymagajSesji, wymagajUrzadzenia } from '../sesja.ts';
@@ -53,6 +53,22 @@ export function trasySprawdzen(z: Zaleznosci) {
       ]),
     );
     zapiszLog(c, 'sprawdzenie.zapis', wersja, lista);
+    return c.json({ id, kiedy: w.kiedy.toISOString() } satisfies ZapisaneSprawdzenie);
+  });
+
+  trasy.put('/:id/decyzje/:punkt', async (c) => {
+    const { punkt } = c.req.param();
+    const id = c.req.param('id').toLowerCase();
+    const dane = await pola(c);
+    if (!czyZapisDecyzji(dane)) throw new BladApi(422, 'niepoprawne_dane');
+    const { numer, decyzja, powod = null, skrot = null } = dane;
+    const w = await zLicencja(z, c, (q) =>
+      q<{ kiedy: Date }>('select redacta.decyzja_zapisz($1, $2, $3, $4, $5, $6) as kiedy', [
+        uuid(id), punkt, numer, decyzja, powod, skrot,
+      ]),
+    );
+    // Punkt istnieje w liście, więc do logu nie trafia dowolny tekst.
+    zapiszLog(c, 'decyzja.zapis', decyzja ?? 'cofnieto', punkt);
     return c.json({ id, kiedy: w.kiedy.toISOString() } satisfies ZapisaneSprawdzenie);
   });
 

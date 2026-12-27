@@ -1,8 +1,10 @@
-/** Zapis statusów na serwerze (W-04, W-08). Wychodzą identyfikatory, statusy i skrót, nigdy tekst dokumentu. */
+/** Zapis statusów i decyzji na serwerze (W-04, W-08, W-11). Wychodzą identyfikatory i skrót, nigdy tekst dokumentu. */
 import {
-  czyKluczSkrotu, czyZapisane, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, type NoweSprawdzenie,
+  czyHistoria, czyKluczSkrotu, czyZapisane, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, sciezkaDecyzji, type NoweSprawdzenie,
+  type SprawdzenieZHistorii, type ZapisDecyzji,
 } from '@redacta/kontrakt';
 import { skrotDokumentu } from '@redacta/silnik';
+import type { Odczyt } from '../odczyt/dokument.ts';
 import type { Sprawdzenie } from '../odczyt/sprawdzenie.ts';
 import { BladZadania } from '../sesja/klient.ts';
 import type { Sesja } from '../sesja/sesja.ts';
@@ -10,47 +12,88 @@ import { tekstDokumentu, type PunktWyniku } from './wynik.ts';
 
 export interface StanZapisu {
   trwa: boolean;
-  /** Kod błędu ostatniej próby. */
+  /** Kod błędu ostatniej próby i to, czego dotyczył. */
   blad?: string;
+  czego?: 'sprawdzenie' | 'decyzja';
 }
 
-/** Serwer odrzucił dane, więc ponowienie nic nie da i nie może zatrzymać następnych sprawdzeń. */
-const OSTATECZNE = ['operacja_uzyta', 'niepoprawne_dane', 'lista_spoza_licencji', 'licencja_wygasla'];
+/** `czeka`: serwer nie odpowiedział, kolejka ponowi zapis. `odrzucony`: ponowienie nic nie da. */
+export type WynikZapisu = 'zapisany' | 'czeka' | 'odrzucony';
+
+interface Element {
+  czego: 'sprawdzenie' | 'decyzja';
+  wyslij(): Promise<void>;
+  /** Wynik każdej próby. */
+  powiadom?(wynik: WynikZapisu): void;
+}
+
+/** Serwer odrzucił dane, więc ponowienie nic nie da i nie może zatrzymać następnych zapisów. */
+const OSTATECZNE = [
+  'operacja_uzyta', 'niepoprawne_dane', 'lista_spoza_licencji', 'licencja_wygasla', 'nie_znaleziono', 'brak_powodu',
+];
 
 /**
- * Kolejka zapisów. Każde sprawdzenie ma identyfikator nadany raz, więc ponowienie po utraconej odpowiedzi
- * niczego nie dubluje. Równocześnie trwa jedno wysłanie.
+ * Kolejka zapisów. Sprawdzenie ma identyfikator, a decyzja numer, oba nadane raz, więc ponowienie po utraconej
+ * odpowiedzi niczego nie dubluje. Równocześnie trwa jedno wysłanie, dlatego decyzja trafia na serwer zawsze po
+ * swoim sprawdzeniu.
  */
 export function utworzZapis(sesja: Sesja) {
-  const kolejka: (() => Promise<NoweSprawdzenie>)[] = [];
+  const kolejka: Element[] = [];
   const sluchacze = new Set<() => void>();
   let stan: StanZapisu = { trwa: false };
   /** Po wylogowaniu nic nie wychodzi: następna osoba dostałaby cudze sprawdzenie. */
   let dziala = false;
+  let numer = 0;
+  let klucz: Promise<Uint8Array> | undefined;
 
   function ustaw(nowy: StanZapisu) {
     stan = nowy;
     sluchacze.forEach((f) => f());
   }
 
+  /** Klucz organizacji zostaje w pamięci panelu do wylogowania. */
+  function pobierzKlucz(): Promise<Uint8Array> {
+    klucz ??= (async () => {
+      const odpowiedz = await sesja.zadanie('GET', SCIEZKA_KLUCZA);
+      if (!czyKluczSkrotu(odpowiedz)) throw new BladZadania(200, 'nieznana_odpowiedz');
+      return Uint8Array.from(odpowiedz.klucz.match(/../g)!, (b) => parseInt(b, 16));
+    })().catch((blad: unknown) => {
+      klucz = undefined;
+      throw blad;
+    });
+    return klucz;
+  }
+  const skrot = async (odczyt: Odczyt) => skrotDokumentu(tekstDokumentu(odczyt), await pobierzKlucz());
+
+  async function wyslijDane(metoda: string, sciezka: string, tresc: unknown) {
+    // Przygotowanie danych mogło się skończyć dopiero po wylogowaniu.
+    if (!dziala) throw new BladZadania(0, 'przerwane');
+    const odpowiedz = await sesja.zadanie(metoda, sciezka, tresc);
+    if (!czyZapisane(odpowiedz)) throw new BladZadania(200, 'nieznana_odpowiedz');
+  }
+
   async function wyslij(): Promise<void> {
     if (stan.trwa || !dziala || kolejka.length === 0) return;
     ustaw({ trwa: true });
-    let blad: string | undefined;
+    let porazka: Omit<StanZapisu, 'trwa'> = {};
     while (dziala && kolejka[0]) {
+      const element = kolejka[0];
       try {
-        const nowe = await kolejka[0]();
-        if (!dziala) break;
-        const odpowiedz = await sesja.zadanie('POST', SCIEZKA_SPRAWDZEN, nowe);
-        if (!czyZapisane(odpowiedz)) throw new BladZadania(200, 'nieznana_odpowiedz');
+        await element.wyslij();
         kolejka.shift();
+        element.powiadom?.('zapisany');
       } catch (b) {
-        blad = b instanceof BladZadania ? b.kod : 'nieznany';
-        if (!OSTATECZNE.includes(blad)) break;
+        const blad = b instanceof BladZadania ? b.kod : 'nieznany';
+        porazka = { blad, czego: element.czego };
+        if (!OSTATECZNE.includes(blad)) {
+          for (const e of kolejka) e.powiadom?.('czeka');
+          break;
+        }
         kolejka.shift();
+        element.powiadom?.('odrzucony');
       }
     }
-    ustaw({ trwa: false, ...(blad === undefined ? {} : { blad }) });
+    ustaw({ trwa: false, ...porazka });
   }
 
   return {
@@ -72,25 +115,58 @@ export function utworzZapis(sesja: Sesja) {
     /** Czy jest co ponawiać. */
     czeka: () => kolejka.length > 0,
 
-    dodaj({ lista, zakres, odczyt }: Sprawdzenie, punkty: PunktWyniku[]) {
+    /** Zwraca identyfikator sprawdzenia, do którego należą późniejsze decyzje. */
+    dodaj({ lista, zakres, odczyt }: Sprawdzenie, punkty: PunktWyniku[]): string {
       const id = crypto.randomUUID();
       let gotowe: NoweSprawdzenie | undefined;
-      kolejka.push(async () => {
-        if (gotowe) return gotowe;
-        const klucz = await sesja.zadanie('GET', SCIEZKA_KLUCZA);
-        if (!czyKluczSkrotu(klucz)) throw new BladZadania(200, 'nieznana_odpowiedz');
-        const bajty = Uint8Array.from(klucz.klucz.match(/../g)!, (b) => parseInt(b, 16));
-        gotowe = {
-          id,
-          lista: lista.id,
-          wersja: lista.wersja,
-          zakres,
-          skrot: await skrotDokumentu(tekstDokumentu(odczyt), bajty),
-          wyniki: Object.fromEntries(punkty.map((p) => [p.id, p.stan])),
-        };
-        return gotowe;
+      kolejka.push({
+        czego: 'sprawdzenie',
+        async wyslij() {
+          gotowe ??= {
+            id,
+            lista: lista.id,
+            wersja: lista.wersja,
+            zakres,
+            skrot: await skrot(odczyt),
+            wyniki: Object.fromEntries(punkty.map((p) => [p.id, p.stan])),
+          };
+          await wyslijDane('POST', SCIEZKA_SPRAWDZEN, gotowe);
+        },
+      });
+      void wyslij();
+      return id;
+    },
+
+    /** `odczyt`: dokument po zmianie zrobionej przez Redactę, gdy zmienił się jego skrót (ADR-006). */
+    decyzja(
+      sprawdzenie: string, punkt: string, tresc: Pick<ZapisDecyzji, 'decyzja' | 'powod'>, odczyt: Odczyt | undefined,
+      powiadom: (wynik: WynikZapisu) => void,
+    ) {
+      numer += 1;
+      const dane: ZapisDecyzji = { numer, ...tresc };
+      kolejka.push({
+        czego: 'decyzja',
+        async wyslij() {
+          if (odczyt) dane.skrot ??= await skrot(odczyt);
+          await wyslijDane('PUT', sciezkaDecyzji(sprawdzenie, punkt), dane);
+        },
+        powiadom,
       });
       void wyslij();
     },
+
+    /** Ostatnie zapisane sprawdzenie tego samego dokumentu (W-08/K4). Bez połączenia: `undefined`. */
+    async poprzednie(odczyt: Odczyt): Promise<SprawdzenieZHistorii | undefined> {
+      try {
+        const historia = await sesja.zadanie('GET', SCIEZKA_SPRAWDZEN);
+        if (!czyHistoria(historia) || historia.length === 0) return undefined;
+        const szukany = await skrot(odczyt);
+        return historia.find((h) => h.zakres === 'dokument' && h.skrot === szukany);
+      } catch (blad) {
+        if (blad instanceof BladZadania) return undefined;
+        throw blad;
+      }
+    },
   };
 }
+export type Zapis = ReturnType<typeof utworzZapis>;

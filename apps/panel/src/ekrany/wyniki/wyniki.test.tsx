@@ -137,8 +137,9 @@ describe('punkt', () => {
     word.akapity = [];
     kliknij('Pokaż w dokumencie: miejsce 1');
     await alarm('Nie udało się przejść do tego miejsca. Mogło się zmienić po sprawdzeniu.');
-    expect(screen.queryByText('Proponowany zapis')).toBeNull();
-    expect(new Set(word.wywolania)).toEqual(new Set(['pobierzPakiet', 'przejdzDo']));
+    // Wzór jest też przy znalezionym zapisie, bo można go dopisać (W-11/R6).
+    expect(screen.getByText('Proponowany zapis')).toBeTruthy();
+    expect(new Set(word.wywolania)).toEqual(new Set(['pobierzPakiet', 'przejdzDo', 'tylkoDoOdczytu']));
   });
 
   it('wiele miejsc: najpierw 5, a reszta na życzenie', async () => {

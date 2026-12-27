@@ -254,6 +254,59 @@ body {
   white-space: pre-wrap;
 }
 
+.decyzja {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.decyzja h2:focus,
+.decyzja .sukces:focus {
+  outline: none;
+}
+
+.decyzja .podpis {
+  color: #56635f;
+}
+
+.para {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.do-skopiowania {
+  white-space: pre-wrap;
+}
+
+.sukces,
+.stan.gotowe {
+  color: #1d5c46;
+}
+
+.ekran .sukces {
+  font-weight: 600;
+}
+
+.ikona.gotowe circle {
+  fill: #1d5c46;
+  stroke: #1d5c46;
+}
+
+.ikona.gotowe path {
+  stroke: #ffffff;
+}
+
+.poprzednie {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.poprzednie .nazwa {
+  display: block;
+  font-weight: 600;
+}
+
 .plan {
   margin: 0;
 }

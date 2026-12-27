@@ -1,5 +1,6 @@
 import type { StanPunktu } from '@redacta/kontrakt';
 import { ToggleButton } from '@fluentui/react-components';
+import { BLEDY_DECYZJI, opisDecyzji, TEKSTY_DECYZJI } from '../../decyzje/teksty.ts';
 import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
 import { useSprawdzenie, ZWynikiem, type Biezace, type Filtr } from '../../sprawdzenie/kontekst.tsx';
 import type { PunktWyniku } from '../../sprawdzenie/wynik.ts';
@@ -7,11 +8,12 @@ import { data } from '../../teksty.ts';
 import { ostrzezenie } from '../start/teksty.ts';
 import { podsumowanie, SEKCJE, STANY, TEKSTY_WYNIKU } from './teksty.ts';
 
-/** Stan pokazują ikona, słowo i kolor. */
-export const Ikona = ({ stan }: { stan: StanPunktu }) => (
+const KSZTALTY = { brak: 'M7 7l6 6M13 7l-6 6', jest: 'M6 7h8M6 10h8M6 13h5', gotowe: 'M6 10.3l2.7 2.7L14 7.5' };
+/** Stan pokazują ikona, słowo i kolor. `gotowe`: punkt ma decyzję. */
+export const Ikona = ({ stan }: { stan: StanPunktu | 'gotowe' }) => (
   <svg className={`ikona ${stan}`} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
     <circle cx="10" cy="10" r="9" />
-    {stan === 'brak' ? <path d="M7 7l6 6M13 7l-6 6" /> : <path d="M6 7h8M6 10h8M6 13h5" />}
+    <path d={KSZTALTY[stan]} />
   </svg>
 );
 
@@ -27,7 +29,10 @@ export const DokumentZmieniony = ({ zmienione }: Pick<Biezace, 'zmienione'>) => 
 
 const FILTRY: [Filtr, string][] = [['wszystkie', 'Wszystkie'], ['brak', 'Brakuje'], ['jest', 'Do sprawdzenia']];
 
-function Lista({ punkty, zmienione }: { punkty: PunktWyniku[]; zmienione: Biezace['zmienione'] }) {
+function Lista({ punkty, zmienione, decyzje }: Pick<Biezace, 'decyzje'> & {
+  punkty: PunktWyniku[]; zmienione: Biezace['zmienione'];
+}) {
+  const klasa = (p: PunktWyniku) => (decyzje[p.id] ? 'gotowe' : p.stan);
   return (['krytyczny', 'istotny', 'zalecany'] as const).map((waga) => {
     const moje = punkty.filter((p) => p.waga === waga);
     return moje.length > 0 && (
@@ -37,11 +42,11 @@ function Lista({ punkty, zmienione }: { punkty: PunktWyniku[]; zmienione: Biezac
           {moje.map((p) => (
             <li key={p.id}>
               <a href={`#/szczegol?punkt=${p.id}`}>
-                <Ikona stan={p.stan} />
+                <Ikona stan={klasa(p)} />
                 <span>
                   <span className="nazwa">{p.nazwa}</span>{' '}
-                  <span className={`stan ${p.stan}`}>
-                    {STANY[p.stan]}
+                  <span className={`stan ${klasa(p)}`}>
+                    {decyzje[p.id] ? opisDecyzji(decyzje[p.id]!) : STANY[p.stan]}
                     {zmienione?.has(p.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}
                   </span>
                 </span>
@@ -54,7 +59,13 @@ function Lista({ punkty, zmienione }: { punkty: PunktWyniku[]; zmienione: Biezac
   });
 }
 
-function Wynik({ sprawdzenie, punkty, zmienione }: Biezace) {
+const TRESC_BLEDU: Record<string, string> = {
+  sprawdzenie: TEKSTY_WYNIKU.zapisBlad,
+  decyzja: BLEDY_DECYZJI.zapis,
+};
+
+function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
+  const ile = Object.keys(decyzje).length;
   const { filtr, ustawFiltr, zapis } = useSprawdzenie();
   const { lista, zakres, odczyt } = sprawdzenie;
   const { tytul, tresc } = podsumowanie(punkty, zakres);
@@ -67,6 +78,11 @@ function Wynik({ sprawdzenie, punkty, zmienione }: Biezace) {
       <div role="status">
         <Naglowek>{tytul}</Naglowek>
         <p>{tresc}</p>
+        {ile > 0 && (
+          <p className="sukces">
+            {ile === punkty.length ? TEKSTY_DECYZJI.wszystkie : `Podjęte decyzje: ${ile} z ${punkty.length}.`}
+          </p>
+        )}
       </div>
       <DokumentZmieniony {...(zmienione ? { zmienione } : {})} />
       {uwaga && (
@@ -80,7 +96,7 @@ function Wynik({ sprawdzenie, punkty, zmienione }: Biezace) {
       )}
       <Alert>
         {zapis.blad && zapis.blad !== 'licencja_wygasla' &&
-          (zapis.blad === 'lista_spoza_licencji' ? TEKSTY_WYNIKU.listaPozaLicencja : TEKSTY_WYNIKU.zapisBlad)}
+          (zapis.blad === 'lista_spoza_licencji' ? TEKSTY_WYNIKU.listaPozaLicencja : TRESC_BLEDU[zapis.czego ?? 'sprawdzenie'])}
       </Alert>
       {zapis.blad && zapis.mozna && (
         <Przycisk trwa={zapis.trwa} onClick={zapis.ponow}>
@@ -94,7 +110,7 @@ function Wynik({ sprawdzenie, punkty, zmienione }: Biezace) {
           </ToggleButton>
         ))}
       </div>
-      {widoczne.length > 0 ? <Lista punkty={widoczne} zmienione={zmienione} /> : <p>{TEKSTY_WYNIKU.brakPunktow}</p>}
+      {widoczne.length > 0 ? <Lista punkty={widoczne} zmienione={zmienione} decyzje={decyzje} /> : <p>{TEKSTY_WYNIKU.brakPunktow}</p>}
       <p className="stopka">
         Lista „{lista.nazwa}”, wersja {lista.wersja}, stan prawny na {data(lista.stan_prawny)}. {TEKSTY_WYNIKU.zastrzezenie}
       </p>

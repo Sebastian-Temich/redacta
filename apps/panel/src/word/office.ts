@@ -44,6 +44,24 @@ function naBase64(dane: Uint8Array): string {
   return btoa(tekst);
 }
 
+/**
+ * Śledzone zmiany, które razem są wstawionym zapisem. Zakres mógł objąć cudzą zmianę obok, dlatego decyduje treść.
+ * Zapis z kilkoma akapitami Word może podzielić na kilka kolejnych zmian.
+ */
+function naszeZmiany(zmiany: Word.TrackedChange[], tresc: string): Word.TrackedChange[] {
+  const bezOdstepow = (t: string) => t.replace(/\s+/g, '');
+  const cel = bezOdstepow(tresc);
+  const dodane = zmiany.filter((z) => z.type === 'Added');
+  for (let od = 0; od < dodane.length; od++) {
+    let tekst = '';
+    for (let i = od; i < dodane.length && tekst.length < cel.length; i++) {
+      tekst += bezOdstepow(dodane[i]!.text);
+      if (tekst === cel) return dodane.slice(od, i + 1);
+    }
+  }
+  return [];
+}
+
 let wstawianie = false;
 
 export const wordOffice: DokumentWorda = {
@@ -116,14 +134,26 @@ export const wordOffice: DokumentWorda = {
       await kontekst.sync();
     }),
 
-  async wstawZapis(tresc, poTekscie) {
+  async tylkoDoOdczytu() {
+    if (!wWordzie()) throw poza();
+    if (Office.context.document.mode === Office.DocumentMode.ReadOnly) return true;
+    // Ochronę hasłem Word podaje tylko w aplikacji na komputerze. Gdzie indziej ujawnia ją błąd przy wstawianiu.
+    if (!Office.context.requirements.isSetSupported('WordApiDesktop', '1.4')) return false;
+    return wDokumencie(async (kontekst) => {
+      kontekst.document.load('protectionType');
+      await kontekst.sync();
+      return ['AllowOnlyReading', 'AllowOnlyFormFields', 'AllowOnlyComments'].includes(kontekst.document.protectionType);
+    });
+  },
+
+  async wstawZapis(tresc, poTekscie, zakladka = ZAKLADKA) {
     if (wstawianie) throw new BladWorda('w_toku', 'Poprzednie wstawienie jeszcze trwa.');
     wstawianie = true;
     try {
       const poprzedni = await wDokumencie(async (kontekst) => {
         const { document } = kontekst;
         document.load('changeTrackingMode');
-        const wczesniejszy = document.getBookmarkRangeOrNullObject(ZAKLADKA);
+        const wczesniejszy = document.getBookmarkRangeOrNullObject(zakladka);
         wczesniejszy.load('isNullObject');
         await kontekst.sync();
         if (!wczesniejszy.isNullObject) {
@@ -135,39 +165,45 @@ export const wordOffice: DokumentWorda = {
       let blad: unknown;
       try {
         await wDokumencie(async (kontekst) => {
-          const miejsce = await pierwszyFragment(kontekst, poTekscie);
+          const miejsce =
+            poTekscie === undefined ? kontekst.document.getSelection() : await pierwszyFragment(kontekst, poTekscie);
           kontekst.document.changeTrackingMode = 'TrackAll';
           await kontekst.sync();
           const zapis = miejsce.insertText(tresc, 'After');
-          zapis.insertBookmark(ZAKLADKA);
+          zapis.insertBookmark(zakladka);
           await kontekst.sync();
           if (!obsluguje('1.6')) return;
           const zmiany = zapis.getTrackedChanges();
           zmiany.load('items/type,items/text');
           await kontekst.sync();
-          if (!zmiany.items.some((z) => z.type === 'Added' && z.text.trim() === tresc.trim())) {
-            // Bez sprzątania ani wstawienie, ani cofnięcie nie dałyby się już uruchomić.
-            let usuniete = true;
-            try {
-              kontekst.document.changeTrackingMode = 'Off';
-              zapis.delete();
-              kontekst.document.deleteBookmark(ZAKLADKA);
-              await kontekst.sync();
-            } catch {
-              usuniete = false;
-            }
+          if (naszeZmiany(zmiany.items, tresc).length === 0) {
             throw new BladWorda(
               'zmiana_niesledzona',
-              `Word wstawił tekst, ale nie jako śledzoną zmianę. ${
-                usuniete
-                  ? 'Panel usunął ten tekst, próbę można powtórzyć.'
-                  : 'Usuń ten tekst skrótem Cmd+Z albo otwórz umowę od nowa.'
-              }`,
+              'Word wstawił tekst, ale nie jako śledzoną zmianę. Panel usunął ten tekst, próbę można powtórzyć.',
             );
           }
         });
       } catch (b) {
         blad = b ?? new Error('nieznany');
+        // Błąd mógł przyjść już po wstawieniu. Bez sprzątania zapis zostałby w dokumencie wbrew komunikatowi.
+        try {
+          await wDokumencie(async (kontekst) => {
+            const { document } = kontekst;
+            const reszta = document.getBookmarkRangeOrNullObject(zakladka);
+            reszta.load('isNullObject');
+            await kontekst.sync();
+            if (reszta.isNullObject) return;
+            document.changeTrackingMode = 'Off';
+            reszta.delete();
+            document.deleteBookmark(zakladka);
+            await kontekst.sync();
+          });
+        } catch {
+          blad = new BladWorda(
+            'zapis_pozostal',
+            'Word wstawił tekst, ale nie jako śledzoną zmianę. Usuń ten tekst skrótem Cmd+Z albo otwórz umowę od nowa.',
+          );
+        }
       }
       // Osobne wywołanie: po błędzie poprzedni kontekst może nie przyjąć kolejnych poleceń.
       try {
@@ -184,43 +220,58 @@ export const wordOffice: DokumentWorda = {
     }
   },
 
-  cofnijZapis: (tresc) =>
+  cofnijZapis: (tresc, zakladka = ZAKLADKA) =>
     wDokumencie(async (kontekst) => {
       const { document } = kontekst;
-      const zapis = document.getBookmarkRangeOrNullObject(ZAKLADKA);
+      const zapis = document.getBookmarkRangeOrNullObject(zakladka);
       zapis.load('isNullObject');
       await kontekst.sync();
       if (zapis.isNullObject) throw new BladWorda('brak_zapisu', 'Najpierw wstaw zapis.');
       const zmiany = zapis.getTrackedChanges();
       zmiany.load('items/type,items/text');
       await kontekst.sync();
-      // Zakres mógł objąć cudzą zmianę obok, dlatego decyduje też treść.
-      const nasze = zmiany.items.filter((z) => z.type === 'Added' && z.text.trim() === tresc.trim());
+      const nasze = naszeZmiany(zmiany.items, tresc);
       if (nasze.length === 0) {
         throw new BladWorda('zmiana_nieodnaleziona', 'Word nie pokazuje wstawionego zapisu jako osobnej zmiany.');
       }
       for (const z of nasze) z.reject();
       await kontekst.sync();
-      document.deleteBookmark(ZAKLADKA);
-      const zostalo = document.body.search(tresc.trim(), { matchCase: true });
-      zostalo.load('items');
+      // Word usuwa zakładkę razem z jej tekstem, więc szukamy jej od nowa. Szukanie treści w całym dokumencie
+      // znalazłoby też taki sam zapis wpisany przez użytkownika.
+      const reszta = document.getBookmarkRangeOrNullObject(zakladka);
+      reszta.load('isNullObject');
       await kontekst.sync();
-      if (zostalo.items.length > 0) throw new BladWorda('zapis_pozostal', 'Zapis nadal jest w dokumencie.');
+      if (reszta.isNullObject) return;
+      reszta.load('text');
+      await kontekst.sync();
+      if (reszta.text.includes(tresc.trim())) throw new BladWorda('zapis_pozostal', 'Zapis nadal jest w dokumencie.');
+      document.deleteBookmark(zakladka);
+      await kontekst.sync();
     }),
 
   dodajKomentarz: (tresc, doTekstu) =>
     wDokumencie(async (kontekst) => {
-      (await pierwszyFragment(kontekst, doTekstu)).insertComment(tresc);
+      const miejsce = doTekstu === undefined ? kontekst.document.getSelection() : await pierwszyFragment(kontekst, doTekstu);
+      const komentarz = miejsce.insertComment(tresc);
+      komentarz.load('id');
       await kontekst.sync();
+      return komentarz.id;
     }),
 
-  usunKomentarz: (tresc) =>
+  usunKomentarz: (tresc, id) =>
     wDokumencie(async (kontekst) => {
       const komentarze = kontekst.document.body.getComments();
-      komentarze.load('items/content');
+      komentarze.load('items/content,items/id');
       await kontekst.sync();
-      const nasze = komentarze.items.filter((k) => k.content.trim() === tresc);
+      const nasze = komentarze.items.filter((k) => (id === undefined ? k.content.trim() === tresc.trim() : k.id === id));
       if (nasze.length === 0) throw new BladWorda('brak_komentarza', 'Najpierw dodaj komentarz.');
+      const odpowiedzi = nasze.map((k) => k.replies);
+      for (const o of odpowiedzi) o.load('items');
+      await kontekst.sync();
+      // Usunięcie komentarza usuwa też odpowiedzi, a tych Redacta nie dodała.
+      if (nasze.some((k) => k.content.trim() !== tresc.trim()) || odpowiedzi.some((o) => o.items.length > 0)) {
+        throw new BladWorda('komentarz_zmieniony', 'Ktoś zmienił ten komentarz albo na niego odpowiedział.');
+      }
       for (const k of nasze) k.delete();
       await kontekst.sync();
     }),

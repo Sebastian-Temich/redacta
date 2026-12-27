@@ -7,7 +7,11 @@ type Czynnosc = Exclude<keyof DokumentWorda, 'srodowisko' | 'obsluguje'>;
 export class AtrapaWorda implements DokumentWorda {
   akapity: string[];
   komentarze: string[] = [];
-  zapis: string | undefined;
+  /** Wstawione zapisy według zakładki. */
+  zapisy = new Map<string, string>();
+  kursor = { akapit: 0, znak: 0 };
+  /** Dokument tylko do odczytu. */
+  chroniony = false;
   zaznaczenie: string | undefined;
   podkreslenia: string[] = [];
   otwarteKopie: Uint8Array[] = [];
@@ -57,27 +61,35 @@ export class AtrapaWorda implements DokumentWorda {
     });
   }
 
-  wstawZapis(tresc: string, poTekscie: string) {
+  tylkoDoOdczytu() {
+    return this.wykonaj('tylkoDoOdczytu', () => this.chroniony);
+  }
+
+  wstawZapis(tresc: string, poTekscie?: string, zakladka = '') {
     return this.wykonaj('wstawZapis', () => {
-      const i = this.znajdz(poTekscie);
-      if (this.zapis !== undefined) throw new BladWorda('zapis_juz_wstawiony', 'Zapis już jest.');
-      this.akapity[i] = this.akapity[i]!.replace(poTekscie, () => poTekscie + tresc);
-      this.zapis = tresc;
+      const { akapit, znak } = this.miejsce(poTekscie);
+      if (this.zapisy.has(zakladka)) throw new BladWorda('zapis_juz_wstawiony', 'Zapis już jest.');
+      const a = this.akapity[akapit]!;
+      this.akapity[akapit] = a.slice(0, znak) + tresc + a.slice(znak);
+      this.zapisy.set(zakladka, tresc);
     });
   }
 
-  cofnijZapis(tresc: string) {
+  cofnijZapis(tresc: string, zakladka = '') {
     return this.wykonaj('cofnijZapis', () => {
-      if (this.zapis !== tresc) throw new BladWorda('brak_zapisu', 'Najpierw wstaw zapis.');
-      this.akapity = this.akapity.map((a) => a.replace(tresc, ''));
-      this.zapis = undefined;
+      if (this.zapisy.get(zakladka) !== tresc) throw new BladWorda('brak_zapisu', 'Najpierw wstaw zapis.');
+      const i = this.akapity.findIndex((a) => a.includes(tresc));
+      if (i < 0) throw new BladWorda('zmiana_nieodnaleziona', 'Tekst jest inny.');
+      this.akapity[i] = this.akapity[i]!.replace(tresc, '');
+      this.zapisy.delete(zakladka);
     });
   }
 
-  dodajKomentarz(tresc: string, doTekstu: string) {
+  dodajKomentarz(tresc: string, doTekstu?: string) {
     return this.wykonaj('dodajKomentarz', () => {
-      this.znajdz(doTekstu);
+      this.miejsce(doTekstu);
       this.komentarze.push(tresc);
+      return `komentarz:${tresc}`;
     });
   }
 
@@ -106,6 +118,12 @@ export class AtrapaWorda implements DokumentWorda {
       }
       return liczba;
     });
+  }
+
+  private miejsce(poTekscie: string | undefined) {
+    if (poTekscie === undefined) return this.kursor;
+    const akapit = this.znajdz(poTekscie);
+    return { akapit, znak: this.akapity[akapit]!.indexOf(poTekscie) + poTekscie.length };
   }
 
   private znajdz(tekst: string): number {

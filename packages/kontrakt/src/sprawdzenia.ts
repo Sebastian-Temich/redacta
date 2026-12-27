@@ -30,7 +30,40 @@ export interface ZapisaneSprawdzenie {
   kiedy: string;
 }
 
-export interface SprawdzenieZHistorii extends NoweSprawdzenie, ZapisaneSprawdzenie {}
+/** `sprawdzone`: osoba przeczytała znaleziony zapis i uznała, że treść wystarcza (W-11 Z3). */
+export type Decyzja = 'wstawiono' | 'komentarz' | 'pominieto' | 'sprawdzone';
+export const DECYZJE: readonly Decyzja[] = ['wstawiono', 'komentarz', 'pominieto', 'sprawdzone'];
+/** Lista zamknięta, bez wolnego tekstu (W-11/R3). */
+export type PowodPominiecia = 'inny_dokument' | 'nie_dotyczy' | 'uzgodnienie';
+export const POWODY: readonly PowodPominiecia[] = ['inny_dokument', 'nie_dotyczy', 'uzgodnienie'];
+
+export interface DecyzjaPunktu {
+  decyzja: Decyzja;
+  /** Wymagany przy pominięciu wyniku krytycznego. */
+  powod: PowodPominiecia | null;
+}
+
+/** PUT: decyzja przy punkcie sprawdzenia albo jej cofnięcie (W-11). */
+export const sciezkaDecyzji = (sprawdzenie: string, punkt: string) =>
+  `${SCIEZKA_SPRAWDZEN}/${encodeURIComponent(sprawdzenie)}/decyzje/${encodeURIComponent(punkt)}`;
+
+export interface ZapisDecyzji {
+  /**
+   * Numer operacji nadany przez panel, rosnący w jednym sprawdzeniu. Ponowienie z tym samym numerem niczego nie
+   * zmienia, a spóźnione żądanie ze starszym numerem nie nadpisze nowszej decyzji.
+   */
+  numer: number;
+  /** `null` cofa decyzję. */
+  decyzja: Decyzja | null;
+  powod?: PowodPominiecia;
+  /** Skrót dokumentu po zmianie zrobionej przez Redactę (ADR-006). */
+  skrot?: string;
+}
+
+export interface SprawdzenieZHistorii extends NoweSprawdzenie, ZapisaneSprawdzenie {
+  /** Według identyfikatora punktu; punktu bez decyzji tu nie ma. */
+  decyzje: Record<string, DecyzjaPunktu>;
+}
 
 export interface KluczSkrotu {
   /** 64 znaki szesnastkowe. */
@@ -62,6 +95,17 @@ export const KONTRAKT_ZAPISU = {
   },
 } as const;
 export const KONTRAKT_HISTORII = { sukces: [200], bledy: { ...SESJA, 403: DOSTEP } } as const;
+export const KONTRAKT_DECYZJI = {
+  sukces: [200],
+  bledy: {
+    ...SESJA,
+    403: [...DOSTEP, 'lista_spoza_licencji'],
+    404: ['nie_znaleziono'],
+    /** Był już nowszy zapis tego punktu albo inny pod tym samym numerem. */
+    409: ['operacja_uzyta'],
+    422: ['niepoprawne_dane', 'brak_powodu'],
+  },
+} as const;
 export const KONTRAKT_KLUCZA = KONTRAKT_HISTORII;
 export const KONTRAKT_WZORU = {
   sukces: [200],
@@ -98,10 +142,30 @@ const poprawnePola = (d: Record<string, unknown>) =>
 export const czyNoweSprawdzenie = (dane: unknown): dane is NoweSprawdzenie =>
   czyObiekt(dane) && Object.keys(dane).every((k) => POLA.includes(k)) && poprawnePola(dane);
 
+const jednaZ = (w: unknown, lista: readonly string[]) => typeof w === 'string' && lista.includes(w);
+
+/** Tu też nieznane pole to błąd. Czy powód jest wymagany, wie dopiero serwer, bo zna wagę punktu. */
+export const czyZapisDecyzji = (d: unknown): d is ZapisDecyzji =>
+  czyObiekt(d) && Object.keys(d).every((k) => ['numer', 'decyzja', 'powod', 'skrot'].includes(k)) &&
+  Number.isInteger(d.numer) && (d.numer as number) > 0 && (d.numer as number) < 2 ** 31 &&
+  (d.decyzja === null || jednaZ(d.decyzja, DECYZJE)) &&
+  (d.powod === undefined || (d.decyzja === 'pominieto' && jednaZ(d.powod, POWODY))) &&
+  (d.skrot === undefined || pasuje(d.skrot, SKROT));
+
+const czyDecyzje = (w: unknown, wyniki: Record<string, unknown>) =>
+  czyObiekt(w) &&
+  Object.entries(w).every(
+    ([id, d]) =>
+      Object.hasOwn(wyniki, id) && czyObiekt(d) && Object.keys(d).length === 2 && jednaZ(d.decyzja, DECYZJE) &&
+      (d.powod === null || jednaZ(d.powod, POWODY)),
+  );
+
 export const czyHistoria = (dane: unknown): dane is SprawdzenieZHistorii[] =>
   Array.isArray(dane) &&
   dane.every(
-    (d) => czyObiekt(d) && poprawnePola(d) && typeof d.kiedy === 'string' && Object.keys(d).length === POLA.length + 1,
+    (d) =>
+      czyObiekt(d) && poprawnePola(d) && typeof d.kiedy === 'string' && Object.keys(d).length === POLA.length + 2 &&
+      czyDecyzje(d.decyzje, d.wyniki as Record<string, unknown>),
   );
 
 export const czyZapisane = (dane: unknown): dane is ZapisaneSprawdzenie =>

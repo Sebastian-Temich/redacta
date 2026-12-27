@@ -1,5 +1,5 @@
 import { Button, type ButtonProps } from '@fluentui/react-components';
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { BladZadania } from './sesja/klient.ts';
 import { TEKSTY } from './teksty.ts';
 
@@ -53,9 +53,11 @@ export function useCzynnosc() {
 }
 
 /** Przycisk, który w trakcie pracy zostaje w kolejności fokusu. */
-export function Przycisk({ trwa, wTrakcie, children, ...reszta }: ButtonProps & { trwa: boolean; wTrakcie?: string }) {
+export function Przycisk({ trwa, wTrakcie, disabledFocusable, children, ...reszta }: ButtonProps & {
+  trwa: boolean; wTrakcie?: string; ref?: Ref<HTMLButtonElement>;
+}) {
   return (
-    <Button {...(reszta as object)} disabledFocusable={trwa}>
+    <Button {...(reszta as object)} disabledFocusable={trwa || Boolean(disabledFocusable)}>
       {trwa && wTrakcie ? wTrakcie : children}
     </Button>
   );

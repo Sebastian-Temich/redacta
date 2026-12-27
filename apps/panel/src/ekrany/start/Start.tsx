@@ -1,4 +1,4 @@
-import type { ListaPanelu, Uprawnienia } from '@redacta/kontrakt';
+import type { ListaPanelu, SprawdzenieZHistorii, Uprawnienia } from '@redacta/kontrakt';
 import { Button, Radio, RadioGroup, Text } from '@fluentui/react-components';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
@@ -11,6 +11,7 @@ import { BladZadania } from '../../sesja/klient.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
 import { data } from '../../teksty.ts';
 import { useWord } from '../../word/kontekst.ts';
+import { Poprzednie } from './Poprzednie.tsx';
 import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_STARTU } from './teksty.ts';
 
 const POWIERZENIE = 'umowa_powierzenia';
@@ -81,7 +82,8 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   /** Wybór użytkownika; dopóki go nie ma, działa podpowiedź z dokumentu. */
   const [wybrana, ustawWybrana] = useState<string>();
   const [dokument, ustawDokument] = useState<{ pominiete: Pominiete; powierzenie: boolean; pusty: boolean }>();
-  const { zacznij, wyczysc } = useSprawdzenie();
+  const { zacznij, wyczysc, znajdzPoprzednie } = useSprawdzenie();
+  const [poprzednie, ustawPoprzednie] = useState<SprawdzenieZHistorii>();
   const [praca, ustawPrace] = useState<'czytamy' | 'szukamy'>();
   const [komunikat, ustawKomunikat] = useState<Exclude<WynikStartu['stan'], 'gotowy'> | 'wybierz'>();
   const [zaDlugi, ustawZaDlugi] = useState(false);
@@ -109,16 +111,18 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
       if (!aktualny) return;
       const odczyt = await odczytaj(word);
       if (!aktualny || !odczyt) return;
-      ustawDokument({
-        pominiete: odczyt.pominiete,
-        powierzenie: wygladaNaPowierzenie(odczyt),
-        pusty: ocen(odczyt) === 'pusty',
+      const pusty = ocen(odczyt) === 'pusty';
+      ustawDokument({ pominiete: odczyt.pominiete, powierzenie: wygladaNaPowierzenie(odczyt), pusty });
+      // Po wygaśnięciu historia jest zablokowana (W-04 R5). Na odpowiedź serwera nie czeka odczyt dokumentu.
+      if (pusty || uprawnienia.stan === 'wygasla') return;
+      void znajdzPoprzednie(odczyt).then((p) => {
+        if (aktualny) ustawPoprzednie(p);
       });
     });
     return () => {
       aktualny = false;
     };
-  }, [word, uprawnienia, wKolejce]);
+  }, [word, uprawnienia, wKolejce, znajdzPoprzednie]);
 
   const dostepne = (listy ?? []).filter(maWersje);
   const podpowiedz = dokument?.powierzenie ? POWIERZENIE : undefined;
@@ -230,6 +234,7 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
       <p role="status">
         {praca && TEKSTY_STARTU[praca]}
       </p>
+      {poprzednie && listy && <Poprzednie sprawdzenie={poprzednie} listy={listy} />}
       <Plan {...uprawnienia} />
     </div>
   );
