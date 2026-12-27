@@ -6,8 +6,8 @@ postep_etapy: "3/5"
 postep_zadania: "9/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #14"
-ostatnia_synchronizacja: 2026-12-27T04:30:52Z
+nastepny_krok: "Dokończenie #14"
+ostatnia_synchronizacja: 2026-12-27T04:31:17Z
 ---
 
 # redacta
@@ -18,8 +18,8 @@ ostatnia_synchronizacja: 2026-12-27T04:30:52Z
 
 - **Etap:** Realizacja, kamień 3 Sprawdzenie umowy
 - **Postęp:** Etapy 3/5 · Zadania 9/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #14
+- **Co się dzieje:** #14 Wynik sprawdzenia i wzór zapisu (worker, od 0 min)
+- **Następny krok:** Dokończenie #14
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (5 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -28,11 +28,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #13 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (4)
 
