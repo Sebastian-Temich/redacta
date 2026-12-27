@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "11/14"
+postep_zadania: "12/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #16"
-ostatnia_synchronizacja: 2026-12-27T07:10:39Z
+nastepny_krok: "Start #17"
+ostatnia_synchronizacja: 2026-12-27T08:20:25Z
 ---
 
 # redacta
@@ -17,10 +17,10 @@ ostatnia_synchronizacja: 2026-12-27T07:10:39Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 11/14
+- **Postęp:** Etapy 3/5 · Zadania 12/14
 - **Co się dzieje:** nic w toku
-- **Następny krok:** Start #16
-- **Szacowany czas:** ok. 54 min pracy agentów (3 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
+- **Następny krok:** Start #17
+- **Szacowany czas:** ok. 55 min pracy agentów (2 zadań, średnio 55 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -32,19 +32,19 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #16 Raport PDF | 4 Decyzje, raport i wydanie | #15 ✓ |
+| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 ✓ |
 
-### Zaplanowane (2)
+### Zaplanowane (1)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #16 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #16, #17 |
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #17 |
 
-### Zrobione w bieżącym zleceniu (11)
+### Zrobione w bieżącym zleceniu (12)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 |
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 |
 | #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 |
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
@@ -54,9 +54,8 @@ Nic. Agenci pracują sami.
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #23 |
 | #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 |
 | #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 |
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 |
 
-Ostatnie 10 z 11. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 12. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

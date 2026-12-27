@@ -190,3 +190,15 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-15 | Czy poprawić test panelu ISKT spoza zadania? | Tak, na polecenie orkiestratora. Pomocnik `nazwa()` w `apps/iskt/src/strony/formularze.test.tsx` czeka teraz na przycisk „Utwórz szkic”, który pojawia się dopiero po wczytaniu list. Asercje i kod panelu ISKT są bez zmian. |
 | 2026-12-27 | T-15 | Czy zmienić `e2e/panel-start.spec.ts` spoza „Zakresu”? | Tak, bo nowy blok poprzedniego sprawdzenia pokazuje na tym ekranie drugi numer wersji. |
 | 2026-12-27 | T-15 | Dodatkowo przeczytane źródła | makieta `Panel.dc.html`, raport T-14, ADR-003, ADR-005, ADR-006, typy `office-js`. |
+| 2026-12-27 | T-16 | Skąd imię i nazwisko (W-12 Z2)? | Z istniejącego `GET /api/konto`, w chwili tworzenia raportu. Działa też po wygaśnięciu licencji i nie wymaga zmian w API ani bazie. Bez połączenia albo bez nazwiska w koncie raport podaje adres e-mail. |
+| 2026-12-27 | T-16 | Skąd nazwa dokumentu (W-12 Z1)? | Z adresu otwartego pliku, który podaje Word, bez ścieżki. Dokument przed pierwszym zapisem ma w raporcie „Word nie podał nazwy”. Nazwa nie idzie na serwer. |
+| 2026-12-27 | T-16 | Jak wykryć zablokowane pobranie? | Pewnie się nie da, bo przeglądarka tego nie zgłasza. Komunikat błędu z karty pojawia się, gdy próba kończy się wyjątkiem. Po każdej próbie jest też przycisk „Otwórz jako dokument Worda” ze zdaniem „Nie widzisz pliku?”. |
+| 2026-12-27 | T-16 | W czym powstaje dokument Worda? | W pliku .docx składanym z tej samej treści co PDF, bez pdfmake. Dzięki temu działa także wtedy, gdy pdfmake się nie wczyta. |
+| 2026-12-27 | T-16 | Jak raport opisuje decyzje? | Bez zwrotów do użytkownika, bo czyta go ktoś inny: „Do przeglądu, dodano komentarz w dokumencie”, „Treść wystarcza, ocenił ją człowiek” (karta W-11 Z3). |
+| 2026-12-27 | T-16 | Co, gdy dokument zmienił się po sprawdzeniu? | Raport powstaje i mówi, że opisuje dokument z chwili sprawdzenia. Powrót do panelu sprawdza to także na ekranie raportu. |
+| 2026-12-27 | T-16 | Ile cytatów przy punkcie? | Pięć pierwszych i liczba dalszych miejsc, żeby częsta fraza nie zajęła wielu stron. |
+| 2026-12-27 | T-16 | Co z poprzednim sprawdzeniem po ponownym otwarciu panelu? | Nie ma z niego raportu, bo nie ma cytatów. Ekran pokazuje tekst z karty. |
+| 2026-12-27 | T-16 | Co ze znakami, których nie ma czcionka? | Znaki niewidoczne są usuwane, a łącznik nierozdzielający zamieniany na zwykły. |
+| 2026-12-27 | T-16 | Nowa zależność? | `pdfjs-dist` tylko do testów, do niezależnego odczytu tekstu z PDF. Nie trafia do panelu. |
+| 2026-12-27 | T-16 | Pliki spoza „Zakresu”, konieczne do kryteriów | `ekrany.tsx` (trasa), `sprawdzenie/kontekst.tsx` (chwila sprawdzenia), `srodowisko.d.ts` (typy pdfmake), `testy.tsx` (`/api/konto`), `apps/panel/package.json` i `pnpm-lock.yaml`. |
+| 2026-12-27 | T-16 | Dodatkowo przeczytane źródła | karty W-11, W-12 i W-04, makiety `Panel.dc.html` i `Raport.dc.html`, raport T-15, `decyzje.md`, trasy konta i uprawnień w API, źródła pdfmake. |

@@ -15,3 +15,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #13: Wybór listy i odczyt dokumentu z ostrzeżeniami (PR #29)
 - #14: Wynik sprawdzenia i wzór zapisu (PR #30)
 - #15: Decyzje przy wynikach (PR #32)
+- #16: Raport PDF (PR #33)

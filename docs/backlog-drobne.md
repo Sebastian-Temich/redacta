@@ -64,3 +64,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | review PR #30 | Po ostatecznym odrzuceniu zapisu (`niepoprawne_dane`, `operacja_uzyta`) komunikat kończy się „Spróbuj ponownie.”, ale przycisku ponowienia nie ma. Pokaż wtedy treść bez tej zachęty albo zaproponuj ponowne sprawdzenie dokumentu. (`apps/panel/src/ekrany/wyniki/Wyniki.tsx:92`) | otwarta |
 | 2026-12-27 | T-15 | Na ekranie punktu nagłówek „Proponowany zapis” lekko nachodzi na treść wzoru (style z #14, widać na klatce z e2e w chromium). | otwarta |
 | 2026-12-27 | T-15 | Pomocnicze funkcje e2e (konto, NIP, wydanie listy) powtarzają się już w pięciu plikach; warto je wydzielić. | otwarta |
+| 2026-12-27 | T-16 | `pobierzPlik` jest teraz w `raport/pobierz.ts` i drugi raz w ekranie Próba, którego to zadanie nie zmienia. | otwarta |
+| 2026-12-27 | T-16 | Pomocnicze funkcje e2e (konto, NIP, wydanie listy) powtarzają się już w sześciu plikach; warto je wydzielić. | otwarta |
+| 2026-12-27 | review PR #33 | Część tekstów ekranu raportu („Zapisz PDF”, „Otwórz jako dokument Worda”, etykiety podsumowania) jest wpisana w JSX. Przenieś je do pliku tekstów. (`apps/panel/src/ekrany/raport/Raport.tsx:82`) | otwarta |

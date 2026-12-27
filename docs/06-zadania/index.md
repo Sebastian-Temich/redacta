@@ -16,7 +16,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #13 | Wybór listy i odczyt dokumentu z ostrzeżeniami | done | 1 | 3 Sprawdzenie umowy | #29 merged | pass |
 | #14 | Wynik sprawdzenia i wzór zapisu | done | 1 | 3 Sprawdzenie umowy | #30 merged | pass |
 | #15 | Decyzje przy wynikach | done | 2 | 4 Decyzje, raport i wydanie | #32 merged | pass |
-| #16 | Raport PDF | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #16 | Raport PDF | done | 2 | 4 Decyzje, raport i wydanie | #33 merged | pass |
 | #17 | Moje konto w panelu i dostępność całości | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 | #18 | Dokumentacja wydania pokazowego | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
