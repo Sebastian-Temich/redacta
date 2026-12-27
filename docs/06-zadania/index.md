@@ -18,7 +18,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #15 | Decyzje przy wynikach | done | 2 | 4 Decyzje, raport i wydanie | #32 merged | pass |
 | #16 | Raport PDF | done | 2 | 4 Decyzje, raport i wydanie | #33 merged | pass |
 | #17 | Moje konto w panelu i dostępność całości | done | 3 | 4 Decyzje, raport i wydanie | #34 merged | pass |
-| #18 | Dokumentacja wydania pokazowego | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #18 | Dokumentacja wydania pokazowego | done | 1 | 4 Decyzje, raport i wydanie | #35 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

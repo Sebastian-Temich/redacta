@@ -1,13 +1,13 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "13/14"
+postep_zadania: "14/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #18"
-ostatnia_synchronizacja: 2026-12-27T09:55:56Z
+nastepny_krok: "Start etapu odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-27T10:07:22Z
 ---
 
 # redacta
@@ -16,11 +16,10 @@ ostatnia_synchronizacja: 2026-12-27T09:55:56Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 3/5 · Zadania 13/14
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #18
-- **Szacowany czas:** ok. 58 min pracy agentów (1 zadań, średnio 58 min na zadanie, 3 równolegle; orientacyjnie)
+- **Etap:** Odbiór i wydanie
+- **Postęp:** Etapy 3/5 · Zadania 14/14
+- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -28,16 +27,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+Nic w toku.
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #5 ✓, #6 ✓, #7 ✓, #8 ✓, #9 ✓, #10 ✓, #11 ✓, #12 ✓, #13 ✓, #14 ✓, #15 ✓, #16 ✓, #17 ✓ |
-
-### Zrobione w bieżącym zleceniu (13)
+### Zrobione w bieżącym zleceniu (14)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 |
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 |
@@ -47,9 +43,8 @@ Nic. Agenci pracują sami.
 | #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 |
 | #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 |
 | #9 Konto w serwisie Redacty | 2 Konto i dostęp | #23 |
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 |
 
-Ostatnie 10 z 13. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 14. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

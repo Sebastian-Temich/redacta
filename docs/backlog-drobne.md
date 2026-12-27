@@ -69,3 +69,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-27 | review PR #33 | Część tekstów ekranu raportu („Zapisz PDF”, „Otwórz jako dokument Worda”, etykiety podsumowania) jest wpisana w JSX. Przenieś je do pliku tekstów. (`apps/panel/src/ekrany/raport/Raport.tsx:82`) | otwarta |
 | 2026-12-27 | T-17 | Pomocnicze funkcje testów E2E (klucz systemowy, NIP, kod TOTP, axe) powtarzają się w kilku plikach; warto je wydzielić. | otwarta |
 | 2026-12-27 | T-17 | `docs/00-intake/funkcje/W-15.md` nie istnieje; wymaganie jest tylko w specyfikacji. | otwarta |
+| 2026-12-27 | T-18 | Przed pokazem warto ustawić `REDACTA_ADRES_ISKT`, bo bez niego „Napisz do ISKT” otwiera wiadomość na adres przykładowy. | otwarta |
+| 2026-12-27 | T-18 | Commit przeznaczony na pokaz warto oznaczyć tagiem; repo nie ma jeszcze żadnego. | otwarta |

@@ -35,10 +35,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (13)
+## Wszystkie zadania zrobione (14)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 | 2026-12-27 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 | 2026-12-27 |
 | #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 | 2026-12-27 |
 | #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 | 2026-12-27 |

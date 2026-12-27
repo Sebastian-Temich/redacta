@@ -213,3 +213,9 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-17 | Skąd zmiana w `scripts/dev/serwer.ts` i jego teście, spoza „Zakresu”? | polecenie orkiestratora: bez niej strony wersji listy nie da się otworzyć wprost w zbudowanej aplikacji, więc W-15/K1 nie obejmuje tego ekranu. |
 | 2026-12-27 | T-17 | Dodatkowe źródła | `docs/00-intake/funkcje/W-08.md` (polecenie orkiestratora), `docs/decyzje.md`, istniejące testy E2E. |
 | 2026-12-27 | wlasciciel | Poprawka shctl db (szablony poczty jako kopia) scalona w sh-system PR #79, lokalna baza redacta uruchomiona i odtworzona resetem | właściciel zlecił poprawkę i uruchomienie bazy; dawny zapis bazy nie miał tabel Redacty ani danych przykładowych. Cofnięcie: revert PR #79 w sh-system; shctl db stop --projekt redacta |
+| 2026-12-27 | T-18 | Którego polecenia użyć na pokazie? | `pnpm build` i `pnpm podglad` na iMacu, `pnpm dev:siec` na drugim Macu, bo nie mają ekranu „Próba”. |
+| 2026-12-27 | T-18 | Gdzie zakładać konto przy pokazie na drugim Macu? | na iMacu, bo odnośniki w wiadomościach prowadzą domyślnie do `https://localhost:3443`. |
+| 2026-12-27 | T-18 | Jak wrócić do poprzedniej wersji bez tagów i wdrożeń? | do zapisanego commita z `main`; baza zostaje, bo migracje są zgodne wstecz. |
+| 2026-12-27 | T-18 | Gdzie użytkownik zgłasza problemy? | prowadzącemu pokaz, bo „Napisz do ISKT” ma domyślnie adres przykładowy. |
+| 2026-12-27 | T-18 | Co z polami `docs/wydanie/DoD.md`? | bez zmian, bo plik jest poza zakresem plików z polecenia orkiestratora. |
+| 2026-12-27 | T-18 | Dodatkowe źródła | kod `apps/`, `scripts/`, `supabase/`, `docs/07-realizacja/proba-word.md`, `T-17.md`, karty W-04 i W-12. |

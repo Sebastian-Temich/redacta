@@ -17,6 +17,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #15 Decyzje przy wynikach | M | 1h 34min | 1 | 2 | 0 | PR #32, pytania: 1 |
 | #16 Raport PDF | M | 1h 8min | 1 | 2 | 0 | PR #33 |
 | #17 Moje konto w panelu i dostępność całości | M | 1h 34min | 1 | 3 | 0 | PR #34 |
+| #18 Dokumentacja wydania pokazowego | M | 10min | 1 | 1 | 0 | PR #35 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
