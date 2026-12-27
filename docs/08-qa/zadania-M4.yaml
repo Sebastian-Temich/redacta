@@ -1,0 +1,30 @@
+# Próba właściciela w Word online 2026-12-27 (docs/07-realizacja/proba-word.md, tabela A, próba 8)
+zadania:
+  - id: QA-M4-1
+    tytul: "QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza"
+    cel: >-
+      W Word online (WordApi 1.12) próba 8 „Cofnięcie komentarza” kończy się błędem komentarz_zmieniony zaraz po
+      dodaniu komentarza. Tej samej funkcji usunKomentarz w apps/panel/src/word/office.ts używa „Cofnij” w panelu
+      (W-11/K3, W-11/R4), więc usterka może dotyczyć także właściwego panelu. Próba woła funkcję bez identyfikatora,
+      więc treść już się zgadza, a błąd wynika z niepustej listy replies.items. Nie wiadomo, co Word w niej zwraca.
+      Zadanie nie zgaduje przyczyny: próba ma pokazać dane, które ją rozstrzygną po powtórce u właściciela. Karta:
+      docs/00-intake/funkcje/W-11.md. Przyczyna: kod. Poza zakresem: zmiana warunku usuwania komentarza (osobna
+      poprawka po wyniku z prawdziwego Worda) i zmiany ekranów poza próbą.
+    kryteria:
+      - "Given komentarz próbny z niepustą listą odpowiedzi, when próba 8 kończy się błędem komentarz_zmieniony, then szczegóły w tabeli podają: liczbę komentarzy o treści próbnej, liczbę odpowiedzi każdego z nich oraz dla każdej odpowiedzi, czy ma ten sam identyfikator co komentarz, czy ma pustą treść i czy ma treść równą treści komentarza (test jednostkowy)"
+      - "Szczegóły nie zawierają treści odpowiedzi, identyfikatorów, nazwisk ani adresów e-mail (test jednostkowy)"
+      - "Given komentarz z odpowiedzią innej osoby, when cofnięcie, then komentarz i odpowiedź zostają, a kod błędu to nadal komentarz_zmieniony (test jednostkowy)"
+      - "Given komentarz bez odpowiedzi, when cofnięcie, then znika tylko komentarz Redacty (dotychczasowe testy przechodzą bez zmian)"
+      - "Komunikat w panelu poza próbą się nie zmienia (testy apps/panel/src/decyzje przechodzą bez zmian)"
+    pliki:
+      - apps/panel/src/word/office.ts
+      - apps/panel/src/word/office.test.ts
+      - apps/panel/src/word/interfejs.ts
+      - apps/panel/src/ekrany/proba/proby.ts
+      - apps/panel/src/ekrany/proba/proby.test.ts
+      - e2e/atrapy/office.js
+    testy: pnpm test apps/panel/src/word apps/panel/src/ekrany/proba apps/panel/src/decyzje
+    typ: qa
+    waga: istotne
+    milestone: 4 Decyzje, raport i wydanie
+    kategoria: frontend

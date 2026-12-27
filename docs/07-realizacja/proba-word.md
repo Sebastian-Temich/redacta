@@ -188,20 +188,27 @@ Wypełnione tabele przekaż orkiestratorowi. On zapisuje je tutaj i uzupełnia A
 
 ## Tabela A: Word online na iMacu
 
+Pierwsze uruchomienie, wyniki przekazane przez właściciela 2026-12-27. Próby 8 i 10–12 do powtórzenia:
+
+- 8 (cofnięcie komentarza): przyczyna nieustalona. Word zgłosił przy komentarzu próbnym co najmniej jedną odpowiedź.
+- 10 (kopia): brak odpowiedzi „Tak” albo „Nie” w panelu.
+- 11 (przywrócenie): panel nie znalazł etykiet, czyli próba poszła w dokumencie bez etykiet, prawdopodobnie w oryginale.
+- 12 (sesja): wynik zależy od tego, czy przeglądarka była w całości zamknięta między uruchomieniami; do potwierdzenia.
+
 | Środowisko | Wersja Worda | System | Próba | Wynik | Kod i szczegóły | Zamiennik |
 |---|---|---|---|---|---|---|
-| Word w przeglądarce | - | - | Połączenie z iMakiem | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Odczyt dokumentu | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Przejście do miejsca w tekście | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Podkreślenie | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Wstawienie śledzonej zmiany | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Cofnięcie śledzonej zmiany | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Dodanie komentarza | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Cofnięcie komentarza | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Pobranie pliku PDF z panelu | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Kopia dokumentu z etykietami | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Przywrócenie danych w kopii | niesprawdzone | - | - |
-| Word w przeglądarce | - | - | Sesja po ponownym uruchomieniu | niesprawdzone | - | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Połączenie z iMakiem | działa | https://localhost:3443 | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Odczyt dokumentu | działa | czas: 0,94 s (tekst 0,05 s, plik 0,89 s); akapity: 388, znaki: 94938, tabele: 12; pominięte: nagłówki (1), stopki (1), przypisy dolne (15), komentarze (6), pola tekstowe (1), śledzone zmiany (1), metadane (autor, tytuł) (2) | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Przejście do miejsca w tekście | działa | przejście wykonane | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Podkreślenie | działa | podkreślenie dodane | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Wstawienie śledzonej zmiany | działa | zapis wstawiony, tryb śledzenia przywrócony | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Cofnięcie śledzonej zmiany | działa | zapis cofnięty | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Dodanie komentarza | działa | komentarz dodany | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Cofnięcie komentarza | błąd | komentarz_zmieniony: Ktoś zmienił ten komentarz albo na niego odpowiedział. | brak w ADR-005, decyduje właściciel |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Pobranie pliku PDF z panelu | działa | PDF utworzony, 11 KB | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Kopia dokumentu z etykietami | niesprawdzone | czeka na odpowiedź osoby testującej | - |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Przywrócenie danych w kopii | błąd | brak_etykiet: W tym dokumencie nie ma etykiet. Otwórz panel w kopii. | brak w ADR-005, decyduje właściciel |
+| Word w przeglądarce | 0.0.0.0 (WordApi 1.12) | macOS, Chrome 159.0.0.0 | Sesja po ponownym uruchomieniu | błąd | sesja_utracona: po ponownym uruchomieniu panel nie pamięta poprzedniego zapisu | brak w ADR-005, decyduje właściciel |
 
 ## Tabela B: Word na drugim Macu
 
