@@ -23,6 +23,7 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #19 (#5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI) | 0 | 6 | 2 | 0 | 0 |
 | review PR #20 (#6 Próba możliwości Worda) | 0 | 4 | 0 | 0 | 0 |
 | QA M1 | 0 | 0 | 1 | 0 | 0 |
+| QA M2 | 0 | 0 | 0 | 0 | 0 |
 | review PR #21 (#7 Baza klientów, ról i licencji oraz kontrola dostępu w API) | 1 | 5 | 0 | 0 | 0 |
 | review PR #24 (#8 Panel ISKT, klienci, osoby i licencje) | 0 | 6 | 0 | 0 | 0 |
 | review PR #23 (#9 Konto w serwisie Redacty) | 0 | 4 | 0 | 1 | 0 |
