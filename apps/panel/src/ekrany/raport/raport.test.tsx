@@ -196,6 +196,7 @@ describe('ekran', { timeout: 30_000 }, () => {
     kliknij('Zapisz PDF');
     await waitFor(() => alarm('Nie udało się pobrać pliku. Otwórz raport jako nowy dokument Worda.'), { timeout: 15_000 });
     expect(pobrane).toEqual([]);
+    expect(document.querySelector('a[download]')).toBeNull();
     expect(konsola.mock.calls).toEqual([['{"zdarzenie":"raport.blad","kod":"SecurityError"}']]);
 
     word.bledy.otworzKopie = new Error('x');

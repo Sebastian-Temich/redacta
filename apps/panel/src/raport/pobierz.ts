@@ -5,7 +5,14 @@ export function pobierzPlik(plik: Blob, nazwa: string) {
   odnosnik.href = adres;
   odnosnik.download = nazwa;
   document.body.append(odnosnik);
-  odnosnik.click();
-  odnosnik.remove();
+  try {
+    odnosnik.click();
+  } catch (blad) {
+    URL.revokeObjectURL(adres);
+    throw blad;
+  } finally {
+    odnosnik.remove();
+  }
+  // Przeglądarka czyta plik już po kliknięciu, więc wcześniejsze zwolnienie adresu przerwałoby pobranie.
   setTimeout(() => URL.revokeObjectURL(adres), 60_000);
 }
