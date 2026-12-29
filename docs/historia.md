@@ -38,10 +38,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (16)
+## Wszystkie zadania zrobione (17)
 
 | Zadanie | Kamień | PR | Zamknięte |
 |---|---|---|---|
+| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | #43 | 2026-12-29 |
 | #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | #42 | 2026-12-29 |
 | #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 | 2026-12-27 |
 | #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 | 2026-12-27 |

@@ -1,13 +1,13 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/5"
-postep_zadania: "16/17"
+postep_zadania: "17/17"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-29T14:40:19Z
+ostatnia_synchronizacja: 2026-12-29T14:55:19Z
 ---
 
 # redacta
@@ -16,11 +16,10 @@ ostatnia_synchronizacja: 2026-12-29T14:40:19Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 4/5 · Zadania 16/17
-- **Co się dzieje:** #40 QA M4: panel ISKT nie gubi niezapisanych zmian (worker, od 24 min)
+- **Etap:** Odbiór i wydanie
+- **Postęp:** Etapy 4/5 · Zadania 17/17
+- **Co się dzieje:** etap odbiór i wydanie w review
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
-- **Szacowany czas:** ok. 51 min pracy agentów (1 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,16 +28,13 @@ ostatnia_synchronizacja: 2026-12-29T14:40:19Z
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | worker | 1 | #43 | pending | 24 min |
-
-### Zrobione w bieżącym zleceniu (16)
+### Zrobione w bieżącym zleceniu (17)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | #43 |
 | #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | #42 |
 | #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 |
 | #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 |
@@ -48,9 +44,8 @@ ostatnia_synchronizacja: 2026-12-29T14:40:19Z
 | #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 |
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 |
-| #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 |
 
-Ostatnie 10 z 16. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 17. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

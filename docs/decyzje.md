@@ -228,3 +228,9 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-29 | T-41 | Gdzie trzymać nową treść? | W `Ekrany.tsx`, bo `teksty.ts` jest poza zakresem issue. |
 | 2026-12-29 | T-41 | Co widać na przycisku w trakcie ponowienia? | „Sprawdzamy dostęp…”, tak jak na istniejącym ekranie `Awaria`. |
 | 2026-12-29 | T-41 | Jakie pliki spoza zakresu przeczytano? | `App.tsx`, `komponenty.tsx`, `teksty.ts`, `testy.tsx`, `word/atrapa.ts` i fragment `word/office.ts`, żeby użyć istniejących części. Bez zmian w nich. |
+| 2026-12-29 | T-40 | Jak zatrzymać przejście w panelu? | `useBlocker` z react-router. Wymaga routera z danymi, więc `main.tsx` używa `createBrowserRouter` zamiast `BrowserRouter`; adresy i lista stron w `App` bez zmian, bez nowej zależności. |
+| 2026-12-29 | T-40 | Co z błędami renderowania, które taki router łapie sam? | Przekazujemy je dalej przez `reportError`, żeby nadal trafiały do zgłoszeń błędów, a zamiast angielskiego ekranu routera strona jest pusta, tak jak dotąd. |
+| 2026-12-29 | T-40 | Czy zapisany formularz można edytować, gdy odczyt po zapisie się nie udał? | Nie, jest zablokowany do udanego ponowienia. Inaczej ponowienie skasowałoby to, co osoba dopisała. Inne formularze działają normalnie. |
+| 2026-12-29 | T-40 | Co, gdy strona odczyta cudzą zmianę, a formularz ma niezapisaną treść? | Formularz zostaje przy swojej wersji, a zapis kończy się konfliktem. Cudza zmiana nie jest nadpisana po cichu. |
+| 2026-12-29 | T-40 | Kiedy znika własna treść po konflikcie w szkicu? | Dopiero po udanym wczytaniu zapisanej wersji; przy awarii odczytu zostaje na ekranie. |
+| 2026-12-29 | T-40 | Które pliki spoza listy przeczytano? | `packages/kontrakt/src/zgloszenia.ts`, wersje w `supabase/migrations/20261226230100_operacje.sql` i typy react-router; bez zmian w nich. |
