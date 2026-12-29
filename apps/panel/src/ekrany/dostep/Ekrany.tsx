@@ -115,20 +115,33 @@ export function Wygasla({ uprawnienia, pokazBraki }: { uprawnienia: Uprawnienia;
   );
 }
 
-/** Serwer nie odpowiada, a panel nie ma odpowiedzi z ostatnich 24 godzin. */
-export function Awaria() {
-  const { sesja } = useSesja();
+function BrakPolaczenia({ naglowek, tresc, ponow }: { naglowek: string; tresc: string; ponow: () => Promise<void> }) {
   const { trwa, wykonaj } = useCzynnosc();
   return (
     <div className="ekran">
-      <Naglowek>Brak połączenia</Naglowek>
-      <Alert>{TEKSTY.polaczenie}</Alert>
-      <Przycisk appearance="primary" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(sesja.sprawdz)}>
+      <Naglowek>{naglowek}</Naglowek>
+      <Alert>{tresc}</Alert>
+      <Przycisk appearance="primary" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(ponow)}>
         Spróbuj ponownie
       </Przycisk>
     </div>
   );
 }
+
+/** Serwer nie odpowiada, a panel nie ma odpowiedzi z ostatnich 24 godzin. */
+export function Awaria() {
+  const { sesja } = useSesja();
+  return <BrakPolaczenia naglowek="Brak połączenia" tresc={TEKSTY.polaczenie} ponow={sesja.sprawdz} />;
+}
+
+/** Word nie oddał danych środowiska. Bez nich nie ma jeszcze sesji (#41). */
+export const AwariaWorda = ({ ponow }: { ponow: () => Promise<void> }) => (
+  <BrakPolaczenia
+    naglowek="Brak połączenia z Wordem"
+    tresc="Nie udało się połączyć z Wordem. Spróbuj ponownie."
+    ponow={ponow}
+  />
+);
 
 /** Paski widoczne na każdym ekranie za logowaniem (W-04). */
 export function Paski({ uprawnienia, zPamieci }: { uprawnienia: Uprawnienia; zPamieci: boolean }) {
