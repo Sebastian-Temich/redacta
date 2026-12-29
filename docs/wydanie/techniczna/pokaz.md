@@ -5,8 +5,9 @@ ani kopii w chmurze. Na pokazie używaj wyłącznie dokumentów fikcyjnych.
 
 Obsługę wtyczki opisuje [instrukcja użytkownika](../produktowa/uzytkownik.md).
 
-> **Word:** żadna wersja nie jest jeszcze sprawdzona. Przed pokazem przejdź próby z
-> [proba-word.md](../../07-realizacja/proba-word.md) na tym samym komputerze i w tym samym Wordzie, których użyjesz.
+> **Word:** częściowo sprawdzony jest tylko Word online w Chrome na iMacu: 8 z 12 prób działa (2026-12-27). Przed pokazem
+> przejdź próby z [proba-word.md](../../07-realizacja/proba-word.md) na tym samym komputerze i w tym samym Wordzie, których
+> użyjesz.
 
 ## Uruchomienie lokalne
 
@@ -88,7 +89,8 @@ Sprawdź adresy:
 | Adres | Co to jest |
 |---|---|
 | `https://localhost:3443/` | serwis |
-| `https://localhost:3443/iskt/` | panel ISKT |
+| `https://localhost:3443/iskt/` | panel ISKT, tu loguje się administrator, ekspert i zatwierdzający |
+| `https://localhost:3443/logowanie` | logowanie osób z organizacji klienta, nie do panelu ISKT |
 | `https://localhost:3443/api/health` | sprawdzenie, czy API działa |
 | `http://127.0.0.1:55624` | lokalna skrzynka z kodami i zaproszeniami |
 
@@ -148,8 +150,8 @@ Plik instalacji to `redacta-manifest.xml`, obok certyfikatu. Panel w Wordzie pob
 Microsoftu, więc komputer musi mieć internet.
 
 **Word online na iMacu:** otwórz fikcyjny dokument i wybierz **Narzędzia główne → Dodatki → Więcej ustawień → Przekaż
-mój dodatek**. Wskaż manifest z `~/.redacta/certyfikaty/localhost/` (w oknie wyboru: Cmd+Shift+G). Microsoft nie
-potwierdza, że Word online połączy się z `localhost`; to trzeba sprawdzić przed pokazem.
+mój dodatek**. Wskaż manifest z `~/.redacta/certyfikaty/localhost/` (w oknie wyboru: Cmd+Shift+G). Połączenie z
+`localhost` zadziałało w Chrome na iMacu; w innej przeglądarce sprawdź je przed pokazem.
 
 **Word na drugim Macu:** potrzebny jest Word 16.76 lub nowszy, a do podkreśleń 16.79. Word 16.66.1 z iMaca jest za stary.
 
@@ -321,11 +323,12 @@ fikcyjnego dokumentu. Błędy serwera widać w Terminalu. Zgłaszanie do Sentry 
 
 ## Znane ograniczenia
 
-Sprawdzone wersje Worda według tabel w [proba-word.md](../../07-realizacja/proba-word.md): **żadna**.
+Stan według tabel w [proba-word.md](../../07-realizacja/proba-word.md). W całości nie jest sprawdzone żadne środowisko.
 
 | Środowisko | Stan |
 |---|---|
-| Word w przeglądarce | niesprawdzone |
+| Word w przeglądarce (Chrome na iMacu) | 8 z 12 prób działa; do powtórzenia: cofnięcie komentarza, kopia z etykietami, przywrócenie danych w kopii, sesja po ponownym uruchomieniu |
+| Word w innych przeglądarkach | niesprawdzone |
 | Word na Macu, 16.76 i nowszy | niesprawdzone |
 | Word na Macu starszy niż 16.76, w tym 16.66.1 na iMacu | za stary, nieobsługiwany |
 | Word na Windows | niesprawdzone |

@@ -93,8 +93,9 @@ Gdy Redacta pominie część dokumentu, pokaże ostrzeżenie w panelu i w raporc
 
 ### Wersje Worda
 
-Żadna wersja Worda nie przeszła jeszcze prób z Redactą. Word w przeglądarce, na Macu i na Windows, Office 2024 oraz konta
-Personal i Family są **niesprawdzone**. Na Macu potrzebny jest Word co najmniej 16.76.
+Żadna wersja Worda nie przeszła jeszcze wszystkich prób z Redactą. Word w przeglądarce (Chrome na iMacu) przeszedł 8 z 12;
+nie są potwierdzone cofnięcie komentarza, kopia z etykietami, przywrócenie danych w kopii i logowanie po ponownym
+uruchomieniu. Word na Macu i na Windows, Office 2024 oraz konta Personal i Family są **niesprawdzone**. Na Macu potrzebny jest Word co najmniej 16.76.
 
 ## Obsługa i eksploatacja
 
