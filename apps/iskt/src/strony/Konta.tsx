@@ -2,7 +2,8 @@ import type { KontoIskt, KontoIsktDane, RolaIskt, UstawieniaPublikacji, WynikZap
 import { useId, useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, sukces, Tabela, useDane, useZapis, Zapisz, Zaznaczenie, type Wynik,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, sukces, Tabela, useDane, useZapis, Zapisz,
+  Zaznaczenie, type Wynik,
 } from '../komponenty.tsx';
 import { ROLE_ISKT, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
 
@@ -114,11 +115,12 @@ function ZatwierdzanieWlasnych() {
   return (
     <section aria-labelledby="publikacja-list">
       <h2 id="publikacja-list">Publikacja list</h2>
+      {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : (
         // Zapis od razu po zmianie, więc nie ma przycisku wysyłania.
-        <Formularz zapis={zapis} wyslij={() => undefined} aria-labelledby="publikacja-list">
+        <Formularz zapis={zapis} zablokowany={blad !== undefined} wyslij={() => undefined} aria-labelledby="publikacja-list">
           <Komunikat zapis={zapis} />
           <Zaznaczenie
             etykieta="Autor może zatwierdzić własny szkic"
@@ -151,6 +153,7 @@ export function Konta() {
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : (
         <>
+          <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
           <Komunikat zapis={zapis} />
           <Tabela opis="Konta ISKT" naglowki={['Osoba', 'Role', 'Konto', 'Zmiana']}>
             {dane.map((k) => (

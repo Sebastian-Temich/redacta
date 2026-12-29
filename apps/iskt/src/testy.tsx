@@ -1,7 +1,7 @@
 /** Pomocnicze do testów ekranów: panel w przeglądarce udawanej przez happy-dom i API z podanych odpowiedzi. */
 import type { OrganizacjaSzczegoly, StanSesji } from '@redacta/kontrakt';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 import { App } from './App.tsx';
 import { strony, type Strona } from './strony.tsx';
@@ -28,10 +28,9 @@ export function otworz(adres: string, trasy: Trasy, { stan = ADMINISTRATOR, list
     const o = (await wszystkie[trasa]?.(tresc as never, new Headers(opcje.headers))) ?? { status: 500, tresc: { kod: 'blad_serwera' } };
     return new Response(o.tresc === undefined ? null : JSON.stringify(o.tresc), { status: o.status });
   });
+  // Ten sam rodzaj routera co w main.tsx: zwykły MemoryRouter nie umie zatrzymać przejścia.
   render(
-    <MemoryRouter initialEntries={[adres]}>
-      <App strony={lista} />
-    </MemoryRouter>,
+    <RouterProvider router={createMemoryRouter([{ path: '*', element: <App strony={lista} /> }], { initialEntries: [adres] })} />,
   );
   return { wywolania, zapisy: () => wywolania.filter((w) => !w.trasa.startsWith('GET')) };
 }

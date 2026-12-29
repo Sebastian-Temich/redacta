@@ -8,9 +8,11 @@ import { data, dzisWWarszawie, SZKIC, ZAPISANO } from '../komunikaty.ts';
 
 const KODY_POL = ['daty', 'pokaz_za_dlugi', 'brak_umowy', 'umowa_z_przyszlosci', 'listy'];
 
-export function Licencja({ o, zapis, odswiez, poKonflikcie }: {
+export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
   o: OrganizacjaSzczegoly;
   zapis: Zapis;
+  /** Zapisane dane czekają na udany odczyt, po którym formularz wczytuje się od nowa. */
+  zablokowany: boolean;
   odswiez: () => Promise<void>;
   poKonflikcie: () => void;
 }) {
@@ -45,7 +47,7 @@ export function Licencja({ o, zapis, odswiez, poKonflikcie }: {
   return (
     <section aria-labelledby="licencja">
       <h2 id="licencja">Licencja</h2>
-      <Formularz zapis={zapis} wyslij={wyslij} aria-label="Licencja">
+      <Formularz zapis={zapis} zablokowany={zablokowany} wyslij={wyslij} aria-label="Licencja">
         <Komunikat zapis={zapis} kodyPol={KODY_POL} odswiez={poKonflikcie} />
         <Zaznaczenie
           etykieta="Dostęp pokazowy"

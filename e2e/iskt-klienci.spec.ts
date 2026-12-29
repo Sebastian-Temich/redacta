@@ -299,8 +299,22 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
   await test.step('W-05/K6: zmiana stanowisk z 3 na 5 jest w dzienniku', async () => {
     const formularz = page.getByRole('form', { name: 'Dane organizacji' });
     await formularz.getByLabel('Stanowiska, jednostka 1').fill('5');
+
+    // #40: awaria odczytu po udanym zapisie nie zabiera strony ani zmiany wpisanej w innym formularzu.
+    await licencja.getByLabel('Ważna do').fill(zaDni(400));
+    const odczyt = /\/api\/admin\/organizacje\/[0-9a-f-]{36}$/;
+    await page.route(odczyt, (trasa) =>
+      trasa.request().method() === 'GET' ? trasa.fulfill({ status: 500, json: { kod: 'blad_serwera' } }) : trasa.fallback());
     await formularz.getByRole('button', { name: 'Zapisz organizację' }).click();
     await expect(formularz.getByText('Zapisano.')).toBeVisible();
+    const awaria = page.getByRole('alert').filter({ hasText: 'Nie udało się pobrać danych.' });
+    await expect(awaria).toBeInViewport();
+    await bezBledowDostepnosci(page);
+    await page.unroute(odczyt);
+    await awaria.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+    await expect(awaria).toHaveCount(0);
+    await expect(formularz.getByText('Zapisano.')).toBeVisible();
+    await expect(licencja.getByLabel('Ważna do')).toHaveValue(zaDni(400));
     await page.getByRole('link', { name: 'Dziennik zmian tej organizacji' }).click();
     const wpis = wiersz('stanowiska: 3 → 5');
     await expect(wpis).toContainText('Adam Przykładny');

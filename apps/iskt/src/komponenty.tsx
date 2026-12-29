@@ -10,24 +10,34 @@ export type Wynik = { rodzaj: 'sukces' | 'uwaga'; tekst: string } | ({ rodzaj: '
 export const sukces = (tekst: string): Wynik => ({ rodzaj: 'sukces', tekst });
 export const uwaga = (tekst: string): Wynik => ({ rodzaj: 'uwaga', tekst });
 
-/** Dane z API. Przy zmianie adresu odpowiedź na poprzednie zapytanie jest pomijana. */
+/**
+ * Dane z API. Przy zmianie adresu odpowiedź na poprzednie zapytanie jest pomijana. Po nieudanym odświeżeniu poprzednie
+ * dane zostają obok `blad`, żeby nie zniknęła strona z komunikatem o zapisie i wpisaną treścią.
+ */
 export function useDane<T>(sciezka: string) {
-  const [stan, ustaw] = useState<{ sciezka: string; dane?: T; blad?: string }>({ sciezka });
+  const [stan, ustaw] = useState<{ sciezka: string; dane?: T | undefined; blad?: string }>({ sciezka });
   const numer = useRef(0);
-  const odswiez = useCallback(async () => {
+  /** Odświeża i oddaje odczytane dane; po awarii `undefined`. */
+  const wczytaj = useCallback(async (): Promise<T | undefined> => {
     const moj = ++numer.current;
     try {
       const dane = await zadanie<T>('GET', sciezka);
       if (moj === numer.current) ustaw({ sciezka, dane });
+      return dane;
     } catch (blad) {
-      if (moj === numer.current) ustaw({ sciezka, blad: trescBledu(blad, BLAD_ODCZYTU).tekst });
+      if (moj === numer.current) {
+        const { tekst } = trescBledu(blad, BLAD_ODCZYTU);
+        ustaw((s) => ({ sciezka, dane: s.sciezka === sciezka ? s.dane : undefined, blad: tekst }));
+      }
+      return undefined;
     }
   }, [sciezka]);
+  const odswiez = useCallback(async () => void (await wczytaj()), [wczytaj]);
   useEffect(() => {
     void odswiez();
   }, [odswiez]);
   const aktualny = stan.sciezka === sciezka ? stan : { sciezka };
-  return { dane: aktualny.dane, blad: aktualny.blad, odswiez };
+  return { dane: aktualny.dane, blad: aktualny.blad, odswiez, wczytaj };
 }
 
 /** Jeden zapis naraz: drugie kliknięcie przed odpowiedzią nic nie wysyła. */
@@ -95,6 +105,11 @@ export function Ladowanie({ blad, ponow }: { blad: string | undefined; ponow: ()
       </button>
     </div>
   );
+}
+
+/** Nieudane odświeżenie strony, która ma już dane. Przyklejone u góry, bo zapisany formularz bywa daleko na dole. */
+export function BladOdswiezenia({ blad, ponow }: { blad: string | undefined; ponow: () => void }) {
+  return blad ? <div className="przyklejone"><Ladowanie blad={blad} ponow={ponow} /></div> : null;
 }
 
 interface WspolnePola {

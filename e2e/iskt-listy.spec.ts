@@ -177,6 +177,21 @@ test('ekspert prowadzi listę od przepisu do publikacji', async ({ page, request
     await testyPrzechodza();
     await page.getByLabel('Pytanie kontrolne').fill('Czy umowa pozwala na audyt?');
     await page.getByLabel('Powód zmiany').fill('Krótsze pytanie');
+
+    // #40: niezapisana zmiana zatrzymuje przejście w panelu i zamknięcie karty.
+    await menu.getByRole('link', { name: 'Przepisy' }).click();
+    const okno = page.getByRole('dialog', { name: 'Wyjść bez zapisu?' });
+    await expect(okno).toContainText('Zmiany w szkicu nie są zapisane.');
+    await bezBledowDostepnosci(page);
+    await okno.getByRole('button', { name: 'Zostań' }).click();
+    await expect(okno).toHaveCount(0);
+    const ostrzezenie = page.waitForEvent('dialog');
+    await page.close({ runBeforeUnload: true });
+    const pytanie = await ostrzezenie;
+    expect(pytanie.type()).toBe('beforeunload');
+    await pytanie.dismiss();
+    await expect(page.getByLabel('Pytanie kontrolne')).toHaveValue('Czy umowa pozwala na audyt?');
+
     await page.getByRole('button', { name: 'Zapisz szkic' }).click();
     await expect(page.getByText('Szkic jest zapisany.')).toBeVisible();
     await expect(publikuj).toBeDisabled();

@@ -2,7 +2,9 @@ import type { ListaKontrolna, NowySzkic } from '@redacta/kontrakt';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { zadanie } from '../api.ts';
-import { bladPola, Formularz, Komunikat, Ladowanie, Pole, Tabela, useDane, useZapis, Zapisz } from '../komponenty.tsx';
+import {
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Pole, Tabela, useDane, useZapis, Zapisz,
+} from '../komponenty.tsx';
 import { BRAK_WERSJI, chwila, STANY_WERSJI } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
 
@@ -30,6 +32,7 @@ export function Listy() {
     <>
       <h1>Listy kontrolne</h1>
       <Komunikat zapis={szkic} odswiez={() => void odswiez().then(() => szkic.ustawWynik(undefined))} />
+      {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.length === 0 ? (

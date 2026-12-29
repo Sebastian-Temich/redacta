@@ -213,6 +213,112 @@ describe('szkic', () => {
   });
 });
 
+describe('#40: niezapisane zmiany w szkicu', () => {
+  const INNA = '/api/redakcja/listy/regulamin/wersje/1.0';
+  const pytanie = () => (screen.getByLabelText('Pytanie kontrolne') as HTMLTextAreaElement).value;
+  const lista = (id: string, nazwa: string, numer: string): ListaKontrolna => ({
+    id, nazwa, obowiazujaca: null, wersje: [{ numer, stan: 'szkic', obowiazuje_od: null }],
+  });
+  const LISTY = [lista('umowa_powierzenia', 'Umowa powierzenia', '2.4'), lista('regulamin', 'Regulamin', '1.0')];
+  const trasy: Trasy = {
+    'GET /api/redakcja/listy': () => ({ status: 200, tresc: LISTY }),
+    [`GET ${INNA}`]: () => ({ status: 200, tresc: wersja({ lista: { id: 'regulamin', nazwa: 'Regulamin' }, numer: '1.0' }) }),
+  };
+  /** Czy przeglądarka zapytałaby przed zamknięciem karty. */
+  const ostrzega = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+  it.each<[string, () => void, string]>([
+    ['odnośnik w menu', () => fireEvent.click(screen.getByRole('link', { name: 'Przepisy' })), 'Przepisy'],
+    ['odnośnik na stronie', () => fireEvent.click(screen.getByRole('link', { name: 'Wszystkie listy' })), 'Listy kontrolne'],
+    ['wybór innej listy', () => wpisz('Lista', 'regulamin'), 'Regulamin, szkic wersji 1.0'],
+  ])('%s: „Zostań” zachowuje treść, a „Wyjdź bez zapisu” przechodzi dalej', async (_nazwa, wyjdz, cel) => {
+    await szkic(wersja(), trasy);
+    await screen.findByLabelText('Lista');
+    wpisz('Pytanie kontrolne', 'Czy to pytanie zostanie?');
+    wyjdz();
+    const okno = await screen.findByRole('dialog', { name: 'Wyjść bez zapisu?' });
+    expect(okno.textContent).toContain('Zmiany w szkicu nie są zapisane.');
+    kliknij('Zostań');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(pytanie()).toBe('Czy to pytanie zostanie?');
+    await naglowek('Umowa powierzenia, szkic wersji 2.4');
+
+    wyjdz();
+    await screen.findByRole('dialog', { name: 'Wyjść bez zapisu?' });
+    kliknij('Wyjdź bez zapisu');
+    await naglowek(cel);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(ostrzega()).toBe(false);
+  });
+
+  it('bez zmian i po zapisie nie ma okna ani ostrzeżenia przeglądarki, a ze zmianą ostrzeżenie jest', async () => {
+    let w = wersja();
+    await szkic(() => w, {
+      ...trasy,
+      [`PUT ${ADRES}`]: (t: SzkicDane) => {
+        w = wersja({ rewizja: 6, tresc: t.tresc });
+        return { status: 200, tresc: { rewizja: 6 } };
+      },
+    });
+    expect(ostrzega()).toBe(false);
+    wpisz('Pytanie kontrolne', 'Czy to pytanie zostanie?');
+    expect(ostrzega()).toBe(true);
+    kliknij('Zapisz szkic');
+    await status('Szkic jest zapisany.');
+    expect(ostrzega()).toBe(false);
+    fireEvent.click(screen.getByRole('link', { name: 'Przepisy' }));
+    await naglowek('Przepisy');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('udany zapis i awaria odczytu: szkic i sukces zostają, a po ponowieniu można pisać dalej', async () => {
+    let w = wersja();
+    let dziala = true;
+    await szkic(w, {
+      [`GET ${ADRES}`]: () => (dziala ? { status: 200, tresc: w } : { status: 500, tresc: {} }),
+      [`PUT ${ADRES}`]: (t: SzkicDane) => {
+        w = wersja({ rewizja: 6, tresc: t.tresc });
+        return { status: 200, tresc: { rewizja: 6 } };
+      },
+    });
+    wpisz('Pytanie kontrolne', 'Czy to pytanie zostanie?');
+    dziala = false;
+    kliknij('Zapisz szkic');
+    await status('Szkic jest zapisany.');
+    expect(screen.getByRole('alert').textContent).toContain('Nie udało się pobrać danych. Spróbuj ponownie.');
+    expect(pytanie()).toBe('Czy to pytanie zostanie?');
+    expect(screen.getByLabelText('Pytanie kontrolne').closest('fieldset')!.disabled).toBe(true);
+    expect(ostrzega()).toBe(false);
+    dziala = true;
+    kliknij('Spróbuj ponownie');
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(pytanie()).toBe('Czy to pytanie zostanie?');
+    expect(screen.getByLabelText('Pytanie kontrolne').closest('fieldset')!.disabled).toBe(false);
+  });
+
+  it('konflikt i awaria odczytu: własna treść zostaje do udanego wczytania', async () => {
+    let w = wersja();
+    let dziala = true;
+    await szkic(w, {
+      [`GET ${ADRES}`]: () => (dziala ? { status: 200, tresc: w } : { status: 500, tresc: {} }),
+      [`PUT ${ADRES}`]: () => ({ status: 409, tresc: { kod: 'konflikt_wersji' } }),
+    });
+    wpisz('Pytanie kontrolne', 'Czy moje pytanie zostało?');
+    w = wersja({ rewizja: 6, tresc: tresc(punkt('audyt', 'Audyt', { pytanie: 'Czy obce pytanie zostało?' })) });
+    kliknij('Zapisz szkic');
+    await screen.findByRole('button', { name: 'Wczytaj zapisaną wersję' });
+    dziala = false;
+    kliknij('Wczytaj zapisaną wersję');
+    await screen.findByRole('button', { name: 'Spróbuj ponownie' });
+    expect(pytanie()).toBe('Czy moje pytanie zostało?');
+    expect(ostrzega()).toBe(true);
+    dziala = true;
+    kliknij('Wczytaj zapisaną wersję');
+    await waitFor(() => expect(pytanie()).toBe('Czy obce pytanie zostało?'));
+    expect(ostrzega()).toBe(false);
+  });
+});
+
 describe('testy na dokumentach', () => {
   it('bez dokumentów: treść z karty i link', async () => {
     await szkic(wersja({ dokumenty: [], ocena: { dokumenty: 0, sprawdzone: 0, rozne: 0, zaliczone: false } }));
