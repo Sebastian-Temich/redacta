@@ -2,7 +2,7 @@ import {
   bledyTresciListy, WAGI, type BladPola, type PunktListy, type Regulacja, type SzkicDane, type TrescListy, type Waga,
   type WersjaListy,
 } from '@redacta/kontrakt';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BladZadania, zadanie } from '../api.ts';
 import {
   bladPola, Formularz, Komunikat, Pole, PoleTekstowe, sukces, useDane, Wybor, Zapisz, type Zapis,
@@ -184,20 +184,23 @@ function Konflikt({ rozne, wczytaj }: { rozne: Roznica[]; wczytaj: () => void })
   );
 }
 
-export function EdytorSzkicu({ w, adres, zapis, zablokowany, przepisy, wybrany, wybierz, odswiez, zmieniony }: {
+export function EdytorSzkicu({ w, adres, zapis, zablokowany, przepisy, wybrany, wybierz, wczytaj, zmieniony }: {
   w: WersjaListy;
   adres: string;
   zapis: Zapis;
-  /** Trwa publikacja albo testy, po których edytor znika albo wczytuje się od nowa. */
+  /** Trwa publikacja, testy albo oczekiwanie na odczyt, po których edytor znika albo wczytuje się od nowa. */
   zablokowany: boolean;
   przepisy: ReturnType<typeof usePrzepisy>;
   /** Identyfikator punktu; zostaje po zapisie. */
   wybrany: string | undefined;
   wybierz: (id: string | undefined) => void;
-  odswiez: () => Promise<void>;
+  /** Odświeża stronę; po awarii oddaje `undefined`. */
+  wczytaj: () => Promise<WersjaListy | undefined>;
   /** Czy są niezapisane zmiany. */
   zmieniony: (tak: boolean) => void;
 }) {
+  // Bez edytora (np. ktoś opublikował szkic) nie ma już czego chronić.
+  useEffect(() => () => zmieniony(false), [zmieniony]);
   const [tresc, ustawTresc] = useState(w.tresc);
   const [powod, ustawPowod] = useState('');
   const [bledy, ustawBledy] = useState<BladPola[]>([]);
@@ -232,7 +235,7 @@ export function EdytorSzkicu({ w, adres, zapis, zablokowany, przepisy, wybrany, 
         return undefined;
       }
       zmieniony(false);
-      await odswiez();
+      await wczytaj();
       return sukces('Szkic jest zapisany.');
     });
 
@@ -242,10 +245,8 @@ export function EdytorSzkicu({ w, adres, zapis, zablokowany, przepisy, wybrany, 
       {zapisana && (
         <Konflikt
           rozne={roznice(zapisana, oczysc(tresc), przepisy.opis)}
-          wczytaj={() => {
-            zmieniony(false);
-            void odswiez();
-          }}
+          // Dopiero po udanym odczycie, bo do tego czasu własna treść jest tylko tutaj.
+          wczytaj={() => void wczytaj().then((nowa) => nowa && zmieniony(false))}
         />
       )}
       <div className="siatka">

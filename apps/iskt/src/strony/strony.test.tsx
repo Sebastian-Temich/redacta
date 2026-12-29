@@ -9,6 +9,8 @@ afterEach(posprzataj);
 
 const ADRES = `/api/admin/organizacje/${ID}`;
 const LISTY = [{ id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia' }, { id: 'regulamin_uslug', nazwa: 'Regulamin usług' }];
+/** Komunikat razem z przyciskiem ponowienia. */
+const BLAD_ODCZYTU = 'Nie udało się pobrać danych. Spróbuj ponownie.Spróbuj ponownie';
 const alarm = async (tekst: string) =>
   waitFor(() => expect(screen.getAllByRole('alert').map((a) => a.textContent)).toContain(tekst));
 const status = async (tekst: string) =>
@@ -160,6 +162,102 @@ describe('licencja', () => {
     await waitFor(() => expect(pole('Ważna do').value).toBe('2027-06-30'));
     expect(screen.queryByRole('alert')).toBeNull();
     kliknij('Zapisz licencję');
+    await waitFor(() => expect(zapisy()).toHaveLength(2));
+    expect(zapisy()[1]!.tresc).toMatchObject({ wersja: 2 });
+  });
+});
+
+describe('#40: niezapisane zmiany na stronie klienta', () => {
+  const KONFLIKT = { status: 409, tresc: { kod: 'konflikt_wersji' } };
+  /** Ktoś inny zmienił w tym czasie i licencję, i organizację. */
+  const zmieniona = () => organizacja({
+    wersja: 2, kontakt_nazwa: 'Obcy Kontakt', licencja: { ...organizacja().licencja, wersja: 2, wazna_do: '2027-06-30' },
+  });
+
+  it('„Odśwież” po konflikcie w licencji zostawia zmianę w organizacji, a jej zapis nie nadpisuje cudzej', async () => {
+    let o = organizacja();
+    const { zapisy } = await klient({
+      [`PUT ${ADRES}/licencja`]: () => KONFLIKT, [`PUT ${ADRES}`]: () => KONFLIKT,
+    }, () => o);
+    wpisz('Osoba kontaktowa', 'Moja Zmiana');
+    wpisz('Ważna do', '2027-01-01');
+    o = zmieniona();
+    kliknij('Zapisz licencję');
+    fireEvent.click(await screen.findByRole('button', { name: 'Odśwież' }));
+    await waitFor(() => expect(pole('Ważna do').value).toBe('2027-06-30'));
+    expect(pole('Osoba kontaktowa').value).toBe('Moja Zmiana');
+    kliknij('Zapisz organizację');
+    await screen.findByRole('button', { name: 'Odśwież' });
+    expect(zapisy()[1]!.tresc).toMatchObject({ wersja: 1 });
+  });
+
+  it('„Odśwież” po konflikcie w organizacji zostawia zmianę w licencji', async () => {
+    let o = organizacja();
+    await klient({ [`PUT ${ADRES}`]: () => KONFLIKT }, () => o);
+    wpisz('Osoba kontaktowa', 'Moja Zmiana');
+    wpisz('Ważna do', '2027-01-01');
+    o = zmieniona();
+    kliknij('Zapisz organizację');
+    fireEvent.click(await screen.findByRole('button', { name: 'Odśwież' }));
+    await waitFor(() => expect(pole('Osoba kontaktowa').value).toBe('Obcy Kontakt'));
+    expect(pole('Ważna do').value).toBe('2027-01-01');
+  });
+
+  it('awaria odczytu po „Odśwież” nie kasuje wpisanej treści, a ponowienie wczytuje dane', async () => {
+    let o = organizacja();
+    let dziala = true;
+    await klient({
+      [`GET ${ADRES}`]: () => (dziala ? { status: 200, tresc: o } : { status: 500, tresc: {} }),
+      [`PUT ${ADRES}/licencja`]: () => KONFLIKT,
+    });
+    wpisz('Ważna do', '2027-01-01');
+    o = zmieniona();
+    dziala = false;
+    kliknij('Zapisz licencję');
+    fireEvent.click(await screen.findByRole('button', { name: 'Odśwież' }));
+    await alarm(BLAD_ODCZYTU);
+    expect(pole('Ważna do').value).toBe('2027-01-01');
+    dziala = true;
+    kliknij('Spróbuj ponownie');
+    await waitFor(() => expect(pole('Ważna do').value).toBe('2027-06-30'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('udany zapis i awaria odczytu: zostają sukces, dane i pola innych formularzy, a odczyt można ponowić', async () => {
+    let o = organizacja();
+    let dziala = true;
+    const { zapisy } = await klient({
+      [`GET ${ADRES}`]: () => (dziala ? { status: 200, tresc: o } : { status: 500, tresc: {} }),
+      [`PUT ${ADRES}`]: () => {
+        o = organizacja({ wersja: o.wersja + 1, kontakt_nazwa: 'Nowy Kontakt' });
+        return { status: 200, tresc: { id: ID } };
+      },
+    });
+    wpisz('Ważna do', '2027-01-01');
+    wpisz('E-mail osoby', 'ewa.probna@gmina.example');
+    wpisz('Osoba kontaktowa', 'Nowy Kontakt');
+    dziala = false;
+    kliknij('Zapisz organizację');
+    await status('Zapisano.');
+    await alarm(BLAD_ODCZYTU);
+    const zostaje = () => {
+      expect(screen.getByRole('heading', { level: 1, name: 'Gmina Przykładowa' })).toBeTruthy();
+      expect([pole('Ważna do').value, pole('E-mail osoby').value, pole('Osoba kontaktowa').value]).toEqual([
+        '2027-01-01', 'ewa.probna@gmina.example', 'Nowy Kontakt',
+      ]);
+    };
+    zostaje();
+    // Zapisany formularz czeka na nowe dane, więc nic wpisanego w nim nie zginie po ponowieniu.
+    expect(pole('Osoba kontaktowa').closest('fieldset[disabled]')).not.toBeNull();
+    expect(pole('Ważna do').closest('fieldset[disabled]')).toBeNull();
+
+    dziala = true;
+    kliknij('Spróbuj ponownie');
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    await status('Zapisano.');
+    zostaje();
+    expect(pole('Osoba kontaktowa').closest('fieldset[disabled]')).toBeNull();
+    kliknij('Zapisz organizację');
     await waitFor(() => expect(zapisy()).toHaveLength(2));
     expect(zapisy()[1]!.tresc).toMatchObject({ wersja: 2 });
   });

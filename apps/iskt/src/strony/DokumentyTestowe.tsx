@@ -4,8 +4,8 @@ import type {
 import { useState } from 'react';
 import { BladZadania, zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Wybor, Zapisz,
-  Zaznaczenie, type Wynik, type Zapis,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Wybor,
+  Zapisz, Zaznaczenie, type Wynik, type Zapis,
 } from '../komponenty.tsx';
 import { STANY_PUNKTU, ZAPISANO } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
@@ -170,6 +170,7 @@ export function DokumentyTestowe() {
         )}
       </div>
       <p>Fikcyjne umowy, na których sprawdzamy listy przed publikacją.</p>
+      <BladOdswiezenia blad={umowy.blad ?? listy.blad} ponow={odswiez} />
       <Komunikat zapis={zapis} />
       {!mozna && <p>Najpierw dodaj listę i jej szkic.</p>}
       {umowy.dane.length === 0 ? (

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, Stan, sukces, useDane, useZapis, uwaga, Zapisz,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, Stan, sukces, useDane, useZapis, uwaga,
+  Zapisz,
 } from '../komponenty.tsx';
 import { SZKIC, ZAPISANO } from '../komunikaty.ts';
 import { FormularzOrganizacji } from './FormularzOrganizacji.tsx';
@@ -88,11 +89,42 @@ function Blokada({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promi
   );
 }
 
-function Szczegoly({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promise<void> }) {
+interface Odczyt {
+  o: OrganizacjaSzczegoly;
+  blad: string | undefined;
+  odswiez: () => Promise<void>;
+  wczytaj: () => Promise<OrganizacjaSzczegoly | undefined>;
+}
+
+/**
+ * Dane, z którymi zaczyna jeden formularz. Nowe bierze tylko po własnym zapisie albo „Odśwież”, a nie przy każdym
+ * odczycie strony, więc czynność w innym miejscu nie kasuje wpisanej treści. Wersja jest z tego samego odczytu co
+ * treść, więc cudza zmiana kończy się konfliktem, a nie nadpisaniem.
+ */
+function useDaneFormularza({ o, blad, wczytaj }: Odczyt) {
+  const [stan, ustaw] = useState({ o, numer: 0, czeka: false });
+  const przyjmij = (nowe: OrganizacjaSzczegoly) => ustaw((s) => ({ o: nowe, numer: s.numer + 1, czeka: false }));
+  // Odczyt po zapisie się nie udał, a ponowiony już tak.
+  if (stan.czeka && !blad) przyjmij(o);
+  return {
+    dane: stan.o,
+    klucz: stan.numer,
+    /** Formularz jest zapisany albo porzucony, ale nie ma jeszcze nowych danych. */
+    czeka: stan.czeka,
+    wczytaj: async () => {
+      const nowe = await wczytaj();
+      if (nowe) przyjmij(nowe);
+      else ustaw((s) => ({ ...s, czeka: true }));
+    },
+  };
+}
+
+function Szczegoly(odczyt: Odczyt) {
+  const { o, odswiez } = odczyt;
   const zapisOrganizacji = useZapis();
   const zapisLicencji = useZapis();
-  // Numer rośnie po „Odśwież” przy konflikcie, więc formularz bierze nowe dane, nawet gdy wersja się nie zmieniła.
-  const [proba, ustawProbe] = useState(0);
+  const organizacja = useDaneFormularza(odczyt);
+  const licencja = useDaneFormularza(odczyt);
   const { ustawWynik } = zapisLicencji;
   const { state } = useLocation() as { state: { nowa?: boolean } | null };
   // Tylko przy wejściu: stan nawigacji zostaje w historii także po uzupełnieniu licencji.
@@ -101,11 +133,8 @@ function Szczegoly({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Pro
     if (nowySzkic) ustawWynik(uwaga(SZKIC));
   }, [nowySzkic, ustawWynik]);
 
-  const poKonflikcie = (zapis: typeof zapisLicencji) => () =>
-    void odswiez().then(() => {
-      zapis.ustawWynik(undefined);
-      ustawProbe((n) => n + 1);
-    });
+  const poKonflikcie = (zapis: typeof zapisLicencji, formularz: typeof licencja) => () =>
+    void formularz.wczytaj().then(() => zapis.ustawWynik(undefined));
 
   return (
     <>
@@ -115,24 +144,26 @@ function Szczegoly({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Pro
       </div>
       <p><Link to={`/dziennik?organizacja=${o.id}`}>Dziennik zmian tej organizacji</Link></p>
       <Licencja
-        key={`licencja-${o.licencja.wersja}-${proba}`}
-        o={o}
+        key={`licencja-${licencja.klucz}`}
+        o={licencja.dane}
         zapis={zapisLicencji}
-        odswiez={odswiez}
-        poKonflikcie={poKonflikcie(zapisLicencji)}
+        zablokowany={licencja.czeka}
+        odswiez={licencja.wczytaj}
+        poKonflikcie={poKonflikcie(zapisLicencji, licencja)}
       />
       <Osoby o={o} odswiez={odswiez} />
       <section aria-labelledby="organizacja">
         <h2 id="organizacja">Organizacja i jednostki</h2>
         <FormularzOrganizacji
-          key={`organizacja-${o.wersja}-${proba}`}
-          poczatek={o}
+          key={`organizacja-${organizacja.klucz}`}
+          poczatek={organizacja.dane}
           zapis={zapisOrganizacji}
-          odswiez={poKonflikcie(zapisOrganizacji)}
+          zablokowany={organizacja.czeka}
+          odswiez={poKonflikcie(zapisOrganizacji, organizacja)}
           zapisz={(dane) =>
             void zapisOrganizacji.zapisz(async () => {
-              await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: o.wersja });
-              await odswiez();
+              await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: organizacja.dane.wersja });
+              await organizacja.wczytaj();
               return sukces(ZAPISANO);
             })
           }
@@ -145,12 +176,15 @@ function Szczegoly({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Pro
 
 export function Klient() {
   const { id } = useParams();
-  const { dane, blad, odswiez } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
+  const { dane, blad, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
   return (
     <>
       <p><Link to="/klienci">Klienci i licencje</Link></p>
       {dane ? (
-        <Szczegoly key={dane.id} o={dane} odswiez={odswiez} />
+        <>
+          <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
+          <Szczegoly key={dane.id} o={dane} blad={blad} odswiez={odswiez} wczytaj={wczytaj} />
+        </>
       ) : (
         <>
           <h1>Klient</h1>

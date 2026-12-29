@@ -2,8 +2,8 @@ import type { PrzepisDane, Regulacja, RegulacjaDane } from '@redacta/kontrakt';
 import { useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Zapisz,
-  type Wynik,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis,
+  Zapisz, type Wynik,
 } from '../komponenty.tsx';
 import { data, ZAPISANO } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
@@ -151,6 +151,7 @@ export function Przepisy() {
       </div>
       <Komunikat zapis={zapis} />
       {!dane && <Ladowanie blad={blad} ponow={() => void odswiez()} />}
+      {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {dane?.length === 0 && <p>Nie ma jeszcze przepisów. Dodaj pierwszą regulację.</p>}
       {dane?.map((r) => (
         <section key={r.id} aria-labelledby={`r-${r.id}`}>

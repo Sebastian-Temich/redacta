@@ -1,10 +1,10 @@
 import type { DokumentTestu, PublikacjaDane, TrescListy, WersjaListy } from '@redacta/kontrakt';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, type Wynik,
-  type Zapis,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis,
+  type Wynik, type Zapis,
 } from '../komponenty.tsx';
 import { BLAD_TESTOW, BRAK_WERSJI, chwila, data, liczba, NAZWY_WAG, STANY_PUNKTU } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
@@ -248,7 +248,35 @@ function Podglad({ w, przepis }: { w: WersjaListy; przepis: (id: string) => stri
   );
 }
 
-function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswiez: () => Promise<void> }) {
+/** Przejście w panelu zatrzymuje okno, a zamknięcie i przeładowanie karty ostrzeżenie przeglądarki. */
+function OchronaZmian({ niezapisany }: { niezapisany: boolean }) {
+  const przejscie = useBlocker(niezapisany);
+  useEffect(() => {
+    if (!niezapisany) return;
+    const ostrzez = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', ostrzez);
+    return () => window.removeEventListener('beforeunload', ostrzez);
+  }, [niezapisany]);
+  if (przejscie.state !== 'blocked') return null;
+  return (
+    <Okno tytul="Wyjść bez zapisu?" zamknij={() => przejscie.reset()}>
+      <p>Zmiany w szkicu nie są zapisane.</p>
+      <div className="przyciski">
+        <button type="button" className="przycisk" onClick={() => przejscie.reset()}>Zostań</button>
+        <button type="button" className="przycisk przycisk--drugi" onClick={() => przejscie.proceed()}>Wyjdź bez zapisu</button>
+      </div>
+    </Okno>
+  );
+}
+
+function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
+  w: WersjaListy;
+  adres: string;
+  /** Ostatnie odświeżenie się nie udało, więc `w` może być sprzed zapisu. */
+  blad: boolean;
+  odswiez: () => Promise<void>;
+  wczytaj: () => Promise<WersjaListy | undefined>;
+}) {
   const ekspert = useRola('ekspert');
   const zatwierdza = useRola('zatwierdzajacy');
   const przepisy = usePrzepisy();
@@ -259,6 +287,9 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
   const zapis = useZapis();
   const [wybrany, wybierz] = useState<string>();
   const [niezapisany, ustawNiezapisany] = useState(false);
+  // Edytor bierze nowy odczyt tylko bez niezapisanych zmian. Inaczej zostaje przy swojej rewizji, a zapis pokaże konflikt.
+  const [edytowana, ustawEdytowana] = useState(w);
+  if (edytowana !== w && !niezapisany) ustawEdytowana(w);
   const szkic = w.stan === 'szkic';
   const ile = zmienione(w.tresc, w.poprzednia?.tresc).size;
   return (
@@ -279,18 +310,20 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
         {!szkic && w.obowiazuje_od && ` Data publikacji: ${chwila(w.obowiazuje_od)}.`}
       </p>
       <Komunikat zapis={zapis} />
+      <OchronaZmian niezapisany={niezapisany} />
       {szkic && ekspert ? (
         <EdytorSzkicu
-          // Nowa rewizja to nowa treść z bazy; niezapisane zmiany chroni konflikt.
-          key={w.rewizja}
-          w={w}
+          // Nowa rewizja to nowa treść z bazy.
+          key={edytowana.rewizja}
+          w={edytowana}
           adres={adres}
           zapis={zapisSzkicu}
-          zablokowany={zapisPublikacji.trwa || testuje}
+          // Po zapisie bez odczytu edytor ma starą rewizję. Niezapisana treść po konflikcie zostaje dostępna.
+          zablokowany={zapisPublikacji.trwa || testuje || (blad && !niezapisany)}
           przepisy={przepisy}
           wybrany={wybrany}
           wybierz={wybierz}
-          odswiez={odswiez}
+          wczytaj={wczytaj}
           zmieniony={ustawNiezapisany}
         />
       ) : (
@@ -307,7 +340,7 @@ function Szczegoly({ w, adres, odswiez }: { w: WersjaListy; adres: string; odswi
             w={w}
             adres={adres}
             zapis={zapisPublikacji}
-            zablokowany={zapisSzkicu.trwa || testuje}
+            zablokowany={zapisSzkicu.trwa || testuje || blad}
             niezapisany={niezapisany}
             odswiez={odswiez}
             gotowe={zapis.ustawWynik}
@@ -345,12 +378,20 @@ function WyborListy({ lista }: { lista: string }) {
 export function Wersja() {
   const { id = '', wersja = '' } = useParams();
   const adres = `/api/redakcja/listy/${id}/wersje/${wersja}`;
-  const { dane, blad, odswiez } = useDane<WersjaListy>(adres);
+  const { dane, blad, odswiez, wczytaj } = useDane<WersjaListy>(adres);
+  const ponow = () => void odswiez();
   return (
     <>
       <p><Link to="/listy">Wszystkie listy</Link></p>
       <WyborListy lista={id} />
-      {dane ? <Szczegoly key={adres} w={dane} adres={adres} odswiez={odswiez} /> : <Ladowanie blad={blad} ponow={() => void odswiez()} />}
+      {dane ? (
+        <>
+          <BladOdswiezenia blad={blad} ponow={ponow} />
+          <Szczegoly key={adres} w={dane} adres={adres} blad={blad !== undefined} odswiez={odswiez} wczytaj={wczytaj} />
+        </>
+      ) : (
+        <Ladowanie blad={blad} ponow={ponow} />
+      )}
     </>
   );
 }

@@ -15,9 +15,11 @@ interface Wiersz {
 }
 
 /** Dane organizacji i jej jednostki ze stanowiskami: nowa organizacja albo zmiana istniejącej. */
-export function FormularzOrganizacji({ poczatek, zapis, zapisz, odswiez }: {
+export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zapisz, odswiez }: {
   poczatek?: OrganizacjaSzczegoly;
   zapis: Zapis;
+  /** Zapisane dane czekają na udany odczyt, po którym formularz wczytuje się od nowa. */
+  zablokowany?: boolean;
   zapisz: (dane: OrganizacjaDane) => void;
   odswiez?: () => void;
 }) {
@@ -63,7 +65,7 @@ export function FormularzOrganizacji({ poczatek, zapis, zapisz, odswiez }: {
     });
 
   return (
-    <Formularz zapis={zapis} wyslij={wyslij} aria-label="Dane organizacji">
+    <Formularz zapis={zapis} zablokowany={zablokowany} wyslij={wyslij} aria-label="Dane organizacji">
       <Komunikat zapis={zapis} kodyPol={KODY_POL} {...(odswiez ? { odswiez } : {})} />
       <div className="siatka">
         <Pole etykieta="Nazwa organizacji" maxLength={200} {...pole('nazwa')} blad={bladPola(zapis, 'nazwa')} />

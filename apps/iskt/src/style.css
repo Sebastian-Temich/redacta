@@ -345,6 +345,12 @@ legend {
   color: #7e1d17;
 }
 
+.przyklejone {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+}
+
 .tabela {
   overflow-x: auto;
 }
