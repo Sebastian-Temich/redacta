@@ -7,7 +7,7 @@ postep_zadania: "15/17"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-29T14:15:29Z
+ostatnia_synchronizacja: 2026-12-29T14:16:26Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-29T14:15:29Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 4/5 · Zadania 15/17
-- **Co się dzieje:** nic w toku
+- **Co się dzieje:** #40 QA M4: panel ISKT nie gubi niezapisanych zmian (worker, od 0 min); #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska (worker, od 0 min)
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
 - **Szacowany czas:** ok. 53 min pracy agentów (2 zadań, średnio 53 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -29,12 +29,12 @@ ostatnia_synchronizacja: 2026-12-29T14:15:29Z
 
 ## Zadania
 
-### Gotowe do startu (2)
+### W realizacji (2)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | brak |
-| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | worker | 1 | - | - | 0 min |
+| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (15)
 

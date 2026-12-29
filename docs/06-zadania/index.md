@@ -20,8 +20,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #17 | Moje konto w panelu i dostępność całości | done | 3 | 4 Decyzje, raport i wydanie | #34 merged | pass |
 | #18 | Dokumentacja wydania pokazowego | done | 1 | 4 Decyzje, raport i wydanie | #35 merged | pass |
 | #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | done | 1 | 4 Decyzje, raport i wydanie | #39 merged | pass |
-| #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
-| #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | in-progress | 1 | 4 Decyzje, raport i wydanie | - | - |
+| #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | in-progress | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
