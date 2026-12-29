@@ -7,6 +7,7 @@ import {
   zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 import { ekrany, type Ekran } from '../../ekrany.tsx';
+import { AtrapaWorda } from '../../word/atrapa.ts';
 
 let api: UdawaneApi;
 beforeEach(() => {
@@ -279,6 +280,55 @@ describe('Word', () => {
     otworz();
     await naglowek('Próba możliwości Worda');
     expect(api.zapytania).toEqual([]);
+  });
+});
+
+describe('#41: Word nie oddaje danych środowiska', () => {
+  const BRAK_WORDA = 'Brak połączenia z Wordem';
+  const TRESC = 'Nie udało się połączyć z Wordem. Spróbuj ponownie.';
+  const PONOW = 'Spróbuj ponownie';
+  const odczyt = () => vi.spyOn(AtrapaWorda.prototype, 'srodowisko').mockRejectedValueOnce(new Error('Office'));
+  afterEach(() => void vi.restoreAllMocks());
+
+  it('odrzucony odczyt pokazuje komunikat i przycisk zamiast „Sprawdzamy dostęp…”', async () => {
+    odczyt();
+    otworz();
+    await naglowek(BRAK_WORDA);
+    await alarm(TRESC);
+    expect(screen.getByRole('button', { name: PONOW })).toBeTruthy();
+    expect(screen.queryByText('Sprawdzamy dostęp…')).toBeNull();
+    expect(api.zapytania).toEqual([]);
+  });
+
+  it('udane ponowienie przechodzi do logowania', async () => {
+    odczyt();
+    otworz();
+    await naglowek(BRAK_WORDA);
+    kliknij(PONOW);
+    await naglowek(LOGOWANIE);
+    expect(screen.queryByText(TRESC)).toBeNull();
+  });
+
+  it('drugie kliknięcie w trakcie ponowienia nie zaczyna drugiego odczytu', async () => {
+    let odrzuc: (blad: Error) => void = () => {};
+    const srodowisko = odczyt().mockReturnValueOnce(new Promise((_, nie) => (odrzuc = nie)));
+    otworz();
+    await naglowek(BRAK_WORDA);
+    const przycisk = screen.getByRole('button', { name: PONOW });
+    // Dwa kliknięcia przed odświeżeniem ekranu i trzecie po nim.
+    act(() => {
+      przycisk.click();
+      przycisk.click();
+    });
+    przycisk.click();
+    expect(srodowisko).toHaveBeenCalledTimes(2); // otwarcie panelu i jedno ponowienie
+
+    // Nieudane ponowienie zostawia ekran, z którego można spróbować jeszcze raz.
+    await act(async () => odrzuc(new Error('Office')));
+    await alarm(TRESC);
+    kliknij(PONOW);
+    await naglowek(LOGOWANIE);
+    expect(srodowisko).toHaveBeenCalledTimes(3);
   });
 });
 
