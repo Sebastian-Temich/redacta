@@ -3,11 +3,11 @@ projekt: redacta
 tryb: M
 etap_opis: "Realizacja, kamień 4 Decyzje, raport i wydanie"
 postep_etapy: "4/5"
-postep_zadania: "15/17"
+postep_zadania: "16/17"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-29T14:16:26Z
+ostatnia_synchronizacja: 2026-12-29T14:40:19Z
 ---
 
 # redacta
@@ -17,29 +17,29 @@ ostatnia_synchronizacja: 2026-12-29T14:16:26Z
 ## Gdzie jesteśmy
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
-- **Postęp:** Etapy 4/5 · Zadania 15/17
-- **Co się dzieje:** #40 QA M4: panel ISKT nie gubi niezapisanych zmian (worker, od 0 min); #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska (worker, od 0 min)
+- **Postęp:** Etapy 4/5 · Zadania 16/17
+- **Co się dzieje:** #40 QA M4: panel ISKT nie gubi niezapisanych zmian (worker, od 24 min)
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
-- **Szacowany czas:** ok. 53 min pracy agentów (2 zadań, średnio 53 min na zadanie, 3 równolegle; orientacyjnie)
+- **Szacowany czas:** ok. 51 min pracy agentów (1 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 2 d 2 h)  
+1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 2 d 3 h)  
    Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #37`
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | worker | 1 | - | - | 0 min |
-| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
+| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | worker | 1 | #43 | pending | 24 min |
 
-### Zrobione w bieżącym zleceniu (15)
+### Zrobione w bieżącym zleceniu (16)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | #42 |
 | #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 |
 | #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 |
 | #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 |
@@ -49,9 +49,8 @@ ostatnia_synchronizacja: 2026-12-29T14:16:26Z
 | #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
 | #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 |
 | #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 |
-| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 |
 
-Ostatnie 10 z 15. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 16. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

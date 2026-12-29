@@ -224,3 +224,7 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-38 | Które liczby pokazać, gdy drugi odczyt da inną listę? | Liczba odpowiedzi pochodzi z pierwszego odczytu, na którym oparła się odmowa, a opisy z drugiego. Różnica między nimi oznacza, że lista się zmieniła. |
 | 2026-12-27 | T-38 | Jak porównywać treść? | Bez odstępów na początku i końcu, tak jak dotychczasowy warunek. Brak treści liczy się jako pusta. |
 | 2026-12-29 | wlasciciel | Paczka poprawek z backlogu przed pokazem: panel ISKT nie gubi niezapisanych zmian, panel w Wordzie wychodzi z błędu odczytu środowiska | zgoda właściciela 2026-12-29; merge do main po zielonym CI i PASS review. Cofnięcie: zamknięcie issue bez realizacji albo revert PR |
+| 2026-12-29 | T-41 | Jak użyć ekranu `Awaria` bez sesji? | Wspólny układ `BrakPolaczenia` dostaje treść i czynność ponowienia. Korzystają z niego `Awaria` (z sesją) i `AwariaWorda` (bez sesji), a ekran `Awaria` wygląda i działa jak dotąd. |
+| 2026-12-29 | T-41 | Gdzie trzymać nową treść? | W `Ekrany.tsx`, bo `teksty.ts` jest poza zakresem issue. |
+| 2026-12-29 | T-41 | Co widać na przycisku w trakcie ponowienia? | „Sprawdzamy dostęp…”, tak jak na istniejącym ekranie `Awaria`. |
+| 2026-12-29 | T-41 | Jakie pliki spoza zakresu przeczytano? | `App.tsx`, `komponenty.tsx`, `teksty.ts`, `testy.tsx`, `word/atrapa.ts` i fragment `word/office.ts`, żeby użyć istniejących części. Bez zmian w nich. |

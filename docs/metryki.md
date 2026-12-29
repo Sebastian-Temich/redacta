@@ -19,6 +19,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #17 Moje konto w panelu i dostępność całości | M | 1h 34min | 1 | 3 | 0 | PR #34 |
 | #18 Dokumentacja wydania pokazowego | M | 10min | 1 | 1 | 0 | PR #35 |
 | #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | M | 28min | 1 | 1 | 0 | PR #39 |
+| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | M | 23min | 1 | 1 | 0 | PR #42 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -47,3 +48,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M4 | 0 | 1 | 0 | 0 | 0 |
 | review PR #37 (wydanie) | 2 | 0 | 2 | 0 | 0 |
 | review PR #39 (#38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza) | 0 | 1 | 0 | 0 | 0 |
+| review PR #42 (#41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska) | 0 | 1 | 0 | 1 | 0 |
