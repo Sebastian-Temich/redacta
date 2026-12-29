@@ -223,3 +223,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-27 | T-38 | Co, gdy Word nie odda danych odpowiedzi? | Kod nadal `komentarz_zmieniony`, w szczegółach liczby i „Word nie oddał danych odpowiedzi: KOD”. To też wskazówka co do przyczyny. |
 | 2026-12-27 | T-38 | Które liczby pokazać, gdy drugi odczyt da inną listę? | Liczba odpowiedzi pochodzi z pierwszego odczytu, na którym oparła się odmowa, a opisy z drugiego. Różnica między nimi oznacza, że lista się zmieniła. |
 | 2026-12-27 | T-38 | Jak porównywać treść? | Bez odstępów na początku i końcu, tak jak dotychczasowy warunek. Brak treści liczy się jako pusta. |
+| 2026-12-29 | wlasciciel | Paczka poprawek z backlogu przed pokazem: panel ISKT nie gubi niezapisanych zmian, panel w Wordzie wychodzi z błędu odczytu środowiska | zgoda właściciela 2026-12-29; merge do main po zielonym CI i PASS review. Cofnięcie: zamknięcie issue bez realizacji albo revert PR |

@@ -29,3 +29,52 @@ zadania:
     waga: istotne
     milestone: 4 Decyzje, raport i wydanie
     kategoria: frontend
+  # Paczka z backlogu przed pokazem, zgoda właściciela 2026-12-29.
+  - id: QA-M4-2
+    tytul: "QA M4: panel ISKT nie gubi niezapisanych zmian"
+    cel: >-
+      Osoba w panelu ISKT nie traci wpisanych danych (W-05, W-06). Trzy uwagi z backlogu. (1) Na stronie klienta
+      „Odśwież” po konflikcie w jednym formularzu wczytuje od nowa także drugi, bo licencja i organizacja mają
+      wspólny licznik `proba` (apps/iskt/src/strony/Klient.tsx). (2) Nieudane odświeżenie po udanym zapisie usuwa
+      dane ze stanu w `useDane` (apps/iskt/src/komponenty.tsx), więc znika strona, komunikat o sukcesie i pola
+      innych formularzy. (3) Wyjście ze szkicu listy z niezapisanymi zmianami nie ostrzega
+      (apps/iskt/src/strony/Wersja.tsx). Karty: docs/00-intake/funkcje/W-05.md i W-06.md. Design: bez nowej
+      makiety, istniejące `Okno` i `Komunikat`. Decyzja o treści okna: tytuł „Wyjść bez zapisu?”, tekst „Zmiany w
+      szkicu nie są zapisane.”, przyciski „Zostań” i „Wyjdź bez zapisu”. Przyczyna: kod. Poza zakresem: zmiana
+      kolejności punktów, duplikaty po utracie odpowiedzi, inne uwagi z backlogu.
+    kryteria:
+      - "Given niezapisana zmiana w danych organizacji i konflikt w licencji, when osoba wybiera „Odśwież” w licencji, then licencja ma dane z serwera, a zmiana w organizacji zostaje; tak samo w drugą stronę (test jednostkowy strony klienta)"
+      - "Given udany zapis i awaria następnego odczytu, when strona się odświeża, then komunikat o sukcesie, dane i pola innych formularzy zostają, a obok widać błąd odczytu z możliwością ponowienia (test jednostkowy)"
+      - "Given niezapisana zmiana w szkicu, when osoba wybiera odnośnik lub inną listę w panelu, then widzi okno „Wyjść bez zapisu?”; „Zostań” zachowuje treść, „Wyjdź bez zapisu” przechodzi dalej (test jednostkowy)"
+      - "Given niezapisana zmiana w szkicu, when osoba zamyka lub przeładowuje kartę, then przeglądarka pokazuje własne ostrzeżenie; bez zmian i po zapisie nie ma żadnego ostrzeżenia (test jednostkowy zdarzenia beforeunload)"
+      - "pnpm lint, pnpm typecheck i pnpm test apps/iskt przechodzą; job e2e w CI zielony"
+    pliki:
+      - apps/iskt/src/
+      - e2e/iskt-klienci.spec.ts
+      - e2e/iskt-listy.spec.ts
+    testy: pnpm test apps/iskt
+    typ: qa
+    waga: istotne
+    milestone: 4 Decyzje, raport i wydanie
+    kategoria: frontend
+  - id: QA-M4-3
+    tytul: "QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska"
+    cel: >-
+      Gdy Word nie odda danych środowiska, użytkownik widzi błąd i może ponowić, zamiast zostać na „Sprawdzamy
+      dostęp…” (W-03). W apps/panel/src/ekrany/dostep/Brama.tsx odrzucona obietnica `word.srodowisko()` nie jest
+      obsłużona. Karta: docs/00-intake/funkcje/W-03.md. Design: istniejący ekran `Awaria` w Ekrany.tsx, który dziś
+      wymaga kontekstu sesji. Decyzja o treści: nagłówek „Brak połączenia z Wordem”, tekst „Nie udało się połączyć z
+      Wordem. Spróbuj ponownie.”, przycisk „Spróbuj ponownie”. Przyczyna: kod. Poza zakresem: ekran „Próba”,
+      logowanie i cofanie komentarza (apps/panel/src/word/office.ts).
+    kryteria:
+      - "Given word.srodowisko() odrzuca obietnicę, when panel się otwiera, then widać „Nie udało się połączyć z Wordem. Spróbuj ponownie.” i przycisk, a nie „Sprawdzamy dostęp…” (test jednostkowy)"
+      - "Given ten ekran, when użytkownik wybiera „Spróbuj ponownie” i odczyt się udaje, then panel przechodzi do logowania (test jednostkowy)"
+      - "Given ponowienie trwa, when użytkownik klika drugi raz, then odczyt nie rusza drugi raz (test jednostkowy)"
+      - "Dotychczasowe testy apps/panel/src/ekrany/dostep przechodzą bez zmian; pnpm lint i pnpm typecheck przechodzą"
+    pliki:
+      - apps/panel/src/ekrany/dostep/
+    testy: pnpm test apps/panel/src/ekrany/dostep
+    typ: qa
+    waga: istotne
+    milestone: 4 Decyzje, raport i wydanie
+    kategoria: frontend
