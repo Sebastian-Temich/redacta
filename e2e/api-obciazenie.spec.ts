@@ -14,7 +14,8 @@ const HASLO = 'przykladowe-haslo-1';
 const LIMIT = 5_000;
 const KOLEJNE = 100;
 const TORY = 8;
-const RUNDY = 15;
+/** Jedno zapytanie zużywa kilka milisekund procesora, więc dopiero długa seria dochodzi do limitu wiele razy. */
+const RUNDY = 150;
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -107,7 +108,8 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
 
   /** Zapis z numerem wersji i odczyt, na zmianę. Wykonany drugi raz zapis dostałby 409. */
   const zapisyIOdczyty = async (r: { id: string; nazwa: string }, rundy: number) => {
-    for (let wersja = 1; wersja <= rundy; wersja++) {
+    // Po kilku błędach wynik jest znany, a dalsze czekanie zabrałoby tylko czas zestawu.
+    for (let wersja = 1; wersja <= rundy && bledy.length < 5; wersja++) {
       await zapytaj('PUT', `/api/redakcja/regulacje/${r.id}`, 200, { ...pola(r.nazwa, wersja), wersja });
       await zapytaj('GET', wersja % 2 ? '/api/sesja' : '/api/redakcja/listy', 200);
     }
@@ -121,7 +123,9 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   const opis = `${czasy.length} zapytań, najdłuższe ${Math.max(...czasy)} ms, limit procesora osiągnięty ${wymiany} razy`;
   test.info().annotations.push({ type: 'obciążenie', description: opis });
   console.log(`API pod obciążeniem: ${opis}`);
-  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}\nLog funkcji API:\n${log}`);
+  const przebieg = log.split('\n').filter((w) => !w.includes('serving the request'));
+  console.log(`Log funkcji API (${log.split('\n').length} wierszy, bez „serving”):\n${przebieg.slice(-150).join('\n')}`);
+  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}`);
 
   expect(czasy.length).toBeGreaterThanOrEqual(300);
   expect(bledy).toEqual([]);
