@@ -7,8 +7,8 @@ postep_etapy: "3/5"
 postep_zadania: "1/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #50, #51, #52"
-ostatnia_synchronizacja: 2026-12-30T02:10:21Z
+nastepny_krok: "Dokończenie #50, #51, #52"
+ostatnia_synchronizacja: 2026-12-30T02:41:14Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T02:10:21Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 1/12 w bieżącym zleceniu (łącznie 30)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #50, #51, #52
+- **Co się dzieje:** #50 Strona główna z menu i stopką (review, od 30 min); #51 Konto w serwisie w nowym wyglądzie (worker, iteracja 2, od 30 min); #52 Panel w Wordzie w nowym wyglądzie (worker, od 30 min)
+- **Następny krok:** Dokończenie #50, #51, #52
 - **Szacowany czas:** ok. 3 h 8 min pracy agentów (11 zadań, średnio 47 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,13 +30,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (3)
+### W realizacji (3)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #50 Strona główna z menu i stopką | 5 Nowy wygląd | #49 ✓ |
-| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | #49 ✓ |
-| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | #49 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #50 Strona główna z menu i stopką | 5 Nowy wygląd | review | 1 | #63 | pass | 30 min |
+| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | worker | 2 | #62 | pass | 30 min |
+| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #64 | pending | 30 min |
 
 ### Zaplanowane (8)
 
