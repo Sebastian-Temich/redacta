@@ -25,11 +25,11 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #44 | QA M4: cofnięcie komentarza działa w Word online | done | 1 | 4 Decyzje, raport i wydanie | #45 merged | pass |
 | #49 | Wspólny wygląd trzech aplikacji | done | 1 | 5 Nowy wygląd | #61 merged | pass |
 | #50 | Strona główna z menu i stopką | done | 2 | 5 Nowy wygląd | #63 merged | pass |
-| #51 | Konto w serwisie w nowym wyglądzie | in-progress | 3 | 5 Nowy wygląd | #62 open | pass |
+| #51 | Konto w serwisie w nowym wyglądzie | in-progress | 3 | 5 Nowy wygląd | #62 open | pending |
 | #52 | Panel w Wordzie w nowym wyglądzie | in-progress | 1 | 5 Nowy wygląd | #64 open | pending |
 | #53 | Pięć poradników i dane dla wyszukiwarek | todo | 0 | 5 Nowy wygląd | - | - |
 | #54 | Panel ISKT w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
-| #55 | Baza typów klientów, demo, próśb i zapisów | in-progress | 0 | 6 Typy klientów i demo | - | - |
+| #55 | Baza typów klientów, demo, próśb i zapisów | in-progress | 1 | 6 Typy klientów i demo | - | - |
 | #56 | Wybór dostępu i demo w serwisie | todo | 0 | 6 Typy klientów i demo | - | - |
 | #57 | Oczekujące i typy klientów w panelu ISKT | todo | 0 | 6 Typy klientów i demo | - | - |
 | #58 | Limit demo w panelu Worda | todo | 0 | 6 Typy klientów i demo | - | - |
