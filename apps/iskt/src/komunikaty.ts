@@ -1,5 +1,6 @@
 import type {
-  MiejsceUzycia, PostepDemo, RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypKlienta, TypOrganizacji, Waga,
+  MiejsceUzycia, PewnoscRodzaju, PostepDemo, RodzajListy, RodzajPunktu, RolaIskt, RolaOsoby, StanLicencji, StanPunktu,
+  StanWersji, Sygnal, TypKlienta, TypOrganizacji, Waga, WidocznoscPunktu,
 } from '@redacta/kontrakt';
 import { BladZadania } from './api.ts';
 
@@ -15,6 +16,9 @@ export const SZKIC =
   'Zapisano jako szkic. Szkic nie daje dostępu. Uzupełnij datę końca i umowę powierzenia albo włącz dostęp pokazowy.';
 export const ZAPROSZENIE_BLAD = 'Osoba jest na liście, ale zaproszenie nie wyszło. Wyślij je ponownie.';
 export const zaproszenieWyslane = (email: string) => `Wysłaliśmy zaproszenie na ${email}.`;
+
+/** Treść z karty W-19. */
+export const NIEZNANY_PUNKT = 'W przeglądzie ogólnym nie ma już tego punktu. Wybierz inny.';
 
 /** Kody odmów z API. */
 const BLEDY: Record<string, string> = {
@@ -52,6 +56,8 @@ const BLEDY: Record<string, string> = {
   przepis_uzyty: 'Ten przepis jest w opublikowanej liście. Podaj datę końca i dodaj nową wersję przepisu.',
   nazwa_listy: 'Wpisz nazwę listy.',
   lista_istnieje: 'Lista o tej nazwie już istnieje.',
+  przeglad_istnieje: 'Przegląd ogólny już istnieje. Utwórz jego nową wersję.',
+  zastapiony_punkt: NIEZNANY_PUNKT,
   niepelny_punkt: 'Uzupełnij podstawę prawną i warunek spełnienia.',
   lista_bez_punktow: 'Dodaj co najmniej jeden punkt.',
   powod_zmiany: 'Wpisz powód zmiany.',
@@ -60,6 +66,8 @@ const BLEDY: Record<string, string> = {
   nazwa_umowy: 'Wpisz nazwę dokumentu.',
   tekst_umowy: 'Wklej tekst dokumentu, najwyżej 180 000 znaków.',
   oczekiwane: 'Wybierz oczekiwany wynik każdego punktu.',
+  /** Kod formularza: API odpowiada na ten brak kodem `oczekiwane`. */
+  wynik_albo_rodzaj: 'Wpisz oczekiwany wynik albo oczekiwany rodzaj.',
   brak_testow: 'Uruchom testy, aby odblokować zatwierdzenie.',
   wlasny_szkic: 'Ten szkic musi zatwierdzić inna osoba niż jego autor.',
   uzasadnienie: 'Wpisz uzasadnienie zatwierdzenia własnego szkicu.',
@@ -119,7 +127,15 @@ export const STANY_WERSJI: Record<StanWersji, string> = {
   wycofana: 'Wycofana',
 };
 export const NAZWY_WAG: Record<Waga, string> = { krytyczny: 'Krytyczny', istotny: 'Istotny', zalecany: 'Zalecany' };
-export const STANY_PUNKTU: Record<StanPunktu, string> = { jest: 'Zapis jest', brak: 'Brakuje zapisu' };
+/** Wynik punktu w dokumencie testowym: lista szczegółowa i przegląd ogólny mają różne (W-19/R3). */
+export type WynikPunktu = StanPunktu | WidocznoscPunktu;
+export const WYNIKI_PUNKTU: Record<RodzajListy, readonly WynikPunktu[]> = {
+  szczegolowa: ['jest', 'brak'],
+  ogolna: ['pokazany', 'ukryty'],
+};
+export const STANY_PUNKTU: Record<WynikPunktu, string> = {
+  jest: 'Zapis jest', brak: 'Brakuje zapisu', pokazany: 'Pokazany', ukryty: 'Ukryty',
+};
 
 /** Treści z karty W-06. */
 export const BLAD_TESTOW = 'Nie udało się uruchomić testów. Szkic jest zapisany.';
@@ -134,7 +150,51 @@ export const BLEDY_PUNKTU: Record<string, string> = {
   frazy: 'Dodaj co najmniej jedną frazę.',
   warunek: 'Uzupełnij warunek spełnienia.',
   wzor: 'Zapis jest za długi.',
+  rodzaj: 'Wybierz rodzaj punktu.',
+  sygnal: 'Wybierz, kiedy pokazywać punkt.',
 };
+export const zlaFraza = (fraza: string) =>
+  `Popraw frazę „${fraza}”: od 2 do 200 znaków, gwiazdka tylko na końcu słowa po co najmniej 3 literach.`;
+
+/** Treści z karty W-19. */
+export const RODZAJE_LIST: Record<RodzajListy, string> = { szczegolowa: 'Lista szczegółowa', ogolna: 'Przegląd ogólny' };
+export const W_KAZDYM_DOKUMENCIE = 'w każdym dokumencie';
+export const NAZWY_RODZAJOW: Record<RodzajPunktu, string> = { informacja: 'Informacja', sygnal: 'Zwróć uwagę' };
+export const NAZWY_SYGNALOW: Record<Sygnal, string> = {
+  zawsze: 'Zawsze', dane: 'Przy danych osobowych', przetwarzanie: 'Przy przetwarzaniu danych', ai: 'Przy AI',
+};
+export const NAZWY_PEWNOSCI: Record<PewnoscRodzaju, string> = {
+  pewna: 'Rozpoznany na pewno', mozliwa: 'Możliwy', brak: 'Nierozpoznany',
+};
+export const BEZ_RODZAJU = 'Jeszcze niewpisany';
+export const OPIS_RODZAJU_PUNKTU =
+  '„Informację” pokazujemy, gdy jej nie znaleźliśmy. „Zwróć uwagę” pokazujemy, gdy znaleźliśmy frazę.';
+export const BEZ_KRYTYCZNYCH = 'Przegląd ogólny nie ma punktów krytycznych.';
+export const SYGNALY_LISTY = {
+  tytul: 'Kiedy pokazywać punkty',
+  opis: 'Po tych frazach Redacta poznaje, kiedy pokazać punkt. Każda fraza w osobnym wierszu. Gwiazdka na końcu słowa zastępuje dowolną końcówkę.',
+  frazy: 'Frazy sygnału',
+  minimum: 'Ile fraz włącza sygnał',
+  opisMinimum: 'Liczą się różne frazy.',
+  bladMinimum: 'Podaj liczbę od 1 do liczby fraz.',
+};
+export const ROZPOZNANIE = {
+  tytul: 'Jak rozpoznać dokument',
+  opis: 'Po tych frazach Redacta poznaje dokument i sama dołącza tę listę. Bez nich użytkownik wybiera listę ręcznie.',
+  pusto: 'Bez tych fraz użytkownik musi wybrać listę ręcznie.',
+  frazyTytulu: 'Frazy z tytułu',
+  opisTytulu: 'Wystarczy jedna, aby lista dołączyła się sama.',
+  brakTytulu: 'Dodaj frazę z tytułu albo usuń frazy z treści.',
+  frazyTresci: 'Frazy z treści',
+  opisTresci: 'Same frazy z treści tylko podpowiadają listę.',
+  maloTresci: 'Dodaj co najmniej 3 frazy z treści albo usuń wszystkie.',
+  zastapione: 'Zastąpione punkty przeglądu',
+  opisZastapionych: 'Tych punktów przegląd ogólny już nie powtórzy.',
+};
+export const brakujeRodzaju = (n: number) =>
+  `Uzupełnij oczekiwany rodzaj w ${n} ${n === 1 ? 'dokumencie testowym' : 'dokumentach testowych'}.`;
+export const innyRodzaj = (n: number) =>
+  `${liczba(n, 'dokument ma', 'dokumenty mają', 'dokumentów ma')} inny rodzaj niż oczekiwany. Popraw frazy z tytułu albo z treści.`;
 
 /** Treści z karty W-21 i plansz panelu ISKT. */
 export const DO_TRESCI = 'Przejdź do treści';
