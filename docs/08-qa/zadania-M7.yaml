@@ -1,0 +1,28 @@
+# QA kamienia 7, commit c5fe7de, 2026-12-30T08:50Z (UTC)
+# Osoby i organizacje w testach tych zadań są przykładowe (fikcyjne).
+zadania:
+  - id: QA-M7-1
+    tytul: "QA M7: test obciążenia pokazuje, co wstrzymało lokalne API"
+    cel: >-
+      W PR #80 (przebieg 52709733728, próba 1) test e2e/api-obciazenie.spec.ts był raz czerwony: jedno zapytanie
+      trwało 4,1 s, następne czekały w kolejce i pięć przekroczyło 5 s (przyczyna: test). Zapisy wykonały się
+      poprawnie. W 12 innych uruchomieniach najdłuższe zapytanie trwało do 1,4 s. Log funkcji API nie mówi, co wtedy
+      stało: baza, logowanie czy maszyna GitHuba. Kroki: dziś nie da się tego powtórzyć na życzenie. Oczekiwane: gdy
+      test znów będzie czerwony, jego log wystarcza do wskazania przyczyny.
+      Poza zakresem: zmiana limitu 5 s, liczby zapytań, „retries”, „policy” i kodu API. Nie uruchamiaj shctl db.
+    kryteria:
+      - "Given czerwony wynik testu obciążenia, when test się kończy, then wypisuje z czasu najdłuższego zapytania logi bazy, logowania i funkcji API ze znacznikami czasu (test jednostkowy wyboru wierszy)"
+      - "Given czerwony wynik, when test się kończy, then wypisuje próbki obciążenia maszyny z całej serii: procesor, pamięć i oczekiwanie na dysk, najrzadziej co sekundę (test jednostkowy)"
+      - "Given logi z tokenem, adresem e-mail albo kluczem, when test je wypisuje, then te wartości są zasłonięte (test jednostkowy)"
+      - "Given zielony wynik, when test się kończy, then wypisuje tylko jeden wiersz podsumowania jak dziś"
+      - "Limit 5 s, co najmniej 300 zapytań i brak powtórek zostają bez zmian, a job e2e w chromium i webkit jest zielony"
+    pliki:
+      - e2e/api-obciazenie.spec.ts
+      - e2e/pomoc/
+      - scripts/dev/
+    testy: pnpm lint && pnpm typecheck && pnpm test scripts
+    typ: qa
+    waga: istotne
+    milestone: 7 Zapisy na start i wydanie
+    kategoria: testy
+    stack: [playwright, supabase]

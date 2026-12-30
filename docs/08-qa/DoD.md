@@ -9,23 +9,23 @@ akceptacja_wlasciciela: false
 
 ## Dokumentacja
 
-- [ ] Raport QA powstał dla każdego kamienia milowego
-  Kamień 5: `raport-M5.md`, kamień 6: `raport-M6.md`. Pole do zaznaczenia po kamieniu 7.
+- [x] Raport QA powstał dla każdego kamienia milowego
+  Kamień 5: `raport-M5.md`, kamień 6: `raport-M6.md`, kamień 7: `raport-M7.md`.
 
 ## Funkcjonalność
 
-- [ ] Testy E2E przechodzą (chromium + webkit)
-  Kamień 5: 102/102 w każdej przeglądarce. Kamień 6: 105/105 w każdej przeglądarce.
-- [ ] Integracja i zgodność z wymaganiami są sprawdzone
-  Kamień 5: O-11, O-12 i O-13, kamień 6: O-14, O-15 i O-16, sprawdzone na atrapie Worda.
+- [x] Testy E2E przechodzą (chromium + webkit)
+  Kamień 5: 102/102 w każdej przeglądarce. Kamień 6: 105/105. Kamień 7: 107/107.
+- [x] Integracja i zgodność z wymaganiami są sprawdzone
+  Kamień 5: O-11, O-12 i O-13, kamień 6: O-14, O-15 i O-16, sprawdzone na atrapie Worda. Kamień 7: O-17. O-18 w prawdziwym Wordzie przechodzi właściciel przy odbiorze.
 - [ ] Błędy z QA są issue i zostały zamknięte
-  Kamień 5: QA-M5-1, kamień 6: QA-M6-1 i QA-M6-2, do zamknięcia.
+  Kamień 5: QA-M5-1, kamień 6: QA-M6-1 i QA-M6-2, zamknięte. Kamień 7: QA-M7-1, do zamknięcia.
 
 ## Checklisty jakości
 
 - [ ] Nie ma otwartych zgłoszeń krytycznych ani istotnych
-- [ ] Bezpieczeństwo i sekrety są sprawdzone
-  Kamień 5: gitleaks i kontrola danych bez uwag, strony bez połączeń z cudzymi serwerami.
+- [x] Bezpieczeństwo i sekrety są sprawdzone
+  Kamień 5: gitleaks i kontrola danych bez uwag, strony bez połączeń z cudzymi serwerami. Kamień 7: gitleaks bez uwag, a testy API sprawdzają, że logi zapisów nie mają adresów ani tokenów.
 
 ## Checkpoint
 
