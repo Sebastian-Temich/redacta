@@ -37,7 +37,8 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | Obszar | Wartość |
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
-| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). PDF: pdfmake; odczyt .docx: fflate |
+| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007). PDF: pdfmake; odczyt .docx: fflate |
+| Lokalna baza | Ma dane właściciela. Worker nie uruchamia `shctl db`; migracje tylko poszerzają schemat, a sprawdza je job CI `baza` (ADR-008) |
 | Instalacja | `pnpm install --frozen-lockfile` |
 | Lint | `pnpm lint`, typy: `pnpm typecheck` |
 | Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), `shctl db test --projekt redacta` (pgTAP) |
