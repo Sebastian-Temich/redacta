@@ -116,3 +116,8 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | review PR #69 | Przypadkowa zmiana formatowania: „bladKodu =(kod” bez spacji po znaku równości; przywróć poprzedni zapis. (`apps/www/src/konto/walidacja.ts:72`) | otwarta |
 | 2026-12-30 | review PR #69 | Wiersz importu ma wcięcie jednej spacji zamiast dwóch; popraw formatowanie. (`supabase/functions/api/app.test.ts:5`) | otwarta |
 | 2026-12-30 | T-54 | „Wszyscy klienci” na stronie klienta otwiera listę bez filtra. Filtr przywraca „Wstecz” w przeglądarce. | otwarta |
+| 2026-12-30 | T-58 | Ekrany „Licencja wygasła” i „Dostęp wstrzymany” nadal mają część tekstów w komponencie. Nie zmieniałem ich treści. | otwarta |
+| 2026-12-30 | T-58 | Link „Włącz tryb demo w serwisie” prosi najpierw o logowanie, bo serwis ma osobną sesję. | otwarta |
+| 2026-12-30 | review PR #71 | Odczyt uprawnień wysłany przed startem sprawdzenia (np. po powrocie fokusu do panelu), ale zakończony po nim, nadpisze licznik starszą wartością i pasek chwilowo cofnie się np. z 1 na 0. Drobne, bo limitu pilnuje serwer, a następny odczyt poprawia licznik; pomiń licznik z odczytu rozpoczętego przed ostatnim ustawDemo. (`apps/panel/src/sesja/sesja.ts:110`) | otwarta |
+| 2026-12-30 | review PR #71 | Brak spacji po dwukropku w typie parametru („}:Extract”); popraw formatowanie. (`apps/panel/src/ekrany/konto/Konto.tsx:18`) | otwarta |
+| 2026-12-30 | review PR #71 | Brak spacji po strzałce („=>wyslij”); popraw formatowanie. (`supabase/functions/api/trasy/sprawdzenia.test.ts:86`) | otwarta |

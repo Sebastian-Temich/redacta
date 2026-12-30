@@ -4,11 +4,11 @@ tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Realizacja, kamień 5 Nowy wygląd"
 postep_etapy: "3/5"
-postep_zadania: "8/13"
+postep_zadania: "9/13"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #57, #58, #68"
-ostatnia_synchronizacja: 2026-12-30T04:56:12Z
+nastepny_krok: "Dokończenie #57, #68"
+ostatnia_synchronizacja: 2026-12-30T05:04:22Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T04:56:12Z
 
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 8/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (worker, od 18 min); #58 Limit demo w panelu Worda (worker, od 24 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 31 min)
-- **Następny krok:** Dokończenie #57, #58, #68
-- **Szacowany czas:** ok. 1 h 40 min pracy agentów (5 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 9/13 w bieżącym zleceniu (łącznie 31)
+- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (worker, od 26 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 39 min)
+- **Następny krok:** Dokończenie #57, #68
+- **Szacowany czas:** ok. 1 h 38 min pracy agentów (4 zadań, średnio 49 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,25 +30,25 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (3)
+### W realizacji (2)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | worker | 1 | #72 | pending | 18 min |
-| #58 Limit demo w panelu Worda | 6 Typy klientów i demo | worker | 1 | #71 | pending | 24 min |
-| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 31 min |
+| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | worker | 1 | #72 | pending | 26 min |
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 39 min |
 
 ### Zaplanowane (2)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #57, #58 |
+| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #57 |
 | #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #59 |
 
-### Zrobione w bieżącym zleceniu (8)
+### Zrobione w bieżącym zleceniu (9)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #58 Limit demo w panelu Worda | 6 Typy klientów i demo | #71 |
 | #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | #66 |
 | #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #67 |
 | #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #69 |
