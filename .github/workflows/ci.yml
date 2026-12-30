@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         przegladarka: [chromium, webkit]
-        czesc: [1]
+        czesc: [1, 2]
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
     timeout-minutes: 38
@@ -192,7 +192,7 @@ jobs:
           PWTEST_SHARD_WEIGHTS: "30:71"
         run: |
           kod=0
-          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" e2e/proba-108.spec.ts || kod=$?
+          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" --shard="$CZESC/2" || kod=$?
           if [ "$kod" -eq 124 ]; then
             echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA, część $CZESC) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
           fi
