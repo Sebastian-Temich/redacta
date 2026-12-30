@@ -98,7 +98,9 @@ async function zarejestruj(page: Page, request: APIRequestContext, imie: string)
 
 async function wlaczDemo(page: Page) {
   await expect(naglowek(page, 'Wypróbuj Redactę w trybie demo')).toBeVisible();
-  for (const zgoda of await page.getByRole('checkbox').all()) await zgoda.check();
+  await page.getByLabel('Będę używać Redacty do pracy zawodowej').check();
+  await page.getByLabel('Akceptuję regulamin trybu demo').check();
+  await page.getByLabel('Będę sprawdzać tylko dokumenty fikcyjne').check();
   await przycisk(page, 'Włącz tryb demo').click();
   await expect(page.locator('#dostep')).toHaveText('Tryb demo');
 }
