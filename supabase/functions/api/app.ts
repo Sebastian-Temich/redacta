@@ -2,13 +2,16 @@ import { Hono } from 'hono';
 import { BladApi } from './bledy.ts';
 import type { Srodowisko, Zaleznosci } from './srodowisko.ts';
 import { trasyAdmina } from './trasy/admin.ts';
+import { trasyDostepu } from './trasy/dostep.ts';
 import { trasyKonta } from './trasy/konto.ts';
 import { trasyList } from './trasy/listy.ts';
+import { trasyOczekujacych } from './trasy/oczekujace.ts';
 import { trasyRedakcji } from './trasy/redakcja.ts';
 import { trasySesji } from './trasy/sesja.ts';
 import { trasySprawdzen, trasyWzorow } from './trasy/sprawdzenia.ts';
 import { trasyUprawnien } from './trasy/uprawnienia.ts';
 import { trasyUrzadzen } from './trasy/urzadzenia.ts';
+import { trasyListyZapisow, trasyZapisow } from './trasy/zapisy.ts';
 
 /** Całe API. Kolejne zadania dodają trasy przez `api.route('/nazwa', trasy)`. */
 export function utworzApi(z: Zaleznosci) {
@@ -30,7 +33,12 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/wzory', trasyWzorow(z));
   api.route('/konto', trasyKonta(z));
   api.route('/urzadzenia', trasyUrzadzen(z));
+  api.route('/dostep', trasyDostepu());
+  api.route('/zapisy', trasyZapisow());
   api.route('/admin', trasyAdmina(z));
+  // Po trasyAdmina: jej kontrola roli i drugiego składnika obejmuje wszystko pod /admin.
+  api.route('/admin/oczekujace', trasyOczekujacych());
+  api.route('/admin', trasyListyZapisow());
   api.route('/redakcja', trasyRedakcji(z));
 
   api.notFound((c) => c.json({ kod: 'nie_znaleziono' }, 404));

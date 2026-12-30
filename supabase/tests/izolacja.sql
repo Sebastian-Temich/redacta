@@ -99,7 +99,18 @@ insert into wlasnosc values
   ('klucze_organizacji', 'false'),
   ('sprawdzenia', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
   ('wyniki_sprawdzen', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
-  ('decyzje', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$);
+  ('decyzje', $$osoba_id = (select id from redacta.osoby where user_id = auth.uid())$$),
+  ('uzycia_demo', 'false'),
+  ('zgody_demo', 'false'),
+  ('slady_demo', 'false'),
+  ('prosby_o_dostep', 'false'),
+  ('zapisy_na_start', 'false');
+-- Tabele, których nie czyta żadna rola: dane wychodzą tylko przez funkcje (ADR-009).
+create temporary table bez_odczytu (tabela text primary key);
+insert into bez_odczytu values
+  ('proby_logowania'), ('klucze_organizacji'), ('uzycia_demo'), ('zgody_demo'), ('slady_demo'), ('prosby_o_dostep'),
+  ('zapisy_na_start');
+grant select on bez_odczytu to authenticated;
 grant select on wlasnosc to authenticated, anon;
 
 select set_eq(
@@ -123,7 +134,7 @@ grant execute on function public.test_zlicz(text, text) to authenticated, anon;
 
 select pg_temp.jako('a@a.example');
 select is(public.test_zlicz(tabela, 'not (' || warunek || ')'),
-  case when tabela in ('proby_logowania', 'klucze_organizacji') then null else 0 end::bigint,
+  case when tabela in (select tabela from bez_odczytu) then null else 0 end::bigint,
   'osoba A nie widzi cudzych danych: ' || tabela) from wlasnosc;
 select is(public.test_zlicz(tabela, warunek), 1::bigint, 'osoba A widzi swoje dane: ' || tabela)
 from wlasnosc where warunek <> 'false' and tabela <> 'role_iskt';
@@ -150,9 +161,10 @@ reset role;
 select pg_temp.jako('admin@iskt.example');
 select cmp_ok(public.test_zlicz(tabela, 'true'), '>=', 2::bigint, 'administrator widzi wszystkich klientów: ' || tabela)
 from wlasnosc where tabela not in (
-  'akceptacje_regulaminu', 'urzadzenia', 'proby_logowania', 'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe',
-  'wyniki_testow', 'ustawienia', 'klucze_organizacji', 'sprawdzenia', 'wyniki_sprawdzen', 'decyzje'
-);
+  'akceptacje_regulaminu', 'urzadzenia', 'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow',
+  'ustawienia', 'sprawdzenia', 'wyniki_sprawdzen', 'decyzje'
+) and tabela not in (select tabela from bez_odczytu);
+select is(public.test_zlicz(tabela, 'true'), null, 'administrator też nie czyta tabeli wprost: ' || tabela) from bez_odczytu;
 select is(public.test_zlicz(tabela, 'true'), 0::bigint, 'administrator nie czyta treści list ani sprawdzeń: ' || tabela)
 from wlasnosc where tabela in (
   'regulacje', 'przepisy', 'wersje_list', 'umowy_testowe', 'wyniki_testow', 'sprawdzenia', 'wyniki_sprawdzen', 'decyzje'

@@ -5,7 +5,9 @@ export * from './lista.ts';
 export * from './panel.ts';
 export * from './sprawdzenia.ts';
 export type * from './admin.ts';
+export * from './oczekujace.ts';
 export * from './redakcja.ts';
+export * from './zapisy.ts';
 
 export const SCIEZKA_ZDROWIA = '/api/health';
 

@@ -124,5 +124,23 @@ select isnt(
   ), null, 'kasowanie wpisów z dziennika Supabase Auth'
 );
 
+-- Czyszczenie działa też przy każdym nowym zapisie, więc nie może czytać całych tabel. Po terminie jest co setny wiersz.
+insert into redacta.prosby_o_dostep (user_id, organizacja, rodzaj, zlozono)
+  select md5('u' || nr)::uuid, 'Organizacja', 'firma', now() - case when nr % 100 = 0 then 100 else nr % 80 end * interval '1 day'
+  from generate_series(1, 20000) as nr;
+insert into redacta.zapisy_na_start (email, miejsce, strona, zgoda_wersja, token_skrot, utworzono, potwierdzono)
+  select 'z' || nr || '@plany.example', 'urzad', '/', '1.0', encode(sha256(nr::text::bytea), 'hex'),
+    now() - case when nr % 100 = 0 then 400 else nr % 6 end * interval '1 day',
+    case when nr % 2 = 0 then now() - case when nr % 100 = 0 then 400 else nr % 6 end * interval '1 day' end
+  from generate_series(1, 20000) as nr;
+insert into redacta.slady_demo (adres_hmac, usunieto)
+  select encode(sha256(nr::text::bytea), 'hex'), now() - case when nr % 100 = 0 then 400 else nr % 300 end * interval '1 day'
+  from generate_series(1, 20000) as nr;
+analyze redacta.prosby_o_dostep, redacta.zapisy_na_start, redacta.slady_demo;
+select unalike(
+  pg_temp.plan('czyszczenie ' || tabela, substring(pg_temp.tresc('wyczysc_przeterminowane') from 'delete from redacta\.' || tabela || '[^;]*')),
+  '%Seq Scan%', 'czyszczenie używa indeksów: ' || tabela
+) from (values ('prosby_o_dostep'), ('zapisy_na_start'), ('slady_demo')) as t (tabela);
+
 select * from finish();
 rollback;

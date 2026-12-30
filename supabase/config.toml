@@ -103,6 +103,10 @@ policy = "per_worker"
 inspector_port = 55628
 deno_version = 2
 
+# Zmienne z .env.local nie trafiają same do funkcji. Wartość jest tylko tam (opis w .env.example).
+[edge_runtime.secrets]
+REDACTA_KLUCZ_HMAC = "env(REDACTA_KLUCZ_HMAC)"
+
 # API sprawdza sesję samo (ADR-002), bo część tras działa bez logowania, np. /api/health.
 [functions.api]
 enabled = true

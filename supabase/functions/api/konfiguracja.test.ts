@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { kluczHmac } from './srodowisko.ts';
 
 const czytaj = (plik: string) => readFileSync(new URL(`../../../${plik}`, import.meta.url), 'utf8');
 
@@ -20,6 +21,13 @@ describe('config.toml', () => {
 
   it('TOTP jest włączone', () => {
     expect(sekcja('auth.mfa.totp')).toEqual({ enroll_enabled: 'true', verify_enabled: 'true' });
+  });
+
+  it('klucz HMAC trafia do funkcji ze zmiennej, a w repo nie ma wartości', () => {
+    expect(sekcja('edge_runtime.secrets')).toEqual({ REDACTA_KLUCZ_HMAC: 'env(REDACTA_KLUCZ_HMAC)' });
+    expect(czytaj('.env.example')).toMatch(/^REDACTA_KLUCZ_HMAC=$/m);
+    expect(kluczHmac('a1'.repeat(32))).toEqual({ kluczHmac: 'a1'.repeat(32) });
+    for (const zly of [undefined, '', 'env(REDACTA_KLUCZ_HMAC)', 'krotki']) expect(kluczHmac(zly)).toEqual({});
   });
 
   it.each([

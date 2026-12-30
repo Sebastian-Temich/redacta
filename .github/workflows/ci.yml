@@ -218,6 +218,41 @@ jobs:
       - name: Advisors (bezpieczeństwo i wydajność)
         if: (success() || failure()) && steps.start.outcome == 'success'
         run: timeout 3m supabase db advisors --local --type all --level info --fail-on error
+      # Lokalna baza ma dane właściciela (ADR-008), więc nowe migracje muszą przejść na danych poprzedniej wersji.
+      # Kopia i przywrócenie to komendy z docs/07-realizacja/kopia-bazy.md: zmieniaj je razem z tym krokiem.
+      # Ostatni krok, bo zakłada bazę od nowa.
+      - name: Kopia, migracje na danych poprzedniej wersji i przywrócenie
+        if: (success() || failure()) && steps.start.outcome == 'success'
+        env:
+          POPRZEDNIA: "20261227093000"
+        run: |
+          sql() { docker exec -i supabase_db_redacta psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1; }
+          KOPIA="$RUNNER_TEMP/kopia.dump"
+          timeout 5m supabase db reset --local --version "$POPRZEDNIA"
+          sql <supabase/tests/przejscie/dane.psql
+          docker exec supabase_db_redacta bash -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h 127.0.0.1 -U supabase_admin -d postgres -Fc' >"$KOPIA"
+          echo "::group::Migracje na danych poprzedniej wersji"
+          timeout 3m supabase migration up --local
+          sql <supabase/tests/przejscie/porownanie.psql
+          echo "::endgroup::"
+          echo "::group::Przywrócenie kopii"
+          tabele="$(docker exec -i supabase_db_redacta pg_restore --list <"$KOPIA" | grep -cE "TABLE DATA (auth users|redacta (organizacje|licencje|osoby|sprawdzenia)) ")"
+          [ "$tabele" -eq 5 ]
+          docker cp "$KOPIA" supabase_db_redacta:/tmp/kopia.dump
+          docker exec -i supabase_db_redacta bash -s <<'KONIEC'
+          set -eu
+          cd /tmp
+          pg_restore --list kopia.dump | grep -E ' (auth|redacta|supabase_migrations) ' | grep -vE 'SCHEMA (- )?(auth|supabase_migrations) ' > kopia.lista
+          echo 'drop schema if exists redacta cascade;' > kopia.sql
+          pg_restore --clean --if-exists -L kopia.lista -f - kopia.dump >> kopia.sql
+          PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 --single-transaction -f kopia.sql > /dev/null
+          KONIEC
+          sql <supabase/tests/przejscie/porownanie.psql
+          [ "$(echo "select to_regclass('redacta.zapisy_na_start') is null" | sql | grep -c ' t$')" -eq 1 ]
+          echo "::endgroup::"
+          # Przywrócona baza pamięta swoją wersję, więc migracje można na niej powtórzyć.
+          timeout 3m supabase migration up --local
+          sql <supabase/tests/przejscie/porownanie.psql
 
   # QA kamienia na stagingu: pełne e2e (chromium + webkit) z BASE_URL i Lighthouse, tylko dla PR z
   # gałęzi stage/08-qa i tylko gdy docs/konfiguracja.md ma staging_url. Lokalnie (sandbox Claude Code)
