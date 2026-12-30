@@ -21,10 +21,15 @@ W zakresie wersji pokazowej ([karty funkcji](docs/cykle/M1/00-intake/funkcje/)):
 - panel ISKT: organizacje, osoby, przepisy i listy kontrolne,
 - sprawdzenie umowy powierzenia, decyzje przy wynikach i raport PDF.
 
-Bieżące zlecenie ([karty funkcji](docs/00-intake/funkcje/)): nowy wygląd, osoby indywidualne, firmy i samorządy, demo
-oraz zapis na listę oczekujących.
+Bieżące zlecenie ([karty funkcji](docs/00-intake/funkcje/)):
 
-Poza zakresem: ocena treści przez AI, wdrożenie w internecie, inne listy niż „Umowa powierzenia”, płatności.
+- nowy wygląd serwisu, panelu w Wordzie i panelu ISKT oraz pięć poradników,
+- demo na 5 sprawdzeń dla osób pracujących samodzielnie,
+- prośby o dostęp przez organizację („Oczekujące” w panelu ISKT),
+- zapis na listę oczekujących („Zapisy na start” w panelu ISKT).
+
+Poza zakresem: anonimizacja i ocena treści przez AI (strona je opisuje, ale ich nie ma), wdrożenie w internecie, inne
+listy niż „Umowa powierzenia”, płatności.
 
 ## Stack
 
@@ -34,19 +39,35 @@ Poza zakresem: ocena treści przez AI, wdrożenie w internecie, inne listy niż 
 | Framework | TypeScript, Office.js, React, Vite, Astro, Supabase |
 | Hosting | Lokalnie na iMacu |
 
+| Katalog | Co zawiera |
+|---|---|
+| `apps/www` | serwis: strona główna, poradniki, konto, demo, zapis na listę |
+| `apps/iskt` | panel ISKT |
+| `apps/panel` | panel w Wordzie i manifest wtyczki |
+| `packages/wyglad` | wspólny wygląd trzech aplikacji: kolory, odstępy, czcionki i klasy CSS ([ADR-007](docs/04-plan/adr/ADR-007-wspolny-wyglad.md)) |
+| `packages/kontrakt` | typy i adresy API, wspólne dla aplikacji i API |
+| `packages/silnik` | szukanie zapisów w dokumencie |
+| `supabase` | migracje bazy i API (`functions/api`) |
+
 ## Dokumentacja wydania
 
-- [Przygotowanie pokazu](docs/cykle/M1/wydanie/techniczna/pokaz.md): start, konta, instalacja wtyczki, sprzątanie, migracje i powrót
-  do poprzedniej wersji.
-- [Instrukcja użytkownika](docs/cykle/M1/wydanie/produktowa/uzytkownik.md): od otwarcia umowy do raportu i czego Redacta nie
-  sprawdza.
+- [Aktualizacja i pokaz](docs/wydanie/techniczna/pokaz.md): aktualizacja lokalnej bazy z kopią, scenariusz pokazu, próby w
+  Wordzie, warunki publikacji, migracje i powrót do poprzedniej wersji.
+- [Instrukcja użytkownika](docs/wydanie/produktowa/uzytkownik.md): konto, demo, dostęp przez organizację, sprawdzenie umowy,
+  zapis na listę i obsługa w panelu ISKT.
+- [Pełna kopia bazy i jej przywrócenie](docs/07-realizacja/kopia-bazy.md).
 
-Wtyczki nie sprawdzono jeszcze w żadnej wersji Worda. Próby i ich wyniki: [proba-word.md](docs/07-realizacja/proba-word.md).
+W Wordzie online (Chrome na iMacu) działa 8 z 12 prób. Innych wersji Worda jeszcze nie sprawdzono. Próby i ich wyniki:
+[proba-word.md](docs/07-realizacja/proba-word.md).
 
 ## Uruchomienie
 
 Potrzebne: Node 26, pnpm, uruchomiony Docker Desktop i `shctl`. Gdy Terminal nie zna komendy `pnpm`, zainstaluj wersję
 używaną w projekcie: `npm install --global pnpm@12.16.1`.
+
+> **Lokalna baza ma dane właściciela.** Nigdy nie uruchamiaj na niej `shctl db reset` ani `shctl db test`. Zanim
+> zastosujesz nowe migracje, zrób kopię według
+> [aktualizacji lokalnej wersji](docs/wydanie/techniczna/pokaz.md#aktualizacja-lokalnej-wersji).
 
 ```bash
 pnpm install --frozen-lockfile
@@ -56,14 +77,20 @@ pnpm dev                           # aplikacje pod https://localhost:3443
 
 | Adres | Co to jest |
 |---|---|
-| `https://localhost:3443/` | serwis |
-| `https://localhost:3443/iskt/` | panel ISKT |
+| `https://localhost:3443/` | serwis, z formularzem zapisu na listę (`/#zapis`) |
+| `https://localhost:3443/rejestracja`, `/logowanie`, `/konto` | konto klienta |
+| `https://localhost:3443/dostep` | wybór dostępu: `/dostep/demo` albo `/dostep/organizacja` |
+| `https://localhost:3443/zapis/potwierdz`, `/zapis/wypisz` | strony z odnośników w wiadomościach o liście oczekujących |
+| `https://localhost:3443/iskt/` | panel ISKT, m.in. `/iskt/klienci`, `/iskt/oczekujace` i `/iskt/zapisy` |
 | `https://localhost:3443/panel/` | panel, który otwiera się w Wordzie |
 | `https://localhost:3443/api/health` | sprawdzenie, czy API działa |
-| `http://127.0.0.1:55624` | lokalna skrzynka z kodami i zaproszeniami |
+| `http://127.0.0.1:55624` | lokalna skrzynka z kodami, zaproszeniami i potwierdzeniami zapisu |
 
-Bez `.env.local` aplikacje działają z ustawieniami domyślnymi. Plik jest potrzebny do założenia pierwszego administratora
-i do eksportu danych:
+Poradniki w serwisie: `/anonimizacja-dokumentow-bip`, `/sprawdzenie-dokumentu-rodo-ai-act`, `/umowa-powierzenia-rodo`,
+`/klauzula-informacyjna-rodo` i `/polityka-korzystania-z-ai`.
+
+Bez `.env.local` aplikacje działają z ustawieniami domyślnymi, ale **bez demo i zapisów na listę**: wymagają klucza
+`REDACTA_KLUCZ_HMAC`. Plik jest też potrzebny do założenia pierwszego administratora i do eksportu danych:
 
 ```bash
 cp -n .env.example .env.local       # nie nadpisuje istniejącego pliku
@@ -77,8 +104,16 @@ Kluczy nie wklejaj do repo, zgłoszeń ani wiadomości. Potem załóż konto adm
 pnpm administrator --email adres@przyklad.pl --imie "Imię Nazwisko"
 ```
 
-Port zmienia zmienna `REDACTA_PORT` w `.env.local` (nazwy wszystkich zmiennych: `.env.example`). Port 443 nie jest
-domyślny, bo macOS nie pozwala zwykłemu użytkownikowi zająć go na samym `127.0.0.1`.
+Najważniejsze zmienne w `.env.local` (wszystkie nazwy: `.env.example`):
+
+| Zmienna | Do czego |
+|---|---|
+| `REDACTA_KLUCZ_HMAC` | klucz demo i odnośników „Wypisz się”; dodaj go [dwoma blokami poleceń](docs/wydanie/techniczna/pokaz.md#5-dodaj-klucz-demo-i-zapisów): jeden zapisuje go w `.env.local`, drugi w katalogu, z którego `shctl` uruchamia bazę. Potem raz uruchom bazę ponownie |
+| `REDACTA_ISKT_SIEDZIBA`, `REDACTA_ISKT_NIP`, `REDACTA_ISKT_EMAIL`, `REDACTA_ISKT_TELEFON` | dane ISKT w stopce serwisu; pustych strona nie pokazuje |
+| `REDACTA_ADRES_PUBLICZNY` | adres strony w internecie; pusty do czasu publikacji ([ADR-010](docs/04-plan/adr/ADR-010-warunki-publikacji.md)) |
+| `REDACTA_PORT` | port serwera, domyślnie 3443 |
+
+Port 443 nie jest domyślny, bo macOS nie pozwala zwykłemu użytkownikowi zająć go na samym `127.0.0.1`.
 
 Przy pierwszym uruchomieniu powstaje certyfikat w `~/.redacta/certyfikaty/localhost/`, poza repo. Przeglądarka
 ostrzega o nim, dopóki właściciel nie doda pliku `redacta-ca.crt` do zaufanych. Obok leży `redacta-manifest.xml`,
@@ -96,23 +131,23 @@ Pozostałe polecenia:
 | `pnpm proba` | buduje wersję z ekranem „Próba” do prób w Wordzie; przed `pnpm podglad` uruchom ponownie `pnpm build` |
 | `pnpm test:e2e` | testy w przeglądarkach, uruchamia je CI |
 | `pnpm manifest:waliduj` | sprawdzenie manifestu przez walidator Microsoftu |
-| `shctl db reset --projekt redacta` | baza od zera; kasuje dane wpisane w panelu ISKT |
+| `shctl db migrate --projekt redacta` | nowe migracje w lokalnej bazie; tylko właściciel, zawsze po [kopii](docs/07-realizacja/kopia-bazy.md) |
 
 ### Eksport i import danych
 
 Eksport zapisuje przepisy, listy z wersjami, dokumenty testowe i ustawienie własnych szkiców. Nie obejmuje kont,
-organizacji, sprawdzeń ani dziennika. W `.env.local` ustaw `REDACTA_DANE_DIR` na pełną ścieżkę katalogu poza
+organizacji, próśb o dostęp, zapisów na listę, sprawdzeń ani dziennika, więc nie zastępuje
+[kopii bazy](docs/07-realizacja/kopia-bazy.md). W `.env.local` ustaw `REDACTA_DANE_DIR` na pełną ścieżkę katalogu poza
 repozytoriami git.
 
 ```bash
 pnpm dane:eksport
 ```
 
-Import działa tylko w bazie bez przepisów, wersji list i dokumentów testowych, czyli zwykle po resecie. Reset trwale kasuje
-całą bazę, także konta i organizacje, więc najpierw sprawdź plik eksportu:
+Import działa tylko w nowej bazie, bez przepisów, wersji list i dokumentów testowych. Nie resetuj bazy, żeby go zrobić:
+reset trwale kasuje także konta i organizacje.
 
 ```bash
-shctl db reset --projekt redacta
 pnpm dane:import                    # najnowszy plik; inny: --plik NAZWA
 ```
 
