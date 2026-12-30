@@ -386,7 +386,10 @@ export function trasyAdmina(z: Zaleznosci) {
   // Listy kontrolne: administrator zna tylko nazwy, a treść prowadzą trasy /api/redakcja ---------------
 
   trasy.get('/listy', async (c) => {
-    const listy = await wBazie(c, (q) => q<NazwaListy>('select id, nazwa from redacta.listy order by lower(nazwa), id'));
+    // Przegląd ogólny nie jest częścią licencji (W-19/R1).
+    const listy = await wBazie(c, (q) =>
+      q<NazwaListy>("select id, nazwa from redacta.listy where rodzaj = 'szczegolowa' order by lower(nazwa), id"),
+    );
     return c.json(listy);
   });
 

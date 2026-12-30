@@ -118,7 +118,10 @@ export const KONTRAKT_ZAPISU = {
     ...SESJA,
     /** `limit_demo`: zapis bez startu, np. ze starszego panelu, gdy demo ma już komplet sprawdzeń. */
     403: [...DOSTEP, 'lista_spoza_licencji', 'limit_demo'],
-    /** `operacja_uzyta`: ta osoba zapisała już pod tym `id` coś innego. */
+    /**
+     * `operacja_uzyta`: ta osoba zapisała już pod tym `id` coś innego albo grupa jest zajęta: należy do innej osoby lub
+     * jednostki albo ma już listę tego samego rodzaju (ADR-012).
+     */
     409: ['operacja_uzyta'],
     422: ['niepoprawne_dane'],
   },

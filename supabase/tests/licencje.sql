@@ -163,6 +163,7 @@ select throws_ok(sql, 'RD422', kod, 'licencja, odmowa: ' || kod) from (values
   ($$select public.zapisz('aktywna', public.dzis(), public.dzis() + 365, public.dzis() + 1)$$, 'umowa_z_przyszlosci'),
   ($$select public.zapisz('aktywna', public.dzis(), public.dzis(), public.dzis())$$, 'daty'),
   ($$select public.zapisz('aktywna', public.dzis(), null, public.dzis())$$, 'daty'),
+  -- Bez obowiązującego przeglądu ogólnego; z nim pusty wybór jest przyjęty (przeglad.sql).
   ($$select public.zapisz('aktywna', public.dzis(), public.dzis() + 365, public.dzis(), '{}')$$, 'listy'),
   ($$select public.zapisz('pokazowa', public.dzis(), public.dzis() + 31, null)$$, 'pokaz_za_dlugi'),
   ($$select public.zapisz('pokazowa', public.dzis(), public.dzis() + 14, public.dzis())$$, 'pokaz_z_umowa'),

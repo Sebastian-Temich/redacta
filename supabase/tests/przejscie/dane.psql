@@ -7,6 +7,13 @@ insert into redacta.wersje_list (id, lista_id, numer, stan, obowiazuje_od, tresc
   ('99999999-0000-4000-8000-000000000001', 'lista_przejscia', '1.0', 'opublikowana', now() - interval '1 day',
    '{"nazwa": "Lista", "punkty": [{"id": "audyt", "wzor": "Wzór"}, {"id": "forma"}]}');
 
+-- Dokument testowy z wynikiem dla aktualnej treści, więc testy tej wersji są zaliczone.
+insert into redacta.umowy_testowe (id, lista_id, nazwa, fikcyjna, tekst, oczekiwane) values
+  ('99999999-0000-4000-8000-000000000002', 'lista_przejscia', 'Umowa przykładowa', true, 'Tekst', '{"audyt": "jest", "forma": "brak"}');
+insert into redacta.wyniki_testow (wersja_id, umowa_id, tresc_skrot, tekst_skrot, wyniki)
+  select w.id, u.id, w.skrot, u.tekst_skrot, u.oczekiwane
+  from redacta.wersje_list w join redacta.umowy_testowe u on u.lista_id = w.lista_id where w.lista_id = 'lista_przejscia';
+
 -- Po jednym kliencie w każdym stanie licencji.
 insert into redacta.organizacje (id, nazwa, nip, typ, kontakt_nazwa, kontakt_email) values
   ('99999999-0000-4000-8000-000000000011', 'Gmina Aktywna', '3333333333', 'samorzad', 'Anna Wzorcowa', 'anna@przejscie.example'),
@@ -53,7 +60,7 @@ insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
 insert into redacta.decyzje (osoba_id, sprawdzenie_id, punkt_id, numer, decyzja)
   select osoba_id, id, 'audyt', 1, 'komentarz' from redacta.sprawdzenia;
 
--- Stan sprzed przejścia: każdy wiersz każdej tabeli, konta i dostęp każdego konta.
+-- Stan sprzed przejścia: każdy wiersz każdej tabeli, konta, oceny testów i to, co dostaje każde konto.
 create schema przejscie;
 create table przejscie.wiersze (tabela text not null, wiersz jsonb not null);
 do $$
@@ -72,10 +79,11 @@ create function przejscie.dostep(p_konto uuid) returns jsonb language plpgsql as
 begin
   perform set_config('request.jwt.claims', jsonb_build_object(
     'sub', p_konto, 'session_id', p_konto, 'aal', 'aal2', 'role', 'authenticated')::text, true);
-  return jsonb_build_array(redacta.moj_dostep(), redacta.konto_panelu(), redacta.sprawdzenia_moje());
+  return jsonb_build_array(redacta.moj_dostep(), redacta.konto_panelu(), redacta.sprawdzenia_moje(), redacta.listy_panelu());
 end;
 $$;
 create table przejscie.dostepy as
   select id, przejscie.dostep(id) as dostep from auth.users where email like '%@przejscie.example';
+create table przejscie.oceny as select id, redacta.ocena_testow(id) as ocena from redacta.wersje_list;
 
 commit;
