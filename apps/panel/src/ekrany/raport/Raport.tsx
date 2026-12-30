@@ -4,26 +4,27 @@ import { useState } from 'react';
 import { Akcje, Alert, Naglowek, Powrot, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import { utworzDocx } from '../../raport/docx.ts';
 import { pobierzPlik } from '../../raport/pobierz.ts';
-import { czasSprawdzenia, liczby, nazwaPliku, utworzRaport } from '../../raport/raport.ts';
+import { czasSprawdzenia, liczbyRazem, nazwaCzesci, nazwaPliku, utworzRaport } from '../../raport/raport.ts';
 import { TEKSTY_RAPORTU, TRESC_RAPORTU } from '../../raport/teksty.ts';
 import { useSesja } from '../../sesja/kontekst.ts';
-import { useSprawdzenie, type Biezace } from '../../sprawdzenie/kontekst.tsx';
+import { useSprawdzenie, type Wynik } from '../../sprawdzenie/kontekst.tsx';
 import { data } from '../../teksty.ts';
 import { kodBledu } from '../../word/interfejs.ts';
 import { useWord } from '../../word/kontekst.ts';
-import { DokumentZmieniony } from '../wyniki/Wyniki.tsx';
+import { czyZmieniony, DokumentZmieniony } from '../wyniki/Wyniki.tsx';
 
 type Sposob = 'pdf' | 'word';
 const SUKCES: Record<Sposob, string> = { pdf: TEKSTY_RAPORTU.pobrany, word: TEKSTY_RAPORTU.otwarty };
 const BLAD: Record<Sposob, string> = { pdf: TEKSTY_RAPORTU.bladPobrania, word: TEKSTY_RAPORTU.bladOtwarcia };
 
-function Gotowy({ biezace }: { biezace: Biezace }) {
+function Gotowy({ wynik }: { wynik: Wynik }) {
   const word = useWord();
   const { sesja, etap } = useSesja();
   const { trwa, blad, wykonaj } = useCzynnosc();
   const [sposob, ustawSposob] = useState<Sposob>();
-  const { sprawdzenie, kiedy, id, punkty, decyzje, zmienione } = biezace;
-  const { lista } = sprawdzenie;
+  const { czesci } = wynik;
+  const { kiedy } = czesci[0]!;
+  const zDecyzjami = czesci.filter((c) => c.id !== undefined);
 
   async function raport() {
     const [dokument, osoba] = await Promise.all([
@@ -31,7 +32,7 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
       // Bez połączenia raport też powstaje, tylko z adresem e-mail zamiast nazwiska.
       sesja.zadanie<DaneKonta>('GET', SCIEZKI_KONTA.konto).then((k) => k.imie_nazwisko, () => null),
     ]);
-    return utworzRaport(biezace, { dokument, osoba: osoba ?? ('email' in etap ? etap.email : '') });
+    return utworzRaport(czesci, { dokument, osoba: osoba ?? ('email' in etap ? etap.email : '') });
   }
 
   const zacznij = (nowy: Sposob) => {
@@ -53,29 +54,30 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
   return (
     <>
       <p>{TEKSTY_RAPORTU.opis}</p>
-      <DokumentZmieniony zmieniony={zmienione !== undefined} />
+      <DokumentZmieniony zmieniony={czyZmieniony(wynik)} />
       <dl className="plan">
         <div>
-          <dt>Lista</dt>
-          <dd>{lista.nazwa}, wersja {lista.wersja}</dd>
+          <dt>Sprawdzono według</dt>
+          {czesci.map((c) => (
+            <dd key={c.sprawdzenie.lista.id}>
+              {nazwaCzesci(c)}, wersja {c.sprawdzenie.lista.wersja}, stan prawny na {data(c.sprawdzenie.lista.stan_prawny)}
+            </dd>
+          ))}
         </div>
         <div>
-          <dt>Stan prawny</dt>
-          <dd>{data(lista.stan_prawny)}</dd>
-        </div>
-        <div>
-          <dt>Sprawdzono</dt>
+          <dt>Data</dt>
           <dd>{czasSprawdzenia(kiedy)}</dd>
         </div>
-        {liczby(biezace).map(([nazwa, ile]) => (
+        {liczbyRazem(czesci).map(([nazwa, ile]) => (
           <div key={nazwa}>
             <dt>{nazwa}</dt>
             <dd>{ile}</dd>
           </div>
         ))}
       </dl>
-      {id === undefined && <p className="uwaga">{TRESC_RAPORTU.wygasla}</p>}
-      {id !== undefined && punkty.some((p) => !decyzje[p.id]) && <p className="uwaga">{TEKSTY_RAPORTU.bezDecyzji}</p>}
+      {czesci.some((c) => c.sprawdzenie.sygnaly) && <p className="uwaga">{TEKSTY_RAPORTU.przeglad}</p>}
+      {zDecyzjami.length === 0 && <p className="uwaga">{TRESC_RAPORTU.wygasla}</p>}
+      {zDecyzjami.some((c) => c.punkty.some((p) => !c.decyzje[p.id])) && <p className="uwaga">{TEKSTY_RAPORTU.bezDecyzji}</p>}
       <p className="podpis">{TEKSTY_RAPORTU.chron}</p>
       <Akcje>
         <p role="status" className="sukces">
@@ -102,13 +104,12 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
 
 /** Raport ze sprawdzenia (W-12). Bez wyniku w tej sesji nie ma cytatów, więc nie ma z czego go zrobić. */
 export function Raport() {
-  // Do raportu w dwóch częściach (W-12, zadanie T33): lista szczegółowa, a bez niej sam przegląd.
-  const biezace = useSprawdzenie().wynik?.czesci[0];
+  const { wynik } = useSprawdzenie();
   return (
     <div className="ekran">
-      {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
+      {wynik ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_RAPORTU.tytul}</Naglowek>
-      {biezace ? <Gotowy biezace={biezace} /> : (
+      {wynik ? <Gotowy wynik={wynik} /> : (
         <>
           <p>{TEKSTY_RAPORTU.pusty}</p>
           <Akcje>

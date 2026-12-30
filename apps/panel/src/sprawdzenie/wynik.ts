@@ -1,6 +1,6 @@
 /** Wynik sprawdzenia policzony na komputerze (W-08). Miejsca i cytaty zostają w pamięci panelu. */
 import type { RegulaPunktu, RodzajPunktu, StanPunktu } from '@redacta/kontrakt';
-import { rozpoznajRodzaj, sprawdzDokument, sprawdzOgolnie, type RozpoznanyRodzaj } from '@redacta/silnik';
+import { rozpoznajRodzaj, spelnioneSygnaly, sprawdzDokument, sprawdzOgolnie, type RozpoznanyRodzaj } from '@redacta/silnik';
 import { PODPIS_KOMENTARZA } from '../decyzje/teksty.ts';
 import type { Fragment, Odczyt } from '../odczyt/dokument.ts';
 import type { ListaSzczegolowa, Przeglad, Sprawdzenie } from '../odczyt/sprawdzenie.ts';
@@ -52,6 +52,16 @@ function policzPrzeglad({ punkty, sygnaly, zastapione, odczyt }: Przeglad): { pu
       ...punkty.find((p) => p.id === id)!, stan, miejsca: miejsca(fragmenty, polozenia),
     })),
     doZapisu: stany(doZapisu),
+  };
+}
+
+/** Punkty przeglądu, których nie ma w wyniku: bo nie dotyczą dokumentu albo bo dokładniej sprawdza je lista szczegółowa (W-18/K9). */
+export function pominietePrzegladu({ punkty, sygnaly, zastapione, odczyt }: Przeglad): { nieDotyczy: number; naLiscie: number } {
+  const spelnione = spelnioneSygnaly(teksty(bezPodpisanych(odczyt)), sygnaly);
+  const dotyczace = punkty.filter((p) => spelnione.includes(p.sygnal));
+  return {
+    nieDotyczy: punkty.length - dotyczace.length,
+    naLiscie: dotyczace.filter((p) => zastapione.includes(p.id)).length,
   };
 }
 

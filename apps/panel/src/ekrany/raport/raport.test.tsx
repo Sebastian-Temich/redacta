@@ -101,7 +101,7 @@ describe('zawartość', { timeout: 30_000 }, () => {
     await gotowy('Cofnij');
 
     await otworzRaport();
-    expect(wiersz('Sprawdzono')).toBe('27 grudnia 2026 14:05');
+    expect(wiersz('Data')).toBe('27 grudnia 2026 14:05');
     expect(
       ['Sprawdzone punkty', 'Wstawione zapisy', 'Do przeglądu, z komentarzem', 'Treść oceniona przez człowieka', 'Pominięte', 'Bez decyzji'].map(wiersz),
     ).toEqual(['12', '1', '1', '1', '1', '8']);
@@ -113,10 +113,10 @@ describe('zawartość', { timeout: 30_000 }, () => {
     expect(strony[0]).toContain('Redacta sprawdziła obecność zapisów i nie oceniała ich treści.');
     for (const [i, s] of strony.entries()) {
       expect(s).toContain(
-        `Lista „Umowa powierzenia”, wersja 1.0. Wynik nie zastępuje porady prawnej. Strona ${i + 1} z ${strony.length}.`,
+        `Lista „Umowa powierzenia”, wersja 1.0. Lista „Przegląd przykładowy”, wersja 3.0. Wynik nie zastępuje porady prawnej. Strona ${i + 1} z ${strony.length}.`,
       );
     }
-    const bezStopek = strony.map((s) => s.replace(/Lista „Umowa powierzenia”, wersja 1\.0\. Wynik.*?Strona \d+ z \d+\./, ''));
+    const bezStopek = strony.map((s) => s.replace(/Lista „Umowa powierzenia”, wersja 1\.0\. Lista.*?Strona \d+ z \d+\./, ''));
     const tekst = bezStopek.join(' ').replace(/\s+/g, ' ');
     for (const t of [
       'Dokument: umowa-przykładowa.docx', 'Stan prawny: 1 stycznia 2026', 'Sprawdzono: 27 grudnia 2026 14:05, Jan Testowy',
@@ -137,6 +137,40 @@ describe('zawartość', { timeout: 30_000 }, () => {
     expect(punktRaportu(tekst, oceniony!.nazwa)).toContain('Decyzja: Treść wystarcza, ocenił ją człowiek');
     expect(punktRaportu(tekst, 'Rodzaj danych i osoby')).toContain('Cytat: Treść dokumentu');
     expect(tekst).not.toMatch(/przez Ciebie/);
+  });
+
+  it('W-18/K9: z wyniku z dwiema listami powstaje PDF i dokument Worda z dwiema częściami, a decyzja jest w swojej', async () => {
+    const klub = ['Prowadzimy księgę zawodników i spis drużyn.', 'Numer koszulki jest na karcie.'].map(zdanie).join('');
+    const { word } = await sprawdz(pakiet(klub));
+    await otworzPunkt('Numer koszulki');
+    kliknij('Treść wystarcza');
+    await gotowy('Cofnij');
+    await otworzRaport();
+    const listy = [...screen.getByText('Sprawdzono według').parentElement!.querySelectorAll('dd')].map((d) => d.textContent);
+    expect(listy).toEqual([
+      'Umowa powierzenia, wersja 1.0, stan prawny na 1 stycznia 2026',
+      'Przegląd RODO i AI Act, wersja 3.0, stan prawny na 1 stycznia 2026',
+    ]);
+    expect(['Brakuje zapisu', 'Nie znaleźliśmy informacji', 'Zwróć uwagę', 'Treść oceniona przez człowieka', 'Bez decyzji'].map(wiersz))
+      .toEqual(['2', '1', '1', '1', '13']);
+    expect(screen.getByText('Raport pokaże, czego nie znaleźliśmy i na co zwrócić uwagę.')).toBeTruthy();
+
+    const pdf = (await zapiszPdf()).join(' ');
+    await kliknijGotowy('Otwórz jako dokument Worda');
+    await status('Raport otwarty jako nowy dokument Worda.');
+    const docx = akapityPakietu(word.otwarteKopie[0]!).join(' ');
+    for (const tekst of [pdf, docx]) {
+      const od = tekst.indexOf('Przegląd RODO i AI Act Lista: „Przegląd przykładowy”, wersja 3.0 Stan prawny: 1 stycznia 2026');
+      const [szczegolowa, ogolna] = [tekst.slice(0, od), tekst.slice(od)];
+      expect(od).toBeGreaterThan(0);
+      expect(szczegolowa).toContain('Lista: „Umowa powierzenia”, wersja 1.0 Stan prawny: 1 stycznia 2026');
+      expect(szczegolowa).toContain('Prawo do audytu Status: Brakuje zapisu');
+      expect(szczegolowa).not.toMatch(/Zwróć uwagę|ocenił ją człowiek/);
+      expect(ogolna).toContain('Punkty, które nie dotyczą dokumentu: 1');
+      expect(ogolna).toContain('Numer koszulki Status: Zwróć uwagę Decyzja: Treść wystarcza, ocenił ją człowiek');
+      expect(ogolna).toContain('Czas trzymania księgi Status: Nie znaleźliśmy informacji Decyzja: Bez decyzji');
+      expect(ogolna).not.toContain('Brakuje zapisu');
+    }
   });
 
   it('W-12/K4: raport wymienia części dokumentu, których nie sprawdzono', async () => {

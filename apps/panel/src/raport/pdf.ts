@@ -7,6 +7,7 @@ import { TEKSTY_RAPORTU } from './teksty.ts';
 const ZIELEN = '#163B1D';
 const STYLE = {
   tytul: { fontSize: 20, bold: true, color: ZIELEN, margin: [0, 0, 0, 8] },
+  czesc: { fontSize: 17, bold: true, color: ZIELEN, margin: [0, 22, 0, 6] },
   sekcja: { fontSize: 14, bold: true, color: ZIELEN, margin: [0, 14, 0, 4] },
   punkt: { fontSize: 11, bold: true, margin: [0, 10, 0, 2] },
   tekst: { margin: [0, 0, 0, 3] },

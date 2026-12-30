@@ -8,6 +8,8 @@ export const TEKSTY_RAPORTU = {
   pusty: 'Najpierw sprawdź dokument. Cytatów z poprzedniego sprawdzenia nie przechowujemy.',
   wTrakcie: 'Tworzymy raport…',
   pobrany: 'Raport pobrany. Zwykle trafia do folderu Pobrane.',
+  /** Plansza `word-PanelRaport.png`, bez jej drugiego zdania: nie dopuszcza go W-18/K8. */
+  przeglad: 'Raport pokaże, czego nie znaleźliśmy i na co zwrócić uwagę.',
   bezDecyzji: 'Wyniki bez decyzji też trafią do raportu.',
   chron: 'Raport zawiera cytaty z dokumentu, więc chroń go tak jak sam dokument.',
   bladPobrania: 'Nie udało się pobrać pliku. Otwórz raport jako nowy dokument Worda.',
@@ -24,6 +26,9 @@ export const TRESC_RAPORTU = {
   wygasla: 'Licencja wygasła, więc raport pokazuje same wyniki, bez decyzji.',
   zmieniony: 'Dokument zmienił się po sprawdzeniu. Raport opisuje go z chwili sprawdzenia.',
   bezNazwy: 'Word nie podał nazwy',
+  /** W-18/K9. */
+  nieDotyczy: 'Punkty, które nie dotyczą dokumentu',
+  naLiscie: 'Sprawdzone dokładniej na liście szczegółowej',
 } as const;
 
 const DECYZJE: Record<Decyzja, string> = {

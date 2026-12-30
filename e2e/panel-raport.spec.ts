@@ -10,7 +10,7 @@ import { plikDocx, stopka, ukryte, wstawione, zdanie } from '../apps/panel/src/o
 import { tekstStron } from '../apps/panel/src/raport/tekstPdf.ts';
 import { akapityPakietu } from '../apps/panel/src/word/pakiet.ts';
 import {
-  braki, logi, otworzWybor, posprzatajListy, przyciskSprawdz, rozwin, sprawdzUmowe as sprawdzDokument, START, wrocNaStart,
+  braki, czesc, logi, otworzWybor, posprzatajListy, PRZEGLAD, przyciskSprawdz, rozwin, sprawdzUmowe as sprawdzDokument, START, wrocNaStart,
   wybierzUmowe, wydajPrzeglad, WYNIK,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
@@ -492,6 +492,46 @@ test('W-12/K3: gdy pobranie jest zablokowane, raport otwiera się jako nowy doku
   expect(akapity[1]).toContain(OBECNOSC);
   expect(akapity).toContain('Dokument: umowa-próbna.docx');
   for (const { nazwa } of PUNKTY) expect(akapity).toContain(nazwa);
+});
+
+test('W-18/K9: z wyniku z dwiema listami powstaje jeden raport w dwóch częściach, w PDF i w dokumencie Worda', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const wersjaPrzegladu = await wydajPrzeglad(sql);
+  const { wersja } = await zaloguj(page, request, {
+    umowa: { zdanie: `${POLSKIE}. Prowadzimy księgę zawodników i spis drużyn, a numer koszulki jest na karcie.` },
+  });
+  await sprawdzDokument(page);
+  await expect(czesc(page, PRZEGLAD)).toBeVisible();
+  await punkt(page, 'Numer koszulki').click();
+  await przycisk(page, 'Treść wystarcza').click();
+  await expect(przycisk(page, 'Cofnij')).toBeEnabled();
+  await page.getByRole('link', { name: 'Wszystkie wyniki' }).click();
+
+  await otworzRaport(page);
+  await expect(page.getByText(`Umowa powierzenia, wersja ${wersja}, stan prawny na 1 stycznia 2026`)).toBeVisible();
+  await expect(page.getByText(`${PRZEGLAD}, wersja ${wersjaPrzegladu}, stan prawny na 1 stycznia 2026`)).toBeVisible();
+  for (const stan of ['Nie znaleźliśmy informacji', 'Zwróć uwagę']) {
+    await expect(page.getByRole('term').filter({ hasText: stan })).toBeVisible();
+  }
+  await sprawdzEkran(page);
+  const pdf = (await zapiszPdf(page)).join(' ');
+  await sprawdzEkran(page);
+  await przycisk(page, 'Otwórz jako dokument Worda').click();
+  await expect(page.getByText('Raport otwarty jako nowy dokument Worda.')).toBeVisible();
+  const kopie = await page.evaluate(() => (globalThis as unknown as { atrapaWorda: { kopie: string[] } }).atrapaWorda.kopie);
+  const docx = akapityPakietu(new Uint8Array(Buffer.from(kopie[0]!, 'base64'))).join(' ');
+
+  for (const [format, tekst] of Object.entries({ pdf, docx })) {
+    const od = tekst.indexOf(`${PRZEGLAD} Lista: „`);
+    const [szczegolowa, ogolna] = [tekst.slice(0, od), tekst.slice(od)];
+    expect(od, format).toBeGreaterThan(0);
+    expect(szczegolowa, format).toContain(`Lista: „Umowa powierzenia”, wersja ${wersja} Stan prawny: 1 stycznia 2026`);
+    expect(szczegolowa, format).toContain(`${AUDYT} Status: Brakuje zapisu`);
+    expect(ogolna, format).toMatch(new RegExp(`^${PRZEGLAD} Lista: „[^”]+”, wersja ${wersjaPrzegladu.replace('.', '\\.')} Stan prawny: 1 stycznia 2026`));
+    expect(ogolna, format).toContain('Punkty, które nie dotyczą dokumentu: 1');
+    expect(ogolna, format).toContain('Czas trzymania księgi Status: Nie znaleźliśmy informacji');
+    expect(ogolna, format).toContain('Numer koszulki Status: Zwróć uwagę Decyzja: Treść wystarcza, ocenił ją człowiek');
+  }
 });
 
 test('W-04/K3, K6: po wygaśnięciu licencji, na nowym komputerze, panel pobiera reguły, pokazuje braki i tworzy raport', async ({
