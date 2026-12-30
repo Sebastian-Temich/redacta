@@ -1,0 +1,55 @@
+# QA kamienia 6, commit 1357177, 2026-12-30T07:20Z (UTC)
+zadania:
+  - id: QA-M6-1
+    tytul: "QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu"
+    cel: >-
+      W panelu ISKT okna „Przypisz do organizacji” i „Odrzuć” otwierają się w lewym górnym rogu i zasłaniają menu,
+      zamiast na środku ekranu (W-23, przyczyna: kod). Kroki: zaloguj się jako administrator, otwórz „Oczekujące”,
+      wybierz „Przypisz do organizacji”, okno 1440 px i 390 px. Oczekiwane: okno na środku, z równym odstępem od
+      krawędzi. Prawdopodobna przyczyna: reguła „main > *, section > *” w apps/iskt/src/style.css zeruje margines,
+      którym przeglądarka środkuje „dialog”. Sprawdź wszystkie okna panelu (wspólny składnik „Okno”).
+      Przy okazji: „Dane klienta” na stronie osoby indywidualnej (KlientIndywidualny w apps/iskt/src/strony/Klient.tsx)
+      nie mają stylu, nazwy pól są zwykłym tekstem, a wartości mają domyślne wcięcie przeglądarki. Mają wyglądać jak
+      dane konta na docs/00-intake/zrodla/wyglad-v10/konto-KontoWDemo.png: nazwa pogrubiona po lewej, wartość obok,
+      linia między wierszami, a na telefonie nazwa nad wartością.
+      Poza zakresem: inne zmiany wyglądu i treści. Nie uruchamiaj shctl db.
+    kryteria:
+      - "Given lista „Oczekujące” i szerokość 1440 oraz 390 px, when administrator otwiera „Przypisz do organizacji” albo „Odrzuć”, then odstęp okna od lewej i prawej krawędzi jest równy z dokładnością do 2 px, a okno mieści się na ekranie (e2e w chromium i webkit)"
+      - "Given okno z innej strony panelu ISKT, np. „Zablokować” na stronie klienta, when się otwiera, then też jest na środku (e2e; test pada na wersji sprzed naprawy)"
+      - "Given strona osoby indywidualnej i szerokość 1440 px, when administrator ją otwiera, then nazwa pola i jego wartość są w jednym wierszu, a wszystkie wartości zaczynają się w tej samej kolumnie (e2e)"
+      - "Given strona osoby indywidualnej i szerokość 390 px, when administrator ją otwiera, then nazwa pola jest nad wartością i nic nie wychodzi poza ekran (e2e)"
+    pliki:
+      - apps/iskt/src/style.css
+      - apps/iskt/src/komponenty.tsx
+      - apps/iskt/src/strony/Klient.tsx
+      - e2e/iskt-oczekujace.spec.ts
+      - e2e/iskt-klienci.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    typ: qa
+    waga: istotne
+    milestone: 6 Typy klientów i demo
+    kategoria: frontend
+    stack: [react]
+  - id: QA-M6-2
+    tytul: "QA M6: instalacja przeglądarki w CI nie zawiesza testów"
+    cel: >-
+      Job e2e zawisł trzy razy w kroku „Przeglądarka Playwright” (webkit, część 1 i 2; przebiegi 52693890630,
+      52701188210 i 52701797904). Krok stał ponad 9 minut mimo „timeout 8m”, a przebieg trzeba było anulować ręcznie
+      (przyczyna: test). Prawdopodobna przyczyna: „timeout” wysyła tylko SIGTERM, a instalacja zależności działa przez
+      sudo i apt, więc proces dalej trzyma krok. Oczekiwane: zawieszona próba kończy się na pewno, a krok ponawia
+      samą instalację. Testów to nie dotyczy, „retries” zostaje równe 0.
+      Poza zakresem: podział testów, limity kroku testów i inne joby.
+    kryteria:
+      - "Given instalacja, która nie reaguje na SIGTERM, when mija limit próby, then cały proces razem z potomkami jest zabity, a krok zaczyna kolejną próbę (test skryptu z atrapą polecenia)"
+      - "Given trzy nieudane próby, when kończy się ostatnia, then krok kończy się błędem z dzisiejszą podpowiedzią „gh run rerun”, łącznie w mniej niż 10 minut (test skryptu z atrapą)"
+      - "Krok i job e2e mają własny timeout-minutes jako drugie zabezpieczenie (test konfiguracji CI)"
+      - "Job e2e w chromium i webkit jest zielony w PR tego zadania"
+    pliki:
+      - .github/workflows/ci.yml
+      - scripts/dev/
+    testy: pnpm lint && pnpm typecheck && pnpm test scripts
+    typ: qa
+    waga: istotne
+    milestone: 6 Typy klientów i demo
+    kategoria: ci
+    stack: [github-actions]
