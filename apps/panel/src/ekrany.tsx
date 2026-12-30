@@ -18,7 +18,7 @@ export interface Ekran {
   poWygasnieciu?: boolean;
 }
 
-/** Ekrany panelu i zarazem pozycje nawigacji (poza `bezMenu`). Kolejne zadania dopisują tu swoje; pierwszy jest domyślny. */
+/** Ekrany panelu i zarazem pozycje nawigacji (poza `bezMenu`). Kolejne zadania dopisują tu swoje; pierwszy jest domyślny i prowadzi do niego logo. */
 export const ekrany: [Ekran, ...Ekran[]] = [
   { sciezka: '/', etykieta: 'Start', Widok: Start },
   { sciezka: '/wyniki', etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },

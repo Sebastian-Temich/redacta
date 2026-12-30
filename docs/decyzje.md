@@ -283,3 +283,14 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-51 | Gdzie stoi komunikat przy kilku błędnych polach? | Pod ostatnim z nich. Komunikat bez pola zostaje nad przyciskiem. |
 | 2026-12-30 | T-51 | Droga do rejestracji w E2E | Przez „Zaloguj się” na stronie głównej, bo nowa strona główna (#50) nie ma „Załóż konto”. |
 | 2026-12-30 | T-51 | `e2e/qa/M2-konto-i-dostep.spec.ts` | Bez zmian, bo nazwy, których używa, zostały. |
+| 2026-12-30 | T-52 | Kiedy pokazać „Brak połączenia z internetem” z karty? | Gdy system zgłasza brak sieci. Gdy sieć jest, a serwer nie odpowiada, zostaje „Brak połączenia”: tak sprawdzają dotychczasowe testy (K2), a drugi nagłówek byłby wtedy nieprawdziwy. |
+| 2026-12-30 | T-52 | Teksty plansz inne niż obecne (np. „Wyloguj się”, „Pomiń punkt”, „Zmień hasło w serwisie”) | Zostają obecne, bo K2 wymaga niezmienionych zachowań, a testy szukają elementów po tych nazwach. |
+| 2026-12-30 | T-52 | Powód pominięcia: plansza ma pola wyboru, panel listę rozwijaną | Zostaje lista z tymi samymi powodami, bo dotychczasowe testy e2e wybierają z listy. Z planszy jest osobny widok i zdanie o punkcie krytycznym. „Anuluj” stoi przed „Pomiń wynik”, jak dotąd. |
+| 2026-12-30 | T-52 | Zdanie z planszy „Nie potwierdza zgodności z przepisami” | Nie dodane: test W-08/K5 zabrania takich sformułowań w panelu. |
+| 2026-12-30 | T-52 | Pozycja „Start” w menu | Zastępuje ją logo z tą samą nazwą dla czytnika ekranu, bo plansze mają w nagłówku tylko logo i „Moje konto”. |
+| 2026-12-30 | T-52 | „Moje konto” przed zalogowaniem | Widoczne, bo K1 mówi o każdym ekranie. Prowadzi do logowania, a po nim do konta. |
+| 2026-12-30 | T-52 | Co, gdy okno jest niskie, np. przy powiększeniu 200%? | Poniżej 600 px wysokości pasek nie jest przyklejony i stoi po treści, żeby jej nie zasłaniał. |
+| 2026-12-30 | T-52 | Dokąd prowadzi „Wróć” z konta? | Do wyników, gdy są w tej sesji, inaczej na start. |
+| 2026-12-30 | T-52 | Od którego miejsca otwiera się kolejny ekran? | Od góry (wyżej „Poprawka po pierwszym CI”). Ekran „Próba” używa dlatego wspólnego nagłówka. |
+| 2026-12-30 | T-52 | Plik spoza „Zakresu”: `apps/panel/src/testy.tsx` | Dopisany pomocnik `przejdzDoTresci`, wspólny dla dwóch plików testów. |
+| 2026-12-30 | T-52 | Ikony stanu na liście wyników | Zostają obok tekstu, chociaż karta ich nie opisuje; to dodatkowy znak poza kolorem. |

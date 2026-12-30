@@ -229,6 +229,16 @@ describe('bez połączenia (W-03 R5)', () => {
     await naglowek(START);
   });
 
+  it('W-20: gdy komputer nie ma internetu, ekran mówi „Brak połączenia z internetem”', async () => {
+    zalogowany(api);
+    api.polaczenie = false;
+    const siec = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    otworz();
+    await naglowek('Brak połączenia z internetem');
+    expect(screen.getByRole('button', { name: 'Spróbuj ponownie' })).toBeTruthy();
+    siec.mockRestore();
+  });
+
   it('po powrocie internetu pasek znika bez udziału użytkownika', async () => {
     zalogowany(api);
     otworz();

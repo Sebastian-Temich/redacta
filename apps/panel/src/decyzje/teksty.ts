@@ -8,6 +8,8 @@ export const TEKSTY_DECYZJI = {
   miejsceKomentarza: 'Najpierw kliknij w dokumencie miejsce, do którego ma trafić komentarz.',
   wTrakcie: 'Wstawiamy…',
   pytanieOPowod: 'Dlaczego pomijasz krytyczny wynik?',
+  /** Plansza `word-PanelPominiecie.png`. */
+  oPowodzie: (punkt: string) => `„${punkt}” to punkt krytyczny. Powód zapiszemy w raporcie.`,
   chroniony:
     'Dokument jest chroniony, więc nie możemy w nim nic wstawić. Nadal możesz pominąć wynik i utworzyć raport.',
   czeka: 'Decyzję zapiszemy, gdy wróci połączenie.',

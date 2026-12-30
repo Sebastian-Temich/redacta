@@ -1,5 +1,6 @@
-import { Button, Field, Input, Text, Textarea, Title2 } from '@fluentui/react-components';
+import { Button, Field, Input, Text, Textarea } from '@fluentui/react-components';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Naglowek } from '../../komponenty.tsx';
 import type { Srodowisko } from '../../word/interfejs.ts';
 import { wordOffice } from '../../word/office.ts';
 import { utworzPamiec } from './pamiec.ts';
@@ -48,7 +49,7 @@ export function Proba() {
   }, []);
   return (
     <>
-      <Title2 as="h1">Próba możliwości Worda</Title2>
+      <Naglowek>Próba możliwości Worda</Naglowek>
       <Text as="p">Narzędzie techniczne. Używaj wyłącznie przykładowej umowy z danymi fikcyjnymi.</Text>
       {srodowisko ? <ListaProb srodowisko={srodowisko} /> : <Text as="p">Łączenie z Wordem…</Text>}
     </>
