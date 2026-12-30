@@ -27,3 +27,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #51: Konto w serwisie w nowym wyglądzie (PR #62)
 - #52: Panel w Wordzie w nowym wyglądzie (PR #64)
 - #55: Baza typów klientów, demo, próśb i zapisów (PR #65)
+- #56: Wybór dostępu i demo w serwisie (PR #69)
