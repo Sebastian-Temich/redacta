@@ -190,7 +190,9 @@ Wypełnione tabele przekaż orkiestratorowi. On zapisuje je tutaj i uzupełnia A
 
 Pierwsze uruchomienie, wyniki przekazane przez właściciela 2026-12-27. Próby 8 i 10–12 do powtórzenia:
 
-- 8 (cofnięcie komentarza): przyczyna nieustalona. Word zgłosił przy komentarzu próbnym co najmniej jedną odpowiedź.
+- 8 (cofnięcie komentarza): powtórzona 2026-12-30, nadal `komentarz_zmieniony`, ale przyczyna jest ustalona. Word online
+  podaje na liście odpowiedzi sam komentarz (ten sam identyfikator i treść), a Redacta uznaje to za cudzą odpowiedź.
+  Poprawka: QA-M4-4 w `docs/08-qa/zadania-M4.yaml`. Po niej próba do powtórzenia.
 - 10 (kopia): brak odpowiedzi „Tak” albo „Nie” w panelu.
 - 11 (przywrócenie): panel nie znalazł etykiet, czyli próba poszła w dokumencie bez etykiet, prawdopodobnie w oryginale.
 - 12 (sesja): wynik zależy od tego, czy przeglądarka była w całości zamknięta między uruchomieniami; do potwierdzenia.

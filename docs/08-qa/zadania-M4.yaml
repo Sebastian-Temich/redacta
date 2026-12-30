@@ -78,3 +78,32 @@ zadania:
     waga: istotne
     milestone: 4 Decyzje, raport i wydanie
     kategoria: frontend
+  # Powtórka próby 8 w Word online, 2026-12-30: „odpowiedź” ma ten sam identyfikator i tę samą treść co komentarz.
+  - id: QA-M4-4
+    tytul: "QA M4: cofnięcie komentarza działa w Word online"
+    cel: >-
+      W Word online „Cofnij” usuwa komentarz dodany przez Redactę (W-11/K3, W-11/R4). Przyczyna jest ustalona w
+      prawdziwym Wordzie: lista replies komentarza bez odpowiedzi zawiera jedną pozycję z tym samym identyfikatorem i
+      tą samą treścią co komentarz, czyli sam komentarz. usunKomentarz w apps/panel/src/word/office.ts uznaje ją za
+      cudzą odpowiedź i odmawia (komentarz_zmieniony). Poprawka: pozycja o identyfikatorze komentarza nie jest
+      odpowiedzią; każda inna nadal blokuje usunięcie. Z tej samej funkcji korzystają próba 8 i „Cofnij” w panelu.
+      Dodatkowo opiszOdpowiedzi dostaje krótki limit czasu, żeby zawieszony Word nie zastąpił komentarz_zmieniony kodem
+      limit_czasu (backlog, review PR #39). Karta: docs/00-intake/funkcje/W-11.md. Przyczyna: kod. Poza zakresem:
+      zmiany ekranów i treści komunikatów, inne próby. Lokalnej bazy nie uruchamiać (shctl db): ma dane właściciela.
+    kryteria:
+      - "W-11/K3: Given komentarz, którego lista odpowiedzi zawiera tylko pozycję z identyfikatorem tego komentarza, when cofnięcie, then komentarz znika, a inne komentarze zostają; dla wywołania z identyfikatorem i bez niego (test jednostkowy)"
+      - "Given taka pozycja i obok niej odpowiedź innej osoby o innym identyfikatorze, także o tej samej treści co komentarz, when cofnięcie, then komentarz i odpowiedź zostają, a kod błędu to komentarz_zmieniony (test jednostkowy)"
+      - "Given komentarz ze zmienioną treścią, when cofnięcie, then zostaje, a kod błędu to komentarz_zmieniony (test jednostkowy)"
+      - "Given Word nie odpowiada przy odczycie szczegółów po odmowie, when mija krótki limit, then wynik to nadal komentarz_zmieniony z liczbą odpowiedzi (test jednostkowy)"
+      - "Atrapa e2e/atrapy/office.js zwraca komentarz także na liście jego odpowiedzi, jak Word online, a „Cofnij” komentarza w panelu przechodzi w E2E (job e2e w CI)"
+      - "pnpm lint, pnpm typecheck i pnpm test apps/panel przechodzą"
+    pliki:
+      - apps/panel/src/word/office.ts
+      - apps/panel/src/word/office.test.ts
+      - e2e/atrapy/office.js
+      - e2e/
+    testy: pnpm test apps/panel/src/word apps/panel/src/ekrany/proba apps/panel/src/decyzje
+    typ: qa
+    waga: istotne
+    milestone: 4 Decyzje, raport i wydanie
+    kategoria: frontend

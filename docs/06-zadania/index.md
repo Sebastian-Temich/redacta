@@ -22,6 +22,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | done | 1 | 4 Decyzje, raport i wydanie | #39 merged | pass |
 | #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | done | 1 | 4 Decyzje, raport i wydanie | #43 merged | pass |
 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | done | 1 | 4 Decyzje, raport i wydanie | #42 merged | pass |
+| #44 | QA M4: cofnięcie komentarza działa w Word online | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -48,4 +49,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | QA-M4-1 | #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | - |
 | QA-M4-2 | #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | - |
 | QA-M4-3 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | - |
+| QA-M4-4 | #44 | QA M4: cofnięcie komentarza działa w Word online | - |
 <!-- shctl:mapa:end -->
