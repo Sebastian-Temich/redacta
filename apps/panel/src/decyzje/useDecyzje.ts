@@ -2,8 +2,8 @@ import type { Decyzja, PowodPominiecia } from '@redacta/kontrakt';
 import { useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { Odczyt } from '../odczyt/dokument.ts';
 import { odczytaj } from '../odczyt/sprawdzenie.ts';
-import type { Biezace } from '../sprawdzenie/kontekst.tsx';
-import { bezKomentarzy, kotwicaPoZdaniu, porownaj, type PunktWyniku } from '../sprawdzenie/wynik.ts';
+import type { Biezace, Wynik } from '../sprawdzenie/kontekst.tsx';
+import { bezKomentarzy, kotwicaPoZdaniu, porownaj, zeZmianami, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import type { WynikZapisu, Zapis } from '../sprawdzenie/zapis.ts';
 import { kodBledu, ZMIENIONE_RECZNIE, type DokumentWorda } from '../word/interfejs.ts';
 import type { BladDecyzji } from './teksty.ts';
@@ -20,6 +20,7 @@ export type Decyzje = Readonly<Record<string, PodjetaDecyzja>>;
 
 /** Trwająca czynność. Jedna w całym panelu, więc podwójne kliknięcie i drugi ekran nie zaczną następnej. */
 export interface Praca {
+  lista: string;
   punkt: string;
   wstawianie: boolean;
 }
@@ -37,17 +38,22 @@ function zapiszBlad(blad: unknown): string {
   return kod;
 }
 
+/** `lista` w czynnościach wskazuje część wyniku, bo punkty dwóch list mogą mieć ten sam identyfikator. */
 export function useDecyzje(
-  word: DokumentWorda, kolejka: Zapis, ostatnie: RefObject<Biezace | undefined>,
-  ustawBiezace: Dispatch<SetStateAction<Biezace | undefined>>,
+  word: DokumentWorda, kolejka: Zapis, ostatni: RefObject<Wynik | undefined>,
+  ustawWynik: Dispatch<SetStateAction<Wynik | undefined>>,
 ) {
   const [praca, ustawPrace] = useState<Praca>();
   const wToku = useRef(false);
 
   const czynnosci = useMemo(() => {
     /** Zmiana w tym samym sprawdzeniu; nowe sprawdzenie nie dostaje decyzji z poprzedniego. */
+    const zmienCzesci = (b: Biezace, zmiana: (czesci: Biezace[]) => Biezace[]) =>
+      ustawWynik((teraz) =>
+        teraz?.czesci.some((c) => c.id === b.id) ? { ...teraz, czesci: zmiana(teraz.czesci) } : teraz,
+      );
     const zmien = (b: Biezace, zmiana: (teraz: Biezace) => Partial<Biezace>) =>
-      ustawBiezace((teraz) => (teraz?.sprawdzenie === b.sprawdzenie ? { ...teraz, ...zmiana(teraz) } : teraz));
+      zmienCzesci(b, (czesci) => czesci.map((c) => (c.id === b.id ? { ...c, ...zmiana(c) } : c)));
 
     const ustawDecyzje = (b: Biezace, punkt: string, decyzja: PodjetaDecyzja | undefined) =>
       zmien(b, ({ decyzje }) => ({ decyzje: decyzja ? { ...decyzje, [punkt]: decyzja } : bez(decyzje, punkt) }));
@@ -69,24 +75,28 @@ export function useDecyzje(
         });
       });
 
-    /** Dokument po dodaniu albo usunięciu komentarza. Gdy zmienił go też użytkownik, skrót zostaje dawny (ADR-006). */
+    /**
+     * Dokument po dodaniu albo usunięciu komentarza. Gdy zmienił go też użytkownik, skrót zostaje dawny (ADR-006).
+     * `komentarze`: z tej części; te z drugiej części wyniku też dodała Redacta.
+     */
     async function odczytPoKomentarzu(b: Biezace, komentarze: string[]): Promise<Odczyt | undefined> {
       if (b.sprawdzenie.zakres !== 'dokument') return undefined;
+      const inne = ostatni.current?.czesci.filter((c) => c.id !== b.id) ?? [];
       const nowy = await odczytaj(word);
       if (!nowy) return undefined;
-      const zmienione = porownaj(b.punkty, b.sprawdzenie.odczyt, bezKomentarzy(nowy, komentarze));
-      if (!zmienione) return nowy;
-      zmien(b, () => ({ zmienione }));
+      const bezNaszych = bezKomentarzy(nowy, [...komentarze, ...inne.flatMap((c) => komentarzeRedacty(c.decyzje))]);
+      if (!porownaj(b.punkty, b.sprawdzenie.odczyt, bezNaszych)) return nowy;
+      zmienCzesci(b, (czesci) => zeZmianami(czesci, bezNaszych));
       return undefined;
     }
 
     async function wykonaj(
-      punkt: string, wstawianie: boolean, czynnosc: (b: Biezace) => Promise<BladDecyzji | undefined>,
+      lista: string, punkt: string, wstawianie: boolean, czynnosc: (b: Biezace) => Promise<BladDecyzji | undefined>,
     ): Promise<BladDecyzji | undefined> {
-      const b = ostatnie.current;
+      const b = ostatni.current?.czesci.find((c) => c.sprawdzenie.lista.id === lista);
       if (!b || wToku.current) return undefined;
       wToku.current = true;
-      ustawPrace({ punkt, wstawianie });
+      ustawPrace({ lista, punkt, wstawianie });
       try {
         return await czynnosc(b);
       } finally {
@@ -96,8 +106,8 @@ export function useDecyzje(
     }
 
     /** Pominięcie i „Treść wystarcza”: decyzja jest dopiero, gdy serwer jej nie odrzucił. */
-    const bezZmianyDokumentu = (punkt: string, tresc: Pick<PodjetaDecyzja, 'decyzja' | 'powod'>) =>
-      wykonaj(punkt, false, async (b) => {
+    const bezZmianyDokumentu = (lista: string, punkt: string, tresc: Pick<PodjetaDecyzja, 'decyzja' | 'powod'>) =>
+      wykonaj(lista, punkt, false, async (b) => {
         const zapis = await zapisz(b, punkt, { ...tresc, zapis: 'trwa' });
         if (zapis === 'odrzucony') return 'zapis';
         ustawDecyzje(b, punkt, { ...tresc, zapis });
@@ -105,8 +115,8 @@ export function useDecyzje(
       });
 
     return {
-      wstaw: (punkt: PunktWyniku, wzor: string) =>
-        wykonaj(punkt.id, true, async (b) => {
+      wstaw: (lista: string, punkt: PunktWyniku, wzor: string) =>
+        wykonaj(lista, punkt.id, true, async (b) => {
           const kotwica = kotwicaPoZdaniu(b.sprawdzenie.odczyt, punkt.miejsca);
           const tresc = kotwica === undefined ? wzor : ` ${wzor}`;
           // Nazwa zakładki w Wordzie ma do 40 znaków, a z podkreśleniem na początku jest ukryta.
@@ -133,8 +143,8 @@ export function useDecyzje(
           return blad;
         }),
 
-      skomentuj: (punkt: PunktWyniku, tresc: string) =>
-        wykonaj(punkt.id, true, async (b) => {
+      skomentuj: (lista: string, punkt: PunktWyniku, tresc: string) =>
+        wykonaj(lista, punkt.id, true, async (b) => {
           const kotwica = kotwicaPoZdaniu(b.sprawdzenie.odczyt, punkt.miejsca);
           let id: string;
           try {
@@ -150,12 +160,12 @@ export function useDecyzje(
           return undefined;
         }),
 
-      pomin: (punkt: string, powod?: PowodPominiecia) =>
-        bezZmianyDokumentu(punkt, { decyzja: 'pominieto', ...(powod ? { powod } : {}) }),
-      potwierdz: (punkt: string) => bezZmianyDokumentu(punkt, { decyzja: 'sprawdzone' }),
+      pomin: (lista: string, punkt: string, powod?: PowodPominiecia) =>
+        bezZmianyDokumentu(lista, punkt, { decyzja: 'pominieto', ...(powod ? { powod } : {}) }),
+      potwierdz: (lista: string, punkt: string) => bezZmianyDokumentu(lista, punkt, { decyzja: 'sprawdzone' }),
 
-      cofnij: (punkt: string) =>
-        wykonaj(punkt, false, async (b) => {
+      cofnij: (lista: string, punkt: string) =>
+        wykonaj(lista, punkt, false, async (b) => {
           const slad = b.decyzje[punkt]?.slad;
           let blad: BladDecyzji | undefined;
           try {
@@ -175,7 +185,7 @@ export function useDecyzje(
           return blad ?? (zapis === 'odrzucony' ? 'zapis' : undefined);
         }),
     };
-  }, [word, kolejka, ostatnie, ustawBiezace]);
+  }, [word, kolejka, ostatni, ustawWynik]);
 
   return useMemo(() => ({ praca, ...czynnosci }), [praca, czynnosci]);
 }

@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { START, widacWybor, wrocNaStart } from '../atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from '../atrapy/word.ts';
 
 // Test zakłada administratora w lokalnej bazie, więc nie działa na obcym adresie.
@@ -11,7 +12,6 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const SUPABASE = 'http://127.0.0.1:55621';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
 const HASLO = 'przykladowe-haslo-1';
-const START = 'Co sprawdzić w tym dokumencie?';
 const POKAZ = 'Dostęp pokazowy. Używaj tylko dokumentów fikcyjnych.';
 const WSTRZYMANY = 'Dostęp do Redacty jest wstrzymany. Skontaktuj się z ISKT.';
 
@@ -210,9 +210,9 @@ test('O-2, O-3, O-4: dwaj klienci pokazowi od założenia w panelu ISKT do cofni
 
   await test.step('O-2: w Wordzie widać wybór listy i pasek dostępu pokazowego', async () => {
     for (const { word } of pary) {
-      await expect(word.page.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
-      await expect(word.page.getByRole('main')).toContainText('Umowa powierzenia');
+      await widacWybor(word.page);
       await expect(word.page.getByRole('status').getByText(POKAZ)).toBeVisible();
+      await wrocNaStart(word.page);
     }
   });
 

@@ -1,5 +1,5 @@
 /** Treść raportu (W-12), jedna dla PDF i dokumentu Worda. Powstaje w pamięci panelu i nigdzie nie jest wysyłana. */
-import { MIEJSCA, SEKCJE, STANY, TEKSTY_WYNIKU } from '../ekrany/wyniki/teksty.ts';
+import { MIEJSCA, opisStanu, SEKCJE, STANY_PRZEGLADU, TEKSTY_WYNIKU } from '../ekrany/wyniki/teksty.ts';
 import { ostrzezenie } from '../ekrany/start/teksty.ts';
 import type { Biezace } from '../sprawdzenie/kontekst.tsx';
 import { cytat, type PunktWyniku } from '../sprawdzenie/wynik.ts';
@@ -32,13 +32,12 @@ export const czasSprawdzenia = (kiedy: Date) => CZAS.format(kiedy);
 export const nazwaPliku = (kiedy: Date) => `redacta-raport-${DZIEN.format(kiedy)}.pdf`;
 
 /** Liczby z ekranu raportu. Bez zapisu sprawdzenia, czyli po wygaśnięciu licencji, decyzji nie ma (W-04 R5). */
-export function liczby({ punkty, decyzje, id }: Biezace): [nazwa: string, ile: number][] {
+export function liczby({ sprawdzenie, punkty, decyzje, id }: Biezace): [nazwa: string, ile: number][] {
   const braki = punkty.filter((p) => p.stan === 'brak').length;
-  const wyniki: [string, number][] = [
-    ['Sprawdzone punkty', punkty.length],
-    ['Brakuje zapisu', braki],
-    ['Zapis jest', punkty.length - braki],
-  ];
+  // Przegląd ogólny nie mówi „Brakuje zapisu”, bo nie każdy dokument musi mieć tę informację (W-18/R7).
+  const wyniki: [string, number][] = sprawdzenie.sygnaly
+    ? [[STANY_PRZEGLADU.informacja, braki], [STANY_PRZEGLADU.sygnal, punkty.length - braki]]
+    : [['Sprawdzone punkty', punkty.length], ['Brakuje zapisu', braki], ['Zapis jest', punkty.length - braki]];
   if (id === undefined) return wyniki;
   const ile = (decyzja?: string) => punkty.filter((p) => decyzje[p.id]?.decyzja === decyzja).length;
   return [
@@ -67,11 +66,11 @@ const tekst = (tresc: string): Blok => ({ styl: 'tekst', czesci: [{ tekst: czysc
 const sekcja = (nazwa: string): Blok => ({ styl: 'sekcja', czesci: [{ tekst: nazwa }], zNastepnym: true });
 
 function blokiPunktu(punkt: PunktWyniku, { decyzje, id, zmienione }: Biezace): Blok[] {
-  const { nazwa, stan, pytanie, podstawa, miejsca } = punkt;
+  const { nazwa, pytanie, podstawa, miejsca } = punkt;
   const decyzja = decyzje[punkt.id];
   const opis: Blok[] = [
     { styl: 'punkt', czesci: [{ tekst: czysc(nazwa) }] },
-    pole('Status', STANY[stan] + (zmienione?.has(punkt.id) ? `, ${TEKSTY_WYNIKU.zmieniony}` : '')),
+    pole('Status', opisStanu(punkt) + (zmienione?.has(punkt.id) ? `, ${TEKSTY_WYNIKU.zmieniony}` : '')),
     ...(id === undefined ? [] : [pole('Decyzja', decyzja ? decyzjaWRaporcie(decyzja) : 'Bez decyzji')]),
     pole('Podstawa', podstawa),
     pole('Pytanie', pytanie),

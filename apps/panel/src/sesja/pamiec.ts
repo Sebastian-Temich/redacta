@@ -1,5 +1,5 @@
 import {
-  czyKontoPanelu, czyPaczkaList, czyUprawnienia, type KontoPanelu, type PaczkaList, type Uprawnienia,
+  czyKontoPanelu, czyPaczkaListWersji2, czyUprawnienia, type KontoPanelu, type PaczkaListWersji2, type Uprawnienia,
 } from '@redacta/kontrakt';
 
 export interface Tokeny {
@@ -97,11 +97,11 @@ export function utworzPamiec(partycja: string, magazyn: () => Magazyn, teraz: ()
       return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyUprawnienia(z.uprawnienia) ? z.uprawnienia : undefined;
     },
 
-    zapiszListy: (paczka: PaczkaList) => zapisz('listy', { kiedy: teraz(), paczka }),
-    /** Reguły list do pracy bez sieci, nie starsze niż 24 godziny (W-07). */
-    listy(): PaczkaList | undefined {
+    zapiszListy: (paczka: PaczkaListWersji2) => zapisz('listy', { kiedy: teraz(), paczka }),
+    /** Reguły list do pracy bez sieci, nie starsze niż 24 godziny (W-07). Paczka sprzed wersji 2 nie ma rodzaju, więc odpada. */
+    listy(): PaczkaListWersji2 | undefined {
       const z = czytaj('listy') as { kiedy?: unknown; paczka?: unknown } | undefined;
-      return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyPaczkaList(z.paczka) ? z.paczka : undefined;
+      return z && mlodszeNiz(z.kiedy, DOBA_MS) && czyPaczkaListWersji2(z.paczka) ? z.paczka : undefined;
     },
 
     zapiszKonto: (konto: KontoPanelu) => zapisz('konto', { kiedy: teraz(), konto }),

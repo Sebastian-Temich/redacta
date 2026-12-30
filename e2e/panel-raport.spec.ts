@@ -9,6 +9,10 @@ import postgres from 'postgres';
 import { plikDocx, stopka, ukryte, wstawione, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { tekstStron } from '../apps/panel/src/raport/tekstPdf.ts';
 import { akapityPakietu } from '../apps/panel/src/word/pakiet.ts';
+import {
+  braki, logi, otworzWybor, posprzatajListy, przyciskSprawdz, rozwin, sprawdzUmowe as sprawdzDokument, START, wrocNaStart,
+  wybierzUmowe, wydajPrzeglad, WYNIK,
+} from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Testy zakładają organizacje i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
@@ -17,8 +21,6 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const AUTH = 'http://127.0.0.1:55621/auth/v1';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
 const HASLO = 'przykladowe-haslo-1';
-const START = 'Co sprawdzić w tym dokumencie?';
-const DWA_BRAKI = 'Brakuje 2 zapisów';
 const TYTUL = 'Raport ze sprawdzenia';
 const AUDYT = 'Prawo do audytu';
 const NARUSZENIA = 'Termin zgłaszania naruszeń';
@@ -52,6 +54,7 @@ test.beforeAll(async ({ request }) => {
   expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
 });
 test.afterEach(async () => {
+  await posprzatajListy(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana'
               where lista_id = 'umowa_powierzenia' and stan = 'opublikowana' and numer in ${sql(wydane.splice(0))}`;
@@ -165,13 +168,6 @@ async function zWiadomosci(request: APIRequestContext, adres: string, wzorzec: R
   return wynik;
 }
 
-async function sprawdzDokument(page: Page) {
-  await expect(naglowek(page, START)).toBeVisible();
-  await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
-}
-
 async function otworzRaport(page: Page) {
   await page.getByRole('link', { name: 'Utwórz raport' }).click();
   await expect(naglowek(page, TYTUL)).toBeFocused();
@@ -236,13 +232,24 @@ async function sprawdzUklad(page: Page, ekran: string, glowny: Locator) {
 
 test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje konto” i główny przycisk na dole', async ({ page, request }) => {
   test.setTimeout(90_000);
+  await wydajPrzeglad(sql);
   const uklad = (ekran: string, nazwa: string) => sprawdzUklad(page, ekran, przycisk(page, nazwa));
   const odnosnik = (name: string) => page.getByRole('main').getByRole('link', { name });
   await zaloguj(page, request, { przedLogowaniem: () => uklad('logowanie', 'Zaloguj się') });
-  await expect(naglowek(page, START)).toBeVisible();
-  await uklad('start', 'Sprawdź dokument');
-  await sprawdzDokument(page);
+  // Ekran startowy nie ma paska: główną czynnością jest karta „Sprawdź dokument” (plansza word-PanelStart).
+  await otworzWybor(page);
+  await uklad('wybór sposobu', 'Sprawdź');
+  await wrocNaStart(page);
+  await otworzWybor(page);
+  await wybierzUmowe(page);
+  await przyciskSprawdz(page).click();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
+  await braki(page, 2);
   await sprawdzUklad(page, 'wyniki', odnosnik('Utwórz raport'));
+  // Rozwijanie grup przewija okno, więc rozwinięty wynik sprawdzamy po powrocie na górę.
+  await rozwin(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sprawdzUklad(page, 'rozwinięte wyniki', odnosnik('Utwórz raport'));
 
   await punkt(page, KRYTYCZNY).click();
   await uklad('szczegół', 'Wstaw zapis');
@@ -262,7 +269,7 @@ test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje kon
   await uklad('następny punkt', 'Wstaw zapis');
 
   await odnosnik('Wróć').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
   await sprawdzUklad(page, 'powrót do wyników', odnosnik('Utwórz raport'));
   await otworzRaport(page);
   await uklad('raport', 'Zapisz PDF');
@@ -270,7 +277,7 @@ test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje kon
   await expect(naglowek(page, 'Moje konto')).toBeVisible();
   await sprawdzUklad(page, 'konto', odnosnik('Napisz do ISKT'));
   await odnosnik('Wróć').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
 });
 
 test('„Przejdź do treści” z klawiatury przenosi fokus do treści, a adres, historia i niezapisany powód zostają', async ({ page, request }) => {
@@ -298,7 +305,6 @@ test('„Przejdź do treści” z klawiatury przenosi fokus do treści, a adres,
       await expect(page.getByLabel('E-mail służbowy')).toBeFocused();
     },
   });
-  await expect(naglowek(page, START)).toBeVisible();
   await sprawdzDokument(page);
   await punkt(page, KRYTYCZNY).click();
   await przycisk(page, 'Pomiń').click();
@@ -325,20 +331,6 @@ async function tabeleZ(tekst: string): Promise<string[]> {
     if (w) znalezione.push(`${schemat}.${tabela}`);
   }
   return znalezione;
-}
-
-/** Logi wszystkich kontenerów lokalnego Supabase tego projektu. */
-function logi(): string {
-  const { stdout } = spawnSync('docker', ['ps', '--filter', 'name=_redacta', '--format', '{{.Names}}'], { encoding: 'utf8' });
-  const kontenery = stdout.split('\n').filter(Boolean);
-  expect(kontenery).toContain('supabase_edge_runtime_redacta');
-  return kontenery
-    .map((k) => {
-      const l = spawnSync('docker', ['logs', '--since', '10m', k], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-      expect(l.status, k).toBe(0);
-      return l.stdout + l.stderr;
-    })
-    .join('\n');
 }
 
 test('W-12/K1, K2, K4, K5, K6, W-14/K2: od umowy przez decyzje do PDF, a zdanie kontrolne nie opuszcza komputera', async ({

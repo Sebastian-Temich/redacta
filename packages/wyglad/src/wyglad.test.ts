@@ -59,6 +59,7 @@ describe('W-25/K1: kontrast', () => {
     ['blad', 'tlo'], ['blad', 'tloJasne'], ['blad', 'tloBledu'],
     ['sukces', 'tlo'], ['sukces', 'tloJasne'], ['sukces', 'tloSukcesu'],
     ['uwaga', 'tlo'], ['uwaga', 'tloUwagi'],
+    ['informacja', 'tlo'], ['informacja', 'tloJasne'],
   ] as const)('tekst %s na %s ma co najmniej 4,5 do 1', (tekst, tlo) => {
     expect(kontrast(kolory[tekst], kolory[tlo])).toBeGreaterThanOrEqual(4.5);
   });

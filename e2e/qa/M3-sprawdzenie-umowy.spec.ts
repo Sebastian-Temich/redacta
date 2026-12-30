@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, wstawione, zdanie } from '../../apps/panel/src/odczyt/plikTestowy.ts';
+import { czesc, otworzWybor, przyciskSprawdz, rozwin, START, wybierzUmowe } from '../atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from '../atrapy/word.ts';
 
 // Test zakłada konta i wersję listy w lokalnej bazie, więc nie działa na obcym adresie.
@@ -165,11 +166,14 @@ test('O-5, O-6: zmiana punktu z panelu ISKT zmienia wynik w Wordzie dopiero po t
   const sprawdzWWordzie = async (wersja: string, tytul: string, braki: RegExp[]) => {
     await word.goto('/panel/');
     await word.reload();
-    await expect(word.getByRole('radio', { name: new RegExp(`^Umowa powierzenia.*wersja ${wersja.replace('.', '\\.')}$`) })).toBeChecked();
+    await otworzWybor(word);
+    await wybierzUmowe(word);
+    await expect(word.getByText(`12 punktów, wersja ${wersja}`, { exact: true })).toBeVisible();
     await expect(word.getByRole('heading', { level: 2, name: 'Ten dokument ma śledzone zmiany' })).toBeVisible();
-    await przycisk(word, 'Sprawdź dokument').click();
+    await przyciskSprawdz(word).click();
     // Limit z O-6. Tu obejmuje też odczyt pliku z atrapy.
-    await expect(naglowek(word, tytul)).toBeVisible({ timeout: 2000 });
+    await expect(czesc(word, 'Umowa powierzenia').getByText(tytul, { exact: true })).toBeVisible({ timeout: 2000 });
+    await rozwin(word);
     const punkty = word.getByRole('main').getByRole('listitem').getByRole('link');
     await expect(punkty).toHaveCount(12);
     await expect(punkty.filter({ hasText: 'Brakuje zapisu' })).toHaveText(braki);
@@ -181,7 +185,7 @@ test('O-5, O-6: zmiana punktu z panelu ISKT zmienia wynik w Wordzie dopiero po t
   const AUDYT = /^Prawo do audytu/;
 
   await test.step('O-6: umowa z 2 brakami i śledzoną zmianą daje dokładnie 2 braki i ostrzeżenie', async () => {
-    await expect(naglowek(word, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+    await expect(naglowek(word, START)).toBeVisible();
     await sprawdzWWordzie(stara, 'Brakuje 2 zapisów', [NARUSZENIA, AUDYT]);
   });
 

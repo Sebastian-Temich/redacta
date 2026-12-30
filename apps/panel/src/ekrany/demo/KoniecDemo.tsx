@@ -1,6 +1,6 @@
 import { Button } from '@fluentui/react-components';
 import { SCIEZKI_ZAPISOW, type MojZapis, type NowyMojZapis } from '@redacta/kontrakt';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Akcje, Alert, fokusWPasku, Naglowek, Powrot, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
@@ -24,14 +24,15 @@ function Powiadom({ email }: { email: string }) {
       aktualny = false;
     };
   }, [sesja]);
-  // Kliknięty przycisk zniknął, więc fokus przechodzi na wynik.
-  useEffect(() => {
+  // Kliknięty przycisk zniknął, więc fokus przechodzi na wynik w tej samej chwili, zanim ekran się narysuje.
+  useLayoutEffect(() => {
     if (zapisany && poKliknieciu.current) fokusWPasku(wynik.current);
   }, [zapisany]);
   const zapisz = () =>
     void wykonaj(async () => {
-      const z = await sesja.zadanie<MojZapis>('POST', SCIEZKI_ZAPISOW.moje, { strona: 'word' } satisfies NowyMojZapis);
+      // Przed wysłaniem: odczyt z otwarcia ekranu może wrócić z tym zapisem wcześniej niż ta odpowiedź.
       poKliknieciu.current = true;
+      const z = await sesja.zadanie<MojZapis>('POST', SCIEZKI_ZAPISOW.moje, { strona: 'word' } satisfies NowyMojZapis);
       ustawZapisany(z.zapisany);
     });
   return (
@@ -50,7 +51,7 @@ function Powiadom({ email }: { email: string }) {
 /** Koniec demo po próbie ponad limit (W-22/K5). Ostatni wynik, decyzje i raport działają dalej (R6). */
 export function KoniecDemo() {
   const { etap } = useSesja();
-  const { biezace } = useSprawdzenie();
+  const { wynik } = useSprawdzenie();
   const demo = etap.etap === 'dostep' ? etap.demo : undefined;
   const wykorzystane = demo !== undefined && demo.wykorzystane >= demo.limit;
   // Wolne sprawdzenia albo dostęp organizacji, także nadany, gdy ten ekran jest otwarty.
@@ -60,7 +61,7 @@ export function KoniecDemo() {
   if (!wykorzystane || etap.etap !== 'dostep') return null;
   return (
     <div className="ekran">
-      {!biezace && <Powrot href="#/" cel={TEKSTY_KONCA.start} />}
+      {!wynik && <Powrot href="#/" cel={TEKSTY_KONCA.start} />}
       <Naglowek>{TEKSTY_KONCA.tytul(demo)}</Naglowek>
       <p>{TEKSTY_KONCA.opis}</p>
       <section aria-labelledby="co-dalej">
@@ -69,7 +70,7 @@ export function KoniecDemo() {
       </section>
       <Akcje>
         <Powiadom email={etap.email} />
-        {biezace && <Button as="a" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>}
+        {wynik && <Button as="a" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>}
       </Akcje>
     </div>
   );

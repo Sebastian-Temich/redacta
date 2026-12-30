@@ -3,6 +3,7 @@ import { createHash, createHmac, randomInt, randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { zwolnijPrzeglad } from './atrapy/sprawdzenie.ts';
 
 // Test zakłada konto w lokalnej bazie, więc nie działa na obcym adresie.
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
@@ -248,11 +249,18 @@ test('ekspert prowadzi listę od przepisu do publikacji', async ({ page, request
   });
 });
 
-/** Listy wydane przez test przeglądu: przegląd jest jeden na bazę, więc po teście wersje są wycofywane. */
+/**
+ * Baza jest wspólna dla wszystkich plików, a przegląd może być w niej jeden. Po teście wersje są więc wycofywane, a miejsce
+ * po przeglądzie wolne, tak samo jak po testach panelu Worda. Przegląd ma nazwę, żeby sprzątanie objęło go także wtedy,
+ * gdy test padnie zaraz po jego założeniu.
+ */
 const wydane: string[] = [];
+let nazwaPrzegladu = '';
 test.afterEach(async () => {
-  if (wydane.length === 0) return;
-  await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and lista_id in ${sql(wydane.splice(0))}`;
+  if (!nazwaPrzegladu) return;
+  const zalozone = await sql<{ id: string }[]>`select id from redacta.listy where nazwa = ${nazwaPrzegladu} or id = any (${wydane.splice(0)})`;
+  nazwaPrzegladu = '';
+  for (const { id } of zalozone) await zwolnijPrzeglad(sql, id);
 });
 
 test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać dokument', async ({ page, request }) => {
@@ -338,6 +346,7 @@ test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać doku
   const [{ ile } = { ile: -1 }] = await sql<{ ile: number }[]>`
     select count(*)::integer as ile from redacta.listy where rodzaj = 'ogolna'`;
   expect(ile, 'test potrzebuje bazy bez przeglądu ogólnego').toBe(0);
+  nazwaPrzegladu = przeglad;
   const [r] = await sql<{ id: string }[]>`
     insert into redacta.regulacje (nazwa, numer, zrodlo) values (${regulacja}, 'nr 1', 'https://prawo.example/1') returning id`;
   await sql`insert into redacta.przepisy (regulacja_id, oznaczenie, tresc, od) values (${r!.id}, 'par. 1', 'Przykładowa treść.', '2018-05-25')`;
@@ -348,7 +357,6 @@ test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać doku
     await nowaLista(przeglad, 'Przegląd ogólny');
     await expect(naglowek(`${przeglad}, szkic wersji 1.0`)).toBeVisible();
     idPrzegladu = idZAdresu();
-    wydane.push(idPrzegladu);
 
     await nowyPunkt('Opiekun księgi', 'opiekunem księgi jest', 'Istotny', ['Informacja', 'Przy przetwarzaniu danych']);
     await expect(pole('Waga').getByRole('option', { name: 'Krytyczny' })).toHaveCount(0);

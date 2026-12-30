@@ -6,12 +6,11 @@ import lista from '../../../../../packages/silnik/dane/lista-przykladowa.json';
 import { plikDocx, poleTekstowe, ukryte, wstawione, ZALACZNIK, zdanie } from '../../odczyt/plikTestowy.ts';
 import { tekstStron } from '../../raport/tekstPdf.ts';
 import {
-  alarm, EMAIL, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, status, udawaneApi, uprawnienia, wrocDoPanelu,
-  zalogowany, type UdawaneApi,
+  alarm, EMAIL, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, rozwin, sprawdzUmowe, status, udawaneApi, uprawnienia,
+  wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 import { akapityPakietu } from '../../word/pakiet.ts';
 
-const START = 'Co sprawdzić w tym dokumencie?';
 const DWA_BRAKI = 'Brakuje 2 zapisów';
 const TYTUL = 'Raport ze sprawdzenia';
 const POBRANY = 'Raport pobrany. Zwykle trafia do folderu Pobrane.';
@@ -49,10 +48,9 @@ async function sprawdz(plik = pakiet()) {
   return panel;
 }
 async function wybierzISprawdz() {
-  await naglowek(START);
-  await waitFor(() => expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Umowa powierzenia/ }).checked).toBe(true));
-  kliknij('Sprawdź dokument');
-  await naglowek(DWA_BRAKI);
+  await sprawdzUmowe();
+  await status(DWA_BRAKI);
+  rozwin();
 }
 async function otworzRaport() {
   await idz('#/wyniki');
@@ -184,7 +182,7 @@ describe('ekran', { timeout: 30_000 }, () => {
     await naglowek(TYTUL);
     expect(screen.getByText('Najpierw sprawdź dokument. Cytatów z poprzedniego sprawdzenia nie przechowujemy.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Zapisz PDF' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Wybór listy' }).getAttribute('href')).toBe('#/');
+    expect(screen.getByRole('link', { name: 'Sprawdź dokument' }).getAttribute('href')).toBe('#/wybor');
   });
 
   it('W-12/K3: zablokowane pobranie prowadzi do tego samego raportu w nowym dokumencie Worda', async () => {

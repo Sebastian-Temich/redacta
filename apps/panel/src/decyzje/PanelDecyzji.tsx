@@ -2,8 +2,9 @@ import { POWODY, type PowodPominiecia } from '@redacta/kontrakt';
 import { Button, Select } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import { Akcje, Alert, fokusWPasku, Naglowek, Przycisk } from '../komponenty.tsx';
-import { useSprawdzenie } from '../sprawdzenie/kontekst.tsx';
-import { kotwicaPoZdaniu, wedlugWagi, type PunktWyniku } from '../sprawdzenie/wynik.ts';
+import { adresPunktu } from '../ekrany/wyniki/teksty.ts';
+import { useSprawdzenie, type Biezace } from '../sprawdzenie/kontekst.tsx';
+import { kotwicaPoZdaniu, wKolejnosci, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import { useWord } from '../word/kontekst.ts';
 import { BLEDY_DECYZJI, POWODY_POMINIECIA, sukces, TEKSTY_DECYZJI, trescKomentarza, type BladDecyzji } from './teksty.ts';
 import type { PodjetaDecyzja } from './useDecyzje.ts';
@@ -83,7 +84,8 @@ function Powod({ punkt, trwa, blad, pomin, anuluj }: {
   );
 }
 
-function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
+function PoDecyzji({ czesc, punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
+  czesc: Biezace;
   punkt: PunktWyniku;
   decyzja: PodjetaDecyzja;
   blad: BladDecyzji | undefined;
@@ -91,15 +93,15 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
   trwa: boolean;
   zFokusem: boolean;
 }) {
-  const { biezace, zapis } = useSprawdzenie();
+  const { wynik, zapis } = useSprawdzenie();
   const komunikat = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (zFokusem) fokusWPasku(komunikat.current);
   }, [zFokusem]);
-  // Następny bez decyzji za tym punktem, a po ostatnim od początku.
-  const kolejne = wedlugWagi(biezace?.punkty ?? []);
-  const tu = kolejne.findIndex((p) => p.id === punkt.id);
-  const nastepny = [...kolejne.slice(tu + 1), ...kolejne.slice(0, tu)].find((p) => !biezace?.decyzje[p.id]);
+  // Następny bez decyzji za tym punktem w obu częściach wyniku, a po ostatnim od początku.
+  const kolejne = (wynik?.czesci ?? []).flatMap((c) => wKolejnosci(c.punkty).map((p) => ({ c, p })));
+  const tu = kolejne.findIndex(({ c, p }) => c.id === czesc.id && p.id === punkt.id);
+  const nastepny = [...kolejne.slice(tu + 1), ...kolejne.slice(0, tu)].find(({ c, p }) => !c.decyzje[p.id]);
   const czeka = decyzja.zapis === 'czeka';
   return (
     <Akcje>
@@ -111,7 +113,7 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
       {czeka && <Przycisk trwa={zapis.trwa} onClick={zapis.ponow}>Spróbuj ponownie</Przycisk>}
       <div className="para">
         <Przycisk trwa={trwa} onClick={cofnij}>Cofnij</Przycisk>
-        <Button as="a" appearance="primary" href={nastepny ? `#/szczegol?punkt=${nastepny.id}` : '#/wyniki'}>
+        <Button as="a" appearance="primary" href={nastepny ? adresPunktu(nastepny.c, nastepny.p) : '#/wyniki'}>
           {nastepny ? 'Następny wynik' : 'Wróć do listy'}
         </Button>
       </div>
@@ -124,21 +126,23 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
  * Przyciski decyzji albo jej wynik z „Cofnij” w tym samym miejscu (W-11). `wzor`: proponowany zapis, gdy jest.
  * `powod`: panel pyta o powód pominięcia, a ekran chowa wtedy treść punktu.
  */
-export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
+export function PanelDecyzji({ czesc, punkt, wzor, powod, ustawPowod }: {
+  czesc: Biezace;
   punkt: PunktWyniku;
   wzor: string | undefined;
   powod: boolean;
   ustawPowod(powod: boolean): void;
 }) {
   const word = useWord();
-  const { biezace, czynnosci } = useSprawdzenie();
+  const { czynnosci } = useSprawdzenie();
   const { praca } = czynnosci;
+  const lista = czesc.sprawdzenie.lista.id;
   const [blad, ustawBlad] = useState<BladDecyzji>();
   const [chroniony, ustawChroniony] = useState(false);
   const [zmieniono, ustawZmieniono] = useState(false);
   const tytul = useRef<HTMLHeadingElement>(null);
   const przyciskPomin = useRef<HTMLButtonElement>(null);
-  const decyzja = biezace?.decyzje[punkt.id];
+  const decyzja = czesc.decyzje[punkt.id];
 
   useEffect(() => {
     let aktualne = true;
@@ -149,12 +153,12 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
     };
   }, [word]);
 
-  if (!biezace || biezace.id === undefined) return null;
+  if (czesc.id === undefined) return null;
   const pytanie = powod && !decyzja;
   const trwa = praca !== undefined;
-  const wstawianie = praca?.punkt === punkt.id && praca.wstawianie;
+  const wstawianie = praca?.lista === lista && praca.punkt === punkt.id && praca.wstawianie;
   const komentarz = trescKomentarza(punkt);
-  const wMiejscuKursora = kotwicaPoZdaniu(biezace.sprawdzenie.odczyt, punkt.miejsca) === undefined;
+  const wMiejscuKursora = kotwicaPoZdaniu(czesc.sprawdzenie.odczyt, punkt.miejsca) === undefined;
 
   const wykonaj = async (czynnosc: () => Promise<BladDecyzji | undefined>) => {
     ustawBlad(undefined);
@@ -166,10 +170,10 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
   };
   const pomin = async (p?: PowodPominiecia) => {
     if (punkt.waga === 'krytyczny' && !p) return ustawBlad('powod');
-    if ((await wykonaj(() => czynnosci.pomin(punkt.id, p))) === undefined) ustawPowod(false);
+    if ((await wykonaj(() => czynnosci.pomin(lista, punkt.id, p))) === undefined) ustawPowod(false);
   };
   const cofnij = async () => {
-    if ((await wykonaj(() => czynnosci.cofnij(punkt.id))) !== 'cofniecie') tytul.current?.focus();
+    if ((await wykonaj(() => czynnosci.cofnij(lista, punkt.id))) !== 'cofniecie') tytul.current?.focus();
   };
 
   const nieaktywne = chroniony ? { disabledFocusable: true, 'aria-describedby': 'chroniony' } : {};
@@ -179,7 +183,8 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
       {!pytanie && <h2 id="decyzja" ref={tytul} tabIndex={-1}>Decyzja</h2>}
       {decyzja ? (
         <PoDecyzji
-          punkt={punkt} decyzja={decyzja} blad={blad} trwa={trwa} zFokusem={zmieniono} cofnij={() => void cofnij()}
+          czesc={czesc} punkt={punkt} decyzja={decyzja} blad={blad} trwa={trwa} zFokusem={zmieniono}
+          cofnij={() => void cofnij()}
         />
       ) : powod ? (
         <Powod
@@ -208,7 +213,7 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
                   appearance="primary"
                   trwa={trwa}
                   {...(wstawianie ? { wTrakcie: TEKSTY_DECYZJI.wTrakcie } : {})}
-                  onClick={() => void wykonaj(() => czynnosci.wstaw(punkt, wzor))}
+                  onClick={() => void wykonaj(() => czynnosci.wstaw(lista, punkt, wzor))}
                   {...nieaktywne}
                 >
                   Wstaw zapis
@@ -217,7 +222,7 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
               </>
             )}
             <div className="para">
-              <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(punkt, komentarz))} {...nieaktywne}>
+              <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(lista, punkt, komentarz))} {...nieaktywne}>
                 Dodaj komentarz
               </Przycisk>
               <Przycisk
@@ -233,7 +238,7 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
               </Przycisk>
               {/* Tylko przy znalezionym zapisie: braku nie da się uznać za wystarczający (W-11/K8). */}
               {punkt.stan === 'jest' && (
-                <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.potwierdz(punkt.id))}>
+                <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.potwierdz(lista, punkt.id))}>
                   Treść wystarcza
                 </Przycisk>
               )}

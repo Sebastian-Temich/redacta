@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { czyNoweSprawdzenie, type NoweSprawdzenie } from '@redacta/kontrakt';
+import { czyNoweSprawdzenieWersji2, type NoweSprawdzenieWersji2 } from '@redacta/kontrakt';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import umowaDwaBraki from '../../../../../packages/silnik/dane/umowa-przykladowa-2-dwa-braki.json';
 import lista from '../../../../../packages/silnik/dane/lista-przykladowa.json';
 import { plikDocx, stopka, wstawione, zdanie } from '../../odczyt/plikTestowy.ts';
 import {
-  alarm, EMAIL, kliknij, naglowek, otworz, paczkaList, posprzataj, udawaneApi, uprawnienia, wrocDoPanelu, zaloguj, zalogowany,
-  type UdawaneApi,
+  alarm, EMAIL, idz, kliknij, naglowek, otworz, posprzataj, powierzenie, rozwin, sprawdzUmowe, START, status, udawaneApi,
+  uprawnienia, WYNIK, wrocDoPanelu, zaloguj, zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 
 let api: UdawaneApi;
@@ -20,7 +20,6 @@ beforeEach(() => {
 });
 afterEach(posprzataj);
 
-const START = 'Co sprawdzić w tym dokumencie?';
 const DWA_BRAKI = 'Brakuje 2 zapisów';
 const ZAPIS = 'POST /api/sprawdzenia';
 const KLUCZ = 'GET /api/sprawdzenia/klucz';
@@ -30,11 +29,10 @@ const NIE_ZAPISANO = 'Nie udało się zapisać sprawdzenia. Spróbuj ponownie.';
 const akapity = umowaDwaBraki.tekst.split('\n');
 const umowa = (tresc = akapity, inne = {}) => plikDocx(tresc.map(zdanie).join(''), inne);
 
+/** Wynik z rozwiniętymi grupami, więc każdy punkt jest na ekranie. */
 async function sprawdz() {
-  await naglowek(START);
-  await waitFor(() => expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Umowa powierzenia/ }).checked).toBe(true));
-  kliknij('Sprawdź dokument');
-  await screen.findByRole('group', { name: 'Pokaż wyniki' });
+  await sprawdzUmowe();
+  rozwin();
 }
 async function otworzWynik(pakiet = umowa()) {
   const panel = otworz({ pakiet });
@@ -47,34 +45,44 @@ const otworzPunkt = async (nazwa: string) => {
   await act(async () => void (window.location.hash = odnosnik.getAttribute('href')!));
   await naglowek(nazwa);
 };
-const zapisy = () => api.zapytania.filter((z) => z.trasa === ZAPIS).map((z) => z.tresc as NoweSprawdzenie);
+const zapisy = () => api.zapytania.filter((z) => z.trasa === ZAPIS).map((z) => z.tresc as NoweSprawdzenieWersji2);
 const zapisano = (ile = 1) => waitFor(() => expect(api.odpowiedzi.filter((o) => o === `${ZAPIS} 200`)).toHaveLength(ile));
 
 describe('wynik', () => {
   it('W-08/K1: umowa z 2 brakami pokazuje dokładnie te 2 braki, a reszta ma „Zapis jest, sprawdź treść”', async () => {
-    await otworzWynik();
-    const h1 = await naglowek(DWA_BRAKI);
-    expect(h1.closest('[role=status]')!.textContent).toContain('Pozostałe są w umowie. Przeczytaj je i sprawdź, czy ich treść wystarcza.');
+    otworz({ pakiet: umowa() });
+    await sprawdzUmowe();
+    const h1 = await naglowek(WYNIK);
     await waitFor(() => expect(document.activeElement).toBe(h1));
-    const wszystkie = wiersze();
-    expect(wszystkie).toHaveLength(12);
-    const braki = ['Termin zgłaszania naruszeń Brakuje zapisu', 'Prawo do audytu Brakuje zapisu'];
-    expect(wszystkie.filter((w) => w!.includes('Brakuje zapisu'))).toEqual(braki);
-    expect(wszystkie.filter((w) => w!.endsWith('Zapis jest, sprawdź treść'))).toHaveLength(10);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Krytyczne', 'Istotne', 'Zalecane']);
+    await status(DWA_BRAKI);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Umowa powierzenia', 'Przegląd RODO i AI Act']);
+    const braki = ['Termin zgłaszania naruszeń Brakuje zapisu, istotne', 'Prawo do audytu Brakuje zapisu, istotne'];
+    expect(wiersze()).toEqual(braki);
 
-    const filtr = (name: string) => screen.getByRole('button', { name });
-    expect(filtr('Wszystkie 12').getAttribute('aria-pressed')).toBe('true');
-    kliknij('Brakuje 2');
-    expect(filtr('Brakuje 2').getAttribute('aria-pressed')).toBe('true');
-    expect(wiersze()).toEqual(braki);
-    // Filtr zostaje po powrocie z punktu.
+    // Reszta jest pod odnośnikiem, najpierw 5 punktów (W-18 Z6).
+    const reszta = screen.getByRole('button', { name: 'Pozostałe zapisy: 10' });
+    expect(reszta.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('Są w umowie, sprawdź ich treść.')).toBeTruthy();
+    act(() => reszta.click());
+    expect(reszta.getAttribute('aria-expanded')).toBe('true');
+    expect(wiersze()).toHaveLength(7);
+    const wszystkie = screen.getByRole('button', { name: /^Pokaż wszystkie ?: / });
+    act(() => {
+      wszystkie.focus();
+      wszystkie.click();
+    });
+    expect(wszystkie.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(wszystkie);
+    expect(wiersze()).toHaveLength(12);
+    expect(wiersze().filter((w) => w!.endsWith('Zapis jest, sprawdź treść'))).toHaveLength(10);
+
+    // Rozwinięte grupy zostają po powrocie z punktu.
     await otworzPunkt('Prawo do audytu');
-    await act(async () => void (window.location.hash = '#/wyniki'));
-    await naglowek(DWA_BRAKI);
+    await idz('#/wyniki');
+    await naglowek(WYNIK);
+    expect(wiersze()).toHaveLength(12);
+    act(() => screen.getByRole('button', { name: 'Pozostałe zapisy: 10' }).click());
     expect(wiersze()).toEqual(braki);
-    kliknij('Do sprawdzenia 10');
-    expect(wiersze()).toHaveLength(10);
   });
 
   it('W-20/K4: stan każdego punktu jest napisany pod nazwą i w szczególe, także po decyzji', async () => {
@@ -85,22 +93,24 @@ describe('wynik', () => {
       return stan;
     });
     const oczekiwane = lista.punkty.map((p) =>
-      ['naruszenia', 'audyt'].includes(p.id) ? 'Brakuje zapisu' : 'Zapis jest, sprawdź treść');
+      ['naruszenia', 'audyt'].includes(p.id) ? 'Brakuje zapisu, istotne' : 'Zapis jest, sprawdź treść');
     expect(stany().toSorted()).toEqual(oczekiwane.toSorted());
     await otworzPunkt('Prawo do audytu');
     expect(document.querySelector('.stan')!.textContent).toBe('Brakuje zapisu. Wynik istotny.');
     kliknij('Pomiń');
     await screen.findByText('Wynik pominięty. Zapiszemy to w raporcie.');
     await act(async () => void (window.location.hash = '#/wyniki'));
-    await naglowek(DWA_BRAKI);
+    await naglowek(WYNIK);
     expect(stany().filter((s) => s === 'Pominięto')).toHaveLength(1);
   });
 
   it('R4: stopka ma wersję listy, stan prawny i zastrzeżenie, a ostrzeżenie mówi, czego nie sprawdzono', async () => {
     await otworzWynik(plikDocx(akapity.map(zdanie).join('') + wstawione('Prawo do audytu')));
-    await naglowek(DWA_BRAKI);
     expect(
-      screen.getByText('Lista „Umowa powierzenia”, wersja 1.0, stan prawny na 1 stycznia 2026. Wynik nie zastępuje porady prawnej.'),
+      screen.getByText(
+        'Lista „Umowa powierzenia”, wersja 1.0, stan prawny na 1 stycznia 2026. '
+        + 'Lista „Przegląd przykładowy”, wersja 3.0, stan prawny na 1 stycznia 2026. Wynik nie zastępuje porady prawnej.',
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/^Nie sprawdziliśmy ich treści\./)).toBeTruthy();
   });
@@ -114,7 +124,7 @@ describe('wynik', () => {
     }
     await otworzWynik();
     await act(async () => void (window.location.hash = '#/szczegol?punkt=nie-ma'));
-    await naglowek(DWA_BRAKI);
+    await naglowek(WYNIK);
     expect(within(screen.getByRole('navigation')).queryByRole('link', { name: 'Wyniki' })).toBeNull();
   });
 
@@ -126,8 +136,8 @@ describe('wynik', () => {
     word.pobierzPakiet = () => Promise.resolve(umowa([...akapity, 'Prawo kontroli raz w roku.']));
     await wrocDoPanelu();
     await screen.findByText(/^Dokument zmienił się po sprawdzeniu\. Sprawdź go ponownie\./);
-    expect(wiersze().filter((w) => w!.includes('tekst zmieniony'))).toEqual(['Prawo do audytu Brakuje zapisu, tekst zmieniony']);
-    expect(screen.getByRole('link', { name: 'Wróć do sprawdzania' }).getAttribute('href')).toBe('#/');
+    expect(wiersze().filter((w) => w!.includes('tekst zmieniony'))).toEqual(['Prawo do audytu Brakuje zapisu, istotne, tekst zmieniony']);
+    expect(screen.getByRole('link', { name: 'Wróć do sprawdzania' }).getAttribute('href')).toBe('#/wybor');
   });
 });
 
@@ -184,7 +194,7 @@ describe('punkt', () => {
       [403, 'licencja_wygasla', 'Wzory zapisów wrócą po odnowieniu licencji.'],
     ] as const) {
       await act(async () => void (window.location.hash = '#/wyniki'));
-      await naglowek(DWA_BRAKI);
+      await naglowek(WYNIK);
       api.zamiast[WZOR] = { status, tresc: { kod } };
       await otworzPunkt('Prawo do audytu');
       await screen.findByText(tresc);
@@ -199,7 +209,7 @@ describe('punkt', () => {
     await naglowek('Licencja wygasła 30 listopada 2026');
     kliknij('Pokaż same braki');
     await sprawdz();
-    await naglowek(DWA_BRAKI);
+    await status(DWA_BRAKI);
     await otworzPunkt('Prawo do audytu');
     expect(screen.getByText('Art. 28 ust. 3 lit. h RODO')).toBeTruthy();
     expect(screen.getByText('Przykładowe zalecenie: dopisz prawo do audytu.')).toBeTruthy();
@@ -223,7 +233,8 @@ describe('zapis statusów', () => {
     await otworzWynik(umowa([...akapity, TAJNE], { 'docProps/core.xml': '<a><dc:title>Nazwa pliku kontrolna</dc:title></a>' }));
     await zapisano();
     const [z] = zapisy();
-    expect(czyNoweSprawdzenie(z)).toBe(true);
+    expect(czyNoweSprawdzenieWersji2(z)).toBe(true);
+    expect(z!.grupa).toMatch(/^[0-9a-f-]{36}$/);
     expect(z).toMatchObject({ lista: 'umowa_powierzenia', wersja: '1.0', zakres: 'dokument', wyniki: umowaDwaBraki.oczekiwane });
     await otworzPunkt('Prawo do audytu');
     await screen.findByText(WZOR_AUDYTU);
@@ -239,7 +250,7 @@ describe('zapis statusów', () => {
     await zapisano(2);
     const [a, b] = zapisy();
     expect(a!.skrot).toBe(b!.skrot);
-    expect(a!.id).not.toBe(b!.id);
+    expect(new Set([a!.id, a!.grupa, b!.id, b!.grupa]).size).toBe(4);
   });
 
   it('po zerwaniu połączenia zapis ponawia się sam, z tym samym identyfikatorem i treścią', async () => {
@@ -329,26 +340,30 @@ describe('zmiana osoby', () => {
 });
 
 it('W-08/K5: żaden wynik i żaden tekst panelu nie stwierdza zgodności z prawem', async () => {
-  const ZAKAZANE = /zgodn\p{L}* z (praw|przepis|rodo|ustaw)|niezgodn|spełnia\p{L}* (wymog|wymag|rodo|praw)|umowa jest (poprawna|dobra|prawidłowa)/iu;
+  const ZAKAZANE = /zgodn\p{L}* z (praw|przepis|rodo|ustaw)|niezgodn|sprawdza\p{L}* zgodność|spełnia\p{L}* (wymog|wymag|rodo|praw)|umowa jest (poprawna|dobra|prawidłowa)/iu;
   expect('Dokument zgodny z prawem').toMatch(ZAKAZANE);
+  /** Jedyny wyjątek: zdanie z karty W-18, które właśnie zaprzecza zgodności. Liczy się tylko w całości. */
+  const bezZaprzeczenia = (t: string) => t.replaceAll('To nie znaczy, że dokument jest zgodny z przepisami.', '');
+  expect(bezZaprzeczenia('Dokument jest zgodny z przepisami.')).toMatch(ZAKAZANE);
   const komplet = [...akapity, 'Incydent zgłaszamy od razu. Prawo kontroli raz w roku.'];
   const podsumowania: string[] = [];
   for (const tresc of [akapity, komplet, ['Umowa powierzenia przetwarzania danych']]) {
     const panel = await otworzWynik(umowa(tresc));
-    podsumowania.push(screen.getByRole('heading', { level: 1 }).textContent!);
-    expect(document.body.textContent).not.toMatch(ZAKAZANE);
+    const czesc = screen.getByRole('region', { name: 'Umowa powierzenia' });
+    podsumowania.push(within(czesc).getAllByRole('status')[0]!.textContent!);
+    expect(bezZaprzeczenia(document.body.textContent!)).not.toMatch(ZAKAZANE);
     await otworzPunkt('Prawo do audytu');
     expect(document.body.textContent).not.toMatch(ZAKAZANE);
     panel.zamknij();
     window.location.hash = '';
   }
   expect(podsumowania).toEqual([
-    DWA_BRAKI, 'Wszystkie wymagane zapisy są w umowie', 'Nie znaleźliśmy żadnego z wymaganych zapisów',
+    DWA_BRAKI, 'Wszystkie wymagane zapisy są w umowie.', 'Nie znaleźliśmy żadnego z wymaganych zapisów.',
   ]);
 
   const src = path.resolve(import.meta.dirname, '../..');
   const pliki = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((p) => /\.tsx?$/.test(p) && !/\.test\.|proba|plikTestowy/.test(p));
   expect(pliki.length).toBeGreaterThan(20);
-  for (const p of pliki) expect(readFileSync(path.join(src, p), 'utf8'), p).not.toMatch(ZAKAZANE);
-  expect(paczkaList('1.0').listy[0]!.reguly!.punkty.every((p) => !ZAKAZANE.test(`${p.nazwa} ${p.zalecenie}`))).toBe(true);
+  for (const p of pliki) expect(bezZaprzeczenia(readFileSync(path.join(src, p), 'utf8')), p).not.toMatch(ZAKAZANE);
+  expect(powierzenie('1.0').reguly!.punkty.every((p) => !ZAKAZANE.test(`${p.nazwa} ${p.zalecenie}`))).toBe(true);
 }, 20_000);

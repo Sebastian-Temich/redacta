@@ -1,14 +1,14 @@
 /** Zapis statusów i decyzji na serwerze (W-04, W-08, W-11). Wychodzą identyfikatory i skrót, nigdy tekst dokumentu. */
 import {
-  czyHistoria, czyKluczSkrotu, czyZapisane, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, sciezkaDecyzji, type NoweSprawdzenie,
-  type SprawdzenieZHistorii, type ZapisDecyzji,
+  czyHistoriaWersji2, czyKluczSkrotu, czyZapisane, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, SCIEZKA_SPRAWDZEN_WERSJI_2,
+  sciezkaDecyzji, type NoweSprawdzenieWersji2, type SprawdzenieZHistoriiWersji2, type ZapisDecyzji,
 } from '@redacta/kontrakt';
 import { skrotDokumentu } from '@redacta/silnik';
 import type { Odczyt } from '../odczyt/dokument.ts';
 import type { Sprawdzenie } from '../odczyt/sprawdzenie.ts';
 import { BladZadania } from '../sesja/klient.ts';
 import type { Sesja } from '../sesja/sesja.ts';
-import { tekstDokumentu, type PunktWyniku } from './wynik.ts';
+import { tekstDokumentu, type Stany } from './wynik.ts';
 
 export interface StanZapisu {
   trwa: boolean;
@@ -23,8 +23,8 @@ export type WynikZapisu = 'zapisany' | 'czeka' | 'odrzucony';
 interface Element {
   czego: 'sprawdzenie' | 'decyzja';
   wyslij(): Promise<void>;
-  /** Wynik każdej próby. */
-  powiadom?(wynik: WynikZapisu): void;
+  /** Wynik każdej próby, przy odrzuceniu z kodem serwera. */
+  powiadom?(wynik: WynikZapisu, kod?: string): void;
 }
 
 /** Serwer odrzucił dane, więc ponowienie nic nie da i nie może zatrzymać następnych zapisów. */
@@ -91,7 +91,7 @@ export function utworzZapis(sesja: Sesja) {
           break;
         }
         kolejka.shift();
-        element.powiadom?.('odrzucony');
+        element.powiadom?.('odrzucony', blad);
       }
     }
     ustaw({ trwa: false, ...porazka });
@@ -116,22 +116,27 @@ export function utworzZapis(sesja: Sesja) {
     /** Czy jest co ponawiać. */
     czeka: () => kolejka.length > 0,
 
-    /** Zwraca identyfikator sprawdzenia, do którego należą późniejsze decyzje. W demo jest to `id` z jego startu. */
-    dodaj({ lista, zakres, odczyt }: Sprawdzenie, punkty: PunktWyniku[], id: string = crypto.randomUUID()): string {
-      let gotowe: NoweSprawdzenie | undefined;
+    /**
+     * Zapis jednej listy. Zwraca jego identyfikator, do którego należą późniejsze decyzje. `grupa` łączy listy z jednego
+     * „Sprawdź”, a w demo jest to `id` z jego startu (ADR-012). `stany` odczytujemy dopiero przy wysyłaniu, bo odrzucona
+     * lista szczegółowa oddaje swoje punkty przeglądowi. Pustych serwer nie przyjmuje, więc ich nie wysyłamy (W-18/K4).
+     */
+    dodaj(
+      { lista, zakres, odczyt }: Sprawdzenie, stany: () => Stany, grupa: string,
+      powiadom?: (wynik: WynikZapisu, kod?: string) => void,
+    ): string {
+      const id = crypto.randomUUID();
+      let gotowe: NoweSprawdzenieWersji2 | undefined;
       kolejka.push({
         czego: 'sprawdzenie',
         async wyslij() {
+          if (Object.keys(stany()).length === 0) return;
           gotowe ??= {
-            id,
-            lista: lista.id,
-            wersja: lista.wersja,
-            zakres,
-            skrot: await skrot(odczyt),
-            wyniki: Object.fromEntries(punkty.map((p) => [p.id, p.stan])),
+            id, grupa, lista: lista.id, wersja: lista.wersja, zakres, skrot: await skrot(odczyt), wyniki: stany(),
           };
           await wyslijDane('POST', SCIEZKA_SPRAWDZEN, gotowe);
         },
+        ...(powiadom && { powiadom }),
       });
       void wyslij();
       return id;
@@ -155,13 +160,14 @@ export function utworzZapis(sesja: Sesja) {
       void wyslij();
     },
 
-    /** Ostatnie zapisane sprawdzenie tego samego dokumentu (W-08/K4). Bez połączenia: `undefined`. */
-    async poprzednie(odczyt: Odczyt): Promise<SprawdzenieZHistorii | undefined> {
+    /** Ostatnie zapisane sprawdzenie tego samego dokumentu, ze wszystkimi listami (W-08/K4, W-18/K6). Bez połączenia: `undefined`. */
+    async poprzednie(odczyt: Odczyt): Promise<SprawdzenieZHistoriiWersji2[] | undefined> {
       try {
-        const historia = await sesja.zadanie('GET', SCIEZKA_SPRAWDZEN);
-        if (!czyHistoria(historia) || historia.length === 0) return undefined;
+        const historia = await sesja.zadanie('GET', SCIEZKA_SPRAWDZEN_WERSJI_2);
+        if (!czyHistoriaWersji2(historia) || historia.length === 0) return undefined;
         const szukany = await skrot(odczyt);
-        return historia.find((h) => h.zakres === 'dokument' && h.skrot === szukany);
+        const ostatni = historia.find((h) => h.zakres === 'dokument' && h.skrot === szukany);
+        return ostatni && historia.filter((h) => h === ostatni || (ostatni.grupa && h.grupa === ostatni.grupa));
       } catch (blad) {
         if (blad instanceof BladZadania) return undefined;
         throw blad;

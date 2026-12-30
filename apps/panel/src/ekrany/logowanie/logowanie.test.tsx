@@ -2,7 +2,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  alarm, EMAIL, HASLO, KOD, kliknij, naglowek, otworz, posprzataj, status, udawaneApi, wpisz, zaloguj, type UdawaneApi,
+  alarm, EMAIL, HASLO, KOD, kliknij, naglowek, otworz, otworzWybor, posprzataj, START, status, udawaneApi, wpisz, zaloguj, type UdawaneApi,
 } from '../../testy.tsx';
 
 let api: UdawaneApi;
@@ -11,7 +11,6 @@ beforeEach(() => {
 });
 afterEach(posprzataj);
 
-const START = 'Co sprawdzić w tym dokumencie?';
 const LIMIT = 'Za dużo prób. Spróbuj ponownie za 15 minut.';
 const POLACZENIE = 'Nie możemy połączyć się z Redactą. Sprawdź internet i spróbuj ponownie.';
 const BLEDNY_KOD = 'Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.';
@@ -27,8 +26,9 @@ describe('logowanie', () => {
     wpisz('Kod z wiadomości', `${KOD.slice(0, 3)} ${KOD.slice(3)}`);
     kliknij('Potwierdź');
     await naglowek(START);
-    expect(await screen.findByText('Umowa powierzenia')).toBeTruthy();
     expect(screen.getByText('Gmina Przykładowa')).toBeTruthy();
+    await otworzWybor();
+    expect(await screen.findByText('Umowa powierzenia')).toBeTruthy();
   });
 
   it('puste i niepoprawne pola nie idą na serwer, a fokus trafia na pierwsze błędne', async () => {

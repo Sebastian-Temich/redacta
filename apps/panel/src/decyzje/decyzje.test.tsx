@@ -6,8 +6,8 @@ import umowaDwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-
 import lista from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import { plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
 import {
-  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, przejdzDoTresci, udawaneApi,
-  uprawnienia, wrocDoPanelu, zalogowany, type UdawaneApi,
+  alarm, gotowy, HISTORIA, idz, kliknij, kliknijGotowy, naglowek, otworz, otworzWybor, posprzataj, powierzenie, przejdzDoTresci,
+  rozwin, sprawdzUmowe, START, status, udawaneApi, uprawnienia, WYNIK, wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../testy.tsx';
 import type { AtrapaWorda } from '../word/atrapa.ts';
 import { BladWorda } from '../word/interfejs.ts';
@@ -20,8 +20,6 @@ beforeEach(() => {
 });
 afterEach(posprzataj);
 
-const START = 'Co sprawdzić w tym dokumencie?';
-const WYNIK = 'Brakuje 2 zapisów';
 const AUDYT = 'Prawo do audytu';
 const NARUSZENIA = 'Termin zgłaszania naruszeń';
 const KRYTYCZNY = 'Rodzaj danych i osoby';
@@ -30,10 +28,9 @@ const wzor = (id: string) => lista.punkty.find((p) => p.id === id)!.wzor!;
 const pakiet = plikDocx(umowaDwaBraki.tekst.split('\n').map(zdanie).join(''));
 
 async function sprawdz() {
-  await naglowek(START);
-  await waitFor(() => expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Umowa powierzenia/ }).checked).toBe(true));
-  kliknij('Sprawdź dokument');
-  await naglowek(WYNIK);
+  await sprawdzUmowe();
+  await status('Brakuje 2 zapisów');
+  rozwin();
 }
 async function otworzWynik() {
   const panel = otworz({ pakiet });
@@ -75,12 +72,10 @@ describe('dostępne decyzje', () => {
     expect(screen.getByText('Podjęte decyzje: 1 z 12.')).toBeTruthy();
   });
 
-  it('W-11/K6: otwarcie, filtrowanie i przeglądanie bez decyzji nie zmienia dokumentu', async () => {
+  it('W-11/K6: otwarcie, rozwijanie i przeglądanie bez decyzji nie zmienia dokumentu', async () => {
     const { word } = await otworzWynik();
     const przed = [...word.akapity];
-    kliknij('Brakuje 2');
-    kliknij('Wszystkie 12');
-    for (const { nazwa } of paczkaList('1.0').listy[0]!.reguly!.punkty) {
+    for (const { nazwa } of powierzenie('1.0').reguly!.punkty) {
       await idz('#/wyniki');
       await idz(screen.getByRole('link', { name: new RegExp(`^${nazwa}`) }).getAttribute('href')!);
       await naglowek(nazwa);
@@ -422,6 +417,7 @@ describe('W-08/K4: ponowne otwarcie', () => {
 
     api.historia[0]!.wyniki['usuniety-punkt'] = 'brak';
     const drugi = otworz({ pakiet });
+    await otworzWybor();
     const sekcja = (await screen.findByRole('heading', { name: TYTUL })).closest('section')!;
     expect(sekcja.textContent).toContain('27 grudnia 2026');
     expect(sekcja.textContent).toContain('wersja 1.0');
@@ -432,17 +428,18 @@ describe('W-08/K4: ponowne otwarcie', () => {
     expect(wiersze).toContain('Punkt spoza obecnej wersji listy Brakuje zapisu. Bez decyzji.');
     expect(sekcja.textContent).not.toContain('kategorie danych');
     drugi.zamknij();
+    window.location.hash = '';
 
     otworz({ pakiet: plikDocx(zdanie('Inna umowa powierzenia przetwarzania danych')) });
-    await naglowek(START);
-    const historia = () => api.odpowiedzi.filter((o) => o === 'GET /api/sprawdzenia 200').length;
+    await otworzWybor();
+    const historia = () => api.odpowiedzi.filter((o) => o === `${HISTORIA} 200`).length;
     await waitFor(() => expect(historia()).toBeGreaterThanOrEqual(2));
     await act(async () => {});
     expect(screen.queryByRole('heading', { name: TYTUL })).toBeNull();
   });
 
   it('nieudane pobranie historii nie blokuje sprawdzenia', async () => {
-    api.zamiast['GET /api/sprawdzenia'] = { status: 500, tresc: { kod: 'blad_serwera' } };
+    api.zamiast[HISTORIA] = { status: 500, tresc: { kod: 'blad_serwera' } };
     await otworzWynik();
     expect(screen.queryByRole('heading', { name: TYTUL })).toBeNull();
   });

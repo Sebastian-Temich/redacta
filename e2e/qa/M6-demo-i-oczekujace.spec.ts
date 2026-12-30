@@ -6,6 +6,9 @@ import path from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../../apps/panel/src/odczyt/plikTestowy.ts';
+import {
+  braki, otworzWybor, przyciskSprawdz, sprawdzUmowe, START, wrocNaStart, wybierzUmowe, WYNIK,
+} from '../atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from '../atrapy/word.ts';
 
 // Testy zakładają konta i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
@@ -14,8 +17,6 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const AUTH = 'http://127.0.0.1:55621/auth/v1';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
 const HASLO = 'przykladowe-haslo-1';
-const START = 'Co sprawdzić w tym dokumencie?';
-const DWA_BRAKI = 'Brakuje 2 zapisów';
 const dane = (plik: string) => readFileSync(path.join(import.meta.dirname, '../../packages/silnik/dane', plik), 'utf8');
 const TRESC = dane('lista-przykladowa.json');
 /** Fikcyjna umowa z 2 brakami: naruszenia i audyt. */
@@ -128,7 +129,6 @@ async function zalogujWWordzie(page: Page, request: APIRequestContext, email: st
     .fill(await kodZWiadomosci(request, email, /panelu Redacta w Wordzie:\s*(\d{6})/));
   await przycisk(page, 'Potwierdź').click();
   await expect(naglowek(page, START)).toBeVisible();
-  await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
 }
 
 test('O-14: osoba zakłada konto, wybiera „Dla siebie”, sprawdza 5 razy, a szósty raz kończy demo i zostawia raport', async ({
@@ -149,20 +149,20 @@ test('O-14: osoba zakłada konto, wybiera „Dla siebie”, sprawdza 5 razy, a s
   for (let n = 1; n <= 5; n += 1) {
     await test.step(`sprawdzenie ${n} z 5`, async () => {
       await licznik(n - 1);
-      await przycisk(page, 'Sprawdź dokument').click();
-      await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+      await sprawdzUmowe(page);
       await licznik(n);
-      await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: /^Redacta/ }).click();
-      await expect(naglowek(page, START)).toBeVisible();
-      await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
+      await wrocNaStart(page);
     });
   }
 
   await test.step('szóste sprawdzenie kończy demo, a ostatni raport da się zapisać', async () => {
-    await przycisk(page, 'Sprawdź dokument').click();
+    await otworzWybor(page);
+    await wybierzUmowe(page);
+    await przyciskSprawdz(page).click();
     await expect(naglowek(page, 'Wykorzystano 5 z 5 sprawdzeń')).toBeVisible();
     await odnosnik(page, 'Wszystkie wyniki').click();
-    await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+    await expect(naglowek(page, WYNIK)).toBeVisible();
+    await braki(page, 2);
     await odnosnik(page, 'Utwórz raport').click();
     await expect(naglowek(page, 'Raport ze sprawdzenia')).toBeVisible();
     const pobranie = page.waitForEvent('download');

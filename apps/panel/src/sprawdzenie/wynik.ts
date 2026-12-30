@@ -1,8 +1,10 @@
 /** Wynik sprawdzenia policzony na komputerze (W-08). Miejsca i cytaty zostają w pamięci panelu. */
-import type { RegulaPunktu, StanPunktu } from '@redacta/kontrakt';
-import { sprawdzDokument } from '@redacta/silnik';
+import type { RegulaPunktu, RodzajPunktu, StanPunktu } from '@redacta/kontrakt';
+import { rozpoznajRodzaj, sprawdzDokument, sprawdzOgolnie, type RozpoznanyRodzaj } from '@redacta/silnik';
 import { PODPIS_KOMENTARZA } from '../decyzje/teksty.ts';
 import type { Fragment, Odczyt } from '../odczyt/dokument.ts';
+import type { ListaSzczegolowa, Przeglad, Sprawdzenie } from '../odczyt/sprawdzenie.ts';
+import type { Biezace } from './kontekst.tsx';
 
 /** `fragment.tekst.slice(start, start + dlugosc)` to znaleziony zapis. */
 export interface Miejsce {
@@ -14,20 +16,62 @@ export interface Miejsce {
 export interface PunktWyniku extends RegulaPunktu {
   stan: StanPunktu;
   miejsca: Miejsce[];
+  /** Tylko w przeglądzie ogólnym. */
+  rodzaj?: RodzajPunktu;
 }
 
+/**
+ * Bez komentarzy Redacty: podają nazwę brakującego zapisu, więc same zamieniłyby „Brakuje zapisu” w „Zapis jest”,
+ * a w przeglądzie włączyłyby sygnał.
+ */
+const bezPodpisanych = ({ fragmenty }: Odczyt) =>
+  fragmenty.filter((f) => f.czesc !== 'komentarz' || !f.tekst.startsWith(PODPIS_KOMENTARZA));
+const teksty = (fragmenty: Fragment[]) => fragmenty.map((f) => f.tekst);
+const miejsca = (fragmenty: Fragment[], polozenia: readonly { akapit: number; start: number; dlugosc: number }[]) =>
+  polozenia.map(({ akapit, start, dlugosc }) => ({ fragment: fragmenty[akapit]!, start, dlugosc }));
+
 export function policz(punkty: readonly RegulaPunktu[], odczyt: Odczyt): PunktWyniku[] {
-  // Komentarz Redacty podaje nazwę brakującego zapisu, więc bez tego sam zamieniłby „Brakuje zapisu” w „Zapis jest”.
-  const fragmenty = odczyt.fragmenty.filter((f) => f.czesc !== 'komentarz' || !f.tekst.startsWith(PODPIS_KOMENTARZA));
-  const wyniki = sprawdzDokument(fragmenty.map((f) => f.tekst), punkty);
+  const fragmenty = bezPodpisanych(odczyt);
+  const wyniki = sprawdzDokument(teksty(fragmenty), punkty);
   return punkty.map((punkt, i) => {
     const { stan, polozenia } = wyniki[i]!;
-    return {
-      ...punkt,
-      stan,
-      miejsca: polozenia.map(({ akapit, start, dlugosc }) => ({ fragment: fragmenty[akapit]!, start, dlugosc })),
-    };
+    return { ...punkt, stan, miejsca: miejsca(fragmenty, polozenia) };
   });
+}
+
+/** Stany według identyfikatora punktu, do zapisu na serwerze. */
+export type Stany = Record<string, StanPunktu>;
+const stany = (wyniki: readonly { id: string; stan: StanPunktu }[]): Stany =>
+  Object.fromEntries(wyniki.map((w) => [w.id, w.stan]));
+
+function policzPrzeglad({ punkty, sygnaly, zastapione, odczyt }: Przeglad): { punkty: PunktWyniku[]; doZapisu: Stany } {
+  const fragmenty = bezPodpisanych(odczyt);
+  const { pokazane, doZapisu } = sprawdzOgolnie(teksty(fragmenty), { sygnaly, punkty }, zastapione);
+  return {
+    punkty: pokazane.map(({ id, stan, polozenia }) => ({
+      ...punkty.find((p) => p.id === id)!, stan, miejsca: miejsca(fragmenty, polozenia),
+    })),
+    doZapisu: stany(doZapisu),
+  };
+}
+
+/** Punkty na ekran i stany do zapisu. W przeglądzie to różne zbiory: znaleziona informacja jest tylko w zapisie (W-18 Z7). */
+export function policzCzesc(s: Sprawdzenie): { punkty: PunktWyniku[]; doZapisu: Stany } {
+  if (s.sygnaly) return policzPrzeglad(s);
+  const punkty = policz(s.punkty, s.odczyt);
+  return { punkty, doZapisu: stany(punkty) };
+}
+
+/**
+ * Rodzaj dokumentu z nagłówka strony i głównej treści (W-18/R2). Bez przypisów, komentarzy i właściwości pliku: w krótkim
+ * dokumencie byłyby w pierwszych akapitach, a tam silnik szuka tytułu.
+ */
+export function rozpoznaj({ fragmenty }: Odczyt, listy: readonly ListaSzczegolowa[]): RozpoznanyRodzaj {
+  const zCzesci = (...czesci: Fragment['czesc'][]) => teksty(fragmenty.filter((f) => czesci.includes(f.czesc)));
+  return rozpoznajRodzaj(
+    [...zCzesci('naglowek'), ...zCzesci('tresc', 'tabela')],
+    listy.map(({ id, reguly }) => ({ id, rozpoznanie: reguly.rozpoznanie })),
+  );
 }
 
 /** Tekst dokumentu bez właściwości pliku: Word zmienia je przy każdym zapisie, np. autora ostatniej zmiany. */
@@ -43,6 +87,15 @@ export function porownaj(punkty: PunktWyniku[], dawny: Odczyt, nowy: Odczyt): Re
   return new Set(punkty.filter((p, i) => podpis(p) !== podpis(teraz[i]!)).map((p) => p.id));
 }
 
+/** Części z oznaczonymi zmianami po porównaniu z nowym odczytem, już bez komentarzy Redacty. */
+export const zeZmianami = (czesci: Biezace[], nowy: Odczyt): Biezace[] =>
+  czesci.map((czesc) => {
+    const bez = { ...czesc };
+    delete bez.zmienione;
+    const zmienione = porownaj(czesc.punkty, czesc.sprawdzenie.odczyt, nowy);
+    return zmienione ? { ...bez, zmienione } : bez;
+  });
+
 /** Odczyt bez komentarzy, które dodała Redacta: jej własna zmiana nie jest zmianą dokumentu po sprawdzeniu. */
 export function bezKomentarzy(odczyt: Odczyt, tresci: readonly string[]): Odczyt {
   const fragmenty = [...odczyt.fragmenty];
@@ -57,6 +110,16 @@ const KOLEJNOSC = { krytyczny: 0, istotny: 1, zalecany: 2 } as const;
 /** Kolejność z ekranu wyników: krytyczne na górze. */
 export const wedlugWagi = (punkty: readonly PunktWyniku[]) =>
   [...punkty].sort((a, b) => KOLEJNOSC[a.waga] - KOLEJNOSC[b.waga]);
+
+/** Grupy jednej części wyniku w kolejności z ekranu. Lista: braki i reszta. Przegląd: informacje i „Zwróć uwagę”. */
+export function podzial(punkty: readonly PunktWyniku[]): { braki: PunktWyniku[]; znalezione: PunktWyniku[] } {
+  const poWadze = wedlugWagi(punkty);
+  return { braki: poWadze.filter((p) => p.stan === 'brak'), znalezione: poWadze.filter((p) => p.stan === 'jest') };
+}
+export const wKolejnosci = (punkty: readonly PunktWyniku[]) => {
+  const { braki, znalezione } = podzial(punkty);
+  return [...braki, ...znalezione];
+};
 
 const OTOCZENIE = 120;
 

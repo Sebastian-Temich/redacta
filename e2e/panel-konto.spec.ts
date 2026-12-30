@@ -6,6 +6,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { START } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Test zakłada organizację i wersje listy w lokalnej bazie, więc nie działa na obcym adresie.
@@ -133,7 +134,7 @@ test('W-13/K1, K2, K3: konto z nagłówka panelu pokazuje 12 sprawdzeń jednostk
   const zmiana = page.getByText(
     `W liście „Umowa powierzenia” zmieniły się 2 punkty. Sprawdź ponownie dokumenty z wersji ${stara.numer}.`,
   );
-  await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+  await expect(naglowek(page, START)).toBeVisible();
   await expect(zmiana, 'W-08/R6: informacja na starcie').toBeVisible();
 
   await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Moje konto' }).click();

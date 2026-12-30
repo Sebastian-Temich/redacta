@@ -1,10 +1,9 @@
 /** Wybór dostępu po rejestracji: demo i prośba przez organizację (W-22/K1, K2, K7) na prawdziwym API i lokalnej bazie. */
 import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
+import { opcja, otworzWybor, przyciskSprawdz, TRESC_LISTY, WYNIK } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { pilnujWygladu, SERWIS } from './pomoc/wyglad.ts';
 
@@ -12,7 +11,6 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 
 const HASLO = 'przykladowe-haslo-1';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
-const TRESC = readFileSync(path.join(import.meta.dirname, '../packages/silnik/dane/lista-przykladowa.json'), 'utf8');
 const PO_PROSBIE = 'ISKT potwierdzi prośbę z Twoją organizacją i wyśle Ci wiadomość.';
 const AWARIA = 'Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.';
 
@@ -109,7 +107,7 @@ test('W-22/K1, K2: osoba spoza list wybiera „Dla siebie”, włącza demo i pr
   test.setTimeout(90_000);
   const numer = `${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`;
   await sql`insert into redacta.wersje_list (lista_id, numer, stan, tresc, obowiazuje_od)
-            values ('umowa_powierzenia', ${numer}, 'opublikowana', ${TRESC}::text::jsonb, now())`;
+            values ('umowa_powierzenia', ${numer}, 'opublikowana', ${TRESC_LISTY}::text::jsonb, now())`;
   wydane.push(numer);
   const sprawdz = pilnujWygladu(page, SERWIS);
   const email = nowyAdres();
@@ -154,10 +152,10 @@ test('W-22/K1, K2: osoba spoza list wybiera „Dla siebie”, włącza demo i pr
   await word.getByLabel('E-mail służbowy').fill(email);
   await word.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(word, 'Zaloguj się').click();
-  await expect(naglowek(word, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
-  await expect(word.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
-  await przycisk(word, 'Sprawdź dokument').click();
-  await expect(word.getByRole('group', { name: 'Pokaż wyniki' })).toBeVisible();
+  await otworzWybor(word);
+  await expect(opcja(word, 'Szczegółowo')).toBeChecked();
+  await przyciskSprawdz(word).click();
+  await expect(naglowek(word, WYNIK)).toBeVisible();
   await komputer.close();
 
   await expect(async () => {

@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSesja } from '../../sesja/kontekst.ts';
 import {
-  alarm, EMAIL, kliknij, naglowek, otworz, posprzataj, status, udawaneApi, uprawnienia, wrocDoPanelu, zaloguj,
+  alarm, EMAIL, kliknij, naglowek, otworz, posprzataj, START, status, udawaneApi, uprawnienia, wrocDoPanelu, zaloguj,
   zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 import { ekrany, type Ekran } from '../../ekrany.tsx';
@@ -17,7 +17,6 @@ beforeEach(() => {
 });
 afterEach(posprzataj);
 
-const START = 'Co sprawdzić w tym dokumencie?';
 const LOGOWANIE = 'Zaloguj się do Redacty';
 const POLACZENIE = 'Nie możemy połączyć się z Redactą. Sprawdź internet i spróbuj ponownie.';
 const BEZ_POLACZENIA = 'Nie udało się sprawdzić dostępu. Braki nadal możesz sprawdzać. Spróbuj ponownie.';
@@ -42,7 +41,7 @@ describe('sesja na komputerze', () => {
     api.sesjaZyje = false;
     otworz();
     await naglowek(LOGOWANIE);
-    expect(screen.queryByText('Umowa powierzenia')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sprawdź dokument' })).toBeNull();
   });
 
   it('wyczyszczona pamięć panelu oznacza nowy komputer', async () => {
@@ -116,11 +115,12 @@ describe('odmowa i brak dostępu', () => {
     zalogowany(api);
     otworz();
     await naglowek(START);
+    expect(screen.getByRole('link', { name: 'Sprawdź dokument' })).toBeTruthy();
     api.dostep = odmowa(powod) as typeof api.dostep;
     await wrocDoPanelu();
     await naglowek('Dostęp wstrzymany');
     expect(screen.getByText('Dostęp do Redacty jest wstrzymany. Skontaktuj się z ISKT.')).toBeTruthy();
-    expect(screen.queryByText('Umowa powierzenia')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sprawdź dokument' })).toBeNull();
 
     api.polaczenie = false;
     kliknij('Sprawdź ponownie');
@@ -132,7 +132,7 @@ describe('odmowa i brak dostępu', () => {
     zalogowany(api);
     const Ekranik = () => {
       const { sesja } = useSesja();
-      return <button onClick={() => void sesja.zadanie('GET', '/api/listy').catch(() => {})}>Pobierz</button>;
+      return <button onClick={() => void sesja.zadanie('GET', '/api/listy?wersja=2').catch(() => {})}>Pobierz</button>;
     };
     otworz({ ekrany: [{ sciezka: '/', etykieta: 'Start', Widok: Ekranik }] });
     const przycisk = await screen.findByRole('button', { name: 'Pobierz' });

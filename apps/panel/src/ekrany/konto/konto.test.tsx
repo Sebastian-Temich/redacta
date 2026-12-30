@@ -2,7 +2,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  alarm, EMAIL, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, status, udawaneApi, uprawnienia, wrocDoPanelu,
+  alarm, EMAIL, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, START, status, udawaneApi, uprawnienia, wrocDoPanelu,
   zaloguj, zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 import { sprawdzeniaW, zmianaListy } from './teksty.ts';
@@ -12,7 +12,6 @@ const BLAD = 'Nie udało się wczytać danych konta. Spróbuj ponownie.';
 const BEZ_ZMIAN = 'Od Twojego ostatniego sprawdzenia listy się nie zmieniły.';
 const ZMIANA = { lista: 'umowa_powierzenia', nazwa: 'Umowa powierzenia', wersja: '2.2', punkty: 2 };
 const ZMIENIONE = 'W liście „Umowa powierzenia” zmieniły się 2 punkty. Sprawdź ponownie dokumenty z wersji 2.2.';
-const START = 'Co sprawdzić w tym dokumencie?';
 
 let api: UdawaneApi;
 beforeEach(() => {
