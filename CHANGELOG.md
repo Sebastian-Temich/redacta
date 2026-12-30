@@ -40,3 +40,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #78: QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu (PR #80)
 - #84: QA M7: test obciążenia pokazuje, co wstrzymało lokalne API (PR #85)
 - #86: QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online (PR #87)
+- #93: Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku (PR #100)

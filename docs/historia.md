@@ -78,10 +78,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (36)
+## Wszystkie zadania zrobione (37)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | M3-sprawdz-dokument | 8 Sprawdź dokument | #100 | 2026-12-30 |
 | #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #87 | 2026-12-30 |
 | #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #85 | 2026-12-30 |
 | #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M2-nowy-wyglad | 6 Typy klientów i demo | #80 | 2026-12-30 |

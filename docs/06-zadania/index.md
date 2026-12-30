@@ -41,7 +41,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | done | 2 | 7 Zapisy na start i wydanie | #85 merged | pass |
 | #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | done | 1 | 7 Zapisy na start i wydanie | #87 merged | pass |
-| #93 | Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | todo | 0 | 8 Sprawdź dokument | - | - |
+| #93 | Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | done | 2 | 8 Sprawdź dokument | #100 merged | pass |
 | #94 | Przegląd ogólny w bazie i API oraz zapis z dwiema listami | todo | 0 | 8 Sprawdź dokument | - | - |
 | #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | todo | 0 | 8 Sprawdź dokument | - | - |
 | #96 | Wczytanie listy z pliku do działającej bazy | todo | 0 | 8 Sprawdź dokument | - | - |

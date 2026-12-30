@@ -149,3 +149,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | review PR #88 | Instrukcja użytkownika i `README.md` podają 8 z 12 prób w Word online zamiast 9 z 12. (`docs/wydanie/produktowa/uzytkownik.md:146`, `README.md:60`) | otwarta |
 | 2026-12-30 | review PR #88 | „Wstaw zapis” jest opisany bez zastrzeżenia, że poprawka #86 nie jest sprawdzona w prawdziwym Wordzie. (`docs/wydanie/produktowa/uzytkownik.md:108`) | otwarta |
 | 2026-12-30 | review PR #88 | Scenariusz O-12 nie mówi, co pokazać, gdy „Wstaw zapis” zwróci błąd. (`docs/wydanie/techniczna/pokaz.md:327`) | otwarta |
+| 2026-12-30 | T-93 | „Aneks do umowy powierzenia” daje `mozliwa` dopiero z 3 różnymi frazami z treści albo z frazą tytułu w mianowniku. Sam odmieniony tytuł daje `brak`, zgodnie z ADR-011. Ekspert może dodać do fraz z treści odmienione formy tytułu. | otwarta |
+| 2026-12-30 | T-93 | `odczyt/dokument.ts` oddaje nagłówek strony po całej treści. Tytuł, który jest tylko w nagłówku, da więc `mozliwa`, chyba że T32 poda silnikowi nagłówek na początku. | otwarta |
