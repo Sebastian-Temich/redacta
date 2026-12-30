@@ -21,6 +21,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | M | 28min | 1 | 1 | 0 | PR #39 |
 | #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | M | 23min | 1 | 1 | 0 | PR #42 |
 | #40 QA M4: panel ISKT nie gubi niezapisanych zmian | M | 38min | 1 | 1 | 0 | PR #43 |
+| #44 QA M4: cofnięcie komentarza działa w Word online | M | 23min | 1 | 1 | 0 | PR #45 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -51,3 +52,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #39 (#38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza) | 0 | 1 | 0 | 0 | 0 |
 | review PR #42 (#41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska) | 0 | 1 | 0 | 1 | 0 |
 | review PR #43 (#40 QA M4: panel ISKT nie gubi niezapisanych zmian) | 0 | 1 | 0 | 0 | 0 |
+| review PR #45 (#44 QA M4: cofnięcie komentarza działa w Word online) | 1 | 0 | 0 | 0 | 0 |

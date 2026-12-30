@@ -21,3 +21,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #38: QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza (PR #39)
 - #41: QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska (PR #42)
 - #40: QA M4: panel ISKT nie gubi niezapisanych zmian (PR #43)
+- #44: QA M4: cofnięcie komentarza działa w Word online (PR #45)
