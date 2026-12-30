@@ -19,8 +19,9 @@ export default class WolneZapytania implements Reporter {
   onTestEnd(test: TestCase, wynik: TestResult) {
     if (!this.nowe || wynik.status === 'skipped') return;
     const pomiary = this.nowe();
-    if (wynik.status === test.expectedStatus) for (const w of ostrzezenia(pomiary)) console.log(w);
-    else console.log(this.raport(pomiary));
+    // Nowa linia na początku: raporter `list` zostawia kursor za wierszem testu.
+    if (wynik.status === test.expectedStatus) for (const w of ostrzezenia(pomiary)) console.log(`\n${w}`);
+    else console.log(`\n${this.raport(pomiary)}`);
   }
 
   onEnd() {

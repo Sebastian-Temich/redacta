@@ -76,6 +76,10 @@ describe('#108: raport w logu joba', () => {
     ['bez połączenia', { ...stoi, polaczenie: undefined }, 'brak połączenia z bramką'],
     ['bez końca odpowiedzi', { ...stoi, pierwszyBajt: 20, kod: 200 }, 'odpowiedź zaczęta, ale nieskończona'],
     ['wolny koniec odpowiedzi', { ...wolne, pierwszyBajt: 20 }, 'najdłużej: odsyłanie odpowiedzi'],
+    // Próba w CI, przebieg 52853839966: zapytanie wstrzymane w serwerze deweloperskim wyglądało na wolną bramkę.
+    ['wolne wysyłanie', { ...wolne, wyslane: 14_000 }, 'najdłużej: wysyłanie zapytania do bramki'],
+    ['odpowiedź przed końcem wysyłania', { ...wolne, wyslane: 14_101 }, 'najdłużej: wysyłanie zapytania do bramki'],
+    ['niewysłane', { ...stoi, wyslane: undefined }, 'zapytanie nie wyszło w całości do bramki'],
     ['wolne łączenie', { ...wolne, polaczenie: 14_000 }, 'najdłużej: łączenie z bramką'],
   ])('wskazuje warstwę: %s', (_nazwa, pomiar, warstwa) => {
     expect(opiszPomiar(pomiar as PomiarZapytania)).toContain(warstwa);

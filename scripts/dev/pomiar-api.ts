@@ -106,11 +106,16 @@ export function czytnikPomiarow(plik: string): () => PomiarZapytania[] {
 /** Co wynika z samych czasów. Bramkę od funkcji odróżniają dopiero logi z tego samego czasu. */
 function gdzie(p: PomiarZapytania): string {
   if (p.polaczenie === undefined) return 'brak połączenia z bramką';
-  if (p.pierwszyBajt === undefined) return 'bramka albo funkcja nie zaczęła odpowiedzi';
+  if (p.pierwszyBajt === undefined) {
+    return p.wyslane === undefined ? 'zapytanie nie wyszło w całości do bramki' : 'bramka albo funkcja nie zaczęła odpowiedzi';
+  }
   if (p.koniec === undefined || p.stan === 'przerwane') return 'odpowiedź zaczęta, ale nieskończona';
+  // Odpowiedź może przyjść przed końcem wysyłania, np. odmowa przy dużej treści.
+  const wyslane = Math.min(Math.max(p.wyslane ?? p.pierwszyBajt, p.polaczenie), p.pierwszyBajt);
   const etapy: [number, string][] = [
     [p.polaczenie, 'łączenie z bramką'],
-    [p.pierwszyBajt - p.polaczenie, 'czekanie na bramkę albo funkcję'],
+    [wyslane - p.polaczenie, 'wysyłanie zapytania do bramki'],
+    [p.pierwszyBajt - wyslane, 'czekanie na bramkę albo funkcję'],
     [p.koniec - p.pierwszyBajt, 'odsyłanie odpowiedzi'],
   ];
   return `najdłużej: ${etapy.sort((a, b) => b[0] - a[0])[0]![1]}`;
