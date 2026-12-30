@@ -5,9 +5,10 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30T22:30Z, cykl M3-sprawdz-dokument: kamień 8 „Sprawdź dokument” ma zamknięte zadania #93–#99 (T28–T34). QA: `docs/08-qa/raport-M8.md` (PR #107), O-19–O-25 przechodzą w CI, próba W-18/K1 na prywatnych dokumentach 8/8.
+2026-12-30T23:15Z, cykl M3-sprawdz-dokument: kamień 8 „Sprawdź dokument” ma zamknięte zadania #93–#99 (T28–T34). QA: `docs/08-qa/raport-M8.md` (PR #107), O-19–O-25 przechodzą w CI, próba W-18/K1 na prywatnych dokumentach 8/8.
 
-- W toku: #108 (QA-M8-1), pojedyncze zapytania do lokalnego API stoją ponad 5 s. Potem zamknięcie `08-qa` i etap `wydanie`. Odbiór robi właściciel.
+- QA zamknięte: #108 (QA-M8-1) scalone z PASS i dwoma kolejnymi zielonymi przebiegami (52857012532, 52858565475). Zawieszenie zapytań się nie powtórzyło, a przyczyna nie jest ustalona.
+- W toku: etap `wydanie` (gałąź `stage/wydanie`). Po review czeka na odbiór właściciela, scalenie dopiero po odbiorze.
 - Autoryzacja: wpis właściciela z 2026-12-30 w `decyzje.md` (praca nocna nad „Sprawdź dokument”); tylko lokalnie, bez płatnych usług, produkcji, sekretów i zmian w bazie właściciela.
 - Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT (`docs/wydanie/techniczna/pokaz.md`, „Przegląd ogólny z pliku”).
 - `shctl doctor` z 2026-12-30T18:00Z: 0 błędów. Otwartych eskalacji brak.
@@ -77,14 +78,18 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: iteracja 2 (FAIL review PR #92)
 - 2026-12-30 `06-zadania`: done
 - 2026-12-30 `08-qa`: in-progress
+- 2026-12-31 `08-qa`: review
+- 2026-12-31 `08-qa`: done
+- 2026-12-31 `wydanie`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (43)
+## Wszystkie zadania zrobione (44)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | M3-sprawdz-dokument | 8 Sprawdź dokument | #109 | 2026-12-30 |
 | #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | M3-sprawdz-dokument | 8 Sprawdź dokument | #106 | 2026-12-30 |
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M3-sprawdz-dokument | 8 Sprawdź dokument | #105 | 2026-12-30 |
 | #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | M3-sprawdz-dokument | 8 Sprawdź dokument | #104 | 2026-12-30 |

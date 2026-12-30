@@ -513,3 +513,10 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-99 | Skąd wziąć dokumenty do O-21–O-23? | Krótkie zmyślone teksty w `pokaz.md` do wklejenia, bo w repo jest tylko fikcyjna umowa powierzenia. |
 | 2026-12-30 | T-99 | Co było czytane dodatkowo? | Kod panelu, panelu ISKT, API i `scripts/dane`, migracje oraz raporty T-95–T-98, żeby teksty przycisków i komunikatów były dokładne. |
 | 2026-12-30 | orkiestrator | #108: kryterium 4 nie obejmuje ekranów z limitem 10 s z karty W-02 (E-008: A) | karta W-02 mówi, że odpowiedź po 10 s to awaria; kryterium z QA było za szerokie. Cofnięcie: osobne zadanie podnosi limit tych ekranów |
+| 2026-12-31 | T-108 | Czy kryterium 4 obejmuje ekrany, które z karty W-02 kończą czekanie po 10 s (E-008)? | Nie. Strony serwisu i start panelu Worda zachowują limit 10 s, a kryterium dotyczy pozostałych ekranów. Decyzja przekazana przez orkiestratora. |
+| 2026-12-31 | T-108 | Dlaczego 20 s, a nie 15 s? | Zapytanie ma trwać do 15 s, a ekran potrzebuje jeszcze czasu na pokazanie wyniku. Panele same przerywają zapytanie po 20 s, więc dłuższe czekanie nic nie daje. |
+| 2026-12-31 | T-108 | Czy dłuższe czekanie nie ukrywa błędu? | Chroni testy, które nie sprawdzają czasu, i tego wymaga kryterium 4. Każde zapytanie ponad 2 s zostaje w logu, także po zielonym teście. |
+| 2026-12-31 | T-108 | Gdzie mierzyć? | W serwerze deweloperskim, bo widzi zapytania z każdego testu bez zmian w testach. Pomiar trafia do pliku tymczasowego, który czyta reporter. Poza testami E2E serwer nie mierzy. |
+| 2026-12-31 | T-108 | Jak odróżnić zapytanie, które stoi u nas, od wolnej bramki? | Osobnym czasem wysłania. Pierwsza wersja opisu myliła te przypadki, co pokazała próba w CI. Poprawka ma test. |
+| 2026-12-31 | T-108 | Jakie pliki są spoza „Zakresu”? | `.env.example`: nazwa `REDACTA_POMIAR_API`. `ci.yml` zmieniały tylko commity próby, które są cofnięte. |
+| 2026-12-31 | T-108 | Co przeczytano spoza „Wejścia”? | `ci.yml`, `T-68.md`, `T-84.md`, `raport-M8.md`, `supabase/config.toml`, trasę zapisów, limity czasu w aplikacjach i logi trzech przebiegów z issue. |
