@@ -1,6 +1,6 @@
 ---
 etap: 04-plan
-status: review
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
@@ -30,8 +30,8 @@ Jeden dokument `plan.md`: krótka architektura i plan kamieni milowych (szablon 
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel zaakceptował plan
+- [x] Review etapu dało PASS (PR #47, commit `1f55997`)
+- [-] Właściciel zaakceptował plan (nie dotyczy: polecenie właściciela z 2026-12-30, praca bez czekania na checkpointy; przegląd planu trwa do odbioru)
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 1 zaliczony
 <!-- /tylko-tryb -->
