@@ -2,7 +2,7 @@ import type { OrganizacjaDane, OrganizacjaSzczegoly, TypOrganizacji } from '@red
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { bladPola, Formularz, Komunikat, Pole, Wybor, Zapisz, type Zapis } from '../komponenty.tsx';
-import { TYPY } from '../komunikaty.ts';
+import { ANULUJ, TYPY } from '../komunikaty.ts';
 
 const KODY_JEDNOSTEK = ['jednostka', 'jednostka_istnieje', 'stanowiska', 'osob_wiecej_niz_stanowisk'];
 const KODY_POL = ['nazwa', 'nip', 'nip_istnieje', 'typ', 'kontakt', ...KODY_JEDNOSTEK];
@@ -136,7 +136,7 @@ export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zap
       </fieldset>
       <div className="przyciski">
         <Zapisz trwa={zapis.trwa}>{poczatek ? 'Zapisz organizację' : 'Dodaj organizację'}</Zapisz>
-        {anuluj && <Link className="odnosnik" to={anuluj}>Anuluj</Link>}
+        {anuluj && <Link className="odnosnik" to={anuluj}>{ANULUJ}</Link>}
       </div>
     </Formularz>
   );

@@ -5,7 +5,7 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, sukces, Tabela, useDane, useZapis, Zapisz,
   Zaznaczenie, type Wynik,
 } from '../komponenty.tsx';
-import { ROLE_ISKT, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
+import { DOSTEP_ROL, KONTA_OPIS, ROLE_ISKT, takNie, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
 
 function WyborRol({ role, zmien, blad }: { role: RolaIskt[]; zmien: (r: RolaIskt[]) => void; blad?: string | undefined }) {
   const id = useId();
@@ -141,11 +141,6 @@ function ZatwierdzanieWlasnych() {
   );
 }
 
-/** Do czego daje dostęp każda rola. */
-const KOLUMNY_ROL: [RolaIskt, string][] = [
-  ['administrator', 'Klienci i licencje'], ['ekspert', 'Listy kontrolne'], ['zatwierdzajacy', 'Zatwierdzanie list'],
-];
-
 export function Konta() {
   const { dane, blad, odswiez } = useDane<KontoIskt[]>('/api/admin/konta');
   const zapis = useZapis();
@@ -160,14 +155,14 @@ export function Konta() {
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
           <Komunikat zapis={zapis} />
-          <Tabela opis="Konta ISKT" naglowki={['Osoba', ...KOLUMNY_ROL.map(([, nazwa]) => nazwa), 'Konto', 'Zmiana']}>
+          <Tabela opis="Konta ISKT" naglowki={['Osoba', ...DOSTEP_ROL.map(([, nazwa]) => nazwa), 'Konto', 'Zmiana']}>
             {dane.map((k) => (
               <tr key={k.id}>
                 <th scope="row">
                   {k.imie_nazwisko}
                   <span className="adres">{k.email ?? 'brak adresu'}</span>
                 </th>
-                {KOLUMNY_ROL.map(([rola]) => <td key={rola}>{k.role.includes(rola) ? 'Tak' : 'Nie'}</td>)}
+                {DOSTEP_ROL.map(([rola]) => <td key={rola}>{takNie(k.role.includes(rola))}</td>)}
                 <td>
                   <span className={`stan stan--${k.potwierdzone ? 'aktywna' : 'czeka'}`}>
                     {k.potwierdzone ? 'Aktywne' : 'Czeka na ustawienie hasła'}
@@ -186,7 +181,7 @@ export function Konta() {
               </tr>
             ))}
           </Tabela>
-          <p className="pole__opis">Konto bez uprawnień nie ma dostępu do panelu. Logowanie wymaga hasła i kodu z aplikacji.</p>
+          <p className="pole__opis">{KONTA_OPIS}</p>
           <div className="kolumny">
             <NoweKonto odswiez={odswiez} />
             <ZatwierdzanieWlasnych />

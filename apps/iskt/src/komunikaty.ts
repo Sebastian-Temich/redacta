@@ -132,6 +132,45 @@ export const BLEDY_PUNKTU: Record<string, string> = {
   wzor: 'Zapis jest za długi.',
 };
 
+/** Treści z karty W-21 i plansz panelu ISKT. */
+export const DO_TRESCI = 'Przejdź do treści';
+export const BEZ_DOKUMENTOW = 'Treści dokumentów klientów nie są tu dostępne.';
+export const OPIS_PANELU = `Tu zarządzasz klientami, dostępem i listami kontrolnymi. ${BEZ_DOKUMENTOW}`;
+export const POTWIERDZ_KODEM = 'Potwierdź, że to Ty';
+export const ANULUJ = 'Anuluj';
+export const WSZYSCY_KLIENCI = 'Wszyscy klienci';
+export const KLIENCI = {
+  szukaj: 'Szukaj klienta',
+  stan: 'Stan licencji',
+  wszystkie: 'Wszystkie',
+  brak: 'Nie ma jeszcze klientów. Dodaj pierwszą organizację.',
+  brakPasujacych: 'Nie ma takiego klienta. Zmień nazwę albo stan licencji.',
+  kolumny: ['Klient', 'Typ', 'Licencja', 'Ważna do', 'Stan', 'Osoby'],
+};
+export const konczySieZa = (dni: number) => `Kończy się za ${liczba(dni, 'dzień', 'dni', 'dni')}`;
+export const CO_DALEJ = {
+  tytul: 'Co dalej?',
+  kroki: [
+    'Uzupełnisz licencję i datę podpisania umowy.',
+    'Dodasz osoby, które mają mieć dostęp.',
+    'Każda osoba dostanie zaproszenie do założenia konta.',
+  ],
+};
+export const DZIENNIK = {
+  opis: 'Kto i kiedy zmienił dostęp, licencję lub listę. Wpisów nie da się edytować.',
+  organizacja: 'Organizacja',
+  wszystkie: 'Wszystkie',
+  /** Gdy lista klientów się nie wczytała, a adres wskazuje organizację. */
+  bezNazwy: 'Wybrana organizacja',
+  kolumny: ['Kiedy', 'Kto', 'Co się zmieniło', 'Czego dotyczy', 'Przed i po'],
+};
+export const KONTA_OPIS = 'Konto bez uprawnień nie ma dostępu do panelu. Logowanie wymaga hasła i kodu z aplikacji.';
+/** Do czego daje dostęp każda rola ISKT: kolumny w tabeli kont. */
+export const DOSTEP_ROL: [RolaIskt, string][] = [
+  ['administrator', 'Klienci i licencje'], ['ekspert', 'Listy kontrolne'], ['zatwierdzajacy', 'Zatwierdzanie list'],
+];
+export const takNie = (wartosc: boolean) => (wartosc ? 'Tak' : 'Nie');
+
 /** RRRR-MM-DD na DD.MM.RRRR. */
 export const data = (d: string | null) => (d ? d.split('-').reverse().join('.') : 'brak');
 

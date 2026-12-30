@@ -2,7 +2,7 @@ import { SCIEZKI_SESJI, type OdpowiedzSesji, type OdpowiedzTotp, type RolaIskt, 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { BladZadania, nasluchuj, tokeny, zadanie, zapamietaj, zapomnij } from './api.ts';
 import { Formularz, Komunikat, Ladowanie, Pole, useZapis, Zapisz } from './komponenty.tsx';
-import { BLAD_ODCZYTU, BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
+import { BLAD_ODCZYTU, BLAD_POLACZENIA, BRAK_UPRAWNIEN, OPIS_PANELU, POTWIERDZ_KODEM } from './komunikaty.ts';
 
 export type Sesja =
   | { etap: 'sprawdzanie' | 'blad' | 'brak' | 'wygasla' }
@@ -165,7 +165,6 @@ function Plansza({ tytul, opis, children }: { tytul: string; opis: string; child
     </div>
   );
 }
-const OPIS_PANELU = 'Tu zarządzasz klientami, dostępem i listami kontrolnymi. Treści dokumentów klientów nie są tu dostępne.';
 
 /** Ekrany przed wejściem do panelu. Strony z danymi pokazują się dopiero po haśle, roli i kodzie. */
 export function Brama({ s, children }: { s: ReturnType<typeof useSesja>; children: ReactNode }) {
@@ -180,7 +179,7 @@ export function Brama({ s, children }: { s: ReturnType<typeof useSesja>; childre
   }
   if (sesja.etap === 'zalogowana' && sesja.stan.role.length > 0) {
     return sesja.stan.totp ? (
-      <Plansza tytul="Potwierdź, że to Ty" opis="Otwórz aplikację z kodami w telefonie i wpisz 6 cyfr dla Redacty.">
+      <Plansza tytul={POTWIERDZ_KODEM} opis="Otwórz aplikację z kodami w telefonie i wpisz 6 cyfr dla Redacty.">
         <section aria-labelledby="kod">
           <h2 id="kod">Wpisz kod</h2>
           <KodTotp wejdz={wejdz} etykieta="Drugi krok logowania" />

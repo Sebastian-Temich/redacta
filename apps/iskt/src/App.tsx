@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { NavLink, Route, Routes } from 'react-router';
+import { NavLink, Route, Routes, ScrollRestoration } from 'react-router';
 import { Komunikat, useZapis } from './komponenty.tsx';
-import { BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
+import { BLAD_POLACZENIA, BRAK_UPRAWNIEN, DO_TRESCI } from './komunikaty.ts';
 import { Brama, Role, useSesja } from './sesja.tsx';
 import { strony as wszystkieStrony, type Strona } from './strony.tsx';
 
@@ -41,7 +41,7 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
           tresc.current?.focus();
         }}
       >
-        Przejdź do treści
+        {DO_TRESCI}
       </a>
       <header>
         <img src="/iskt/logo.svg" alt="Redacta" />
@@ -89,6 +89,8 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
           </Role>
         </Brama>
       </main>
+      {/* Nowa strona zaczyna się od góry, a „Wstecz” wraca do poprzedniego miejsca. */}
+      <ScrollRestoration />
     </>
   );
 }

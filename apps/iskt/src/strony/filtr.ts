@@ -1,5 +1,5 @@
 import type { OrganizacjaNaLiscie, StanLicencji } from '@redacta/kontrakt';
-import { dzisWWarszawie, liczba, STANY_LICENCJI } from '../komunikaty.ts';
+import { dzisWWarszawie, konczySieZa, STANY_LICENCJI } from '../komunikaty.ts';
 
 export interface Filtr {
   nazwa: string;
@@ -31,5 +31,5 @@ export function koniecLicencji({ stan, wazna_do }: Pick<OrganizacjaNaLiscie, 'st
   if (!wazna_do || (stan !== 'aktywna' && stan !== 'probna')) return undefined;
   // Obie daty bez godzin, więc zmiana czasu nie przesuwa wyniku.
   const dni = Math.round((Date.parse(wazna_do) - Date.parse(dzisWWarszawie(teraz))) / DZIEN_MS);
-  return dni >= 0 && dni <= OSTRZEZENIE_DNI ? `Kończy się za ${liczba(dni, 'dzień', 'dni', 'dni')}` : undefined;
+  return dni >= 0 && dni <= OSTRZEZENIE_DNI ? konczySieZa(dni) : undefined;
 }

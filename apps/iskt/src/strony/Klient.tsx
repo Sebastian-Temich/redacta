@@ -6,7 +6,7 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, Stan, sukces, useDane, useZapis, uwaga,
   Zapisz,
 } from '../komponenty.tsx';
-import { SZKIC, ZAPISANO } from '../komunikaty.ts';
+import { SZKIC, WSZYSCY_KLIENCI, ZAPISANO } from '../komunikaty.ts';
 import { FormularzOrganizacji } from './FormularzOrganizacji.tsx';
 import { Licencja } from './Licencja.tsx';
 import { Osoby } from './Osoby.tsx';
@@ -180,7 +180,7 @@ export function Klient() {
   const { dane, blad, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
   return (
     <>
-      <p><Link to="/klienci">Wszyscy klienci</Link></p>
+      <p><Link to="/klienci">{WSZYSCY_KLIENCI}</Link></p>
       {dane ? (
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />

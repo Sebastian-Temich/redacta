@@ -1,7 +1,7 @@
 import type { NazwaListy, OrganizacjaNaLiscie, StronaDziennika } from '@redacta/kontrakt';
 import { Link, useSearchParams } from 'react-router';
 import { Ladowanie, Tabela, useDane, Wybor } from '../komponenty.tsx';
-import { data, ROLE_ISKT, ROLE_OSOB, TYPY } from '../komunikaty.ts';
+import { data, DZIENNIK, ROLE_ISKT, ROLE_OSOB, TYPY } from '../komunikaty.ts';
 
 const ZDARZENIA: Record<string, string> = {
   'organizacja.zapis': 'Zapis organizacji',
@@ -89,7 +89,7 @@ export function Dziennik() {
   const nazwy = Object.fromEntries((listy ?? []).map((l) => [l.id, l.nazwa]));
   const { dane: klienci } = useDane<OrganizacjaNaLiscie[]>('/api/admin/organizacje');
   const wybrana = parametry.get('organizacja') ?? '';
-  const starsze =new URLSearchParams(parametry);
+  const starsze = new URLSearchParams(parametry);
   if (dane?.dalej) starsze.set('przed', dane.dalej);
   const najnowsze = new URLSearchParams(parametry);
   najnowsze.delete('przed');
@@ -98,23 +98,23 @@ export function Dziennik() {
       <div className="naglowek">
         <h1>Dziennik</h1>
         <Wybor
-          etykieta="Organizacja"
+          etykieta={DZIENNIK.organizacja}
           value={wybrana}
           // Od najnowszych wpisów: miejsce w dzienniku innej organizacji nic tu nie znaczy.
           onChange={(e) => ustawParametry(e.target.value ? { organizacja: e.target.value } : {})}
         >
-          <option value="">Wszystkie</option>
-          {wybrana && !klienci?.some((k) => k.id === wybrana) && <option value={wybrana}>Wybrana organizacja</option>}
+          <option value="">{DZIENNIK.wszystkie}</option>
+          {wybrana && !klienci?.some((k) => k.id === wybrana) && <option value={wybrana}>{DZIENNIK.bezNazwy}</option>}
           {klienci?.map((k) => <option key={k.id} value={k.id}>{k.nazwa}</option>)}
         </Wybor>
       </div>
-      <p>Kto i kiedy zmienił dostęp, licencję lub listę. Wpisów nie da się edytować.</p>
+      <p>{DZIENNIK.opis}</p>
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.wpisy.length === 0 ? (
         <p>Nie ma jeszcze wpisów.</p>
       ) : (
-        <Tabela opis="Dziennik" naglowki={['Kiedy', 'Kto', 'Co się zmieniło', 'Czego dotyczy', 'Przed i po']}>
+        <Tabela opis="Dziennik" naglowki={DZIENNIK.kolumny}>
           {dane.wpisy.map((w) => (
             <tr key={w.id}>
               <th scope="row">{czas.format(new Date(w.kiedy))}</th>

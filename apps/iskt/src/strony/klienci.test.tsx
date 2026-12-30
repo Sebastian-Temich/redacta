@@ -131,6 +131,20 @@ describe('W-21/K1: nagłówek i menu', () => {
     expect(document.activeElement).toBe(screen.getByRole('main'));
     expect(adres()).toEqual({ szukaj: 'gmina' });
   });
+
+  it('nowa strona zaczyna się od góry, a zmiana filtra nie przewija listy', async () => {
+    const przewin = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const adres = otworzZAdresem('/klienci');
+    await screen.findByLabelText('Szukaj klienta');
+    przewin.mockClear();
+    wpisz('Szukaj klienta', 'gmina');
+    await vi.waitFor(() => expect(adres()).toEqual({ szukaj: 'gmina' }));
+    expect(przewin).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('link', { name: 'Dodaj organizację' }));
+    await screen.findByRole('heading', { level: 1, name: 'Nowa organizacja' });
+    expect(przewin).toHaveBeenLastCalledWith(0, 0);
+    przewin.mockRestore();
+  });
 });
 
 describe('dziennik', () => {

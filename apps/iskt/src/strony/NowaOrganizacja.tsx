@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import { zadanie } from '../api.ts';
 import { useZapis } from '../komponenty.tsx';
+import { CO_DALEJ, WSZYSCY_KLIENCI } from '../komunikaty.ts';
 import { FormularzOrganizacji } from './FormularzOrganizacji.tsx';
 
 export function NowaOrganizacja() {
@@ -8,7 +9,7 @@ export function NowaOrganizacja() {
   const przejdz = useNavigate();
   return (
     <>
-      <p><Link to="/klienci">Wszyscy klienci</Link></p>
+      <p><Link to="/klienci">{WSZYSCY_KLIENCI}</Link></p>
       <h1>Nowa organizacja</h1>
       <div className="kolumny">
         <FormularzOrganizacji
@@ -24,11 +25,9 @@ export function NowaOrganizacja() {
           }
         />
         <section className="ramka" aria-labelledby="co-dalej">
-          <h2 id="co-dalej">Co dalej?</h2>
+          <h2 id="co-dalej">{CO_DALEJ.tytul}</h2>
           <ol className="kroki">
-            <li>Uzupełnisz licencję i datę podpisania umowy.</li>
-            <li>Dodasz osoby, które mają mieć dostęp.</li>
-            <li>Każda osoba dostanie zaproszenie do założenia konta.</li>
+            {CO_DALEJ.kroki.map((krok) => <li key={krok}>{krok}</li>)}
           </ol>
         </section>
       </div>

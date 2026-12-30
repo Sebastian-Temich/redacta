@@ -2,7 +2,7 @@ import type { OrganizacjaNaLiscie } from '@redacta/kontrakt';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
-import { data, liczba, STANY_LICENCJI, TYPY } from '../komunikaty.ts';
+import { data, KLIENCI, liczba, STANY_LICENCJI, TYPY } from '../komunikaty.ts';
 import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from './filtr.ts';
 
 /**
@@ -21,7 +21,7 @@ function useFiltr() {
   const zmien = (zmiana: Partial<Filtr>) => {
     const nowy = { ...filtr, ...zmiana };
     ustaw(nowy);
-    ustawParametry(filtrDoAdresu(nowy), { replace: true, state: { filtr: true } });
+    ustawParametry(filtrDoAdresu(nowy), { replace: true, state: { filtr: true }, preventScrollReset: true });
   };
   return { filtr, zmien };
 }
@@ -42,16 +42,16 @@ function ListaKlientow({ klienci }: { klienci: OrganizacjaNaLiscie[] }) {
   return (
     <>
       <div className="filtry" role="search">
-        <Pole etykieta="Szukaj klienta" type="search" value={filtr.nazwa} onChange={(e) => zmien({ nazwa: e.target.value })} />
-        <Wybor etykieta="Stan licencji" value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
-          <option value="">Wszystkie</option>
+        <Pole etykieta={KLIENCI.szukaj} type="search" value={filtr.nazwa} onChange={(e) => zmien({ nazwa: e.target.value })} />
+        <Wybor etykieta={KLIENCI.stan} value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
+          <option value="">{KLIENCI.wszystkie}</option>
           {Object.entries(STANY_LICENCJI).map(([stan, nazwa]) => <option key={stan} value={stan}>{nazwa}</option>)}
         </Wybor>
       </div>
       {pasujacy.length === 0 ? (
-        <p role="status">Nie ma takiego klienta. Zmień nazwę albo stan licencji.</p>
+        <p role="status">{KLIENCI.brakPasujacych}</p>
       ) : (
-        <Tabela opis="Klienci" naglowki={['Klient', 'Typ', 'Licencja', 'Ważna do', 'Stan', 'Osoby']}>
+        <Tabela opis="Klienci" naglowki={KLIENCI.kolumny}>
           {pasujacy.map((o) => (
             <tr key={o.id}>
               <th scope="row"><Link to={`/klienci/${o.id}`}>{o.nazwa}</Link></th>
@@ -82,7 +82,7 @@ export function Klienci() {
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.length === 0 ? (
-        <p>Nie ma jeszcze klientów. Dodaj pierwszą organizację.</p>
+        <p>{KLIENCI.brak}</p>
       ) : (
         <ListaKlientow klienci={dane} />
       )}

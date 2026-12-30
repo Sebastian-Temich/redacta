@@ -263,6 +263,43 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await expect(naglowek(page, klient)).toBeVisible();
   });
 
+  await test.step('„Przejdź do treści” z klawiatury: widoczne po Tab, przenosi fokus i zostawia filtr w adresie', async () => {
+    // WebKit na macOS przechodzi po odnośnikach dopiero z klawiszem Alt.
+    const tab = process.platform === 'darwin' && test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+    const pomin = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
+    const tresc = page.getByRole('main');
+    const adres = `/iskt/klienci?szukaj=${znak}&stan=aktywna`;
+    await page.goto(adres);
+    await expect(page.getByRole('rowheader')).toHaveText([klient]);
+    await expect(pomin).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(pomin).toBeFocused();
+    await expect(pomin).toBeInViewport({ ratio: 1 });
+    await bezBledowDostepnosci(page);
+    await page.keyboard.press('Enter');
+    await expect(tresc).toBeFocused();
+    await expect(pomin).not.toBeInViewport();
+    await expect(page).toHaveURL(adres);
+    await expect(page.getByRole('rowheader')).toHaveText([klient]);
+    await page.keyboard.press(tab);
+    await expect(tresc.locator(':focus')).toHaveCount(1);
+  });
+
+  await test.step('po zmianie strony ekran zaczyna się od góry', async () => {
+    const przewiniecie = () => page.evaluate(() => window.scrollY);
+    await page.setViewportSize({ width: 375, height: 300 });
+    await page.evaluate(() => window.scrollTo(0, 150));
+    expect(await przewiniecie()).toBe(150);
+    // Zwykłe kliknięcie samo przewinęłoby stronę do odnośnika.
+    await page.getByRole('link', { name: 'Dodaj organizację' }).dispatchEvent('click');
+    await expect(naglowek(page, 'Nowa organizacja')).toBeVisible();
+    await expect.poll(przewiniecie).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goBack();
+    await page.getByRole('link', { name: klient }).click();
+    await expect(naglowek(page, klient)).toBeVisible();
+  });
+
   await test.step('W-05/K3: trzy osoby zajmują stanowiska, czwarta dostaje odmowę', async () => {
     for (const nr of [1, 2, 3]) {
       await dodajOsobe(page, `Osoba ${nr}`, osoba(nr));
