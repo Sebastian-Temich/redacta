@@ -294,3 +294,14 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-52 | Od którego miejsca otwiera się kolejny ekran? | Od góry (wyżej „Poprawka po pierwszym CI”). Ekran „Próba” używa dlatego wspólnego nagłówka. |
 | 2026-12-30 | T-52 | Plik spoza „Zakresu”: `apps/panel/src/testy.tsx` | Dopisany pomocnik `przejdzDoTresci`, wspólny dla dwóch plików testów. |
 | 2026-12-30 | T-52 | Ikony stanu na liście wyników | Zostają obok tekstu, chociaż karta ich nie opisuje; to dodatkowy znak poza kolorem. |
+| 2026-12-30 | T-55 | Gdzie liczyć HMAC adresu i tokenu wypisania? | W API, kluczem `REDACTA_KLUCZ_HMAC`. Do bazy idzie gotowy skrót, bo klucz w bazie trafiłby do każdej kopii. |
+| 2026-12-30 | T-55 | Kiedy zapisać ślad demo? | Przy włączeniu demo, a nie przy usuwaniu konta. Dzięki temu `konto_usun()` ma ten sam podpis, a ślad zostaje niezależnie od drogi usunięcia konta. |
+| 2026-12-30 | T-55 | Jak panel ma rozpoznać demo osoby? | Nowa wartość `plan: 'demo'` i pole `demo` z licznikiem w `Uprawnienia`. Stan pozostaje `probna`, bo wykorzystany limit nie odbiera historii ani wzorów (W-22 R6). |
+| 2026-12-30 | T-55 | Co dostaje klient indywidualny w nazwie? | Stałe „Osoba indywidualna”, bo wiersz zostaje po usunięciu konta. T23 pokazuje osobę z listy osób. |
+| 2026-12-30 | T-55 | Czy dodanie osoby z demo z karty organizacji też kończy demo? | Tak, `osoba_dodaj` i przypisanie działają tak samo (W-22 R5). Bez tego administrator dostałby odmowę „jest w innej organizacji”. |
+| 2026-12-30 | T-55 | Od kiedy liczyć 90 dni prośby? | Czekająca od złożenia, rozpatrzona od decyzji. Poprawienie danych nie zmienia miejsca w kolejce. |
+| 2026-12-30 | T-55 | Co zrobić, gdy nie ma żadnej opublikowanej listy? | Przypisanie do nowej organizacji daje 409 `brak_list`, bo licencja pokazowa wymaga listy. |
+| 2026-12-30 | T-55 | Kto pilnuje roli w nowych trasach `/admin`? | Istniejąca kontrola z `trasyAdmina`: nowe trasy są rejestrowane po niej, więc 501 widzi tylko administrator z drugim składnikiem. |
+| 2026-12-30 | T-55 | Czy rozszerzyć `TypOrganizacji` o osobę? | Nie, jest osobny `TypKlienta`. Rozszerzenie wymagałoby zmian w `apps/iskt`, które należą do T23. |
+| 2026-12-30 | T-55 | Pliki spoza zakresu | `supabase/functions/api/index.ts` (przekazanie klucza, bo żadne zadanie nie ma tego pliku) i `apps/panel/src/ekrany/start/Start.tsx` (nazwa planu „Tryb demo” z karty W-22; bez niej nie przechodzą typy). |
+| 2026-12-30 | T-55 | Dodatkowo przeczytane | karty W-22, W-23, W-24, ADR-008, ADR-009, obecne migracje i testy bazy. |

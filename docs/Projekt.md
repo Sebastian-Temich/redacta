@@ -4,11 +4,11 @@ tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Realizacja, kamień 5 Nowy wygląd"
 postep_etapy: "3/5"
-postep_zadania: "4/12"
+postep_zadania: "5/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #54, #55, potem #53"
-ostatnia_synchronizacja: 2026-12-30T03:31:56Z
+nastepny_krok: "Dokończenie #53, #54, potem #56"
+ostatnia_synchronizacja: 2026-12-30T03:53:52Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T03:31:56Z
 
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 4/12 w bieżącym zleceniu (łącznie 30)
-- **Co się dzieje:** #54 Panel ISKT w nowym wyglądzie (worker, od 5 min); #55 Baza typów klientów, demo, próśb i zapisów (worker, od 28 min)
-- **Następny krok:** Dokończenie #54, #55, potem #53
-- **Szacowany czas:** ok. 2 h 30 min pracy agentów (8 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 5/12 w bieżącym zleceniu (łącznie 30)
+- **Co się dzieje:** #53 Pięć poradników i dane dla wyszukiwarek (worker, od 21 min); #54 Panel ISKT w nowym wyglądzie (worker, od 27 min)
+- **Następny krok:** Dokończenie #53, #54, potem #56
+- **Szacowany czas:** ok. 2 h 30 min pracy agentów (7 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -34,29 +34,29 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | - | - | 5 min |
-| #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | worker | 1 | - | - | 28 min |
+| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | worker | 1 | #67 | pending | 21 min |
+| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #66 | pending | 27 min |
 
 ### Gotowe do startu (1)
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #50 ✓ |
+| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #51 ✓, #55 ✓ |
 
-### Zaplanowane (5)
+### Zaplanowane (4)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #55 |
 | #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | #54, #56 |
 | #58 Limit demo w panelu Worda | 6 Typy klientów i demo | #56 |
 | #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #53, #57, #58 |
 | #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #59 |
 
-### Zrobione w bieżącym zleceniu (4)
+### Zrobione w bieżącym zleceniu (5)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | #65 |
 | #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | #64 |
 | #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | #62 |
 | #50 Strona główna z menu i stopką | 5 Nowy wygląd | #63 |

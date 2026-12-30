@@ -26,6 +26,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #50 Strona główna z menu i stopką | M | 51min | 1 | 2 | 0 | PR #63 |
 | #51 Konto w serwisie w nowym wyglądzie | M | 1h 14min | 1 | 3 | 0 | PR #62 |
 | #52 Panel w Wordzie w nowym wyglądzie | M | 1h 20min | 1 | 1 | 0 | PR #64 |
+| #55 Baza typów klientów, demo, próśb i zapisów | M | 49min | 1 | 1 | 0 | PR #65 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -60,3 +61,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #63 (#50 Strona główna z menu i stopką) | 0 | 2 | 0 | 0 | 0 |
 | review PR #62 (#51 Konto w serwisie w nowym wyglądzie) | 0 | 3 | 0 | 0 | 0 |
 | review PR #64 (#52 Panel w Wordzie w nowym wyglądzie) | 0 | 2 | 0 | 0 | 0 |
+| review PR #65 (#55 Baza typów klientów, demo, próśb i zapisów) | 0 | 3 | 1 | 0 | 0 |
