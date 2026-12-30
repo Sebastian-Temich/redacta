@@ -8,7 +8,7 @@ postep_zadania: "9/13"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #57, #68"
-ostatnia_synchronizacja: 2026-12-30T05:56:10Z
+ostatnia_synchronizacja: 2026-12-30T06:01:29Z
 ---
 
 # redacta
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-30T05:56:10Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 9/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (review, od 1 h 18 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 1 h 31 min)
+- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (review, od 1 h 23 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, iteracja 2, od 1 h 37 min)
 - **Następny krok:** Dokończenie #57, #68
 - **Szacowany czas:** ok. 1 h 38 min pracy agentów (4 zadań, średnio 49 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,8 +34,8 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | review | 1 | #72 | fail | 1 h 18 min |
-| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 1 h 31 min |
+| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | review | 1 | #72 | fail | 1 h 23 min |
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 2 | #70 | fail | 1 h 37 min |
 
 ### Zaplanowane (2)
 
