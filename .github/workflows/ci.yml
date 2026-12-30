@@ -5,7 +5,7 @@
 #   joba check-dod (jeden job = jedna minuta zamiast dwóch);
 # - lint i test tylko na PR ze zmianą poza docs/ i *.md, nocą po świeżych commitach i ręcznie;
 # - e2e tylko przy zmianie kodu aplikacji (poza WZORCE_BEZ_E2E) i gdy jest playwright.config.*;
-#   przeglądarki z cache, kroki z własnym limitem czasu i komunikatem ::error zamiast przerwania joba;
+#   osobny job na przeglądarkę, przeglądarki z cache, kroki z własnym limitem czasu i komunikatem ::error zamiast przerwania joba;
 # - baza tylko przy zmianie w supabase/ (WZORCE_BAZA) i gdy jest supabase/config.toml: migracje na
 #   czystej bazie, pgTAP, lint i advisors (w sandboxie workera Supabase CLI nie startuje);
 # - po merge'u na main (i po commitach orkiestratora) tylko smoke: jeden job check-dod z gitleaks.
@@ -121,6 +121,11 @@ jobs:
   e2e:
     needs: check-dod
     if: needs.check-dod.outputs.e2e == 'true'
+    # Każda przeglądarka ma własną maszynę i lokalną bazę. Checki: „e2e (chromium)” i „e2e (webkit)”.
+    strategy:
+      fail-fast: false
+      matrix:
+        przegladarka: [chromium, webkit]
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
     timeout-minutes: 35
@@ -141,15 +146,16 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.wersja }}-chromium-webkit
-      - name: Przeglądarki Playwright (chromium + webkit)
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.wersja }}-${{ matrix.przegladarka }}
+      - name: Przeglądarka Playwright
         env:
+          PRZEGLADARKA: ${{ matrix.przegladarka }}
           TRAFIENIE: ${{ steps.pw-cache.outputs.cache-hit }}
         run: |
           # Z cache tylko zależności systemowe (apt), bez cache także pobranie przeglądarek.
           if [ "$TRAFIENIE" = true ]; then set -- install-deps; else set -- install --with-deps; fi
           kod=0
-          timeout 8m pnpm exec playwright "$@" chromium webkit || kod=$?
+          timeout 8m pnpm exec playwright "$@" "$PRZEGLADARKA" || kod=$?
           if [ "$kod" -ne 0 ]; then
             echo "::error title=Instalacja przeglądarek Playwright::playwright $1 przerwany po 8 min albo nieudany (kod $kod; sieć, CDN, apt). To nie jest błąd kodu PR: ponów job poleceniem gh run rerun ${{ github.run_id }} --failed."
             exit 1
@@ -171,18 +177,20 @@ jobs:
           echo "::add-mask::$klucz"
           echo "SUPABASE_ANON_KEY=$klucz" >>"$GITHUB_ENV"
       - name: Testy E2E
+        env:
+          PRZEGLADARKA: ${{ matrix.przegladarka }}
         run: |
           kod=0
-          timeout 12m pnpm test:e2e || kod=$?
+          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" || kod=$?
           if [ "$kod" -eq 124 ]; then
-            echo "::error title=Limit czasu E2E::testy E2E trwały ponad 12 min i zostały zatrzymane. Szukaj zawieszonego testu albo serwera podglądu w artefakcie playwright-report."
+            echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
           fi
           exit "$kod"
       - name: Raport Playwright
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.przegladarka }}
           path: playwright-report/
           retention-days: 7
 

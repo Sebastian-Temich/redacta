@@ -7,7 +7,9 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  // Przed limitem 12 min kroku w CI: zatrzymany przez Playwright zestaw kończy się podsumowaniem i raportem HTML.
+  globalTimeout: process.env.CI && !adresZewnetrzny ? 11 * 60_000 : 0,
+  reporter: process.env.CI ? [['list'], ['./e2e/pomoc/bledy-od-razu.ts'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: adresZewnetrzny || 'https://localhost:3443',
     // Lokalny certyfikat nie jest zaufany na maszynie CI.
