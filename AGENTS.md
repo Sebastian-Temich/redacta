@@ -37,15 +37,17 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | Obszar | Wartość |
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
-| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007). PDF: pdfmake; odczyt .docx: fflate |
+| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007): kolory, odstępy i czcionki w `src/zmienne.css` i `src/czcionki.css`, klasy w `src/klasy.css`, te same wartości dla Fluent UI w `src/index.ts`. PDF: pdfmake; odczyt .docx: fflate |
 | Lokalna baza | **Ma dane właściciela.** `shctl db` uruchamia tu tylko właściciel albo orkiestrator, nigdy `reset`. Worker nie uruchamia żadnej komendy `shctl db`: migracje tylko poszerzają schemat, a sprawdza je job CI `baza` (ADR-008) |
 | Instalacja | `pnpm install --frozen-lockfile` |
 | Lint | `pnpm lint`, typy: `pnpm typecheck` |
-| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), pgTAP: job CI `baza` (`shctl db test --projekt redacta` tylko właściciel albo orkiestrator) |
+| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), pgTAP: **tylko** job CI `baza`. Worker nie uruchamia `shctl db`, a `shctl db test` i `shctl db reset` nie są używane na bazie właściciela przez nikogo |
 | Build | `pnpm build` |
 | Manifest wtyczki | `pnpm manifest:waliduj` (walidator Microsoftu, wymaga internetu, w sandboxie nie działa; robi to CI) |
-| Uruchomienie lokalne | Właściciel albo orkiestrator: `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec` |
-| Gdzie dopisać stronę | Menu i trasy: `apps/www/src/nawigacja.ts`, `apps/iskt/src/strony.tsx`, `apps/panel/src/ekrany.tsx`; trasy API: `supabase/functions/api/app.ts` |
+| Uruchomienie lokalne | Właściciel albo orkiestrator: `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec`. Nowe migracje, kopia i klucz: `docs/wydanie/techniczna/pokaz.md`, „Aktualizacja lokalnej wersji” |
+| Trasy | Serwis: `/`, 5 poradników, `/rejestracja`, `/potwierdz`, `/logowanie`, `/haslo`, `/konto`, `/dostep`, `/dostep/demo`, `/dostep/organizacja`, `/zapis/potwierdz`, `/zapis/wypisz`, `/instalacja`, `/regulamin`, `/informacja-o-danych`. Panel ISKT: `/iskt/klienci`, `/iskt/oczekujace`, `/iskt/zapisy`, `/iskt/przepisy`, `/iskt/listy`, `/iskt/dokumenty-testowe`, `/iskt/konta`, `/iskt/dziennik`. API: `/api/dostep` (demo i prośby), `/api/zapisy`, `/api/admin/oczekujace`, `/api/admin/zapisy` i pozostałe w `app.ts` |
+| Gdzie dopisać stronę | Menu i trasy: `apps/www/src/nawigacja.ts` (strony: `apps/www/src/pages/`), `apps/iskt/src/strony.tsx`, `apps/panel/src/ekrany.tsx`; trasy API: `supabase/functions/api/app.ts` |
+| Zmienne | Nazwy i opis: `.env.example`. `REDACTA_KLUCZ_HMAC`: klucz demo i wypisania z listy, bez niego API odmawia obu (ADR-008, ADR-009). `REDACTA_ISKT_*`: dane w stopce. `REDACTA_ADRES_PUBLICZNY`: pusty do publikacji (ADR-010) |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
 
@@ -88,10 +90,11 @@ dozwolonych dostaje odmowę bez pytania. Jedno wywołanie Bash to jedna prosta k
 pętli, `$(...)`, heredoców, `cd` i przekierowań do pliku (szczegóły i przykłady: skill `sh-worker`).
 
 - Dozwolone: `git`, `gh`, `pnpm`, `npm`, `npx`, `node`, `uv`, `fnm list|current|exec`, lokalne `supabase` (init, migration, db diff,
-  gen types; w sandboxie kończą się `EPERM`), `shctl db` (lokalna baza), `gitleaks`, `bats`, `shellcheck`,
-  `bash scripts/check-dod.sh`, `shctl escalate`, `shctl db`; `rm`, `mv`, `cp`, `mkdir`, `touch` w worktree;
+  gen types; w sandboxie kończą się `EPERM`), `gitleaks`, `bats`, `shellcheck`,
+  `bash scripts/check-dod.sh`, `shctl escalate`; `rm`, `mv`, `cp`, `mkdir`, `touch` w worktree;
   pomocnicze `cat`, `head`, `tail`, `grep`, `wc`, `sort`, `uniq`, `cut`, `diff`, `echo`, `which`.
-  Edycja `.env.example` jest dozwolona.
+  Edycja `.env.example` jest dozwolona. **Worker nie uruchamia `shctl db`**, choć profil przepuszcza tę komendę:
+  lokalna baza ma dane właściciela.
 - Zablokowane (krótka lista deny): sekrety i `.env*` poza `.env.example` (odczyt, edycja, komendy;
   każdy wariant w każdym katalogu, np. `.env.ci`, `apps/web/.env`, pilnuje hook `env-hook.sh`);
   pliki wspólne, `.claude/` i konfiguracja produkcji; push na `main` i `production`, `vercel`,
@@ -109,12 +112,9 @@ pętli, `$(...)`, heredoców, `cd` i przekierowań do pliku (szczegóły i przyk
 - Gałąź zadania aktualizujesz o `main` przez `gh pr update-branch NR_PR` i `git pull` (bez PR:
   `git pull --no-rebase origin main`), nie lokalnym `git merge`: ten działa w sandboxie, który nie
   pozwala zapisać plików wspólnych, i pada w połowie, gdy `main` je zmienia.
-- **W tym projekcie worker nie uruchamia `shctl db`** (wiersz „Lokalna baza” w „Stack (kontrakt)”); reszta tego punktu
-  dotyczy projektów bez danych właściciela. Lokalna baza tylko przez `shctl db` z worktree zadania (Supabase CLI w sandboxie kończy się
-  `EPERM`): `shctl db start --projekt NAZWA`, `shctl db reset` (migracje i seedy od zera),
-  `shctl db test` (pgTAP), `shctl db status` (adres API i lokalne klucze), `shctl db stop`. Job CI
-  `baza` to drugie sprawdzenie (migracje na czystej bazie, pgTAP, `db lint`, `db advisors`; skille
-  `sh-kat-baza`, `sh-stack-supabase`). Odmowa `shctl db` (kod 4) trafia do „Ryzyk”, bez obchodzenia.
+- **W tym projekcie worker nie uruchamia żadnej komendy `shctl db`** (wiersz „Lokalna baza” w „Stack (kontrakt)”),
+  także gdy zaleca to skill. Migracje i pgTAP sprawdza wyłącznie job CI `baza`: migracje na czystej bazie i na danych
+  poprzedniej wersji, pgTAP, `db lint`, `db advisors`, kopia i przywrócenie. Wynik joba wpisujesz w „Testach” raportu.
 - E2E i Lighthouse nie działają lokalnie (przeglądarki nie startują w sandboxie). Lokalnie: lint, typy,
   testy jednostkowe i build. Testy E2E piszesz, a uruchamia je CI; czerwony job `e2e` czytasz przez
   `gh run view RUN --log-failed` i poprawiasz w zakresie zadania.
@@ -217,7 +217,7 @@ Mechanikę wykonuje `/Users/Shared/sh/bin/shctl`. Agent decyduje i pisze treść
 | `shctl review run` | orkiestrator | Czysty worktree `../wt/review-NR` i review |
 | `shctl task close` | orkiestrator | Zamknięcie zadania i wpis w `CHANGELOG.md` |
 | `shctl escalate` | każdy agent | Eskalacja do właściciela |
-| `shctl db` | worker, orkiestrator | Lokalny Supabase projektu: start, reset, migrate, test (pgTAP), status, stop |
+| `shctl db` | właściciel, orkiestrator (nigdy worker) | Lokalny Supabase projektu: start, migrate (po kopii), status, stop. `reset` i `test` nie działają na bazie właściciela (to zakaz, nie blokada: `reset` skasowałby dane), pgTAP tylko w CI |
 
 shctl jest idempotentny i ma `--dry-run` oraz `--json`. Gdy brakuje komendy, wykonaj operację ręcznie
 i zapisz propozycję w sekcji „Propozycje dla systemu” raportu.
