@@ -36,5 +36,10 @@ const { tytul, naglowek = 'zaloguj' } = Astro.props;
       <a href="/informacja-o-danych">Informacja o danych</a>
       <a href="/">Strona główna</a>
     </footer>
+    <script>
+      import { uruchomDoTresci } from '../konto/do-tresci.ts';
+
+      uruchomDoTresci();
+    </script>
   </body>
 </html>

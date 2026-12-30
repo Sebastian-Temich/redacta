@@ -400,9 +400,11 @@ test('W-17/K2: z konta otwiera się instrukcja instalacji z krokami, bez odnośn
   await expect(page).toHaveURL('/konto');
 });
 
-test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus do treści strony', async ({ page }, info) => {
-  // Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie.
-  const tab = process.platform === 'darwin' && info.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+/** Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie. */
+const klawiszTab = () => (process.platform === 'darwin' && test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus do treści strony', async ({ page }) => {
+  const tab = klawiszTab();
   const pomin = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
   const tresc = page.getByRole('main');
   // Strona główna ma inny układ (Uklad.astro).
@@ -417,9 +419,41 @@ test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus d
     await expect(pomin, adres).not.toBeInViewport();
     await page.keyboard.press(tab);
     await expect(tresc.locator(':focus'), `${adres}: następny Tab`).toHaveCount(1);
-    // Zmiana części adresu po # nie psuje linku do nowego hasła.
-    if (adres.startsWith('/haslo/nowe')) await expect(page.getByLabel('Nowe hasło')).toBeVisible();
   }
+});
+
+test('po „Przejdź do treści” i odświeżeniu link do hasła i zaproszenie nadal działają', async ({ page }) => {
+  const doTresci = async (adres: string) => {
+    // Kolejne adresy różnią się tylko częścią po #, a sama jej zmiana nie wczytuje strony od nowa.
+    await page.goto('about:blank');
+    await page.goto(adres);
+    await page.keyboard.press(klawiszTab());
+    await expect(page.getByRole('link', { name: 'Przejdź do treści', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(adres);
+  };
+  const wyslane = (sciezka: string) =>
+    page.waitForRequest((z) => z.method() === 'POST' && new URL(z.url()).pathname === sciezka);
+  // Tokeny są zmyślone, więc odpowiedzi serwera nie są potrzebne: liczy się to, co strona wysyła.
+  await page.route(/\/api\/konto\/(haslo\/nowe|zaproszenie)$/, (trasa) => trasa.abort());
+
+  for (const [adres, zaproszenie] of [
+    ['/haslo/nowe#token=przykladowy', false],
+    ['/haslo/nowe#zaproszenie=przykladowy', true],
+  ] as const) {
+    await doTresci(adres);
+    await page.reload();
+    await page.getByLabel('Nowe hasło').fill(NOWE_HASLO);
+    const zapis = wyslane('/api/konto/haslo/nowe');
+    await przycisk(page, 'Zapisz hasło').click();
+    expect((await zapis).postDataJSON(), adres).toEqual({ token: 'przykladowy', haslo: NOWE_HASLO, zaproszenie });
+  }
+
+  await doTresci('/rejestracja#zaproszenie=przykladowy');
+  const odczyt = wyslane('/api/konto/zaproszenie');
+  await page.reload();
+  expect((await odczyt).postDataJSON()).toEqual({ token: 'przykladowy' });
 });
 
 test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page }) => {
