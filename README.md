@@ -10,15 +10,19 @@ Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO.
 podstawę prawną i proponuje wzór zapisu, a na końcu tworzy raport PDF. Jest dla urzędników, inspektorów
 ochrony danych i prawników. Tekst dokumentu nie opuszcza komputera, a treść zapisów ocenia człowiek.
 
-Szczegóły: [specyfikacja](docs/00-intake/specyfikacja.md).
+Szczegóły: [specyfikacja bieżącego zlecenia](docs/00-intake/specyfikacja.md) i
+[specyfikacja wersji pokazowej](docs/cykle/M1/00-intake/specyfikacja.md).
 
 ## Zakres
 
-W zakresie wersji pokazowej ([karty funkcji](docs/00-intake/funkcje/)):
+W zakresie wersji pokazowej ([karty funkcji](docs/cykle/M1/00-intake/funkcje/)):
 
 - konto, logowanie w Wordzie i licencje,
 - panel ISKT: organizacje, osoby, przepisy i listy kontrolne,
 - sprawdzenie umowy powierzenia, decyzje przy wynikach i raport PDF.
+
+Bieżące zlecenie ([karty funkcji](docs/00-intake/funkcje/)): nowy wygląd, osoby indywidualne, firmy i samorządy, demo
+oraz zapis na listę oczekujących.
 
 Poza zakresem: ocena treści przez AI, wdrożenie w internecie, inne listy niż „Umowa powierzenia”, płatności.
 
@@ -32,9 +36,9 @@ Poza zakresem: ocena treści przez AI, wdrożenie w internecie, inne listy niż 
 
 ## Dokumentacja wydania
 
-- [Przygotowanie pokazu](docs/wydanie/techniczna/pokaz.md): start, konta, instalacja wtyczki, sprzątanie, migracje i powrót
+- [Przygotowanie pokazu](docs/cykle/M1/wydanie/techniczna/pokaz.md): start, konta, instalacja wtyczki, sprzątanie, migracje i powrót
   do poprzedniej wersji.
-- [Instrukcja użytkownika](docs/wydanie/produktowa/uzytkownik.md): od otwarcia umowy do raportu i czego Redacta nie
+- [Instrukcja użytkownika](docs/cykle/M1/wydanie/produktowa/uzytkownik.md): od otwarcia umowy do raportu i czego Redacta nie
   sprawdza.
 
 Wtyczki nie sprawdzono jeszcze w żadnej wersji Worda. Próby i ich wyniki: [proba-word.md](docs/07-realizacja/proba-word.md).
