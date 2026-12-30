@@ -308,6 +308,18 @@ test('W-15/K1, K2, W-25/K1, K2, K3: panel przy 320 px i 200%: od logowania do ra
     await expect(naglowek(page, 'Prawo do audytu')).toBeVisible();
     await expect(przycisk(page, 'Wstaw zapis')).toBeEnabled();
     await sprawdz('szczegół');
+    // #74: nagłówek kończy się nad treścią zapisu.
+    const wzor = page.getByRole('region', { name: 'Proponowany zapis' });
+    for (const width of [320, 380]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForFunction((w) => innerWidth === w, width);
+      // Oba położenia z jednej chwili: WebKit zmienia rozmiar okna z opóźnieniem.
+      const [koniecTytulu, poczatekTresci] = await wzor.evaluate((e) => [
+        e.querySelector('h2')!.getBoundingClientRect().bottom, e.querySelector('.tresc')!.getBoundingClientRect().top,
+      ]);
+      expect.soft(koniecTytulu, `nagłówek zapisu nad treścią, ${width} px`).toBeLessThanOrEqual(poczatekTresci!);
+    }
+    await page.setViewportSize(POWIEKSZONY);
     await dojdz(page, przycisk(page, 'Wstaw zapis'));
     await wybierz(page, przycisk(page, 'Dodaj komentarz'));
     await expect(page.getByText('Komentarz dodany. W raporcie: do przeglądu.')).toBeVisible();

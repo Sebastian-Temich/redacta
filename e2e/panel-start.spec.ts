@@ -158,6 +158,11 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
   for (const nazwa of ['Klauzula informacyjna', 'Polityka korzystania z AI']) {
     await expect(page.getByRole('radio', { name: new RegExp(`^${nazwa}.*Wkrótce$`) })).toBeDisabled();
   }
+  // #74: każda karta zajmuje całą szerokość wyboru, a wybór całą szerokość ekranu startowego.
+  const szerokosci = await page.getByRole('radiogroup', { name: 'Listy kontrolne' }).evaluate((e) =>
+    [e.parentElement!, e, ...e.children].map((x) => Math.round(x.getBoundingClientRect().width)),
+  );
+  expect(szerokosci).toEqual(Array(5).fill(szerokosci[0]));
   await expect(
     page.getByRole('heading', { level: 2, name: 'Ten dokument ma śledzone zmiany, pola tekstowe, ukryty tekst i załączniki' }),
   ).toBeVisible();

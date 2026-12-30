@@ -7,8 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const FORMULARZE = ['rejestracja', 'potwierdz', 'logowanie', 'haslo', 'haslo/nowe', 'dostep/demo', 'dostep/organizacja'];
 const STRONY = [...FORMULARZE, 'dostep', 'konto', 'instalacja', 'regulamin', 'informacja-o-danych'];
-/** Tryb demo dla osoby wprowadza W-22; pozostałe strony nadal o nim nie mówią. */
-const Z_DEMO = ['dostep', 'dostep/demo', 'dostep/organizacja', 'konto', 'regulamin', 'informacja-o-danych'];
+/** Tryb demo dla osoby wprowadza W-22, a krok 2 rejestracji #74; pozostałe strony nadal o nim nie mówią. */
+const Z_DEMO = ['rejestracja', 'dostep', 'dostep/demo', 'dostep/organizacja', 'konto', 'regulamin', 'informacja-o-danych'];
 
 const wynik = mkdtempSync(path.join(tmpdir(), 'redacta-www-'));
 const html = (strona: string) => readFileSync(path.join(wynik, `${strona}.html`), 'utf8');

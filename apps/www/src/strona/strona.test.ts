@@ -161,6 +161,20 @@ describe('poradniki w menu, stopce i treści', () => {
   });
 });
 
+describe('#74: treść po zbudowaniu strony', () => {
+  it('przykładowa umowa ma spacje przed NIP-em, nazwiskiem i telefonem', () => {
+    const umowa = tekst(otworz(bez, 'index.html').querySelector('[data-przyklad="sprawdzanie"] .st-kartka'));
+    for (const zapis of ['NIP 123-456-32-18', 'przez: Jan Testowy', 'przez: Anna Wzorcowa', 'tel. 32 000 00 00']) {
+      expect(umowa).toContain(zapis);
+    }
+  });
+
+  it('krok 2 na /rejestracja mówi o organizacji i trybie demo', () => {
+    const kroki = [...otworz(bez, 'rejestracja.html').querySelectorAll('.kroki li')].map(tekst);
+    expect(kroki[1]).toBe('Dostajesz dostęp od organizacji albo włączasz tryb demo.');
+  });
+});
+
 describe('W-16/K2: przykłady', () => {
   const otworzPrzyklad = (nazwa: string) => {
     const d = otworz(bez, 'index.html');

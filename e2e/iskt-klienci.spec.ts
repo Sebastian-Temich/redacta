@@ -404,6 +404,38 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await expect(wpis).toContainText(/\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2}/);
   });
 
+  await test.step('#74: przy 1440 px data w dzienniku jest w jednym wierszu, a długa nazwa i adres mieszczą się w tabelach', async () => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Dopiero długi wpis ścieśnia kolumnę z datą.
+    const uzasadnienie = `Uzasadnienie ${znak} `.repeat(20).trim();
+    const organizacja = new URL(page.url()).searchParams.get('organizacja')!;
+    await sql`insert into redacta.dziennik (zdarzenie, organizacja_id, po)
+              values ('lista.publikacja', ${organizacja}, ${sql.json({ uzasadnienie })})`;
+    await page.reload();
+    await expect(wiersz(uzasadnienie)).toBeVisible();
+    const wierszeTekstu = await page.getByRole('rowheader').evaluateAll((komorki) =>
+      komorki.map((k) => {
+        const zakres = document.createRange();
+        zakres.selectNodeContents(k);
+        return new Set([...zakres.getClientRects()].map((r) => Math.round(r.top))).size;
+      }),
+    );
+    expect(wierszeTekstu.length).toBeGreaterThan(1);
+    expect(wierszeTekstu).toEqual(wierszeTekstu.map(() => 1));
+
+    const dluga = `${'Przedsiebiorstwo'.repeat(8)}-${znak}`;
+    const [o] = await sql<{ id: string }[]>`
+      insert into redacta.organizacje (nazwa, nip, typ) values (${dluga}, ${losowyNip()}, 'firma') returning id`;
+    await sql`insert into redacta.licencje (organizacja_id) values (${o!.id})`;
+    for (const [pozycja, opis, tekst] of [['Klienci', 'Klienci', dluga], ['Konta ISKT', 'Konta ISKT', admin]] as const) {
+      await menu.getByRole('link', { name: pozycja }).click();
+      await expect(wiersz(tekst)).toBeVisible();
+      const nadmiar = await page.getByRole('region', { name: opis, exact: true }).evaluate((e) => e.scrollWidth - e.clientWidth);
+      expect(nadmiar, `tabela ${opis}`).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+  });
+
   await test.step('nowe konto ISKT dostaje zaproszenie, a ostatni administrator zostaje', async () => {
     const ekspert = `e2e-ekspert-${znak}@iskt.example`;
     // Ktoś obcy zakłada wcześniej konto na ten adres. Jego hasło nie może zadziałać w żadnym momencie.
