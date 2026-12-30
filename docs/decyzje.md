@@ -461,3 +461,14 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-94 | W czyich zapisach szukać zajętego identyfikatora? | W zapisach tej samej osoby. Konto demo ma jedną osobę (ADR-008), a kontrola korzysta wtedy z klucza głównego. |
 | 2026-12-30 | T-94 | Czy zmieniać `ci.yml`? | Nie. Job `baza` sam uruchamia nowe pliki testów i rozszerzone przejście. |
 | 2026-12-30 | T-94 | Typ wyników przeglądu w kontrakcie redakcji? | `WynikiPunktow` zostaje przy `jest`/`brak`, żeby nie zmieniać ekranów w `apps/iskt` poza zakresem. Komentarz mówi o `pokazany`/`ukryty`, a typ rozszerzy T30. |
+| 2026-12-30 | T-95 | Gdzie jest formularz nowej listy? | Za przyciskiem „Dodaj listę” w nagłówku, jak na planszy `iskt-IsktListy.png`. Dotąd był zawsze widoczny pod tabelą. |
+| 2026-12-30 | T-95 | Co z kolumną „Stan prawny” i liczbą punktów z planszy? | Nie ma ich, bo API listy ich nie oddaje, a serwer jest poza zakresem. Została kolumna „Wersje” z historią. |
+| 2026-12-30 | T-95 | Jak nazwać pola sygnałów, których nazw karta nie podaje? | Sekcja „Kiedy pokazywać punkty”, w niej „Frazy sygnału” i „Ile fraz włącza sygnał”. Grupy mają te same nazwy co wybór „Kiedy pokazywać”. |
+| 2026-12-30 | T-95 | Jakie komunikaty dla błędów fraz spoza tabeli W-19? | „Zostaw najwyżej 50 fraz.”, „Fraza „…” się powtarza. Zostaw ją raz.” i „Usuń gwiazdkę z frazy „…”. Frazy z tytułu jej nie mają.”. Wynikają z reguł kontraktu. Zła fraza sygnału ma istniejący komunikat z W-06. |
+| 2026-12-30 | T-95 | Co pokazać, gdy zastąpionego punktu nie ma już w przeglądzie? | „Punkt usunięty z przeglądu” z przyciskiem „Usuń”, a komunikat z karty od razu po otwarciu szkicu. Porównujemy z najnowszą niewycofaną wersją przeglądu, tak jak baza. |
+| 2026-12-30 | T-95 | Co, gdy testy nie przechodzą tylko dlatego, że żaden dokument nie sprawdza punktu? | „Dodaj dokument testowy z oczekiwanymi wynikami punktów.” Bez tego strona pokazywałaby „0 wyników różni się”. |
+| 2026-12-30 | T-95 | Kiedy pokazać tabelę rodzajów? | Tylko dla listy z frazami rozpoznania. Pusty rodzaj to „Jeszcze niewpisany”. |
+| 2026-12-30 | T-95 | Co, gdy dokument ma wyniki tylko części punktów? | Komunikat „Wybierz oczekiwany wynik każdego punktu.”, także przy wpisanym rodzaju. Puste mogą być tylko wszystkie naraz (W-19/R6). |
+| 2026-12-30 | T-95 | Co, gdy formularz dokumentu nie odczytał punktów listy? | Zapis kończy się błędem i nic nie wysyła. Dotąd edycja mogła przejść dalej bez tych punktów, a z oczekiwanym rodzajem skasowałaby zapisane wyniki. |
+| 2026-12-30 | T-95 | Typ wyników przeglądu w kontrakcie? | Bez zmian w `packages/kontrakt`, bo jest poza „Zakresem”. Panel ma własny typ `WynikPunktu`. |
+| 2026-12-30 | T-95 | Źródła spoza „Wejścia” | kontrakt, silnik i trasy API z T29, raport T-94 oraz `e2e/panel-wyniki.spec.ts` jako wzór użytkownika Worda. |

@@ -65,7 +65,7 @@ describe('listy', () => {
     otworzListy([lista({ wersje: [{ numer: '1.0', stan: 'wycofana', obowiazuje_od: '2026-01-01T00:00:00Z' }] })], ['zatwierdzajacy']);
     await screen.findByText('Żadna wersja tej listy nie obowiązuje, więc klienci nie widzą jej w Wordzie.');
     expect(screen.queryByRole('button', { name: /szkic/ })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Dodaj listę' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dodaj listę' })).toBeNull();
   });
 
   it('nowa lista otwiera swój szkic, a powtórzona nazwa ma komunikat przy polu', async () => {
@@ -76,6 +76,7 @@ describe('listy', () => {
       [`GET ${ADRES}`]: () => ({ status: 200, tresc: wersja() }),
     });
     await screen.findByText(/Nie ma jeszcze list/);
+    kliknij('Dodaj listę');
     wpisz('Nazwa listy', 'Umowa powierzenia');
     kliknij('Dodaj listę');
     await screen.findByText('Lista o tej nazwie już istnieje.');
@@ -527,7 +528,7 @@ describe('dokumenty testowe', () => {
     await status('Zapisano.');
     expect(zapisy().at(-1)!.tresc).toEqual({
       lista: 'umowa_powierzenia', nazwa: 'Umowa przykładowa', tekst: 'Tekst przykładowy', fikcyjna: true,
-      oczekiwane: { audyt: 'jest', naruszenia: 'brak' }, operacja: expect.any(String),
+      oczekiwane: { audyt: 'jest', naruszenia: 'brak' }, oczekiwany_rodzaj: null, operacja: expect.any(String),
     });
     // Odmowa i ponowienie to to samo dodanie.
     expect(new Set(zapisy().map((z) => (z.tresc as { operacja: string }).operacja)).size).toBe(1);

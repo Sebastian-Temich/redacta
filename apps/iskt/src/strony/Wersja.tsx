@@ -6,15 +6,49 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis,
   type Wynik, type Zapis,
 } from '../komponenty.tsx';
-import { BLAD_TESTOW, BRAK_WERSJI, chwila, data, liczba, NAZWY_WAG, STANY_PUNKTU } from '../komunikaty.ts';
+import {
+  BEZ_RODZAJU, BLAD_TESTOW, brakujeRodzaju, BRAK_WERSJI, chwila, data, innyRodzaj, liczba, NAZWY_PEWNOSCI, NAZWY_RODZAJOW,
+  NAZWY_SYGNALOW, NAZWY_WAG, ROZPOZNANIE, STANY_PUNKTU, SYGNALY_LISTY,
+} from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
-import { EdytorSzkicu, usePrzepisy } from './EdytorSzkicu.tsx';
+import { EdytorSzkicu, OpisRoznic, usePrzepisy } from './EdytorSzkicu.tsx';
 import { opisStanu } from './Listy.tsx';
-import { POLA_PUNKTU, zmienione } from './roznice.ts';
+import { usePrzeglad } from './PolaRodzaju.tsx';
+import { POLA_PUNKTU, polaRozpoznania, polaSygnalow, roznice, zmienione, type Nazwy } from './roznice.ts';
+
+/** Dokument tylko do rozpoznania ma rodzaj, a nie ma wyników punktów (W-19/R6). */
+const zPunktami = (d: DokumentTestu) => Object.keys(d.oczekiwane).length > 0 || !d.oczekiwany_rodzaj;
+const rozneWyniki = (n: number) => `${liczba(n, 'wynik różni', 'wyniki różnią', 'wyników różni')} się`;
+
+/** Rodzaj każdego dokumentu słowem, tylko dla listy, która ma frazy rozpoznania. */
+function RozpoznaneRodzaje({ dokumenty, tresc }: { dokumenty: DokumentTestu[]; tresc: TrescListy }) {
+  const ostatni = (d: DokumentTestu) => {
+    if (!d.wyniki) return 'Jeszcze nieuruchomiony';
+    const rozne = zPunktami(d) ? tresc.punkty.filter((p) => d.wyniki![p.id] !== d.oczekiwane[p.id]).length : 0;
+    const uwagi = [
+      !d.oczekiwany_rodzaj && 'Brakuje oczekiwanego rodzaju',
+      d.oczekiwany_rodzaj && d.oczekiwany_rodzaj !== d.rozpoznany_rodzaj && 'Inny rodzaj niż oczekiwany',
+      rozne > 0 && rozneWyniki(rozne),
+    ];
+    return uwagi.filter(Boolean).join(', ') || 'Zgodny';
+  };
+  return (
+    <Tabela opis="Dokumenty testowe tej listy" naglowki={['Dokument', 'Rozpoznany rodzaj', 'Oczekiwany wynik', 'Ostatni test']}>
+      {dokumenty.map((d) => (
+        <tr key={d.id}>
+          <th scope="row">{d.nazwa}</th>
+          <td>{d.rozpoznany_rodzaj ? NAZWY_PEWNOSCI[d.rozpoznany_rodzaj] : 'Jeszcze nie wiadomo'}</td>
+          <td>{d.oczekiwany_rodzaj ? NAZWY_PEWNOSCI[d.oczekiwany_rodzaj] : BEZ_RODZAJU}</td>
+          <td>{ostatni(d)}</td>
+        </tr>
+      ))}
+    </Tabela>
+  );
+}
 
 /** Punkty z wynikiem innym niż oczekiwany albo innym niż w poprzedniej wersji. */
 function PorownanieWynikow({ dokumenty, tresc }: { dokumenty: DokumentTestu[]; tresc: TrescListy }) {
-  const wiersze = dokumenty.flatMap((d) =>
+  const wiersze = dokumenty.filter(zPunktami).flatMap((d) =>
     tresc.punkty.flatMap((p) => {
       const wynik = d.wyniki?.[p.id];
       const oczekiwany = d.oczekiwane[p.id];
@@ -73,20 +107,31 @@ function Testy({ w, adres, niezapisany, postep, ustawPostep, odswiez }: {
     ustawPostep(undefined);
   };
 
+  const { rozne, bez_rodzaju = 0, inny_rodzaj = 0 } = ocena;
+  const sprawdzone = ocena.sprawdzone >= ocena.dokumenty;
+  const braki = [
+    !sprawdzone && `Sprawdzone dokumenty: ${ocena.sprawdzone} z ${ocena.dokumenty}.`,
+    sprawdzone && rozne > 0 && `${rozneWyniki(rozne)} od oczekiwanych. Popraw szkic albo oczekiwany wynik.`,
+    bez_rodzaju > 0 && brakujeRodzaju(bez_rodzaju),
+    sprawdzone && inny_rodzaj > 0 && innyRodzaj(inny_rodzaj),
+  ].filter(Boolean).join(' ');
   const stan =
     ocena.dokumenty === 0
       ? 'Dodaj umowy testowe, aby uruchomić testy.'
-      : ocena.sprawdzone < ocena.dokumenty
-        ? `Sprawdzone dokumenty: ${ocena.sprawdzone} z ${ocena.dokumenty}.`
-        : ocena.zaliczone
-          ? 'Testy przeszły. Możesz przekazać wersję do zatwierdzenia.'
-          : `${liczba(ocena.rozne, 'wynik różni', 'wyniki różnią', 'wyników różni')} się od oczekiwanych. Popraw szkic albo oczekiwany wynik.`;
+      : ocena.zaliczone
+        ? 'Testy przeszły. Możesz przekazać wersję do zatwierdzenia.'
+        // Same dokumenty do rozpoznania nie sprawdzają żadnego punktu.
+        : braki || 'Dodaj dokument testowy z oczekiwanymi wynikami punktów.';
+  const doUzupelnienia = ocena.dokumenty === 0 || (!ocena.zaliczone && (bez_rodzaju > 0 || !braki));
   return (
     <>
       <h3>Testy na dokumentach wzorcowych</h3>
       <p role="status">{postep === undefined ? stan : `Testujemy: ${postep} z ${dokumenty.length} dokumentów`}</p>
       {awaria && <p className="pole__blad" role="alert">{BLAD_TESTOW}</p>}
-      {ocena.dokumenty === 0 && <p><Link to="/dokumenty-testowe">Dokumenty testowe</Link></p>}
+      {doUzupelnienia && <p><Link to="/dokumenty-testowe">Dokumenty testowe</Link></p>}
+      {postep === undefined && w.tresc.rozpoznanie && dokumenty.length > 0 && (
+        <RozpoznaneRodzaje dokumenty={dokumenty} tresc={w.tresc} />
+      )}
       {postep === undefined && <PorownanieWynikow dokumenty={dokumenty} tresc={w.tresc} />}
       {ekspert && postep !== undefined && (
         <button type="button" className="przycisk przycisk--drugi" onClick={() => (przerwane.current = true)}>Przerwij</button>
@@ -128,7 +173,9 @@ function Publikacja({ w, adres, zapis, zablokowany, niezapisany, odswiez, gotowe
     : niezapisany
       ? 'Zapisz szkic i uruchom testy, aby odblokować zatwierdzenie.'
       : !w.ocena.zaliczone
-        ? 'Uruchom testy, aby odblokować zatwierdzenie.'
+        ? w.ocena.bez_rodzaju
+          ? brakujeRodzaju(w.ocena.bez_rodzaju)
+          : 'Uruchom testy, aby odblokować zatwierdzenie.'
         : w.wlasny && !w.wlasne_szkice
           ? 'Ten szkic musi zatwierdzić inna osoba niż jego autor.'
           : undefined;
@@ -222,6 +269,34 @@ function Wycofanie({ w, adres, odswiez, gotowe }: {
   );
 }
 
+/** Pola z W-19 w wersji tylko do odczytu. */
+function PodgladRodzaju({ w, nazwy }: { w: WersjaListy; nazwy: Nazwy }) {
+  const id = useId();
+  const ogolna = w.lista.rodzaj === 'ogolna';
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{ogolna ? SYGNALY_LISTY.tytul : ROZPOZNANIE.tytul}</h2>
+      {!ogolna && !w.tresc.rozpoznanie && <p>{ROZPOZNANIE.pusto}</p>}
+      <dl className="dane">
+        {(ogolna ? polaSygnalow(w.tresc) : polaRozpoznania(w.tresc, nazwy)).map((p) => (
+          <div key={p.etykieta}><dt>{p.etykieta}</dt><dd>{p.napis}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function ZmianyOdPoprzedniej({ w, nazwy }: { w: WersjaListy; nazwy: Nazwy }) {
+  const rozne = w.poprzednia ? roznice(w.poprzednia.tresc, w.tresc, nazwy) : [];
+  if (rozne.length === 0) return null;
+  return (
+    <details className="podglad">
+      <summary>Zmiany od wersji {w.poprzednia!.numer}</summary>
+      <OpisRoznic rozne={rozne} stara="Było" nowa="Jest" />
+    </details>
+  );
+}
+
 /** Treść wersji, której nie można już zmienić, albo szkicu u osoby bez roli eksperta. */
 function Podglad({ w, przepis }: { w: WersjaListy; przepis: (id: string) => string }) {
   const inne = zmienione(w.tresc, w.poprzednia?.tresc);
@@ -233,6 +308,8 @@ function Podglad({ w, przepis }: { w: WersjaListy; przepis: (id: string) => stri
           <details>
             <summary>{p.nazwa}{inne.has(p.id) && ', zmieniony'}</summary>
             <dl>
+              {p.rodzaj && <><dt>{POLA_PUNKTU.rodzaj}</dt><dd>{NAZWY_RODZAJOW[p.rodzaj]}</dd></>}
+              {p.sygnal && <><dt>{POLA_PUNKTU.sygnal}</dt><dd>{NAZWY_SYGNALOW[p.sygnal]}</dd></>}
               <dt>{POLA_PUNKTU.pytanie}</dt><dd>{p.pytanie}</dd>
               <dt>{POLA_PUNKTU.podstawa}</dt><dd>{p.podstawa}</dd>
               <dt>{POLA_PUNKTU.przepisy}</dt><dd>{(p.przepisy ?? []).map(przepis).join('; ')}</dd>
@@ -280,6 +357,8 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
   const ekspert = useRola('ekspert');
   const zatwierdza = useRola('zatwierdzajacy');
   const przepisy = usePrzepisy();
+  const przeglad = usePrzeglad(w.lista.rodzaj !== 'ogolna');
+  const nazwy: Nazwy = { przepis: przepisy.opis, punktOgolny: przeglad.nazwa };
   const zapisSzkicu = useZapis();
   const zapisPublikacji = useZapis();
   const [postep, ustawPostep] = useState<number>();
@@ -311,6 +390,7 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
       </p>
       <Komunikat zapis={zapis} />
       <OchronaZmian niezapisany={niezapisany} />
+      <ZmianyOdPoprzedniej w={w} nazwy={nazwy} />
       {szkic && ekspert ? (
         <EdytorSzkicu
           // Nowa rewizja to nowa treść z bazy.
@@ -321,6 +401,7 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
           // Po zapisie bez odczytu edytor ma starą rewizję. Niezapisana treść po konflikcie zostaje dostępna.
           zablokowany={zapisPublikacji.trwa || testuje || (blad && !niezapisany)}
           przepisy={przepisy}
+          przeglad={przeglad}
           wybrany={wybrany}
           wybierz={wybierz}
           wczytaj={wczytaj}
@@ -330,6 +411,7 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
         <>
           <p>Stan prawny na dzień {data(w.tresc.stan_prawny)}.{w.powod && ` Ostatni powód zmiany: ${w.powod}`}</p>
           <Podglad w={w} przepis={przepisy.opis} />
+          <PodgladRodzaju w={w} nazwy={nazwy} />
         </>
       )}
       {szkic && (

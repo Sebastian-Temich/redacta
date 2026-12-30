@@ -78,10 +78,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (38)
+## Wszystkie zadania zrobione (39)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | M3-sprawdz-dokument | 8 Sprawdź dokument | #102 | 2026-12-30 |
 | #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | M3-sprawdz-dokument | 8 Sprawdź dokument | #101 | 2026-12-30 |
 | #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | M3-sprawdz-dokument | 8 Sprawdź dokument | #100 | 2026-12-30 |
 | #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #87 | 2026-12-30 |

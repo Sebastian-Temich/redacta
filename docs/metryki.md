@@ -42,6 +42,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | M | 30min | 1 | 1 | 0 | PR #87 |
 | #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | M | 49min | 1 | 2 | 0 | PR #100 |
 | #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | M | 56min | 1 | 2 | 0 | PR #101 |
+| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | M | 39min | 1 | 1 | 0 | PR #102 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -91,3 +92,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #85 (#84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API) | 0 | 1 | 0 | 0 | 0 |
 | review PR #100 (#93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku) | 0 | 1 | 0 | 0 | 0 |
 | review PR #101 (#94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami) | 0 | 3 | 2 | 0 | 0 |
+| review PR #102 (#95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT) | 0 | 4 | 1 | 0 | 0 |
