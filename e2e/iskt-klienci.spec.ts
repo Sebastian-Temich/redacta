@@ -167,7 +167,8 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await expect(menu.getByRole('link', { name: 'Klienci' })).toBeVisible();
   });
 
-  await test.step('strony z menu otwierają się i mieszczą na telefonie', async () => {
+  await test.step('W-21/K1: strony z menu otwierają się, mają bieżącą pozycję i mieszczą się na telefonie', async () => {
+    await expect(menu.getByRole('link', { name: 'Start' })).toHaveAttribute('aria-current', 'page');
     for (const [pozycja, tytul, sciezka] of [
       ['Dziennik', 'Dziennik', '/iskt/dziennik'],
       ['Konta ISKT', 'Konta ISKT', '/iskt/konta'],
@@ -176,6 +177,7 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
       await menu.getByRole('link', { name: pozycja }).click();
       await expect(naglowek(page, tytul)).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === sciezka);
+      await expect(menu.locator('[aria-current="page"]')).toHaveText([pozycja]);
       await expect(page.getByRole('table')).toBeVisible();
       await bezBledowDostepnosci(page);
       await page.setViewportSize({ width: 375, height: 800 });
@@ -216,6 +218,49 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await licencja.getByRole('button', { name: 'Zapisz licencję' }).click();
     await expect(licencja.getByText('Zapisano.')).toBeVisible();
     await expect(page.locator('.naglowek .stan')).toHaveText('Aktywna');
+  });
+
+  await test.step('W-21: na szerokim ekranie licencja stoi na prawo od osób, a na telefonie strona się mieści', async () => {
+    const osoby = (await page.getByRole('region', { name: 'Osoby z dostępem' }).first().boundingBox())!;
+    const ramka = (await licencja.boundingBox())!;
+    expect(ramka.x).toBeGreaterThanOrEqual(osoby.x + osoby.width);
+    await page.setViewportSize({ width: 375, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.setViewportSize({ width: 1280, height: 800 });
+  });
+
+  await test.step('W-21/K2: część nazwy i stan zawężają listę, a filtr zostaje w adresie', async () => {
+    const szkic = `Firma Testowa ${znak}`;
+    const [o] = await sql<{ id: string }[]>`
+      insert into redacta.organizacje (nazwa, nip, typ) values (${szkic}, ${losowyNip()}, 'firma') returning id`;
+    await sql`insert into redacta.licencje (organizacja_id) values (${o!.id})`;
+    await menu.getByRole('link', { name: 'Klienci' }).click();
+    const klienci = page.getByRole('rowheader');
+    const nazwa = page.getByLabel('Szukaj klienta');
+    const stan = page.getByLabel('Stan licencji');
+    await nazwa.fill(`TESTOWA ${znak.toUpperCase()}`);
+    await expect(klienci).toHaveText([szkic, klient]);
+    await stan.selectOption('aktywna');
+    await expect(klienci).toHaveText([klient]);
+    const zFiltrem = (url: URL) =>
+      url.searchParams.get('szukaj') === `TESTOWA ${znak.toUpperCase()}` && url.searchParams.get('stan') === 'aktywna';
+    await expect(page).toHaveURL(zFiltrem);
+    await bezBledowDostepnosci(page);
+
+    await page.reload();
+    await expect(klienci).toHaveText([klient]);
+    await expect(nazwa).toHaveValue(`TESTOWA ${znak.toUpperCase()}`);
+    await stan.selectOption('wygasla');
+    await expect(page.getByText('Nie ma takiego klienta. Zmień nazwę albo stan licencji.')).toBeVisible();
+    await stan.selectOption('aktywna');
+    await page.getByRole('link', { name: klient }).click();
+    await expect(naglowek(page, klient)).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Klienci' })).toHaveAttribute('aria-current', 'page');
+    await page.goBack();
+    await expect(page).toHaveURL(zFiltrem);
+    await expect(klienci).toHaveText([klient]);
+    await page.getByRole('link', { name: klient }).click();
+    await expect(naglowek(page, klient)).toBeVisible();
   });
 
   await test.step('W-05/K3: trzy osoby zajmują stanowiska, czwarta dostaje odmowę', async () => {

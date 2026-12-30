@@ -109,8 +109,22 @@ describe('organizacje', () => {
 
     const lista = (await wywolaj('GET', '/organizacje')).tresc as unknown as object[];
     expect(lista).toContainEqual({
-      id: o.id, nazwa: 'Gmina Szkicowa', typ: 'samorzad', jednostki: 1, stanowiska: 3, stan: 'szkic', wazna_do: null,
+      id: o.id, nazwa: 'Gmina Szkicowa', typ: 'samorzad', jednostki: 1, stanowiska: 3, osoby: 1, stan: 'szkic', wazna_do: null,
     });
+  });
+
+  it('lista klientów liczy osoby zaproszone i aktywne ze wszystkich jednostek, bez cofniętych', async () => {
+    const o = await nowa({ jednostki: [{ nazwa: 'Urząd', stanowiska: 3 }, { nazwa: 'Szkoła', stanowiska: 3 }] });
+    const naLiscie = async () =>
+      ((await wywolaj('GET', '/organizacje')).tresc as unknown as { id: string }[]).find((x) => x.id === o.id);
+    expect(await naLiscie()).toMatchObject({ osoby: 0, jednostki: 2, stanowiska: 6 });
+    for (const [i, j] of [0, 1, 1].entries()) {
+      const nowaOsoba = osoba(o, `liczona-${i}@miasto.example`, { jednostka_id: o.jednostki[j]!.id });
+      expect((await wywolaj('POST', '/osoby', nowaOsoba)).tresc).toHaveProperty('zaproszenie');
+    }
+    expect(await naLiscie()).toMatchObject({ osoby: 3, jednostki: 2, stanowiska: 6 });
+    await wywolaj('POST', `/osoby/${(await szczegoly(o.id)).osoby[0]!.id}/cofnij`);
+    expect(await naLiscie()).toMatchObject({ osoby: 2 });
   });
 
   it.each([

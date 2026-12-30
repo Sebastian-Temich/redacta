@@ -139,7 +139,8 @@ const czas = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: '
 /** Chwila z API na datę i godzinę w Polsce. */
 export const chwila = (iso: string) => czas.format(new Date(iso));
 
-export const dzisWWarszawie = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
+export const dzisWWarszawie = (teraz = new Date()) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(teraz);
 
 export function liczba(n: number, jeden: string, kilka: string, wiele: string) {
   const d = n % 10;

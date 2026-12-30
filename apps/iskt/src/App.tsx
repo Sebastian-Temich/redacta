@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { NavLink, Route, Routes } from 'react-router';
 import { Komunikat, useZapis } from './komponenty.tsx';
 import { BLAD_POLACZENIA, BRAK_UPRAWNIEN } from './komunikaty.ts';
@@ -28,8 +29,20 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
   const zalogowana = s.sesja.etap === 'zalogowana';
   const role = s.sesja.etap === 'zalogowana' && s.sesja.stan.drugi_skladnik ? s.sesja.stan.role : [];
   const dostepna = (strona: Strona) => !strona.role || strona.role.some((r) => role.includes(r));
+  const tresc = useRef<HTMLElement>(null);
   return (
     <>
+      <a
+        className="do-tresci"
+        href="#tresc"
+        onClick={(e) => {
+          // Sam fokus, bez zmiany adresu: w adresie jest filtr, a przejście zatrzymałaby ochrona niezapisanych zmian.
+          e.preventDefault();
+          tresc.current?.focus();
+        }}
+      >
+        Przejdź do treści
+      </a>
       <header>
         <img src="/iskt/logo.svg" alt="Redacta" />
         <nav aria-label="Główna">
@@ -46,7 +59,7 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
         {zalogowana && (
           <button
             type="button"
-            className="wyloguj"
+            className="link wyloguj"
             disabled={wylogowanie.trwa}
             onClick={() =>
               void wylogowanie.zapisz(async () => {
@@ -58,9 +71,8 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
             Wyloguj się
           </button>
         )}
-        <p>Panel wewnętrzny ISKT. Treści dokumentów klientów nie są tu dostępne.</p>
       </header>
-      <main>
+      <main id="tresc" ref={tresc} tabIndex={-1}>
         <Komunikat zapis={wylogowanie} />
         <Brama s={s}>
           <Role value={role}>

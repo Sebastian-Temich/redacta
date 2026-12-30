@@ -59,7 +59,6 @@ function Logowanie({ wejdz, wygasla }: { wejdz: Wejscie; wygasla: boolean }) {
   return (
     <Formularz
       zapis={zapis}
-      className="waski"
       aria-labelledby="logowanie"
       wyslij={() =>
         void zapis.zapisz(async () => {
@@ -118,7 +117,7 @@ function NowyTotp({ wejdz }: { wejdz: Wejscie }) {
   const zapis = useZapis(BLAD_POLACZENIA);
   const [totp, ustawTotp] = useState<OdpowiedzTotp>();
   return (
-    <section className="waski" aria-labelledby="totp">
+    <section aria-labelledby="totp">
       <h2 id="totp">Włącz logowanie z kodem</h2>
       <p>Panel wymaga hasła i kodu z aplikacji w telefonie, np. Google Authenticator albo Microsoft Authenticator.</p>
       <Komunikat zapis={zapis} />
@@ -154,30 +153,51 @@ function NowyTotp({ wejdz }: { wejdz: Wejscie }) {
   );
 }
 
+/** Krok logowania: opis na zielonym tle po lewej, formularz na białej karcie po prawej. */
+function Plansza({ tytul, opis, children }: { tytul: string; opis: string; children: ReactNode }) {
+  return (
+    <div className="plansza">
+      <div className="plansza__opis">
+        <h1>{tytul}</h1>
+        <p>{opis}</p>
+      </div>
+      <div className="plansza__karta">{children}</div>
+    </div>
+  );
+}
+const OPIS_PANELU = 'Tu zarządzasz klientami, dostępem i listami kontrolnymi. Treści dokumentów klientów nie są tu dostępne.';
+
 /** Ekrany przed wejściem do panelu. Strony z danymi pokazują się dopiero po haśle, roli i kodzie. */
 export function Brama({ s, children }: { s: ReturnType<typeof useSesja>; children: ReactNode }) {
   const { sesja, sprawdz, wejdz } = s;
   if (sesja.etap === 'zalogowana' && sesja.stan.drugi_skladnik && sesja.stan.role.length > 0) return children;
+  if (sesja.etap === 'brak' || sesja.etap === 'wygasla') {
+    return (
+      <Plansza tytul="Panel ISKT" opis={OPIS_PANELU}>
+        <Logowanie wejdz={wejdz} wygasla={sesja.etap === 'wygasla'} />
+      </Plansza>
+    );
+  }
+  if (sesja.etap === 'zalogowana' && sesja.stan.role.length > 0) {
+    return sesja.stan.totp ? (
+      <Plansza tytul="Potwierdź, że to Ty" opis="Otwórz aplikację z kodami w telefonie i wpisz 6 cyfr dla Redacty.">
+        <section aria-labelledby="kod">
+          <h2 id="kod">Wpisz kod</h2>
+          <KodTotp wejdz={wejdz} etykieta="Drugi krok logowania" />
+        </section>
+      </Plansza>
+    ) : (
+      <Plansza tytul="Panel ISKT" opis={OPIS_PANELU}>
+        <NowyTotp wejdz={wejdz} />
+      </Plansza>
+    );
+  }
   return (
     <>
       <h1>Panel ISKT</h1>
       {sesja.etap === 'sprawdzanie' && <p role="status">Sprawdzamy dostęp…</p>}
       {sesja.etap === 'blad' && <Ladowanie blad={BLAD_ODCZYTU} ponow={() => void sprawdz()} />}
-      {(sesja.etap === 'brak' || sesja.etap === 'wygasla') && (
-        <Logowanie wejdz={wejdz} wygasla={sesja.etap === 'wygasla'} />
-      )}
-      {sesja.etap === 'zalogowana' &&
-        (sesja.stan.role.length === 0 ? (
-          <p role="alert">{BRAK_UPRAWNIEN}</p>
-        ) : sesja.stan.totp ? (
-          <section className="waski" aria-labelledby="kod">
-            <h2 id="kod">Wpisz kod</h2>
-            <p>Otwórz aplikację z kodami w telefonie i wpisz 6 cyfr dla Redacty.</p>
-            <KodTotp wejdz={wejdz} etykieta="Drugi krok logowania" />
-          </section>
-        ) : (
-          <NowyTotp wejdz={wejdz} />
-        ))}
+      {sesja.etap === 'zalogowana' && <p role="alert">{BRAK_UPRAWNIEN}</p>}
     </>
   );
 }

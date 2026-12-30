@@ -1,4 +1,4 @@
-/* Kolory, pismo i podstawowe elementy: packages/wyglad (ADR-007). Tu jest tylko układ panelu ISKT. */
+/* Kolory, pismo i podstawowe elementy: packages/wyglad (ADR-007). Tu jest tylko układ panelu ISKT, miary z plansz v10. */
 @import '@redacta/wyglad/wyglad.css';
 
 * {
@@ -10,84 +10,76 @@ body {
   line-height: 1.5;
 }
 
-#aplikacja {
-  display: flex;
-  flex-wrap: wrap;
-  min-height: 100vh;
+.do-tresci {
+  background: var(--kolor-tlo);
+  font-weight: 600;
+  left: 12px;
+  padding: 10px 16px;
+  position: absolute;
+  top: 12px;
+  z-index: 2;
 }
 
-/* Menu nad treścią: bez rozciągania obu części na wysokość ekranu. */
-@media (max-width: 779px) {
-  #aplikacja {
-    align-content: flex-start;
-  }
+.do-tresci:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* Treść nagłówka i strony ma najwyżej 1168 px i stoi na środku. */
+header,
+main {
+  padding-inline: max(20px, calc((100% - 1168px) / 2));
 }
 
 header {
-  background: var(--kolor-akcent);
-  color: var(--kolor-tlo);
+  align-items: center;
+  border-bottom: 1px solid var(--kolor-linia);
   display: flex;
-  flex: 1 1 220px;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 100%;
-  padding: 20px 14px;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  min-height: 76px;
+  padding-block: 10px;
 }
 
 header img {
-  align-self: flex-start;
-  background: var(--kolor-tlo);
-  border-radius: var(--promien-pole);
-  height: 42px;
-  margin: 0 6px;
-  padding: 9px 12px;
-}
-
-header p {
-  color: var(--kolor-tlo-jasne);
-  font-size: 14px;
-  margin: 0;
-  padding: 0 14px;
+  height: 28px;
+  width: auto;
 }
 
 nav {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 
-nav a,
-.wyloguj {
+nav a {
   align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--promien-pole);
-  color: var(--kolor-tlo);
-  cursor: pointer;
+  border-block: 3px solid transparent;
+  color: var(--kolor-akcent);
   display: flex;
-  font: inherit;
+  font-weight: 600;
   min-height: 44px;
-  padding: 0 14px;
   text-decoration: none;
 }
 
-nav a:hover,
-nav a[aria-current],
-.wyloguj:hover {
-  background: var(--kolor-akcent-hover);
+nav a:hover {
+  border-bottom-color: var(--kolor-linia);
 }
 
 nav a[aria-current] {
-  font-weight: 600;
+  border-bottom-color: var(--kolor-zielen);
 }
 
 main {
   display: flex;
-  flex: 999 1 560px;
   flex-direction: column;
   gap: 24px;
-  min-width: 0;
-  padding: clamp(20px, 2.6vw, 36px);
+  padding-block: 36px 64px;
+}
+
+/* Fokus z „Przejdź do treści” jest punktem startu, a nie elementem do użycia. */
+main:focus {
+  box-shadow: none;
+  outline: none;
 }
 
 main > *,
@@ -97,33 +89,38 @@ section > * {
 }
 
 h1 {
-  font-size: 28px;
+  font-size: clamp(30px, 3.2vw, 42px);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 h2 {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.25;
 }
 
 h3 {
-  font-size: 17px;
+  font-size: 20px;
 }
 
 section {
-  background: var(--kolor-tlo-jasne);
-  border-radius: var(--promien-ramka);
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
-  padding: clamp(16px, 2vw, 24px);
+}
+
+.ramka {
+  background: var(--kolor-tlo-jasne);
+  border-radius: var(--promien-ramka);
+  padding: clamp(18px, 2.2vw, 30px);
 }
 
 form {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 fieldset {
@@ -145,31 +142,158 @@ fieldset {
 }
 
 legend {
+  color: var(--kolor-akcent);
   font-weight: 600;
   padding: 0 6px;
 }
 
+/* W ramce i na karcie logowania główny przycisk ma całą szerokość. */
+:is(.ramka, .plansza__karta) .formularz__pola > [type='submit'] {
+  align-self: stretch;
+  justify-content: center;
+}
+
 .waski {
   max-width: 440px;
+  width: 100%;
 }
 
 .naglowek {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 12px 24px;
   justify-content: space-between;
 }
 
 .naglowek h1 {
   margin: 0;
-  overflow-wrap: anywhere;
+}
+
+.naglowek__akcje {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.naglowek > .pole {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+.filtry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+
+.filtry .pole {
+  flex: 0 1 420px;
+}
+
+.filtry .pole + .pole {
+  flex-basis: 220px;
+}
+
+/* Treść po lewej, ramka po prawej; na wąskim ekranie jedna pod drugą. */
+.kolumny {
+  align-items: start;
+  display: grid;
+  gap: 40px 56px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1080px) {
+  .kolumny {
+    grid-template-columns: minmax(0, 643fr) minmax(0, 469fr);
+  }
+
+  /* Licencja obok osób i danych organizacji: jej wysokość nie rozsuwa lewej kolumny. */
+  .klient {
+    grid-template-rows: auto 1fr;
+  }
+
+  .klient > .ramka {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.kroki {
+  counter-reset: krok;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+}
+
+.kroki li {
+  counter-increment: krok;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+}
+
+.kroki li::before {
+  color: var(--kolor-akcent-hover);
+  content: counter(krok);
+  font-family: var(--pismo-naglowek);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Logowanie. */
+main:has(.plansza) {
+  padding: clamp(12px, 1.7vw, 24px) clamp(12px, 3vw, 43px);
+}
+
+.plansza {
+  align-content: center;
+  align-items: center;
+  background: var(--kolor-zielen);
+  border-radius: clamp(8px, 1.4vw, 20px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 72px;
+  min-height: min(660px, calc(100vh - 124px));
+  padding: clamp(24px, 4vw, 60px) clamp(14px, 6.5vw, 92px);
+}
+
+.plansza__opis {
+  flex: 1 1 320px;
+  font-size: 18px;
+  min-width: 0;
+}
+
+.plansza__opis h1 {
+  font-size: clamp(32px, 3.5vw, 50px);
+  margin: 0 0 16px;
+}
+
+.plansza__opis p {
+  margin: 0;
+}
+
+.plansza__karta {
+  background: var(--kolor-tlo);
+  border-radius: var(--promien-przycisk);
+  box-shadow: 0 24px 48px -16px rgb(20 34 23 / 45%);
+  flex: 1 1 320px;
+  max-width: 580px;
+  min-width: 0;
+  padding: clamp(18px, 2.8vw, 40px);
 }
 
 .siatka {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.siatka--daty {
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
 }
 
 .jednostka {
@@ -183,8 +307,8 @@ legend {
   align-self: start;
 }
 
-.pole label {
-  font-size: 15px;
+.formularz__pola > .pole {
+  align-self: stretch;
 }
 
 .pole__opis,
@@ -225,6 +349,7 @@ legend {
 }
 
 .przyciski {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -234,6 +359,11 @@ legend {
   display: block;
   min-height: 32px;
   padding: 4px 0;
+}
+
+.wyloguj {
+  margin-left: auto;
+  min-height: 44px;
 }
 
 .przyklejone {
@@ -246,25 +376,42 @@ legend {
   min-width: 760px;
 }
 
+.klient .tabela table {
+  min-width: 600px;
+}
+
+.tabela tbody th {
+  overflow-wrap: anywhere;
+}
+
 td ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Stan mówi tekst, kolor tylko go wzmacnia. */
 .stan {
-  background: var(--kolor-tlo-jasne);
-  border-radius: 4px;
-  color: var(--kolor-akcent);
-  font-size: 14px;
+  color: var(--kolor-tekst-drugi);
+  display: block;
   font-weight: 600;
-  padding: 3px 8px;
-  white-space: nowrap;
 }
 
-/* Etykieta na jasnym tle sekcji byłaby bez widocznego tła. */
-section .stan {
-  background: var(--kolor-tlo);
+.stan--opublikowana,
+.stan--aktywna {
+  color: var(--kolor-sukces);
+}
+
+.stan--probna,
+.stan--konczy_sie,
+.stan--czeka,
+.stan--zalegla_platnosc {
+  color: var(--kolor-uwaga);
+}
+
+.stan--wygasla,
+.stan--zablokowana {
+  color: var(--kolor-blad);
 }
 
 /* Edytor listy, miary z makiety PanelListy.dc.html. */
@@ -315,6 +462,10 @@ section .stan {
   gap: 16px;
 }
 
+.punkt > .pole {
+  align-self: stretch;
+}
+
 .wybrane {
   margin: 0;
   padding-left: 20px;
@@ -350,24 +501,6 @@ section .stan {
 
 .podglad dd {
   margin: 0 0 10px;
-}
-
-.stan.stan--opublikowana,
-.stan.stan--aktywna {
-  background: var(--kolor-tlo-sukcesu);
-  color: var(--kolor-sukces);
-}
-
-.stan.stan--probna,
-.stan.stan--zalegla_platnosc {
-  background: var(--kolor-tlo-uwagi);
-  color: var(--kolor-uwaga);
-}
-
-.stan.stan--wygasla,
-.stan.stan--zablokowana {
-  background: var(--kolor-tlo-bledu);
-  color: var(--kolor-blad);
 }
 
 dialog {

@@ -1,5 +1,6 @@
 import type { OrganizacjaDane, OrganizacjaSzczegoly, TypOrganizacji } from '@redacta/kontrakt';
 import { useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { bladPola, Formularz, Komunikat, Pole, Wybor, Zapisz, type Zapis } from '../komponenty.tsx';
 import { TYPY } from '../komunikaty.ts';
 
@@ -15,13 +16,15 @@ interface Wiersz {
 }
 
 /** Dane organizacji i jej jednostki ze stanowiskami: nowa organizacja albo zmiana istniejącej. */
-export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zapisz, odswiez }: {
+export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zapisz, odswiez, anuluj }: {
   poczatek?: OrganizacjaSzczegoly;
   zapis: Zapis;
   /** Zapisane dane czekają na udany odczyt, po którym formularz wczytuje się od nowa. */
   zablokowany?: boolean;
   zapisz: (dane: OrganizacjaDane) => void;
   odswiez?: () => void;
+  /** Adres, na który prowadzi „Anuluj”. */
+  anuluj?: string;
 }) {
   const [pola, ustawPola] = useState({
     nazwa: poczatek?.nazwa ?? '',
@@ -67,15 +70,15 @@ export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zap
   return (
     <Formularz zapis={zapis} zablokowany={zablokowany} wyslij={wyslij} aria-label="Dane organizacji">
       <Komunikat zapis={zapis} kodyPol={KODY_POL} {...(odswiez ? { odswiez } : {})} />
+      <Pole etykieta="Nazwa organizacji" maxLength={200} {...pole('nazwa')} blad={bladPola(zapis, 'nazwa')} />
       <div className="siatka">
-        <Pole etykieta="Nazwa organizacji" maxLength={200} {...pole('nazwa')} blad={bladPola(zapis, 'nazwa')} />
-        <Pole etykieta="NIP" inputMode="numeric" maxLength={20} {...pole('nip')} blad={bladPola(zapis, 'nip', 'nip_istnieje')} />
         <Wybor etykieta="Typ" {...pole('typ')} blad={bladPola(zapis, 'typ')}>
           <option value="" disabled>Wybierz</option>
           {Object.entries(TYPY).map(([w, n]) => (
             <option key={w} value={w}>{n}</option>
           ))}
         </Wybor>
+        <Pole etykieta="NIP" inputMode="numeric" maxLength={20} {...pole('nip')} blad={bladPola(zapis, 'nip', 'nip_istnieje')} />
       </div>
 
       <fieldset aria-describedby={bladJednostek ? idBledu : undefined}>
@@ -131,7 +134,10 @@ export function FormularzOrganizacji({ poczatek, zapis, zablokowany = false, zap
         </div>
         {bladKontaktu && <p id={`${idBledu}-kontakt`} className="pole__blad" role="alert">{bladKontaktu}</p>}
       </fieldset>
-      <Zapisz trwa={zapis.trwa}>{poczatek ? 'Zapisz organizację' : 'Dodaj organizację'}</Zapisz>
+      <div className="przyciski">
+        <Zapisz trwa={zapis.trwa}>{poczatek ? 'Zapisz organizację' : 'Dodaj organizację'}</Zapisz>
+        {anuluj && <Link className="odnosnik" to={anuluj}>Anuluj</Link>}
+      </div>
     </Formularz>
   );
 }

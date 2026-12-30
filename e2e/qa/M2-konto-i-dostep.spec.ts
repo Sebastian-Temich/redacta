@@ -280,7 +280,9 @@ test('O-2, O-3, O-4: dwaj klienci pokazowi od założenia w panelu ISKT do cofni
     await expect(wpis).toHaveCount(1);
     await expect(wpis).toContainText('Adam Przykładny');
     await expect(wpis).toContainText('stan: Aktywna → Cofnięta');
-    await expect(page.getByRole('main')).not.toContainText(a.nazwa);
+    // Nazwy wszystkich klientów są w polu wyboru organizacji, a wpisy są tylko jednego.
+    await expect(page.getByLabel('Organizacja')).toHaveValue(b.id);
+    await expect(page.getByRole('table')).not.toContainText(a.nazwa);
 
     await wordA.page.reload();
     await expect(naglowek(wordA.page, START)).toBeVisible();

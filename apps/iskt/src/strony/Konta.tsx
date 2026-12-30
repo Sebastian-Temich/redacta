@@ -113,7 +113,7 @@ function ZatwierdzanieWlasnych() {
   const { dane, blad, odswiez } = useDane<UstawieniaPublikacji>('/api/admin/ustawienia');
   const zapis = useZapis();
   return (
-    <section aria-labelledby="publikacja-list">
+    <section className="ramka" aria-labelledby="publikacja-list">
       <h2 id="publikacja-list">Publikacja list</h2>
       {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
@@ -141,6 +141,11 @@ function ZatwierdzanieWlasnych() {
   );
 }
 
+/** Do czego daje dostęp każda rola. */
+const KOLUMNY_ROL: [RolaIskt, string][] = [
+  ['administrator', 'Klienci i licencje'], ['ekspert', 'Listy kontrolne'], ['zatwierdzajacy', 'Zatwierdzanie list'],
+];
+
 export function Konta() {
   const { dane, blad, odswiez } = useDane<KontoIskt[]>('/api/admin/konta');
   const zapis = useZapis();
@@ -155,15 +160,19 @@ export function Konta() {
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
           <Komunikat zapis={zapis} />
-          <Tabela opis="Konta ISKT" naglowki={['Osoba', 'Role', 'Konto', 'Zmiana']}>
+          <Tabela opis="Konta ISKT" naglowki={['Osoba', ...KOLUMNY_ROL.map(([, nazwa]) => nazwa), 'Konto', 'Zmiana']}>
             {dane.map((k) => (
               <tr key={k.id}>
                 <th scope="row">
                   {k.imie_nazwisko}
                   <span className="adres">{k.email ?? 'brak adresu'}</span>
                 </th>
-                <td>{k.role.map((r) => ROLE_ISKT[r]).join(', ')}</td>
-                <td>{k.potwierdzone ? 'Aktywne' : 'Czeka na ustawienie hasła'}</td>
+                {KOLUMNY_ROL.map(([rola]) => <td key={rola}>{k.role.includes(rola) ? 'Tak' : 'Nie'}</td>)}
+                <td>
+                  <span className={`stan stan--${k.potwierdzone ? 'aktywna' : 'czeka'}`}>
+                    {k.potwierdzone ? 'Aktywne' : 'Czeka na ustawienie hasła'}
+                  </span>
+                </td>
                 <td>
                   <button
                     type="button"
@@ -177,8 +186,11 @@ export function Konta() {
               </tr>
             ))}
           </Tabela>
-          <NoweKonto odswiez={odswiez} />
-          <ZatwierdzanieWlasnych />
+          <p className="pole__opis">Konto bez uprawnień nie ma dostępu do panelu. Logowanie wymaga hasła i kodu z aplikacji.</p>
+          <div className="kolumny">
+            <NoweKonto odswiez={odswiez} />
+            <ZatwierdzanieWlasnych />
+          </div>
           {zmieniane && (
             <ZmianaKonta
               konto={zmieniane}

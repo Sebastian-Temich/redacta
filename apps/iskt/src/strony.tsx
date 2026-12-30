@@ -25,6 +25,7 @@ function Start() {
     <>
       <h1>Panel ISKT</h1>
       <p>Tu ISKT prowadzi klientów, osoby, licencje i listy kontrolne. Wybierz pozycję z menu.</p>
+      <p>Treści dokumentów klientów nie są tu dostępne.</p>
     </>
   );
 }

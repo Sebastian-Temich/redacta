@@ -77,6 +77,7 @@ export function Listy() {
         <Formularz
           zapis={dodanie}
           zablokowany={szkic.trwa}
+          className="waski"
           aria-labelledby="nowa-lista"
           wyslij={() => void dodanie.zapisz(() => otworz(zadanie<NowySzkic>('POST', '/api/redakcja/listy', { nazwa })))}
         >

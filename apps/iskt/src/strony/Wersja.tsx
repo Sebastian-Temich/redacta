@@ -333,7 +333,7 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
         </>
       )}
       {szkic && (
-        <section aria-labelledby="publikacja">
+        <section className="ramka" aria-labelledby="publikacja">
           <h2 id="publikacja">Publikacja wersji {w.numer}</h2>
           <Testy w={w} adres={adres} niezapisany={niezapisany} postep={postep} ustawPostep={ustawPostep} odswiez={odswiez} />
           <Publikacja
