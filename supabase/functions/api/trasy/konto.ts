@@ -155,8 +155,9 @@ export function trasyKonta(z: Zaleznosci) {
     }
     const konto = await wyslijKod(email);
     zapiszLog(c, 'konto.rejestracja');
-    await najwczesniej;
+    // Przed czekaniem: przy policy = "oneshot" proces kończy się razem z odpowiedzią, a z nim praca w tle.
     if (konto?.email_confirmed_at) z.wTle(wyslijMaszJuzKonto(c, email));
+    await najwczesniej;
     return c.json({ stan: 'kod_wyslany' });
   });
 

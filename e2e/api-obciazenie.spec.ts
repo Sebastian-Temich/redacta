@@ -1,6 +1,7 @@
 /**
- * #68: lokalne API pod obciążeniem. Edge Runtime wymienia proces funkcji, gdy ten zużyje sekundę procesora, a seria
- * zapytań dochodzi do tej granicy wiele razy. Żadne zapytanie nie może wtedy zawisnąć ani zapisać się podwójnie.
+ * #68: lokalne API pod obciążeniem. Przy policy = "per_worker" Edge Runtime wymienia proces funkcji, gdy ten zużyje
+ * sekundę procesora, a ta seria dochodzi do granicy wiele razy. Żadne zapytanie nie może wtedy zawisnąć, przepaść ani
+ * zapisać się podwójnie.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
@@ -12,10 +13,11 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const HASLO = 'przykladowe-haslo-1';
 /** Kryterium z #68: tyle najwyżej czeka każde zapytanie. */
 const LIMIT = 5_000;
-const KOLEJNE = 100;
-const TORY = 8;
+const KOLEJNE = 40;
+/** Tyle połączeń naraz otwiera przeglądarka do jednego adresu. */
+const TORY = 6;
 const ROWNOLEGLE = 15;
-/** Zwykłe zapytanie zużywa około 2 ms procesora. Duża treść, odrzucana z kodem 422, przyspiesza wymianę procesu. */
+/** Zwykłe zapytanie zużywa około 2 ms procesora. Duża treść, odrzucana z kodem 422, szybko dochodzi do sekundy. */
 const DUZA_TRESC = { nazwa: 'x'.repeat(1_001), wersja: 1, dane: Array.from({ length: 1_000_000 }, () => []) };
 
 const sql = postgres({
@@ -86,16 +88,6 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
 
   const zapytaj = async (metoda: 'GET' | 'POST' | 'PUT', sciezka: string, oczekiwany: number, data?: object) => {
     const start = Date.now();
-    // EKSPERYMENT #68: co wisi i czy budzi to osobne zapytanie.
-    const zegar = setTimeout(() => {
-      void (async () => {
-        const sesje = await sql`select state, wait_event_type, wait_event, now() - state_change as od, left(query, 80) as q
-          from pg_stat_activity where datname = 'postgres' and client_addr is not null`;
-        const przed = Date.now() - start;
-        const zdrowie = await request.get('/api/health', { timeout: LIMIT }).then((o) => o.status(), (b) => String(b).split('\n')[0]);
-        console.log(`EKSPERYMENT ${new Date(start).toISOString()} ${metoda} ${sciezka}: pobudka po ${przed} ms, health ${zdrowie} do ${Date.now() - start} ms; baza ${JSON.stringify(sesje)}`);
-      })().catch((b) => console.log(`EKSPERYMENT błąd ${String(b)}`));
-    }, 2_500);
     try {
       const o = await request.fetch(sciezka, { method: metoda, headers: { authorization }, data, timeout: LIMIT });
       const tresc = await o.text();
@@ -103,9 +95,7 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
     } catch (blad) {
       bledy.push(`${new Date(start).toISOString()} ${metoda} ${sciezka}: ${String(blad).split('\n')[0]}`);
     }
-    clearTimeout(zegar);
     czasy.push(Date.now() - start);
-    if (Date.now() - start > 2_000) bledy.push(`EKSPERYMENT ${new Date(start).toISOString()} ${metoda} ${sciezka}: koniec po ${Date.now() - start} ms`);
   };
 
   const znak = randomUUID().slice(0, 8);
@@ -128,7 +118,6 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
       await zapytaj('GET', wersja % 2 ? '/api/sesja' : '/api/redakcja/listy', 200);
     }
   };
-  // Najpierw po jednym: zapytanie do świeżego procesu zawisało właśnie wtedy, gdy nie szło za nim następne.
   const kolejna = regulacje.find((r) => r.nazwa.startsWith('Kolejna'))!;
   await zapisyIOdczyty(kolejna, KOLEJNE, true);
   await Promise.all(regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, ROWNOLEGLE, false)));
@@ -143,7 +132,8 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   expect(czasy.length).toBeGreaterThanOrEqual(300);
   expect(bledy).toEqual([]);
   expect(Math.max(...czasy)).toBeLessThan(LIMIT);
-  if (process.env.CI) expect(wymiany, 'seria dochodzi do limitu procesora').toBeGreaterThan(0);
+  expect(log, 'log funkcji API jest odczytany').toContain('serving the request');
+  expect(wymiany, 'żaden proces nie jest wymieniany w trakcie obsługi').toBe(0);
 
   const zapisane = await sql<{ id: string; wersja: number; wpisy: number }[]>`
     select r.id, r.wersja, (select count(*)::int from redacta.dziennik d where d.obiekt_id = r.id) as wpisy

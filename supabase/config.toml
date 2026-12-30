@@ -99,7 +99,9 @@ verify_enabled = true
 
 [edge_runtime]
 enabled = true
-policy = "per_worker"
+# Osobny proces na zapytanie. Przy per_worker proces po sekundzie CPU jest wymieniany w trakcie obsługi, a zapis,
+# który do niego trafi, dostaje 500 (#68, supabase/edge-runtime#742).
+policy = "oneshot"
 inspector_port = 55628
 deno_version = 2
 
