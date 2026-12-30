@@ -4,11 +4,11 @@ tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Realizacja, kamień 5 Nowy wygląd"
 postep_etapy: "3/5"
-postep_zadania: "5/12"
+postep_zadania: "5/13"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #53, #54, potem #56"
-ostatnia_synchronizacja: 2026-12-30T03:53:52Z
+nastepny_krok: "Dokończenie #53, #54, #56, potem #68"
+ostatnia_synchronizacja: 2026-12-30T04:02:40Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T03:53:52Z
 
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 5/12 w bieżącym zleceniu (łącznie 30)
-- **Co się dzieje:** #53 Pięć poradników i dane dla wyszukiwarek (worker, od 21 min); #54 Panel ISKT w nowym wyglądzie (worker, od 27 min)
-- **Następny krok:** Dokończenie #53, #54, potem #56
-- **Szacowany czas:** ok. 2 h 30 min pracy agentów (7 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 5/13 w bieżącym zleceniu (łącznie 31)
+- **Co się dzieje:** #53 Pięć poradników i dane dla wyszukiwarek (worker, od 30 min); #54 Panel ISKT w nowym wyglądzie (worker, od 36 min); #56 Wybór dostępu i demo w serwisie (worker, od 8 min)
+- **Następny krok:** Dokończenie #53, #54, #56, potem #68
+- **Szacowany czas:** ok. 2 h 30 min pracy agentów (8 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,18 +30,19 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (3)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | worker | 1 | #67 | pending | 21 min |
-| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #66 | pending | 27 min |
+| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | worker | 1 | #67 | pending | 30 min |
+| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #66 | fail | 36 min |
+| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | worker | 1 | - | - | 8 min |
 
 ### Gotowe do startu (1)
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #51 ✓, #55 ✓ |
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | brak |
 
 ### Zaplanowane (4)
 
@@ -68,7 +69,7 @@ Wcześniejsze zlecenia (18 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md).
+Zamknięte (4): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md).
 
 ## Dokumenty
 
