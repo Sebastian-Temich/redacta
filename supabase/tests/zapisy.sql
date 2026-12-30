@@ -47,8 +47,8 @@ insert into funkcje values
   ('sesja', 'mój zapis', $$select redacta.zapis_moj()$$),
   ('sesja', 'mój zapis, dodanie', $$select redacta.zapis_moj_dodaj('konto', '1.0')$$),
   ('sesja', 'mój zapis, przygotowanie', $$select redacta.zapis_moj_przygotuj('konto', '1.0', repeat('a', 64))$$),
-  ('sesja', 'mój zapis, potwierdzenie', $$select redacta.zapis_moj_potwierdz(gen_random_uuid(), 'konto', '1.0')$$),
-  ('sesja', 'mój zapis, wycofanie', $$select redacta.zapis_moj_wycofaj(repeat('a', 64))$$),
+  ('gosc', 'mój zapis, potwierdzenie', $$select redacta.zapis_moj_potwierdz(gen_random_uuid(), 'x@zapis.example', 'konto', '1.0')$$),
+  ('gosc', 'mój zapis, wycofanie', $$select redacta.zapis_moj_wycofaj(gen_random_uuid(), repeat('a', 64))$$),
   ('sesja', 'mój zapis, usunięcie', $$select redacta.zapis_moj_usun()$$),
   ('admin', 'lista', $$select redacta.zapisy_lista()$$),
   ('admin', 'pobranie', $$select redacta.zapisy_pobierz()$$),
@@ -123,32 +123,50 @@ select results_eq('select email from redacta.zapisy_na_start', array['gosc@zapis
 -- „Powiadom mnie” z wysyłką poza transakcją: przygotowanie, potem potwierdzenie albo wycofanie.
 select pg_temp.jako('bez-dostepu@osoba.example');
 select throws_ok($$select redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p'))$$, 'RD403', 'brak_dostepu', 'przygotowanie jest tylko dla demo');
-select throws_ok($$select redacta.zapis_moj_potwierdz(gen_random_uuid(), 'konto', '1.0')$$, 'RD403', 'brak_dostepu', 'potwierdzenie jest tylko dla demo');
 select pg_temp.jako('demo@osoba.example');
 select throws_ok($$select redacta.zapis_moj_przygotuj('konto', null, skrot('p'))$$, 'RD422', 'niepoprawne_dane', 'przygotowanie wymaga wersji zgody');
-select is(redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p1')) ->> 'nowy', 'true', 'przygotowany zapis');
+select set_config('t.id', redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p1')) ->> 'id', true);
 select is(redacta.zapis_moj(), false, 'przygotowany zapis się nie liczy');
-select is(redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p2')) ->> 'nowy', 'true', 'druga próba przed potwierdzeniem');
-select redacta.zapis_moj_wycofaj(skrot('p2'));
+select is(redacta.zapis_moj_przygotuj('word', '1.0', skrot('p2')), jsonb_build_object('id', current_setting('t.id'), 'nowy', true),
+  'równoczesna próba dostaje ten sam wiersz');
 reset role;
-select results_eq($$select token_skrot from redacta.zapisy_na_start where email = 'demo@osoba.example'$$, array[skrot('p1')],
-  'wycofanie nie rusza wiersza z wcześniejszej próby');
-select pg_temp.jako('bez-dostepu@osoba.example');
-select redacta.zapis_moj_wycofaj(skrot('p1'));
-select pg_temp.jako('demo@osoba.example');
-select is(redacta.zapis_moj_usun(), true, 'cudza sesja nie wycofuje zapisu');
-select redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p3'));
-select redacta.zapis_moj_wycofaj(skrot('p3'));
+set local role service_role;
+select redacta.zapis_moj_wycofaj(current_setting('t.id')::uuid, skrot('p1'));
+select redacta.zapis_moj_wycofaj(current_setting('t.id')::uuid, skrot('nieznana'));
 reset role;
-select is_empty($$select 1 from redacta.zapisy_na_start where email = 'demo@osoba.example'$$, 'wycofanie usuwa wiersz z tej próby');
+select results_eq($$select wysylki from redacta.zapisy_na_start where email = 'demo@osoba.example'$$, $$values (array[skrot('p2')])$$,
+  'wiersz zostaje, dopóki czeka na niego inna wiadomość');
+set local role service_role;
+select redacta.zapis_moj_wycofaj(current_setting('t.id')::uuid, skrot('p2'));
+reset role;
+select is_empty($$select 1 from redacta.zapisy_na_start where email = 'demo@osoba.example'$$, 'ostatnie wycofanie usuwa wiersz');
+set local role service_role;
+select is(redacta.zapis_moj_potwierdz(current_setting('t.id')::uuid, 'demo@osoba.example', 'konto', '1.0'), false, 'potwierdzenie bez wiersza');
+reset role;
+select is_empty($$select 1 from redacta.zapisy_na_start where email = 'demo@osoba.example'$$, 'W-24/K8: potwierdzenie nie odtwarza usuniętego zapisu');
 select pg_temp.jako('demo@osoba.example');
-select redacta.zapis_moj_potwierdz((redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p4')) ->> 'id')::uuid, 'konto', '1.0');
-select is(redacta.zapis_moj(), true, 'potwierdzony zapis się liczy');
-select redacta.zapis_moj_wycofaj(skrot('p4'));
+select set_config('t.id', redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p3')) ->> 'id', true);
+reset role;
+set local role service_role;
+select is(redacta.zapis_moj_potwierdz(gen_random_uuid(), 'demo@osoba.example', 'konto', '1.0'), false, 'inny identyfikator niczego nie potwierdza');
+select is(redacta.zapis_moj_potwierdz(current_setting('t.id')::uuid, 'Demo@osoba.example', 'konto', '1.0'), true, 'potwierdzenie własnego wiersza');
+select redacta.zapis_moj_wycofaj(current_setting('t.id')::uuid, skrot('p3'));
+select pg_temp.jako('demo@osoba.example');
 select is(redacta.zapis_moj(), true, 'wycofanie nie rusza potwierdzonego zapisu');
 select is(redacta.zapis_moj_przygotuj('word', '1.0', skrot('p5')) ->> 'nowy', 'false', 'potwierdzony zapis nie wymaga wiadomości');
 select redacta.zapis_moj_usun();
 reset role;
+-- Zapis z formularza na stronie nie należy do próby.
+set local role service_role;
+select zapisz('demo@osoba.example', 'formularz', 'firma', 'Moja Firma');
+select pg_temp.jako('demo@osoba.example');
+select set_config('t.id', redacta.zapis_moj_przygotuj('konto', '1.0', skrot('p6')) ->> 'id', true);
+reset role;
+set local role service_role;
+select redacta.zapis_moj_wycofaj(current_setting('t.id')::uuid, skrot('p6'));
+reset role;
+select results_eq($$select organizacja, token_skrot, wysylki from redacta.zapisy_na_start where email = 'demo@osoba.example'$$,
+  $$values ('Moja Firma', skrot('formularz'), '{}'::text[])$$, 'wycofanie zostawia wcześniejszy zapis bez zmian');
 
 -- Zapis gościa na ten sam adres przed zapisem z konta: konto go potwierdza, a stary link przestaje działać.
 set local role service_role;

@@ -117,7 +117,7 @@ export function trasyZapisow(z: Zaleznosci) {
     if (!czyNowyMojZapis(p)) throw new BladApi(422, 'niepoprawne_dane');
     const { kto, uzytkownik } = c.get('sesja');
     const podpis = await podpisy(z.kluczHmac);
-    // Tokenu nikt nie dostaje: jego skrót oznacza tylko wiersz założony w tej próbie.
+    // Oznacza w bazie wiadomość tej próby, więc wycofanie nie ruszy zapisu, na który czeka inna.
     const proba = await skrot(szesnastkowo(crypto.getRandomValues(new Uint8Array(32))));
     const [w] = await baza.jakoOsoba(kto, (q) =>
       q<{ wynik: { id: string; nowy: boolean } }>('select redacta.zapis_moj_przygotuj($1, $2, $3) as wynik', [
@@ -125,6 +125,7 @@ export function trasyZapisow(z: Zaleznosci) {
       ]),
     );
     const { id, nowy } = w!.wynik;
+    let zapisany = true;
     if (nowy) {
       // Poza transakcją: wolna poczta nie trzyma połączenia ani blokad w bazie.
       try {
@@ -133,13 +134,17 @@ export function trasyZapisow(z: Zaleznosci) {
         );
       } catch (blad) {
         // Bez wiadomości osoba nie miałaby linku „Wypisz się”, więc nowy zapis znika, a wcześniejszy zostaje.
-        await baza.jakoOsoba(kto, (q) => q('select redacta.zapis_moj_wycofaj($1)', [proba]));
+        await baza.jakoSystem((q) => q('select redacta.zapis_moj_wycofaj($1, $2)', [id, proba]));
         throw blad;
       }
-      await baza.jakoOsoba(kto, (q) => q('select redacta.zapis_moj_potwierdz($1, $2, $3)', [id, p.strona, WERSJA_ZGODY]));
+      // Wypisanie w trakcie wysyłki wygrywa, więc odpowiedź podaje stan z bazy.
+      const [po] = await baza.jakoSystem((q) =>
+        q<MojZapis>('select redacta.zapis_moj_potwierdz($1, $2, $3, $4) as zapisany', [id, uzytkownik.email, p.strona, WERSJA_ZGODY]),
+      );
+      zapisany = po!.zapisany;
     }
-    zapiszLog(c, 'zapis.potwierdzony');
-    return c.json({ zapisany: true } satisfies MojZapis);
+    if (zapisany) zapiszLog(c, 'zapis.potwierdzony');
+    return c.json({ zapisany } satisfies MojZapis);
   });
 
   trasy.delete('/moje', sesjaWymagana, async (c) => {

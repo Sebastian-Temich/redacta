@@ -317,17 +317,94 @@ describe('„Powiadom mnie” (K6, K8)', () => {
     expect((await moje('GET', k)).dane).toEqual({ zapisany: true });
   });
 
-  it('wypisanie linkiem w czasie wysyłki nie psuje linku z wiadomości', async () => {
-    const k = await osobaZDemo();
-    const wyslij = s.zaleznosci.poczta.wyslij;
-    vi.spyOn(s.zaleznosci.poczta, 'wyslij').mockImplementation(async (w) => {
-      await wyslij(w);
-      await wypisz(linki().wypisanie);
+  describe('wypisanie zawsze wygrywa z trwającą wysyłką', () => {
+    /** Wykonuje `praca` w trakcie pierwszej wysyłki, a potem ją kończy albo odrzuca. Następne wysyłki działają zwykle. */
+    const wTrakcieWysylki = (praca: () => Promise<unknown>, udana = true) => {
+      const wyslij = s.zaleznosci.poczta.wyslij;
+      vi.spyOn(s.zaleznosci.poczta, 'wyslij').mockImplementation(wyslij).mockImplementationOnce(async (w) => {
+        if (udana) await wyslij(w);
+        await praca();
+        if (!udana) throw new Error('awaria');
+      });
+    };
+
+    it.each([
+      ['linkiem', () => wypisz(linki().wypisanie)],
+      ['z konta', (k: Konto) => moje('DELETE', k)],
+    ])('wypisanie %s: zapis nie wraca, a odpowiedź to „niezapisany”', async (_, wypisanie) => {
+      const k = await osobaZDemo();
+      wTrakcieWysylki(async () => expect((await wypisanie(k)).status).toBe(200));
+      expect(await moje('POST', k)).toMatchObject({ status: 200, dane: { zapisany: false } });
+      expect(await wBazie()).toEqual([]);
+      expect(await moje('POST', k), 'można zapisać się znowu').toMatchObject({ status: 200, dane: { zapisany: true } });
     });
-    expect((await moje('POST', k)).status).toBe(200);
-    expect(await wBazie()).toHaveLength(1);
-    expect((await wypisz(linki().wypisanie)).status).toBe(200);
-    expect(await wBazie()).toEqual([]);
+
+    it.each([true, false])('usunięcie konta (wiadomość wyszła: %s): zapis zostaje tylko z działającym linkiem', async (udana) => {
+      const k = await osobaZDemo();
+      wTrakcieWysylki(async () => expect((await wywolaj('DELETE', SCIEZKI_KONTA.konto, undefined, k)).status).toBe(204), udana);
+      expect((await moje('POST', k)).status).toBe(udana ? 200 : 500);
+      expect((await wBazie()).map((w) => [w.email, w.potwierdzono !== null])).toEqual(udana ? [[k.email, true]] : []);
+      if (udana) await wypisz(linki().wypisanie);
+      expect(await wBazie()).toEqual([]);
+    });
+
+    it('usunięcie konta z wypisaniem nie zostawia zapisu', async () => {
+      const k = await osobaZDemo();
+      wTrakcieWysylki(async () => {
+        await moje('DELETE', k);
+        await wywolaj('DELETE', SCIEZKI_KONTA.konto, undefined, k);
+      });
+      expect(await moje('POST', k)).toMatchObject({ status: 200, dane: { zapisany: false } });
+      expect(await wBazie()).toEqual([]);
+    });
+
+    it.each([true, false])('wypisanie i ponowny zapis (pierwsza wiadomość wyszła: %s): zostaje tylko nowy zapis', async (udana) => {
+      const k = await osobaZDemo();
+      let nowy: unknown;
+      wTrakcieWysylki(async () => {
+        await moje('DELETE', k);
+        expect((await moje('POST', k, { strona: 'word' })).dane).toEqual({ zapisany: true });
+        nowy = await wBazie();
+      }, udana);
+      expect(await moje('POST', k)).toMatchObject(udana ? { status: 200, dane: { zapisany: true } } : { status: 500 });
+      expect(await wBazie()).toEqual(nowy);
+      await wypisz(linki().wypisanie);
+      expect(await wBazie(), 'link z drugiej wiadomości').toEqual([]);
+    });
+
+    it('dwa kliknięcia: nieudana wysyłka nie kasuje zapisu, na który wyszła druga wiadomość', async () => {
+      // Pierwsze kliknięcie pada, gdy drugie jest już potwierdzone.
+      const a = await osobaZDemo();
+      wTrakcieWysylki(async () => expect((await moje('POST', a)).dane).toEqual({ zapisany: true }), false);
+      expect((await moje('POST', a)).status).toBe(500);
+      expect((await moje('GET', a)).dane).toEqual({ zapisany: true });
+      vi.mocked(s.zaleznosci.poczta.wyslij).mockRestore();
+
+      // Drugie pada w trakcie pierwszego, które wychodzi.
+      const b = await osobaZDemo();
+      wTrakcieWysylki(async () => {
+        s.awaria.poczta = true;
+        expect((await moje('POST', b)).status).toBe(500);
+        s.awaria.poczta = false;
+      });
+      expect(await moje('POST', b)).toMatchObject({ status: 200, dane: { zapisany: true } });
+      vi.mocked(s.zaleznosci.poczta.wyslij).mockRestore();
+
+      // Oba padają: nic nie zostaje.
+      const c = await osobaZDemo();
+      s.awaria.poczta = true;
+      wTrakcieWysylki(async () => expect((await moje('POST', c)).status).toBe(500), false);
+      expect((await moje('POST', c)).status).toBe(500);
+      expect((await wBazie()).map((w) => w.email).sort()).toEqual([a.email, b.email].sort());
+    });
+
+    it('formularz wypełniony w trakcie nieudanej wysyłki zostaje', async () => {
+      const k = await osobaZDemo();
+      wTrakcieWysylki(() => zapisz(k.email), false);
+      expect((await moje('POST', k)).status).toBe(500);
+      expect(await wBazie()).toMatchObject([{ email: k.email, organizacja: 'Gmina Wzorcowa', potwierdzono: null }]);
+      expect((await potwierdz(linki().potwierdzenie)).status).toBe(200);
+    });
   });
 
   it('bez demo, bez sesji i z cudzym adresem w treści nie zapisuje', async () => {
