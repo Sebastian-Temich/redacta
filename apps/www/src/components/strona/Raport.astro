@@ -1,0 +1,54 @@
+---
+const wiersze = [
+  ['Usunięcie lub zwrot danych', 'Art. 28 ust. 3 lit. g', 'Wstawiono zapis'],
+  ['Dalsze powierzenie', 'Art. 28 ust. 2', 'Wstawiono zapis'],
+  ['Zgłaszanie naruszeń', 'Art. 33 ust. 2', 'Do przeglądu'],
+  ['Dane poza EOG', 'Art. 44–49', 'Do przeglądu'],
+];
+---
+
+<section id="raport" class="st-sekcja">
+  <div class="st-srodek st-raport">
+    <div class="st-raport__tekst">
+      <h2 class="st-h2">Po miesiącach nadal wiesz, kto sprawdził dokument</h2>
+      <p>
+        Raport zbiera w jednym pliku PDF każdy punkt, przepis i decyzję. Przekazujesz go inspektorowi, prawnikowi albo
+        audytorowi i niczego nie odtwarzasz z maili.
+      </p>
+      <p>
+        Poprawki w tekście to śledzone zmiany, więc druga strona od razu widzi, co proponujesz. Pominięcie krytycznego
+        punktu wymaga podania powodu.
+      </p>
+    </div>
+    <div class="st-raport__ramka">
+      <div class="st-raport__kartka">
+        <div class="st-raport__pasek">
+          <img src="/logo.svg" width="114" height="22" alt="Redacta" />
+          <span>Przykładowy raport</span>
+        </div>
+        <div>
+          <h3 class="st-h3">Umowa powierzenia.docx</h3>
+          <p>Sprawdzenie: Jan Testowy, 12.01.2027, przegląd RODO i AI Act 1.0, umowa powierzenia 1.0</p>
+        </div>
+        <div class="tabela st-tabela" tabindex="0" role="region" aria-label="Wyniki w raporcie">
+          <table>
+            <thead>
+              <tr><th scope="col">Punkt</th><th scope="col">Przepis RODO</th><th scope="col">Decyzja</th></tr>
+            </thead>
+            <tbody>
+              {
+                wiersze.map(([punkt, przepis, decyzja]) => (
+                  <tr>
+                    <th scope="row">{punkt}</th>
+                    <td>{przepis}</td>
+                    <td>{decyzja}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,17 +1,60 @@
 ---
+import Anonimizacja from '../components/strona/Anonimizacja.astro';
+import DlaKogo from '../components/strona/DlaKogo.astro';
+import Dokumenty from '../components/strona/Dokumenty.astro';
+import Funkcje from '../components/strona/Funkcje.astro';
+import OchronaDanych from '../components/strona/OchronaDanych.astro';
+import Otwarcie from '../components/strona/Otwarcie.astro';
+import Pytania from '../components/strona/Pytania.astro';
+import Raport from '../components/strona/Raport.astro';
+import Sprawdzanie from '../components/strona/Sprawdzanie.astro';
 import Uklad from '../layouts/Uklad.astro';
+import { PYTANIA } from '../strona/pytania.ts';
+
+const opis =
+  'Wtyczka do Worda z dwiema funkcjami: ukrywa dane osób i firm przed użyciem AI lub publikacją oraz przegląda dokumenty pod kątem RODO i AI Act.';
+const daneStrukturalne = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Redacta',
+      description: opis,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Windows, macOS',
+      publisher: { '@type': 'Organization', name: 'ISKT' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: PYTANIA.map(({ pytanie, odpowiedz }) => ({
+        '@type': 'Question',
+        name: pytanie,
+        acceptedAnswer: { '@type': 'Answer', text: odpowiedz },
+      })),
+    },
+  ],
+};
 ---
 
-<Uklad tytul="Redacta">
-  <div class="tekst">
-    <h1>Redacta</h1>
-    <p>
-      Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO. Pokazuje braki i podaje podstawę
-      prawną. Tekst dokumentu nie opuszcza komputera.
-    </p>
-    <p class="akcje">
-      <a class="przycisk" href="/rejestracja">Załóż konto</a>
-      <a class="przycisk przycisk--drugi" href="/logowanie">Zaloguj się</a>
-    </p>
-  </div>
+<Uklad
+  tytul="Redacta: anonimizacja i przegląd dokumentów w Wordzie"
+  opis={opis}
+  daneStrukturalne={daneStrukturalne}
+  rodzaj="strona"
+>
+  <Otwarcie />
+  <Funkcje />
+  <Anonimizacja />
+  <Sprawdzanie />
+  <Dokumenty />
+  <Raport />
+  <OchronaDanych />
+  <DlaKogo />
+  <Pytania />
 </Uklad>
+
+<script>
+  import { uruchomPrzyklady } from '../strona/uruchom.ts';
+
+  uruchomPrzyklady(document);
+</script>

@@ -1,0 +1,36 @@
+---
+const osoby = [
+  {
+    tytul: 'Urząd i jednostki samorządu',
+    opis: 'Przygotujesz decyzje, umowy i protokoły do publikacji w BIP. Braki w dokumentach wyłapiesz, zanim trafią do radcy lub inspektora.',
+  },
+  {
+    tytul: 'Inspektor ochrony danych',
+    opis: 'Zaczynasz od listy braków, a nie od pierwszej strony. Uwagę poświęcasz trudnym zapisom, a raport dołączasz do dokumentacji.',
+  },
+  {
+    tytul: 'Firma bez działu prawnego',
+    opis: 'Wiesz, o co poprosić dostawcę przed podpisaniem umowy. Dane kontrahentów ukrywasz, zanim ktoś wklei tekst do AI.',
+  },
+  {
+    tytul: 'Osoba pracująca samodzielnie',
+    opis: 'Korzystasz z AI bez ujawniania danych klientów. Gdy klient przyśle umowę powierzenia, odsyłasz konkretne uwagi.',
+  },
+];
+---
+
+<section id="dla-kogo" class="st-sekcja st-sekcja--bez-dolu">
+  <div class="st-srodek st-kolumna">
+    <h2 class="st-h2">Komu pomaga Redacta?</h2>
+    <div class="st-siatka st-siatka--4">
+      {
+        osoby.map(({ tytul, opis }) => (
+          <div class="st-karta st-karta--bez-linii">
+            <h3 class="st-h3">{tytul}</h3>
+            <p>{opis}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

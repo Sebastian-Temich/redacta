@@ -1,0 +1,18 @@
+---
+/** Miejsce wyniku w przykładowej umowie: dotychczasowy zapis albo informacja o braku, wstawka i komentarz. */
+import { widokWyniku, wynik, WYNIKI, type Wynik } from '../../strona/przyklady.ts';
+
+interface Props {
+  id: Wynik['id'];
+}
+
+const { id } = Astro.props;
+const w = wynik(id);
+const klasy = [w.zapis ? 'st-zapis' : 'st-luka', id === WYNIKI[0]!.id && 'st-wybrany'];
+---
+
+<p class="st-dokument" data-miejsce={id}>
+  <slot /><a href={`#wynik-${id}`} class:list={klasy} data-tresc={widokWyniku(w).zapis}
+    >{w.zapis || 'Tu brakuje zapisu o usunięciu lub zwrocie danych'}</a
+  > <ins hidden>{w.propozycja}</ins> <span class="st-komentarz" data-komentarz hidden>Komentarz: do przeglądu</span>
+</p>

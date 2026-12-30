@@ -1,0 +1,34 @@
+---
+import { menu } from '../../nawigacja.ts';
+
+interface Props {
+  biezacy: string;
+  /** Z pozycjami menu; bez nich zostaje logo i slot `akcja`. */
+  pelny: boolean;
+}
+
+const { biezacy, pelny } = Astro.props;
+const biezaca = (adres: string) => (adres === biezacy ? 'page' : undefined);
+---
+
+<header class="st-naglowek">
+  <nav class="st-srodek st-menu" aria-label="Główna">
+    <a class="st-logo" href="/" aria-current={biezaca('/')}>
+      <img src="/logo.svg" width="166" height="32" alt="Redacta, strona główna" />
+    </a>
+    {
+      pelny && (
+        <ul class="st-menu__pozycje">
+          {menu(biezacy).map(({ adres, etykieta }) => (
+            <li>
+              <a href={adres} aria-current={biezaca(adres)}>
+                {etykieta}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="st-menu__akcja"><slot name="akcja" /></div>
+  </nav>
+</header>
