@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { otworzWybor, rodzaj, START, wybierzUmowe } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { PANEL_ISKT, pilnujWygladu } from './pomoc/wyglad.ts';
 
@@ -276,9 +277,11 @@ test('W-23: administrator przypisuje i odrzuca oczekujących', async ({ page, re
     await word.getByLabel('E-mail służbowy').fill(anna.email);
     await word.getByLabel('Hasło', { exact: true }).fill(HASLO);
     await word.getByRole('main').getByRole('button', { name: 'Zaloguj się' }).click();
-    await expect(naglowek(word, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+    await expect(naglowek(word, START)).toBeVisible();
     await expect(word.getByRole('main')).toContainText(organizacja);
-    await expect(word.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeVisible();
+    await otworzWybor(word);
+    await wybierzUmowe(word);
+    await expect(rodzaj(word).locator('option:checked')).toHaveText('Umowa powierzenia');
     await komputer.close();
   });
 

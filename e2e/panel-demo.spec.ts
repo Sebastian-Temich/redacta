@@ -6,6 +6,10 @@ import path from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
+import {
+  braki, czesc, opcja, otworzWybor, przyciskSprawdz, PRZEGLAD, START, TRESC_LISTY, wrocNaStart, wycofajPrzeglad, wydajPrzeglad,
+  WYNIK,
+} from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { PANEL_WORDA, pilnujWygladu } from './pomoc/wyglad.ts';
 
@@ -13,13 +17,12 @@ import { PANEL_WORDA, pilnujWygladu } from './pomoc/wyglad.ts';
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 
 const HASLO = 'przykladowe-haslo-1';
-const START = 'Co sprawdzić w tym dokumencie?';
-const DWA_BRAKI = 'Brakuje 2 zapisów';
 const KONIEC = 'Wykorzystano 5 z 5 sprawdzeń';
 const dane = (plik: string) => readFileSync(path.join(import.meta.dirname, '../packages/silnik/dane', plik), 'utf8');
-const TRESC = dane('lista-przykladowa.json');
-/** Fikcyjna umowa z 2 brakami: naruszenia i audyt. */
-const AKAPITY = (JSON.parse(dane('umowa-przykladowa-2-dwa-braki.json')) as { tekst: string }).tekst.split('\n');
+/** Fikcyjna umowa z 2 brakami: naruszenia i audyt. Ostatni akapit daje jeden punkt „Zwróć uwagę” z przeglądu. */
+const AKAPITY = [
+  ...(JSON.parse(dane('umowa-przykladowa-2-dwa-braki.json')) as { tekst: string }).tekst.split('\n'), 'Numer koszulki jest na karcie.',
+];
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -33,6 +36,7 @@ test.beforeAll(async ({ request }) => {
 /** Baza jest wspólna, więc po teście wersje list są wycofywane. */
 const wydane: string[] = [];
 test.afterEach(async () => {
+  await wycofajPrzeglad(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and id in ${sql(wydane.splice(0))}`;
   }
@@ -69,9 +73,10 @@ async function zaloguj(page: Page, request: APIRequestContext, { demo = true, wy
   const email = `panel-demo-${randomUUID()}@example.com`;
   const [w] = await sql<{ id: string }[]>`
     insert into redacta.wersje_list (lista_id, numer, stan, tresc, obowiazuje_od)
-    values ('umowa_powierzenia', ${`${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`}, 'opublikowana', ${TRESC}::text::jsonb, now())
+    values ('umowa_powierzenia', ${`${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`}, 'opublikowana', ${TRESC_LISTY}::text::jsonb, now())
     returning id`;
   wydane.push(w!.id);
+  await wydajPrzeglad(sql);
   const konto = await request.post('http://127.0.0.1:55621/auth/v1/admin/users', {
     headers: { apikey: kluczSystemowy(), authorization: `Bearer ${kluczSystemowy()}` },
     data: { email, password: HASLO, email_confirm: true },
@@ -114,31 +119,44 @@ async function zaloguj(page: Page, request: APIRequestContext, { demo = true, wy
   };
 }
 
-async function gotowyStart(page: Page) {
-  await expect(naglowek(page, START)).toBeVisible();
-  await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
+async function gotowyWybor(page: Page) {
+  await otworzWybor(page);
+  await expect(opcja(page, 'Szczegółowo')).toBeChecked();
+}
+async function wynikUmowy(page: Page) {
+  await expect(naglowek(page, WYNIK)).toBeVisible();
+  await braki(page, 2);
+  await expect(czesc(page, PRZEGLAD).getByRole('link')).toHaveText([/^Numer koszulki/]);
 }
 
-test('od /panel/: start przed zapisem z tym samym id, licznik i przypomnienie na wyborze listy i w „Moim koncie”', async ({
+test('od /panel/: start przed zapisem dwóch list z tą samą grupą, licznik i przypomnienie na wyborze i w „Moim koncie”', async ({
   page, request,
 }) => {
   test.setTimeout(90_000);
   const sprawdz = pilnujWygladu(page, PANEL_WORDA);
-  const wyslane: { trasa: string; id: string }[] = [];
+  const wyslane: { trasa: string; id: string; lista: string; grupa?: string }[] = [];
   page.on('request', (z) => {
     const trasa = new URL(z.url()).pathname;
-    if (z.method() === 'POST' && trasa.startsWith('/api/sprawdzenia')) wyslane.push({ trasa, id: (z.postDataJSON() as { id: string }).id });
+    if (z.method() !== 'POST' || !trasa.startsWith('/api/sprawdzenia')) return;
+    const { id, lista, grupa } = z.postDataJSON() as { id: string; lista: string; grupa?: string };
+    wyslane.push({ trasa, id, lista, ...(grupa && { grupa }) });
   });
   const { zuzyte } = await zaloguj(page, request);
-  await gotowyStart(page);
+  await expect(naglowek(page, START)).toBeVisible();
   await licznik(page, 0);
-  await sprawdz('wybór listy w demo');
+  await sprawdz('start w demo');
+  await gotowyWybor(page);
+  await licznik(page, 0);
+  await sprawdz('wybór sposobu w demo');
 
-  await przycisk(page, 'Sprawdź dokument').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await przyciskSprawdz(page).click();
+  await wynikUmowy(page);
   await licznik(page, 1);
-  await expect.poll(() => wyslane.map((w) => w.trasa)).toEqual(['/api/sprawdzenia/start', '/api/sprawdzenia']);
-  expect(wyslane[0]!.id).toBe(wyslane[1]!.id);
+  // W-18/K6: dwa zapisy jednej grupy to jedno sprawdzenie, to samo, które zgłosił start.
+  await expect.poll(() => wyslane.map((w) => [w.trasa, w.lista])).toEqual([
+    ['/api/sprawdzenia/start', 'umowa_powierzenia'], ['/api/sprawdzenia', 'umowa_powierzenia'], ['/api/sprawdzenia', 'przeglad_ogolny'],
+  ]);
+  expect(wyslane.slice(1).map((w) => w.grupa)).toEqual([wyslane[0]!.id, wyslane[0]!.id]);
   expect(await zuzyte()).toBe(1);
 
   await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Moje konto' }).click();
@@ -147,6 +165,8 @@ test('od /panel/: start przed zapisem z tym samym id, licznik i przypomnienie na
   await expect(page.locator('dl > div').filter({ hasText: 'Sprawdzenia' })).toContainText('Wykorzystano 1 z 5');
   await expect(page.getByRole('heading', { level: 2, name: 'Zmiany w listach' })).toBeVisible();
   await sprawdz('konto w demo');
+  await page.getByRole('main').getByRole('link', { name: /^Wróć/ }).click();
+  await wynikUmowy(page);
 });
 
 test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu wynik działa i nowe kończy demo', async ({
@@ -155,7 +175,7 @@ test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu 
   test.setTimeout(120_000);
   const sprawdz = pilnujWygladu(page, PANEL_WORDA);
   const { zuzyte, email } = await zaloguj(page, request, { wykorzystane: 4 });
-  await gotowyStart(page);
+  await gotowyWybor(page);
   await licznik(page, 4);
 
   // Serwer policzył sprawdzenie, ale odpowiedź zginęła.
@@ -163,19 +183,19 @@ test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu 
     await trasa.fetch();
     await trasa.abort();
   });
-  await przycisk(page, 'Sprawdź dokument').click();
+  await przyciskSprawdz(page).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.' })).toBeVisible();
   expect(await zuzyte()).toBe(5);
   await page.unroute('**/api/sprawdzenia/start');
-  await przycisk(page, 'Sprawdź dokument').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await przyciskSprawdz(page).click();
+  await wynikUmowy(page);
   await licznik(page, 5);
   expect(await zuzyte()).toBe(5);
 
-  await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: /^Redacta/ }).click();
-  await gotowyStart(page);
+  await wrocNaStart(page);
+  await gotowyWybor(page);
   await page.setViewportSize({ width: 380, height: 500 });
-  await przycisk(page, 'Sprawdź dokument').click();
+  await przyciskSprawdz(page).click();
   await expect(naglowek(page, KONIEC)).toBeFocused();
   await expect.poll(() => page.evaluate(() => scrollY), 'ekran otwarty od góry').toBe(0);
   await page.setViewportSize({ width: 380, height: 800 });
@@ -200,13 +220,13 @@ test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu 
 
   // Ostatni wynik: wzór z serwera, decyzja i raport.
   await odnosnik(page, 'Wszystkie wyniki').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await wynikUmowy(page);
   await punkt(page, 'Termin zgłaszania naruszeń').click();
   await przycisk(page, 'Wstaw zapis').click();
   await expect(page.getByText(/^Zapis wstawiony/)).toBeVisible();
   await expect(przycisk(page, 'Cofnij')).toBeEnabled();
   await page.getByRole('link', { name: 'Wszystkie wyniki' }).click();
-  await expect(page.getByText('Podjęte decyzje: 1 z 12.')).toBeVisible();
+  await expect(page.getByText('Podjęte decyzje: 1 z 13.')).toBeVisible();
   await odnosnik(page, 'Utwórz raport').click();
   await expect(naglowek(page, 'Raport ze sprawdzenia')).toBeVisible();
   const pobranie = page.waitForEvent('download');

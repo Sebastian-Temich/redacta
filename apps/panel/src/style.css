@@ -2,6 +2,8 @@
 @import '@redacta/wyglad/wyglad.css';
 
 .panel {
+  /* Niebieski stan „Nie znaleźliśmy informacji” jest tylko w panelu (W-18). */
+  --kolor-informacja: #1d4f91;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -279,10 +281,72 @@
   margin: 0 0 4px;
 }
 
-.filtry {
+/* Czynność na starcie: klikalna jest cała ramka, a odnośnikiem i nazwą dla czytnika jest tytuł. */
+.kafel {
+  border: 2px solid var(--kolor-zielen);
+  border-radius: var(--promien-przycisk);
+  padding: 14px 18px;
+  position: relative;
+}
+
+.kafel a {
+  font-family: var(--pismo-naglowek);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kafel a::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.kafel:hover {
+  background: var(--kolor-tlo-jasne);
+}
+
+.kafel:hover a {
+  text-decoration: underline;
+}
+
+/* Jedna część wyniku: lista szczegółowa albo przegląd ogólny (W-18). */
+.czesc {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
+}
+
+.czesc > div:empty {
+  margin-top: -8px;
+}
+
+.ekran .czesc > h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.czesc h3 {
+  font-size: 16px;
+  margin: 8px 0 0;
+}
+
+.czesc p.stan {
+  font-weight: 600;
+}
+
+/* Fluent zawęża i wyśrodkowuje przyciski; dwie klasy wygrywają z jego stylami dodawanymi w trakcie działania. */
+.czesc .rozwin {
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: 32px;
+}
+
+.czesc .odnosnik {
+  font-weight: 600;
+  padding-left: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .punkty,
@@ -321,6 +385,14 @@
 
 .stan.brak {
   color: var(--kolor-blad);
+}
+
+.stan.informacja {
+  color: var(--kolor-informacja);
+}
+
+.stan.sygnal {
+  color: var(--kolor-uwaga);
 }
 
 .stan.jest,
@@ -366,6 +438,14 @@
   stroke: var(--kolor-tlo);
 }
 
+.ikona.informacja :is(circle, path) {
+  stroke: var(--kolor-informacja);
+}
+
+.ikona.sygnal :is(circle, path) {
+  stroke: var(--kolor-uwaga);
+}
+
 .miejsca li {
   margin-bottom: 12px;
 }
@@ -375,6 +455,10 @@
   margin: 4px 0;
   padding-left: 8px;
   white-space: pre-wrap;
+}
+
+.znaleziony blockquote {
+  border-left-color: var(--kolor-zielen);
 }
 
 .miejsca mark {

@@ -3,6 +3,7 @@ import { createHash, createHmac, randomInt, randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { START, widacWybor } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Test zakłada administratora w lokalnej bazie, więc nie działa na obcym adresie.
@@ -363,11 +364,10 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
       .getByLabel('Kod z wiadomości')
       .fill(await zWiadomosci(request, osoba(2), /panelu Redacta w Wordzie:\s*(\d{6})/));
     await strona.getByRole('button', { name: 'Potwierdź' }).click();
-    await expect(naglowek(strona, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+    await expect(naglowek(strona, START)).toBeVisible();
     await expect(strona.getByRole('main')).toContainText(klient);
     await expect(strona.getByRole('main')).toContainText('Licencja organizacji');
-    await expect(strona.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
-    await expect(strona.getByRole('main')).toContainText('Umowa powierzenia');
+    await widacWybor(strona);
     await kontekst.close();
   });
 

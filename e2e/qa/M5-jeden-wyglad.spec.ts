@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../../apps/panel/src/odczyt/plikTestowy.ts';
+import { braki, otworzWybor, przyciskSprawdz, WYBOR, wybierzUmowe, WYNIK } from '../atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from '../atrapy/word.ts';
 
 // Test zakłada organizację i wersję listy w lokalnej bazie, więc nie działa na obcym adresie.
@@ -148,10 +149,12 @@ test('O-12: od założenia konta przez sprawdzenie umowy w Wordzie do raportu ka
       .fill(await kodZWiadomosci(request, email, /panelu Redacta w Wordzie:\s*(\d{6})/));
     await przycisk(page, 'Potwierdź').click();
 
-    await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
-    await maWspolnyWyglad(page, 'Co sprawdzić w tym dokumencie?', 'Sprawdź dokument');
-    await przycisk(page, 'Sprawdź dokument').click();
-    await expect(naglowek(page, 'Brakuje 2 zapisów')).toBeVisible();
+    await otworzWybor(page);
+    await wybierzUmowe(page);
+    await maWspolnyWyglad(page, WYBOR, 'Sprawdź');
+    await przyciskSprawdz(page).click();
+    await expect(naglowek(page, WYNIK)).toBeVisible();
+    await braki(page, 2);
 
     await page.getByRole('main').getByRole('listitem').getByRole('link').filter({ hasText: 'Prawo do audytu' }).click();
     await expect(przycisk(page, 'Wstaw zapis')).toBeEnabled();

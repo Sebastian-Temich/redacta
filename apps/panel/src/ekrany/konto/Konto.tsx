@@ -17,7 +17,7 @@ export function Konto() {
 
 function MojeKonto({ email, uprawnienia, demo, zPamieci }:Extract<Etap, { etap: 'dostep' }>) {
   const { sesja } = useSesja();
-  const { biezace } = useSprawdzenie();
+  const { wynik } = useSprawdzenie();
   const { dane, blad, pobierz } = useKonto(uprawnienia);
   const ponowienie = useCzynnosc();
   const wylogowanie = useCzynnosc();
@@ -54,7 +54,7 @@ function MojeKonto({ email, uprawnienia, demo, zPamieci }:Extract<Etap, { etap: 
 
   return (
     <div className="ekran" ref={ekran}>
-      {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
+      {wynik ?<Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_KONTA.tytul}</Naglowek>
       <p>
         {TEKSTY_KONTA.zalogowano} <strong>{email}</strong>

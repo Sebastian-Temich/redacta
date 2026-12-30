@@ -1,9 +1,13 @@
-import type { RegulaPunktu } from '@redacta/kontrakt';
-import { expect, it } from 'vitest';
-import { podsumowanie } from '../ekrany/wyniki/teksty.ts';
-import { czytajPakiet, czytajZaznaczenie } from '../odczyt/dokument.ts';
-import { komentarze, plikDocx, stopka, tabela, zdanie } from '../odczyt/plikTestowy.ts';
-import { bezKomentarzy, cytat, kotwicaPoZdaniu, policz, porownaj, tekstDokumentu, tekstDoPrzejscia } from './wynik.ts';
+import { regulyListyWersji2, type RegulaPunktu, type RegulyOgolnej, type TrescListy } from '@redacta/kontrakt';
+import { describe, expect, it } from 'vitest';
+import listaOgolna from '../../../../packages/silnik/dane/lista-ogolna-przykladowa.json';
+import { podsumowanie, pozostale } from '../ekrany/wyniki/teksty.ts';
+import { czytajPakiet, czytajZaznaczenie, type Odczyt } from '../odczyt/dokument.ts';
+import { komentarze, naglowek, plikDocx, stopka, tabela, zdanie } from '../odczyt/plikTestowy.ts';
+import type { ListaSzczegolowa, Sprawdzenie } from '../odczyt/sprawdzenie.ts';
+import {
+  bezKomentarzy, cytat, kotwicaPoZdaniu, policz, policzCzesc, porownaj, rozpoznaj, tekstDokumentu, tekstDoPrzejscia,
+} from './wynik.ts';
 
 const punkt = (id: string, ...frazy: string[]): RegulaPunktu => ({
   id, nazwa: id, pytanie: 'Czy jest zapis?', podstawa: 'przykład', waga: 'istotny', frazy,
@@ -118,18 +122,64 @@ it('właściwości pliku nie zmieniają skrótu dokumentu', () => {
   expect(tekstDokumentu(o)).toEqual(['Umowa']);
 });
 
+const LISTA_POWIERZENIA = {
+  id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia', rodzaj: 'szczegolowa', wersja: '1.0', od: {},
+  reguly: {
+    rodzaj: 'szczegolowa', stan_prawny: '2026-01-01', punkty: [AUDYT], zastepuje: [],
+    rozpoznanie: { tytul: ['umowa powierzenia', 'umowa o powierzenie'], tresc: ['podmiot przetwarzający', 'dalsze powierzenie'] },
+  },
+} as unknown as ListaSzczegolowa;
+
+it.each<[string, Odczyt, 'pewna' | 'mozliwa' | 'brak']>([
+  ['tytuł', czytaj(zdanie('UMOWA POWIERZENIA przetwarzania')), 'pewna'],
+  ['tytuł z twardą spacją i miękkim łącznikiem', czytaj(zdanie('Umowa o\u00A0powie\u00ADrzenie danych')), 'pewna'],
+  ['nagłówek strony', czytaj(zdanie('Treść'), { 'word/header1.xml': naglowek('Umowa powierzenia') }), 'pewna'],
+  ['stopka', czytaj(zdanie('Zamówienie'), { 'word/footer1.xml': stopka('Umowa powierzenia') }), 'brak'],
+  ['komentarz Redacty', czytaj(zdanie('Zamówienie'), { 'word/comments.xml': komentarze('Redacta: Umowa powierzenia.') }), 'brak'],
+  ['inny dokument', czytaj(zdanie('Klauzula informacyjna o przetwarzaniu danych')), 'brak'],
+])('W-18/R2: rozpoznanie po miejscu nazwy: %s', (_, odczyt, pewnosc) => {
+  expect(rozpoznaj(odczyt, [LISTA_POWIERZENIA]).pewnosc).toBe(pewnosc);
+});
+
+describe('przegląd ogólny', () => {
+  const { sygnaly, punkty } = regulyListyWersji2(listaOgolna as TrescListy, 'ogolna') as RegulyOgolnej;
+  const przeglad = (odczyt: Odczyt, zastapione: string[] = []): Sprawdzenie => ({
+    lista: { id: 'przeglad_ogolny', nazwa: 'Przegląd', wersja: '1.0', stan_prawny: '2026-01-01' },
+    zakres: 'dokument', odczyt, sygnaly, punkty, zastapione,
+  });
+
+  it('W-18/K7: komentarz Redacty nie włącza sygnału, a taki sam komentarz człowieka tak', () => {
+    const z = (tresc: string) => policzCzesc(przeglad(czytaj(zdanie('Zamówienie'), { 'word/comments.xml': komentarze(tresc) })));
+    expect(z('Redacta: Numer koszulki. Karta zawodnika. Brudnopis.')).toEqual({ punkty: [], doZapisu: {} });
+    expect(z('Numer koszulki').punkty).toMatchObject([
+      { id: 'przyklad-koszulka', rodzaj: 'sygnal', miejsca: [{ fragment: { czesc: 'komentarz' } }] },
+    ]);
+  });
+
+  it('W-18/K3: zastąpionego punktu nie ma na ekranie ani w zapisie, a znaleziona informacja jest tylko w zapisie', () => {
+    const odczyt = czytaj(zdanie('Księga zawodników i spis drużyn. Trzymamy je do końca sezonu.'));
+    const bez = policzCzesc(przeglad(odczyt));
+    expect(bez.punkty.map((p) => p.id)).toEqual(['przyklad-opiekun']);
+    expect(bez.doZapisu).toMatchObject({ 'przyklad-opiekun': 'brak', 'przyklad-czas': 'jest' });
+    const z = policzCzesc(przeglad(odczyt, ['przyklad-opiekun']));
+    expect(z.punkty).toEqual([]);
+    expect(z.doZapisu).toEqual({ 'przyklad-czas': 'jest' });
+  });
+});
+
 it('W-08: nagłówek dla braków, kompletu, niczego i zaznaczenia', () => {
   const p = (jest: number, brak: number) => {
     const wzor = { ...AUDYT, miejsca: [] };
     return [...Array<string>(jest).fill('jest'), ...Array<string>(brak).fill('brak')].map((stan) => ({ ...wzor, stan: stan as 'jest' }));
   };
   const przeczytaj = 'Przeczytaj je i sprawdź, czy ich treść wystarcza.';
-  expect(podsumowanie(p(10, 2), 'dokument')).toEqual({ tytul: 'Brakuje 2 zapisów', tresc: `Pozostałe są w umowie. ${przeczytaj}` });
-  expect(podsumowanie(p(11, 1), 'zaznaczenie')).toEqual({
-    tytul: 'Brakuje 1 zapisu', tresc: `Pozostałe są w zaznaczonym fragmencie. ${przeczytaj}`,
-  });
-  expect(podsumowanie(p(12, 0), 'dokument')).toEqual({ tytul: 'Wszystkie wymagane zapisy są w umowie', tresc: przeczytaj });
+  expect(podsumowanie(p(10, 2), 'dokument')).toEqual({ tytul: 'Brakuje 2 zapisów' });
+  expect(podsumowanie(p(11, 1), 'zaznaczenie')).toEqual({ tytul: 'Brakuje 1 zapisu' });
+  expect([pozostale('dokument'), pozostale('zaznaczenie')]).toEqual([
+    'Są w umowie, sprawdź ich treść.', 'Są w zaznaczonym fragmencie, sprawdź ich treść.',
+  ]);
+  expect(podsumowanie(p(12, 0), 'dokument')).toEqual({ tytul: 'Wszystkie wymagane zapisy są w umowie.', tresc: przeczytaj });
   expect(podsumowanie(p(0, 12), 'dokument')).toEqual({
-    tytul: 'Nie znaleźliśmy żadnego z wymaganych zapisów', tresc: 'Sprawdź, czy wybrana lista pasuje do dokumentu.',
+    tytul: 'Nie znaleźliśmy żadnego z wymaganych zapisów.',tresc: 'Sprawdź, czy wybrana lista pasuje do dokumentu.',
   });
 });

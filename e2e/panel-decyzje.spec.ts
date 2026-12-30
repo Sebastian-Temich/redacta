@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
+import { otworzWybor, sprawdzUmowe as przejdzDoWyniku } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Testy zakładają organizacje i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
@@ -14,8 +15,6 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 
 const AUTH = 'http://127.0.0.1:55621/auth/v1';
 const HASLO = 'przykladowe-haslo-1';
-const START = 'Co sprawdzić w tym dokumencie?';
-const DWA_BRAKI = 'Brakuje 2 zapisów';
 const AUDYT = 'Prawo do audytu';
 const KRYTYCZNY = 'Rodzaj danych i osoby';
 const FRAZA = 'fraza kontrolna Redacty';
@@ -118,10 +117,7 @@ async function sprawdzUmowe(page: Page, request: APIRequestContext) {
   const { authorization } = await (await zapytanie).allHeaders();
 
   const zapis = page.waitForResponse((z) => new URL(z.url()).pathname === '/api/sprawdzenia' && z.request().method() === 'POST');
-  await expect(naglowek(page, START)).toBeVisible();
-  await expect(page.getByRole('radio', { name: /^Umowa powierzenia/ })).toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
-  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await przejdzDoWyniku(page);
   const odpowiedz = await zapis;
   expect(odpowiedz.status()).toBe(200);
   const { id } = (await odpowiedz.json()) as { id: string };
@@ -307,7 +303,7 @@ test('W-08/K4: po ponownym otwarciu panelu widać datę, statusy i decyzje, bez 
 
   await page.goto('/panel/');
   await page.reload();
-  await expect(naglowek(page, START)).toBeVisible();
+  await otworzWybor(page);
   const poprzednie = page.getByRole('region', { name: 'Poprzednie sprawdzenie tego dokumentu' });
   await expect(poprzednie).toBeVisible();
   const dzis = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeZone: 'Europe/Warsaw' }).format(new Date());

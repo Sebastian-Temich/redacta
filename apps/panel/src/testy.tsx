@@ -1,10 +1,11 @@
 /** Pomocnicze do testów ekranów: panel w przeglądarce udawanej przez happy-dom, atrapa Worda i udawane API. */
 import {
-  regulyListy, type ListaPanelu, type NoweSprawdzenie, type PaczkaList, type SprawdzenieZHistorii, type StanDostepu,
-  type TrescListy, type Uprawnienia, type ZapisDecyzji, type ZmianaListy,
+  regulyListyWersji2, type ListaPaneluWersji2, type NoweSprawdzenieWersji2, type PaczkaListWersji2,
+  type SprawdzenieZHistoriiWersji2, type StanDostepu, type TrescListy, type Uprawnienia, type ZapisDecyzji, type ZmianaListy,
 } from '@redacta/kontrakt';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, vi } from 'vitest';
+import listaOgolna from '../../../packages/silnik/dane/lista-ogolna-przykladowa.json';
 import listaPrzykladowa from '../../../packages/silnik/dane/lista-przykladowa.json';
 import { App } from './App.tsx';
 import type { Ekran } from './ekrany.tsx';
@@ -34,24 +35,50 @@ export const wDemo = (wykorzystane: number): Uprawnienia =>
     plan: 'demo', demo: { wykorzystane, limit: 5 }, wazna_do: null, pelny_dostep_do: null, organizacja: null, jednostka: null,
   });
 
-/** Paczka z listą „Umowa powierzenia” w podanej wersji; `null` to lista bez obowiązującej wersji. */
-export function paczkaList(wersja: string | null, zmiany: Partial<ListaPanelu> = {}): PaczkaList {
-  const lista: ListaPanelu = {
-    id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia', wersja,
-    reguly: wersja === null ? null : regulyListy(listaPrzykladowa as TrescListy), od: {}, ...zmiany,
-  };
-  return { znacznik: `wersja-${wersja}`, listy: [lista] };
-}
+/** Punkt przeglądu, który w testach sprawdza dokładniej lista „Umowa powierzenia” (W-18/R6). */
+export const ZASTAPIONY = 'przyklad-opiekun';
+const POWIERZENIE: TrescListy = {
+  ...(listaPrzykladowa as TrescListy),
+  rozpoznanie: {
+    tytul: ['umowa powierzenia', 'umowa o powierzenie', 'powierzenie przetwarzania'],
+    tresc: ['podmiot przetwarzający', 'dalsze powierzenie', 'administrator powierza'],
+  },
+  zastepuje: [ZASTAPIONY],
+};
+/** Przegląd o klubie sportowym: w zwykłej umowie żaden jego punkt nie dotyczy dokumentu. */
+export const przeglad = (zmiany: Partial<ListaPaneluWersji2> = {}): ListaPaneluWersji2 => ({
+  id: 'przeglad_ogolny', nazwa: 'Przegląd przykładowy', rodzaj: 'ogolna', wersja: '3.0',
+  reguly: regulyListyWersji2(listaOgolna as TrescListy, 'ogolna'), od: {}, ...zmiany,
+});
+
+/** Lista „Umowa powierzenia” w podanej wersji; `null` to lista bez obowiązującej wersji. */
+export const powierzenie = (wersja: string | null, zmiany: Partial<ListaPaneluWersji2> = {}): ListaPaneluWersji2 => ({
+  id: 'umowa_powierzenia', nazwa: 'Umowa powierzenia', rodzaj: 'szczegolowa', wersja,
+  reguly: wersja === null ? null : regulyListyWersji2(POWIERZENIE, 'szczegolowa'), od: {}, ...zmiany,
+});
+/** Druga lista szczegółowa: umowa najmu rozpoznawana po tytule. */
+export const najem = (): ListaPaneluWersji2 =>
+  powierzenie('2.0', {
+    id: 'lista_najmu', nazwa: 'Umowa najmu',
+    reguly: regulyListyWersji2({ ...POWIERZENIE, rozpoznanie: { tytul: ['umowa najmu'], tresc: [] }, zastepuje: [] }, 'szczegolowa'),
+  });
+
+export const paczkaList = (wersja: string | null, zmiany: Partial<ListaPaneluWersji2> = {}): PaczkaListWersji2 => ({
+  znacznik: `wersja-${wersja}`, listy: [przeglad(), powierzenie(wersja, zmiany)],
+});
+
+export const LISTY = 'GET /api/listy?wersja=2';
+export const HISTORIA = 'GET /api/sprawdzenia?wersja=2';
 
 /** API z jedną osobą. Testy zmieniają pola w trakcie, tak jak robi to administrator albo upływ czasu. */
 export function udawaneApi() {
   const api = {
     dostep: { status: 200, tresc: uprawnienia('aktywna') as unknown },
     listy: paczkaList('1.0'),
-    /** „Moje konto” bez `dostep`, który jest wyżej. */
+    /** „Moje konto” bez `dostep`, który jest wyżej. `sprawdzenia`: sprzed testu; grupa liczy się raz (ADR-012). */
     konto: { miesiac: '2026-12', sprawdzenia: 12, zmiany: [] as ZmianaListy[] },
     /** Zapisane sprawdzenia, od najnowszego. */
-    historia: [] as SprawdzenieZHistorii[],
+    historia: [] as SprawdzenieZHistoriiWersji2[],
     /** Sesja po stronie serwera; `false` to na przykład 30 dni. */
     sesjaZyje: true,
     polaczenie: true,
@@ -62,6 +89,8 @@ export function udawaneApi() {
     utracona: '',
     /** Zapis na listę oczekujących (W-24). */
     zapisany: false,
+    /** Listy, których serwer odmawia, choć panel ma je jeszcze w pamięci. */
+    pozaLicencja: new Set<string>(),
     /** Sprawdzenia, które zużyły demo. */
     uzyciaDemo: new Set<string>(),
     zapytania: [] as { trasa: string; tresc: unknown }[],
@@ -127,9 +156,10 @@ export function udawaneApi() {
     if (trasa === 'GET /api/konto/panel' &&api.dostep.status === 200) {
       const dostep = api.dostep.tresc as Uprawnienia;
       if (dostep.stan === 'czeka') return { status: 403, tresc: { kod: 'brak_dostepu' } };
-      return { status: 200, tresc: { ...api.konto, dostep } };
+      const nowe = new Set(api.historia.map((h) => h.grupa ?? h.id)).size;
+      return { status: 200, tresc: { ...api.konto, sprawdzenia: api.konto.sprawdzenia + nowe, dostep } };
     }
-    if (trasa === 'GET /api/listy' && api.dostep.status === 200) {
+    if (trasa === LISTY &&api.dostep.status === 200) {
       if (naglowki.get('if-none-match') === `"${api.listy.znacznik}"`) return { status: 304 };
       return { status: 200, tresc: api.listy };
     }
@@ -137,15 +167,16 @@ export function udawaneApi() {
       const { stan } = api.dostep.tresc as Uprawnienia;
       if (stan === 'wygasla') return { status: 403, tresc: { kod: 'licencja_wygasla' } };
       if (trasa === 'GET /api/sprawdzenia/klucz') return { status: 200, tresc: { klucz: '0f'.repeat(32) } };
-      if (trasa === 'GET /api/sprawdzenia') return { status: 200, tresc: api.historia };
-      if (/^POST \/api\/sprawdzenia(\/start)?$/.test(trasa) && !uzyjDemo(tresc.id!)) {
-        return { status: 403, tresc: { kod: 'limit_demo' } };
+      if (trasa === HISTORIA) return { status: 200, tresc: api.historia };
+      if (/^POST \/api\/sprawdzenia(\/start)?$/.test(trasa)) {
+        if (api.pozaLicencja.has(tresc.lista!)) return { status: 403, tresc: { kod: 'lista_spoza_licencji' } };
+        if (!uzyjDemo(tresc.grupa ?? tresc.id!)) return { status: 403, tresc: { kod: 'limit_demo' } };
       }
       if (trasa === 'POST /api/sprawdzenia/start') {
         return { status: 200, tresc: { demo: (api.dostep.tresc as Uprawnienia).demo ?? null } };
       }
       if (trasa === 'POST /api/sprawdzenia') {
-        const nowe = { ...(tresc as unknown as NoweSprawdzenie), kiedy: '2026-12-27T10:00:00.000Z', decyzje: {} };
+        const nowe = { ...(tresc as unknown as NoweSprawdzenieWersji2), kiedy: '2026-12-27T10:00:00.000Z', decyzje: {} };
         if (!api.historia.some((h) => h.id === nowe.id)) api.historia.unshift(nowe);
         return { status: 200, tresc: { id: nowe.id, kiedy: nowe.kiedy } };
       }
@@ -156,7 +187,8 @@ export function udawaneApi() {
         const { decyzja, powod = null, skrot } = tresc as unknown as ZapisDecyzji;
         if (decyzja) zapisane.decyzje[przy] = { decyzja, powod };
         else delete zapisane.decyzje[przy];
-        if (skrot) zapisane.skrot = skrot;
+        // Zmiana dokumentu dotyczy całej grupy (ADR-012).
+        if (skrot) for (const h of api.historia) if (h === zapisane || (h.grupa && h.grupa === zapisane.grupa)) h.skrot = skrot;
         return { status: 200, tresc: { id, kiedy: zapisane.kiedy } };
       }
       const punkt = /wzory\/([^?]+)/.exec(trasa)?.[1];
@@ -234,6 +266,32 @@ export const idz = (adres: string) =>
     window.location.hash = adres;
     await zmiana;
   });
+export const START = 'Co chcesz zrobić z tym dokumentem?';
+export const WYBOR = 'Jak sprawdzić ten dokument?';
+export const WYNIK = 'Wynik sprawdzenia';
+export const opcja = (nazwa: 'Ogólnie' | 'Szczegółowo') =>
+  screen.getByRole<HTMLInputElement>('radio', { name: new RegExp(`^${nazwa}`) });
+export const zaznaczone = (nazwa: 'Ogólnie' | 'Szczegółowo') => waitFor(() => expect(opcja(nazwa).checked).toBe(true));
+/** Od ekranu startowego przez „Sprawdź dokument” do wyboru sposobu. */
+export async function otworzWybor() {
+  await naglowek(START);
+  await idz(screen.getByRole('link', { name: 'Sprawdź dokument' }).getAttribute('href')!);
+  await naglowek(WYBOR);
+}
+/** Sprawdzenie rozpoznanej umowy powierzenia, od ekranu startowego do wyniku. */
+export async function sprawdzUmowe() {
+  await otworzWybor();
+  await zaznaczone('Szczegółowo');
+  await kliknijGotowy('Sprawdź');
+  await naglowek(WYNIK);
+}
+/** Rozwija wszystkie grupy na ekranie wyniku, więc widać każdy punkt. */
+export function rozwin() {
+  for (const nazwa of [/^Pozostałe zapisy: \d+$/, /^Pokaż wszystkie ?: /]) {
+    for (const p of screen.queryAllByRole('button', { name: nazwa, expanded: false })) fireEvent.click(p);
+  }
+}
+
 /** „Przejdź do treści” przenosi fokus do `main`, a adres i historia zostają, bo adres po # to trasa panelu. */
 export async function przejdzDoTresci() {
   const przed = [window.location.href, window.history.length];

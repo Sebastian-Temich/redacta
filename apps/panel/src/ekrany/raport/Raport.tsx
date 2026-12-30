@@ -53,7 +53,7 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
   return (
     <>
       <p>{TEKSTY_RAPORTU.opis}</p>
-      <DokumentZmieniony {...(zmienione ? { zmienione } : {})} />
+      <DokumentZmieniony zmieniony={zmienione !== undefined} />
       <dl className="plan">
         <div>
           <dt>Lista</dt>
@@ -102,7 +102,8 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
 
 /** Raport ze sprawdzenia (W-12). Bez wyniku w tej sesji nie ma cytatów, więc nie ma z czego go zrobić. */
 export function Raport() {
-  const { biezace } = useSprawdzenie();
+  // Do raportu w dwóch częściach (W-12, zadanie T33): lista szczegółowa, a bez niej sam przegląd.
+  const biezace = useSprawdzenie().wynik?.czesci[0];
   return (
     <div className="ekran">
       {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
@@ -111,7 +112,7 @@ export function Raport() {
         <>
           <p>{TEKSTY_RAPORTU.pusty}</p>
           <Akcje>
-            <Button as="a" appearance="primary" href="#/">Wybór listy</Button>
+            <Button as="a" appearance="primary" href="#/wybor">Sprawdź dokument</Button>
           </Akcje>
         </>
       )}

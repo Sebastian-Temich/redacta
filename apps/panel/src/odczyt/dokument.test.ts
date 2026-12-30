@@ -1,11 +1,9 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { LIMIT_ZNAKOW_DOKUMENTU, type RegulaPunktu } from '@redacta/kontrakt';
 import { sprawdzDokument } from '@redacta/silnik';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { LIMITY } from '../word/pakiet.ts';
-import { czytajPakiet, czytajZaznaczenie, ocen, wygladaNaPowierzenie } from './dokument.ts';
+import { czytajPakiet, czytajZaznaczenie, ocen } from './dokument.ts';
 import {
   akapit, bieg, komentarze, naglowek, plikDocx, poleTekstowe, przypisy, relacje, stopka, tabela, ukryte, usuniete,
   wstawione, ZALACZNIK, zdanie,
@@ -200,24 +198,6 @@ it('zaznaczenie dzieli się na akapity, tak jak oddaje je Word', () => {
     { tekst: 'Drugi', czesc: 'zaznaczenie', plik: '', akapit: 1 },
     { tekst: 'Trzeci', czesc: 'zaznaczenie', plik: '', akapit: 2 },
   ]);
-});
-
-describe('W-07/K3: rozpoznanie umowy powierzenia', () => {
-  const zPliku = (nazwa: string) =>
-    (JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../../../packages/silnik/dane', nazwa), 'utf8')) as { tekst: string }).tekst;
-
-  it.each([
-    ['umowa-przykladowa-1-kompletna.json', true],
-    ['umowa-przykladowa-2-dwa-braki.json', true],
-    // Umowa najmu sali.
-    ['umowa-przykladowa-3-same-braki.json', false],
-  ])('%s: %s', (nazwa, wynik) => expect(wygladaNaPowierzenie(czytajZaznaczenie(zPliku(nazwa)))).toBe(wynik));
-  it.each(['UMOWA POWIERZENIA', 'umowa o\u00A0powierzenie danych', 'Powierzenie przetwa\u00ADrzania danych'])('rozpoznaje: %s', (t) =>
-    expect(wygladaNaPowierzenie(czytajZaznaczenie(t))).toBe(true),
-  );
-  it.each(['Umowa najmu lokalu', 'Klauzula informacyjna o przetwarzaniu danych', ''])('nie rozpoznaje: %s', (t) =>
-    expect(wygladaNaPowierzenie(czytajZaznaczenie(t))).toBe(false),
-  );
 });
 
 it('odczyt nie zmienia bajtów pliku (R5)', () => {

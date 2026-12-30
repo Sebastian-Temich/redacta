@@ -7,6 +7,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import postgres from 'postgres';
 import { plikDocx, wstawione, zdanie } from '../../apps/panel/src/odczyt/plikTestowy.ts';
 import { tekstStron } from '../../apps/panel/src/raport/tekstPdf.ts';
+import { sprawdzUmowe as sprawdzDokument } from '../atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from '../atrapy/word.ts';
 
 // Test zakłada konta i wersję listy w lokalnej bazie, więc nie działa na obcym adresie.
@@ -111,12 +112,6 @@ async function otworzPunkt(word: Page, nazwa: string) {
   await expect(naglowek(word, nazwa)).toBeVisible();
 }
 const wrocDoWynikow = (word: Page) => word.getByRole('link', { name: 'Wszystkie wyniki' }).click();
-
-async function sprawdzDokument(word: Page) {
-  await expect(naglowek(word, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
-  await przycisk(word, 'Sprawdź dokument').click();
-  await expect(naglowek(word, 'Brakuje 2 zapisów')).toBeVisible();
-}
 
 /** Tworzy raport, zapisuje PDF i zwraca tekst stron. */
 async function raport(word: Page): Promise<string[]> {

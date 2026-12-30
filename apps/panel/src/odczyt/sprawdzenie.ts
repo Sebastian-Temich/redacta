@@ -1,22 +1,45 @@
-/** Rozpoczęcie sprawdzenia: jeden odczyt dokumentu i lista w wersji z chwili startu (W-07, W-06/R6, R7). */
-import type { ListaPanelu, RegulaPunktu } from '@redacta/kontrakt';
+/** Rozpoczęcie sprawdzenia: jeden odczyt dokumentu i listy w wersjach z chwili startu (W-07, W-18, W-06/R6, R7). */
+import type {
+  ListaPaneluWersji2, RegulaPunktu, RegulaPunktuOgolnego, RegulyListyWersji2, RegulyOgolnej, RegulySzczegolowej,
+  SygnalyListy,
+} from '@redacta/kontrakt';
 import { BladWorda, kodBledu, type DokumentWorda } from '../word/interfejs.ts';
 import { czytajPakiet, czytajZaznaczenie, liczZnaki, ocen, type Odczyt } from './dokument.ts';
 
 export type Zakres = 'dokument' | 'zaznaczenie';
-export type ListaZWersja = ListaPanelu & { wersja: string; reguly: NonNullable<ListaPanelu['reguly']> };
+type ZWersja<Reguly extends RegulyListyWersji2> = ListaPaneluWersji2 & { wersja: string; reguly: Reguly };
+export type ListaSzczegolowa = ZWersja<RegulySzczegolowej>;
+export type ListaOgolna = ZWersja<RegulyOgolnej>;
 
 /** Wejście dla silnika i ekranu wyników. Tekst zostaje w pamięci panelu (W-07/R5). */
-export interface Sprawdzenie {
+interface Wejscie {
   lista: { id: string; nazwa: string; wersja: string; stan_prawny: string };
-  /** Tylko punkty, których przepisy już obowiązują. */
-  punkty: RegulaPunktu[];
   zakres: Zakres;
   odczyt: Odczyt;
 }
+export interface SprawdzenieListy extends Wejscie {
+  /** Tylko punkty, których przepisy już obowiązują. */
+  punkty: RegulaPunktu[];
+  sygnaly?: undefined;
+}
+export interface Przeglad extends Wejscie {
+  punkty: RegulaPunktuOgolnego[];
+  sygnaly: SygnalyListy;
+  /** Punkty, które w tym sprawdzeniu dokładniej sprawdza lista szczegółowa (W-18/R6). */
+  zastapione: readonly string[];
+}
+/** Jedna część wyniku: lista szczegółowa albo przegląd ogólny. */
+export type Sprawdzenie = SprawdzenieListy | Przeglad;
+
+/** Co sprawdzić: przegląd, lista albo oba. */
+export interface Wybrane {
+  szczegolowa?: ListaSzczegolowa | undefined;
+  ogolna?: ListaOgolna | undefined;
+}
 
 export type WynikStartu =
-  | { stan: 'gotowy'; sprawdzenie: Sprawdzenie }
+  /** Lista szczegółowa jest pierwsza (W-18 Z4). */
+  | { stan: 'gotowy'; sprawdzenia: Sprawdzenie[] }
   | { stan: 'pusty' | 'za_dlugi' | 'za_krotkie_zaznaczenie' | 'blad'; odczyt?: Odczyt };
 
 export const MIN_ZAZNACZENIE = 200;
@@ -26,11 +49,14 @@ const LIMIT_CZASU_MS = 60_000;
 const DZIEN = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });
 export const dzisWWarszawie = () => DZIEN.format(new Date());
 
-export const maWersje = (l: ListaPanelu): l is ListaZWersja => l.wersja !== null && l.reguly !== null;
+export const czySzczegolowa = (l: ListaPaneluWersji2): l is ListaSzczegolowa =>
+  l.wersja !== null && l.reguly?.rodzaj === 'szczegolowa';
+export const czyOgolna = (l: ListaPaneluWersji2): l is ListaOgolna => l.wersja !== null && l.reguly?.rodzaj === 'ogolna';
 
 /** Punkt z przyszłą datą przepisu nie wpływa na wynik; silnik nie zna daty, więc odsiewamy go tutaj. */
-export const punktyNaDzien = ({ reguly, od }: ListaZWersja, dzien: string): RegulaPunktu[] =>
-  reguly.punkty.filter((p) => (od[p.id] ?? '') <= dzien);
+export const punktyNaDzien = <P extends RegulaPunktu>(
+  { reguly, od }: { reguly: { punkty: P[] }; od: ListaPaneluWersji2['od'] }, dzien: string,
+): P[] => reguly.punkty.filter((p) => (od[p.id] ?? '') <= dzien);
 
 async function zLimitem<T>(praca: Promise<T>): Promise<T> {
   let budzik: ReturnType<typeof setTimeout> | undefined;
@@ -56,14 +82,29 @@ export async function odczytaj(word: DokumentWorda, zakres: Zakres = 'dokument')
   }
 }
 
-/** Lista jest ustalana przed odczytem, więc nowa wersja opublikowana w trakcie nic tu nie zmienia. */
-export async function rozpocznij(word: DokumentWorda, lista: ListaZWersja, zakres: Zakres): Promise<WynikStartu> {
-  const { id, nazwa, wersja } = lista;
-  const punkty = punktyNaDzien(lista, dzisWWarszawie());
+const opis = ({ id, nazwa, wersja, reguly }: ListaSzczegolowa | ListaOgolna) => ({
+  id, nazwa, wersja, stan_prawny: reguly.stan_prawny,
+});
+
+/** Listy są ustalane przed odczytem, więc nowa wersja opublikowana w trakcie nic tu nie zmienia. */
+export async function rozpocznij(
+  word: DokumentWorda, { szczegolowa, ogolna }: Wybrane, zakres: Zakres,
+): Promise<WynikStartu> {
+  const dzien = dzisWWarszawie();
   const odczyt = await odczytaj(word, zakres);
   if (!odczyt) return { stan: 'blad' };
   if (zakres === 'zaznaczenie' && liczZnaki(odczyt) < MIN_ZAZNACZENIE) return { stan: 'za_krotkie_zaznaczenie' };
   const stan = ocen(odczyt);
   if (stan !== 'gotowy') return { stan, odczyt };
-  return { stan, sprawdzenie: { lista: { id, nazwa, wersja, stan_prawny: lista.reguly.stan_prawny }, punkty, zakres, odczyt } };
+  const sprawdzenia: Sprawdzenie[] = [];
+  if (szczegolowa) {
+    sprawdzenia.push({ lista: opis(szczegolowa), punkty: punktyNaDzien(szczegolowa, dzien), zakres, odczyt });
+  }
+  if (ogolna) {
+    sprawdzenia.push({
+      lista: opis(ogolna), punkty: punktyNaDzien(ogolna, dzien), zakres, odczyt, sygnaly: ogolna.reguly.sygnaly,
+      zastapione: szczegolowa?.reguly.zastepuje ?? [],
+    });
+  }
+  return { stan, sprawdzenia };
 }

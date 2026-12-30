@@ -10,8 +10,8 @@ import { useSesja } from '../../sesja/kontekst.ts';
 import { ZWynikiem, type Biezace } from '../../sprawdzenie/kontekst.tsx';
 import { cytat, tekstDoPrzejscia, type Miejsce, type PunktWyniku } from '../../sprawdzenie/wynik.ts';
 import { useWord } from '../../word/kontekst.ts';
-import { DokumentZmieniony, Ikona } from '../wyniki/Wyniki.tsx';
-import { MIEJSCA, STANY, TEKSTY_WYNIKU, WAGA } from '../wyniki/teksty.ts';
+import { czyZmieniony, DokumentZmieniony, Ikona, stanIkony } from '../wyniki/Wyniki.tsx';
+import { MIEJSCA, opisStanu, TEKSTY_WYNIKU, WAGA } from '../wyniki/teksty.ts';
 
 /** Tyle miejsc widać od razu; fraza z gwiazdką może wystąpić w umowie setki razy. */
 const WIDOCZNE_MIEJSCA = 5;
@@ -116,21 +116,38 @@ function Wzor({ stan, wygasla, ponow, tresc }: ReturnType<typeof useWzor>) {
   );
 }
 
-function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty'> & { punkt: PunktWyniku }) {
-  const { lista, odczyt } = sprawdzenie;
+interface PropsPunktu {
+  czesc: Biezace;
+  punkt: PunktWyniku;
+  /** Zmiana w dowolnej części wyniku dotyczy całego dokumentu. */
+  zmieniony: boolean;
+}
+
+/** Wzór ma tylko lista szczegółowa: w przeglądzie nie ma jednego dobrego zapisu dla każdego dokumentu (W-18). */
+function PunktListy(props: PropsPunktu) {
+  const wzor = useWzor(props.punkt.id, props.czesc.sprawdzenie.lista);
+  return <Punkt {...props} wzor={wzor} />;
+}
+
+function Punkt({ czesc, punkt, zmieniony, wzor }: PropsPunktu & { wzor?: ReturnType<typeof useWzor> }) {
+  const { sprawdzenie: { odczyt }, zmienione, decyzje } = czesc;
   const word = useWord();
-  const wzor = useWzor(punkt.id, lista);
   const decyzja = decyzje[punkt.id];
   /** Pytanie o powód pominięcia zajmuje cały ekran (W-20). */
   const [powod, ustawPowod] = useState(false);
+  const [zaznaczony, ustawZaznaczony] = useState(false);
 
   // Word od razu pokazuje znaleziony zapis (W-11, przebieg). Nieudane przejście wyjaśnia dopiero przycisk.
   useEffect(() => {
+    let aktualny = true;
     const szukany = punkt.miejsca.map((m) => tekstDoPrzejscia(odczyt, m)).find((t) => t !== undefined);
-    if (szukany !== undefined) word.przejdzDo(szukany).catch(() => {});
+    if (szukany !== undefined) word.przejdzDo(szukany).then(() => aktualny && ustawZaznaczony(true), () => {});
+    return () => {
+      aktualny = false;
+    };
   }, [word, odczyt, punkt.miejsca]);
 
-  const stan = decyzja ? 'gotowe' : punkt.stan;
+  const stan = decyzja ? 'gotowe' : stanIkony(punkt);
   return (
     <div className="ekran">
       <Powrot href="#/wyniki" cel="Wszystkie wyniki" />
@@ -141,15 +158,25 @@ function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty
           <p className="meta">
             <Ikona stan={stan} />
             <span className={`stan ${stan}`}>
-              {STANY[punkt.stan]}
-              {zmienione?.has(punkt.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}. {WAGA[punkt.waga]}
+              {opisStanu(punkt)}
+              {zmienione?.has(punkt.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}.{!punkt.rodzaj && ` ${WAGA[punkt.waga]}`}
             </span>
           </p>
-          <DokumentZmieniony {...(zmienione ? { zmienione } : {})} />
-          <section aria-labelledby="w-dokumencie">
-            <h2 id="w-dokumencie">W dokumencie</h2>
-            {punkt.miejsca.length > 0 ? <Miejsca odczyt={odczyt} miejsca={punkt.miejsca} /> : <p>{TEKSTY_WYNIKU.nieZnaleziono}</p>}
-          </section>
+          <DokumentZmieniony zmieniony={zmieniony} />
+          {/* „Informacja” z przeglądu mówi już stanem, że jej nie ma, więc nie ma tu fragmentu (W-18). */}
+          {punkt.rodzaj !== 'informacja' && (
+            <section aria-labelledby="w-dokumencie" className={punkt.rodzaj && 'znaleziony'}>
+              <h2 id="w-dokumencie">W dokumencie</h2>
+              {punkt.miejsca.length > 0 ? <Miejsca odczyt={odczyt} miejsca={punkt.miejsca} /> : <p>{TEKSTY_WYNIKU.nieZnaleziono}</p>}
+              {punkt.rodzaj && <p role="status">{zaznaczony && TEKSTY_WYNIKU.zaznaczylismy}</p>}
+            </section>
+          )}
+          {punkt.rodzaj && (
+            <section aria-labelledby="pytanie">
+              <h2 id="pytanie">Pytanie</h2>
+              <p>{punkt.pytanie}</p>
+            </section>
+          )}
           <section aria-labelledby="podstawa">
             <h2 id="podstawa">Podstawa</h2>
             <p>{punkt.podstawa}</p>
@@ -160,10 +187,10 @@ function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty
               <p>{punkt.zalecenie}</p>
             </section>
           )}
-          <Wzor {...wzor} />
+          {wzor && <Wzor {...wzor} />}
         </>
       )}
-      <PanelDecyzji punkt={punkt} wzor={wzor.tresc} powod={powod} ustawPowod={ustawPowod} />
+      <PanelDecyzji czesc={czesc} punkt={punkt} wzor={wzor?.tresc} powod={powod} ustawPowod={ustawPowod} />
     </div>
   );
 }
@@ -180,19 +207,31 @@ function sluchajAdresu(zmiana: () => void) {
   window.addEventListener('hashchange', zmiana);
   return () => window.removeEventListener('hashchange', zmiana);
 }
-const punktZAdresu = () => new URLSearchParams(window.location.hash.split('?')[1]).get('punkt');
+const parametryAdresu = () => window.location.hash.split('?')[1] ?? '';
 
 /** Jeden punkt wyniku: miejsce, podstawa, zalecenie, wzór i decyzja (W-08, W-11). Punkt wskazuje adres po #. */
 export function Szczegol() {
   // „Następny wynik” zmienia tylko punkt w adresie, a ekran zostaje ten sam.
-  const id = useSyncExternalStore(sluchajAdresu, punktZAdresu);
+  const adres = new URLSearchParams(useSyncExternalStore(sluchajAdresu, parametryAdresu));
+  const lista = adres.get('lista');
+  const id = adres.get('punkt');
   // Tutaj, a nie w panelu decyzji: dwuklik w „Następny wynik” kończy się już na nowym punkcie.
   useDwuklikJakKlikniecie();
   return (
     <ZWynikiem>
-      {({ punkty, ...reszta }) => {
-        const punkt = punkty.find((p) => p.id === id);
-        return punkt ? <Punkt key={punkt.id} punkt={punkt} {...reszta} /> : <NieznanyPunkt />;
+      {(wynik) => {
+        // Adres bez listy, np. zapisany przed W-18, prowadzi do pierwszej części z tym punktem.
+        const czesc = wynik.czesci.find(
+          (c) => (lista === null || c.sprawdzenie.lista.id === lista) && c.punkty.some((p) => p.id === id),
+        );
+        const punkt = czesc?.punkty.find((p) => p.id === id);
+        if (!czesc || !punkt) return <NieznanyPunkt />;
+        const Widok = punkt.rodzaj ? Punkt : PunktListy;
+        return (
+          <Widok
+            key={`${czesc.sprawdzenie.lista.id} ${punkt.id}`} czesc={czesc} punkt={punkt} zmieniony={czyZmieniony(wynik)}
+          />
+        );
       }}
     </ZWynikiem>
   );

@@ -6,7 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import umowaDwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-dwa-braki.json';
 import { komentarze, plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
 import {
-  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, udawaneApi, wrocDoPanelu, zalogowany, type UdawaneApi,
+  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, posprzataj, sprawdzUmowe, status, udawaneApi, wrocDoPanelu, zalogowany,
+  type UdawaneApi,
 } from '../testy.tsx';
 import { BladWorda } from '../word/interfejs.ts';
 import { trescKomentarza } from './teksty.ts';
@@ -30,10 +31,8 @@ const decyzje = () => api.zapytania.filter((z) => z.trasa.startsWith('PUT ')).ma
 
 async function otworzAudyt() {
   const { word } = otworz({ pakiet: plik() });
-  await naglowek('Co sprawdzić w tym dokumencie?');
-  await waitFor(() => expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Umowa powierzenia/ }).checked).toBe(true));
-  kliknij('Sprawdź dokument');
-  await naglowek('Brakuje 2 zapisów');
+  await sprawdzUmowe();
+  await status('Brakuje 2 zapisów');
   await idz('#/szczegol?punkt=audyt');
   await screen.findByRole('button', { name: 'Wstaw zapis' });
   await waitFor(() => expect(api.historia).toHaveLength(1));
@@ -52,15 +51,13 @@ it('ponowne sprawdzenie nie bierze komentarza Redacty za brakujący zapis, a kom
   const word = await otworzAudyt();
   word.pobierzPakiet = () => Promise.resolve(plik(Z_KOMENTARZEM));
   await idz('#/');
-  await naglowek('Co sprawdzić w tym dokumencie?');
-  await kliknijGotowy('Sprawdź dokument');
-  await naglowek('Brakuje 2 zapisów');
+  await sprawdzUmowe();
+  await status('Brakuje 2 zapisów');
 
   word.pobierzPakiet = () => Promise.resolve(plik({ 'word/comments.xml': komentarze('Prawo do audytu jest w aneksie') }));
   await idz('#/');
-  await naglowek('Co sprawdzić w tym dokumencie?');
-  await kliknijGotowy('Sprawdź dokument');
-  await naglowek('Brakuje 1 zapisu');
+  await sprawdzUmowe();
+  await status('Brakuje 1 zapisu');
 });
 
 it('punkt bez wzoru też można skomentować, w miejscu kursora', async () => {

@@ -1,7 +1,7 @@
 import {
-  czyKontoPanelu, czyPaczkaList, czyUprawnienia, czyWynikStartu, SCIEZKA_LIST, SCIEZKA_STARTU, SCIEZKA_UPRAWNIEN,
-  SCIEZKI_KONTA, SCIEZKI_SESJI, SCIEZKI_URZADZEN, type KontoPanelu, type ListaPanelu, type OdpowiedzSesji, type PostepDemo,
-  type PowodOdmowy, type StartSprawdzenia, type Uprawnienia,
+  czyKontoPanelu, czyPaczkaListWersji2, czyUprawnienia, czyWynikStartu, SCIEZKA_LIST_WERSJI_2, SCIEZKA_STARTU,
+  SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI, SCIEZKI_URZADZEN, type KontoPanelu, type ListaPaneluWersji2,
+  type OdpowiedzSesji, type PostepDemo, type PowodOdmowy, type StartSprawdzenia, type Uprawnienia,
 } from '@redacta/kontrakt';
 import { BladZadania, utworzKlienta } from './klient.ts';
 import type { Pamiec } from './pamiec.ts';
@@ -212,17 +212,17 @@ export function utworzSesje(pamiec: Pamiec) {
     },
 
     /**
-     * Listy z licencji w obowiązujących wersjach. Bez połączenia oddaje reguły z ostatnich 24 godzin, a bez nich
+     * Przegląd ogólny i listy z licencji w obowiązujących wersjach. Bez połączenia oddaje reguły z ostatnich 24 godzin, a bez nich
      * kończy się wyjątkiem `BladZadania`.
      */
-    async listy(): Promise<ListaPanelu[]> {
+    async listy(): Promise<ListaPaneluWersji2[]> {
       const moj = numer;
       const zapisane = pamiec.listy();
       try {
         const naglowki: Record<string, string> = zapisane ? { 'if-none-match': `"${zapisane.znacznik}"` } : {};
         // Bez treści: serwer potwierdził (304), że zapisane reguły są aktualne.
-        const paczka = (await klient.zadanie('GET', SCIEZKA_LIST, undefined, naglowki)) ?? zapisane;
-        if (!czyPaczkaList(paczka)) throw new BladZadania(200, 'nieznana_odpowiedz');
+        const paczka = (await klient.zadanie('GET', SCIEZKA_LIST_WERSJI_2, undefined, naglowki)) ?? zapisane;
+        if (!czyPaczkaListWersji2(paczka)) throw new BladZadania(200, 'nieznana_odpowiedz');
         if (moj === numer && pamiec.tokeny()) pamiec.zapiszListy(paczka);
         return paczka.listy;
       } catch (blad) {

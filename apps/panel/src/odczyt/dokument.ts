@@ -284,9 +284,3 @@ export function ocen(odczyt: Odczyt): 'pusty' | 'za_dlugi' | 'gotowy' {
   if (!odczyt.fragmenty.some((f) => f.czesc !== 'wlasciwosci')) return 'pusty';
   return liczZnaki(odczyt) > LIMIT_ZNAKOW_DOKUMENTU ? 'za_dlugi' : 'gotowy';
 }
-
-/** Podpowiedź listy, a nie ocena dokumentu: pomyłka niczego nie blokuje (W-07/R3). */
-export const wygladaNaPowierzenie = ({ fragmenty }: Odczyt) =>
-  fragmenty.some((f) =>
-    /umow\p{L}*\s+(o\s+)?powierzeni|powierzeni\p{L}*\s+(do\s+)?przetwarzani/iu.test(f.tekst.replaceAll('\u00AD', '')),
-  );

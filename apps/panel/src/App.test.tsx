@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sciezkaZAdresu } from './App.tsx';
 import { ekrany, type Ekran } from './ekrany.tsx';
-import { idz, naglowek, otworz, posprzataj, przejdzDoTresci, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
+import { idz, naglowek, otworz, posprzataj, przejdzDoTresci, START, udawaneApi, uprawnienia, WYBOR, zalogowany } from './testy.tsx';
 
 afterEach(posprzataj);
 
@@ -55,17 +55,17 @@ it('W-20/K1: logo prowadzi na start, a „Moje konto” jest w nagłówku także
   panel.zamknij();
   zalogowany(api);
   otworz();
-  await naglowekPanelu('Co sprawdzić w tym dokumencie?');
+  await naglowekPanelu(START);
 });
 
 it('W-20/K1: kolejny ekran otwiera się od góry, z widocznym nagłówkiem panelu', async () => {
   zalogowany(udawaneApi());
   otworz();
-  await naglowek('Co sprawdzić w tym dokumencie?');
+  await naglowek(START);
   const przewin = vi.spyOn(window, 'scrollTo');
   for (const [adres, tytul] of [
     ['#/konto', 'Moje konto'], ['#/raport', 'Raport ze sprawdzenia'], ['#/proba', 'Próba możliwości Worda'],
-    ['#/', 'Co sprawdzić w tym dokumencie?'],
+    ['#/wybor', WYBOR], ['#/', START],
   ] as const) {
     przewin.mockClear();
     await idz(adres);
@@ -86,7 +86,7 @@ it('„Przejdź do treści” jest pierwszym odnośnikiem, przed nagłówkiem, i
 
   zalogowany(api);
   otworz();
-  await naglowek('Co sprawdzić w tym dokumencie?');
+  await naglowek(START);
   await idz('#/konto');
   await naglowek('Moje konto');
   await przejdzDoTresci();
@@ -110,7 +110,7 @@ it('W-20/K3: żaden tekst panelu nie zapowiada anonimizacji, przywracania danych
   const api = udawaneApi();
   zalogowany(api);
   for (const [stan, tytul] of [
-    ['aktywna', 'Co sprawdzić w tym dokumencie?'], ['czeka', 'Konto czeka na dostęp'],
+    ['aktywna', START], ['czeka', 'Konto czeka na dostęp'],
     ['wygasla', 'Licencja wygasła 31 grudnia 2027'],
   ] as const) {
     api.dostep.tresc = uprawnienia(stan);
@@ -125,5 +125,5 @@ it('nieznany adres pokazuje ekran startowy', async () => {
   zalogowany(udawaneApi());
   window.location.hash = '#/nie-ma';
   otworz();
-  await naglowek('Co sprawdzić w tym dokumencie?');
+  await naglowek(START);
 });

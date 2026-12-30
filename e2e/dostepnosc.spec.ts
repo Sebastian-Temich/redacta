@@ -9,6 +9,9 @@ import path from 'node:path';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
+import {
+  opcja, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, wycofajPrzeglad, wydajPrzeglad, WYNIK,
+} from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { PANEL_ISKT, PANEL_WORDA, pilnujWygladu, SERWIS } from './pomoc/wyglad.ts';
 
@@ -34,6 +37,7 @@ test.beforeAll(async ({ request }) => {
 const wydane: string[] = [];
 const kontaIskt: string[] = [];
 test.afterEach(async () => {
+  await wycofajPrzeglad(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and id in ${sql(wydane.splice(0))}`;
   }
@@ -247,9 +251,10 @@ test('W-15/K1, K2, W-25/K1, K2, K3: panel przy 320 px i 200%: od logowania do ra
   const email = `dostepnosc-${znak}@gmina.example`;
   const [w] = await sql<{ id: string }[]>`
     insert into redacta.wersje_list (lista_id, numer, stan, tresc, obowiazuje_od)
-    values ('umowa_powierzenia', ${`${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`}, 'opublikowana', ${TRESC}::text::jsonb, now())
+    values ('umowa_powierzenia', ${`${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`}, 'opublikowana', ${TRESC_LISTY}::text::jsonb, now())
     returning id`;
   wydane.push(w!.id);
+  await wydajPrzeglad(sql);
   const [o] = await sql<{ id: string }[]>`
     insert into redacta.organizacje (nazwa, nip, typ) values (${`Gmina Klawiaturowa ${znak}`}, ${losowyNip()}, 'samorzad') returning id`;
   const [j] = await sql<{ id: string }[]>`
@@ -298,17 +303,23 @@ test('W-15/K1, K2, W-25/K1, K2, K3: panel przy 320 px i 200%: od logowania do ra
   const punkt = (nazwa: string) => page.getByRole('main').getByRole('listitem').getByRole('link').filter({ hasText: nazwa });
 
   await test.step('sprawdzenie i decyzje', async () => {
-    await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
-    const lista = page.getByRole('radio', { name: /^Umowa powierzenia/ });
-    await expect(lista).toBeChecked();
+    await expect(naglowek(page, START)).toBeVisible();
     await sprawdz('start');
-    await dojdz(page, lista);
-    await wybierz(page, przycisk(page, 'Sprawdź dokument'));
-    await expect(naglowek(page, 'Brakuje 2 zapisów')).toBeVisible();
+    await wybierz(page, page.getByRole('main').getByRole('link', { name: 'Sprawdź dokument' }));
+    await expect(naglowek(page, WYBOR)).toBeVisible();
+    await expect(opcja(page, 'Szczegółowo')).toBeChecked();
+    await sprawdz('wybór sposobu');
+    await dojdz(page, opcja(page, 'Szczegółowo'));
+    await dojdz(page, rodzaj(page));
+    await wybierz(page, przyciskSprawdz(page));
+    await expect(naglowek(page, WYNIK)).toBeVisible();
     await sprawdz('wyniki');
-    await dojdz(page, page.getByRole('button', { name: /^Do sprawdzenia/ }));
+    await wybierz(page, page.getByRole('button', { name: 'Pozostałe zapisy: 10' }));
+    await wybierz(page, page.getByRole('button', { name: /^Pokaż wszystkie ?: Zapis jest$/ }));
+    await expect(punkt('Zapis jest, sprawdź treść')).toHaveCount(10);
+    await sprawdz('wyniki rozwinięte');
 
-    await wybierz(page, punkt('Prawo do audytu'));
+    await wybierz(page, punkt('Prawo do audytu'), 'Shift+Tab');
     await expect(naglowek(page, 'Prawo do audytu')).toBeVisible();
     await expect(przycisk(page, 'Wstaw zapis')).toBeEnabled();
     await sprawdz('szczegół');

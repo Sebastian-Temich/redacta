@@ -6,6 +6,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { START, widacWybor, wrocNaStart } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Testy zakładają organizacje i konta w lokalnej bazie, więc nie działają na obcym adresie.
@@ -15,7 +16,6 @@ const AUTH = 'http://127.0.0.1:55621/auth/v1';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
 const HASLO = 'przykladowe-haslo-1';
 const LOGOWANIE = 'Zaloguj się do Redacty';
-const START = 'Co sprawdzić w tym dokumencie?';
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -224,12 +224,12 @@ test('W-03/K1, K7: zaproszona osoba zakłada konto i z przycisku na wstążce do
     await pole.fill(kod);
     await przycisk(page, 'Potwierdź').click();
     await expect(naglowek(page, START)).toBeVisible();
-    // Lista z licencji jest do wyboru albo, bez opublikowanej wersji, z wyjaśnieniem (panel-start.spec.ts).
-    await expect(page.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeVisible();
-    await expect(page.getByRole('main')).toContainText('Umowa powierzenia');
     await expect(page.getByRole('main')).toContainText(osoba.organizacja);
     await expect(page.getByRole('main')).toContainText('Licencja organizacji');
     await sprawdzEkran(page);
+    await widacWybor(page);
+    await sprawdzEkran(page);
+    await wrocNaStart(page);
   });
 
   await test.step('K2: ponowne otwarcie panelu nie wymaga logowania', async () => {

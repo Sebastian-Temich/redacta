@@ -1,8 +1,6 @@
-/** Wybór listy i odczyt dokumentu w panelu Worda (W-07, W-06/K4, K5) przez prawdziwe API i lokalną bazę. */
+/** Ekran startowy, wybór sposobu i odczyt dokumentu w panelu Worda (W-18, W-07, W-06/K4, K5) przez prawdziwe API i lokalną bazę. */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import postgres from 'postgres';
@@ -10,6 +8,10 @@ import {
   komentarze, plikDocx, poleTekstowe, przypisy, stopka, tabela, ukryte, wstawione, ZALACZNIK, zdanie,
 } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { panelZRejestratorem } from './atrapy/rejestrator.ts';
+import {
+  czesc, opcja, otworzWybor, PRZEGLAD, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, wycofajPrzeglad, wydajNajem,
+  wydajPrzeglad, WYNIK, zaznacz,
+} from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
 // Testy zakładają organizacje i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
@@ -19,7 +21,6 @@ const AUTH = 'http://127.0.0.1:55621/auth/v1';
 const HASLO = 'przykladowe-haslo-1';
 const FRAZA = 'fraza kontrolna Redacty';
 const UMOWA = zdanie('Umowa powierzenia przetwarzania danych');
-const TRESC = readFileSync(path.join(import.meta.dirname, '../packages/silnik/dane/lista-przykladowa.json'), 'utf8');
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -31,7 +32,7 @@ const wydane: string[] = [];
 async function wydaj(): Promise<string> {
   const numer = `${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`;
   await sql`insert into redacta.wersje_list (lista_id, numer, stan, tresc, obowiazuje_od)
-            values ('umowa_powierzenia', ${numer}, 'opublikowana', ${TRESC}::text::jsonb, now())`;
+            values ('umowa_powierzenia', ${numer}, 'opublikowana', ${TRESC_LISTY}::text::jsonb, now())`;
   wydane.push(numer);
   return numer;
 }
@@ -43,7 +44,9 @@ test.beforeAll(async ({ request }) => {
   // Pierwsze wywołanie funkcji pobiera jej zależności.
   expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
 });
+test.beforeEach(() => wydajPrzeglad(sql));
 test.afterEach(async () => {
+  await wycofajPrzeglad(sql);
   if (wydane.length) await wycofaj(wydane.splice(0));
   const wynik = test.info();
   if (!process.env.CI || wynik.status === wynik.expectedStatus) return;
@@ -73,19 +76,27 @@ function losowyNip(): string {
 
 const naglowek = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true });
 const przycisk = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true });
-const powierzenie = (page: Page) => page.getByRole('radio', { name: /^Umowa powierzenia/ });
+const alarm = (page: Page, tekst: string) => expect(page.getByRole('alert').filter({ hasText: tekst })).toBeVisible();
+/** Dokument jest rozpoznany, a lista wybrana bez udziału osoby. */
+async function rozpoznana(page: Page, wersja: string) {
+  await expect(opcja(page, 'Szczegółowo')).toBeChecked();
+  await expect(rodzaj(page).locator('option:checked')).toHaveText('Umowa powierzenia');
+  await expect(page.locator('#opis-listy')).toHaveText(`12 punktów, wersja ${wersja}`);
+}
 /** Ekran wyniku na liście w podanej wersji (W-08). */
 async function odczytany(page: Page, wersja: string) {
-  await expect(page.getByRole('group', { name: 'Pokaż wyniki' })).toBeVisible();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
   await expect(page.getByText(`Lista „Umowa powierzenia”, wersja ${wersja}, stan prawny na`)).toBeVisible();
 }
 async function wrocDoWyboru(page: Page) {
-  await page.getByRole('link', { name: 'Wybór listy' }).click();
-  await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+  await page.getByRole('link', { name: /^Wróć ?: Sposób sprawdzenia$/ }).click();
+  await expect(naglowek(page, WYBOR)).toBeVisible();
 }
 
-/** Osoba z licencją loguje się na znanym komputerze i widzi ekran startowy z otwartym dokumentem. */
-async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8Array, adres = '') {
+/** Osoba z licencją loguje się na znanym komputerze i od ekranu startowego przechodzi do wyboru sposobu. */
+async function otworz(
+  page: Page, request: APIRequestContext, pakiet: Uint8Array, { adres = '', listy = ['umowa_powierzenia'] } = {},
+) {
   const znak = randomUUID().slice(0, 8);
   const email = `start-${znak}@gmina.example`;
   const [o] = await sql<{ id: string }[]>`
@@ -94,7 +105,7 @@ async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8
     insert into redacta.jednostki (organizacja_id, nazwa) values (${o!.id}, 'Urząd Startowy') returning id`;
   await sql`
     insert into redacta.licencje (organizacja_id, rodzaj, wazna_od, wazna_do, umowa_data, listy)
-    values (${o!.id}, 'aktywna', current_date - 10, current_date + 30, current_date - 10, array['umowa_powierzenia'])`;
+    values (${o!.id}, 'aktywna', current_date - 10, current_date + 30, current_date - 10, ${listy})`;
   await sql`
     insert into redacta.osoby (organizacja_id, jednostka_id, imie_nazwisko, email, rola, stan)
     values (${o!.id}, ${j!.id}, 'Ewa Próbna', ${email}, 'uzytkownik', 'zaproszona')`;
@@ -113,7 +124,9 @@ async function otworzStart(page: Page, request: APIRequestContext, pakiet: Uint8
   await page.getByLabel('E-mail służbowy').fill(email);
   await page.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(page, 'Zaloguj się').click();
-  await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
+  await expect(naglowek(page, START)).toBeVisible();
+  await sprawdzEkran(page);
+  await otworzWybor(page);
 }
 
 /** Powrót do panelu po minucie pracy w dokumencie. */
@@ -126,14 +139,42 @@ const wrocDoPanelu = (page: Page) =>
 
 async function sprawdzEkran(page: Page) {
   const rozmiar = page.viewportSize()!;
-  await page.setViewportSize({ width: 320, height: 800 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'szerokość przy 320 px').toBeLessThanOrEqual(320);
+  for (const width of [320, 380]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `szerokość przy ${width} px`).toBeLessThanOrEqual(width);
+  }
   await page.setViewportSize(rozmiar);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 
 type Atrapa = { atrapaWorda: { zapisy: string[]; pakiet: string; akapity: string[]; zaznaczenie?: string } };
+
+test('W-18/K2: umowa serwisowa ze wzmianką o powierzeniu ma zaznaczone „Ogólnie”', async ({ page, request }) => {
+  await wydaj();
+  await otworz(page, request, plikDocx(zdanie('Umowa serwisowa') + zdanie('Strony zawrą umowę powierzenia. Umowa powierzenia będzie załącznikiem.')));
+  await expect(page.getByText('To może być umowa powierzenia. Wybierz „Szczegółowo”, jeśli chcesz sprawdzić wymagane w niej zapisy.')).toBeVisible();
+  await expect(opcja(page, 'Ogólnie')).toBeChecked();
+  await expect(rodzaj(page)).toHaveCount(0);
+  await przyciskSprawdz(page).click();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([PRZEGLAD]);
+});
+
+test('W-18/K14: druga lista z licencji jest w wyborze i ma swoje rozpoznanie', async ({ page, request }) => {
+  await wydaj();
+  const najem = await wydajNajem(sql);
+  await otworz(page, request, plikDocx(zdanie('Umowa najmu sali')), { listy: ['umowa_powierzenia', najem] });
+  await expect(page.getByText('To wygląda na umowę najmu. Sprawdzimy też wymagane w niej zapisy.')).toBeVisible();
+  await expect(opcja(page, 'Szczegółowo')).toBeChecked();
+  await expect(rodzaj(page).locator('option')).toHaveText(['Umowa powierzenia', 'Umowa najmu']);
+  await expect(rodzaj(page)).toHaveValue(najem);
+  await sprawdzEkran(page);
+  await przyciskSprawdz(page).click();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
+  await expect(czesc(page, 'Umowa najmu')).toBeVisible();
+  await expect(czesc(page, PRZEGLAD)).toBeVisible();
+});
 
 test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie zmienia i nic nie wysyła', async ({ page, request }) => {
   const wersja = await wydaj();
@@ -143,7 +184,7 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
     ruch.push(`${z.method()} ${z.url()} ${z.postData() ?? ''}`);
     zapytania.push(z.allHeaders().then((n) => void ruch.push(JSON.stringify(n)), () => {}));
   });
-  await otworzStart(
+  await otworz(
     page,
     request,
     plikDocx(UMOWA + zdanie(FRAZA) + tabela(FRAZA) + wstawione(FRAZA) + poleTekstowe(FRAZA) + ukryte(FRAZA), {
@@ -153,16 +194,13 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
       ...ZALACZNIK,
     }),
   );
-  await expect(powierzenie(page)).toBeChecked();
-  await expect(page.getByRole('radio', { name: new RegExp(`12 punktów, wersja ${wersja.replace('.', '\\.')}$`) })).toBeVisible();
-  for (const nazwa of ['Klauzula informacyjna', 'Polityka korzystania z AI']) {
-    await expect(page.getByRole('radio', { name: new RegExp(`^${nazwa}.*Wkrótce$`) })).toBeDisabled();
-  }
-  // #74: każda karta zajmuje całą szerokość wyboru, a wybór całą szerokość ekranu startowego.
-  const szerokosci = await page.getByRole('radiogroup', { name: 'Listy kontrolne' }).evaluate((e) =>
+  await rozpoznana(page, wersja);
+  await expect(page.getByText('To wygląda na umowę powierzenia. Sprawdzimy też wymagane w niej zapisy.')).toBeVisible();
+  // #74: każda karta zajmuje całą szerokość wyboru, a wybór całą szerokość ekranu.
+  const szerokosci = await page.getByRole('radiogroup', { name: WYBOR }).evaluate((e) =>
     [e.parentElement!, e, ...e.children].map((x) => Math.round(x.getBoundingClientRect().width)),
   );
-  expect(szerokosci).toEqual(Array(5).fill(szerokosci[0]));
+  expect(szerokosci).toEqual(Array(4).fill(szerokosci[0]));
   await expect(
     page.getByRole('heading', { level: 2, name: 'Ten dokument ma śledzone zmiany, pola tekstowe, ukryty tekst i załączniki' }),
   ).toBeVisible();
@@ -174,7 +212,7 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
       return { zapisy, pakiet, akapity };
     });
   const przed = await dokument();
-  await przycisk(page, 'Sprawdź dokument').click();
+  await przyciskSprawdz(page).click();
   await odczytany(page, wersja);
   await sprawdzEkran(page);
 
@@ -182,19 +220,19 @@ test('W-07/K3, K5, K6: umowa powierzenia ma zaznaczoną listę, a odczyt nic nie
   expect(po.zapisy, 'polecenia zmieniające dokument').toEqual([]);
   expect(po).toEqual(przed);
 
-  // Także przy następnych zapytaniach, po powrocie do wyboru listy.
+  // Także przy następnych zapytaniach, po powrocie do wyboru.
   const listy = page.waitForResponse((o) => new URL(o.url()).pathname === '/api/listy');
   await wrocDoWyboru(page);
   await listy;
   await Promise.all(zapytania);
-  expect(ruch.some((z) => z.includes('/api/listy')), 'nagranie obejmuje API').toBe(true);
+  expect(ruch.some((z) => z.includes('/api/listy?wersja=2')), 'nagranie obejmuje API').toBe(true);
   const kodowania = [FRAZA, encodeURIComponent(FRAZA), Buffer.from(FRAZA).toString('base64').slice(0, 24), 'fraza kontrolna'];
   for (const k of kodowania) expect(ruch.filter((z) => z.includes(k))).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)))).not.toContain(FRAZA);
 });
 
 test('niezmienione reguły: panel pyta ze znacznikiem, serwer odpowiada 304 bez treści i panel to widzi', async ({ page, request }) => {
-  await wydaj();
+  const wersja = await wydaj();
   const panel = await panelZRejestratorem();
   try {
     // Status i długość treści, które dostaje kod panelu.
@@ -204,12 +242,12 @@ test('niezmienione reguły: panel pyta ze znacznikiem, serwer odpowiada 304 bez 
       Object.assign(window, { widziane });
       window.fetch = async (...a) => {
         const o = await zwykly(...a);
-        if (String(a[0]).endsWith('/api/listy')) widziane.push(`${o.status}, znaków ${(await o.clone().text()).length}`);
+        if (String(a[0]).includes('/api/listy?')) widziane.push(`${o.status}, znaków ${(await o.clone().text()).length}`);
         return o;
       };
     });
-    await otworzStart(page, request, plikDocx(UMOWA), panel.adres);
-    await expect(powierzenie(page)).toBeChecked();
+    await otworz(page, request, plikDocx(UMOWA), { adres: panel.adres });
+    await rozpoznana(page, wersja);
     await wrocDoPanelu(page);
     const listy = () => panel.ruch.filter((r) => r.sciezka === '/api/listy');
     await expect.poll(() => listy().length).toBe(2);
@@ -220,7 +258,7 @@ test('niezmienione reguły: panel pyta ze znacznikiem, serwer odpowiada 304 bez 
     expect(listy()[0]).toMatchObject({ znacznik: undefined, status: 200, cacheControl: 'no-store' });
     expect(listy()[1]).toMatchObject({ znacznik: expect.stringMatching(/^"[0-9a-f]{64}"$/), status: 304, bajty: 0 });
     expect((await widziane())[1]).toBe('304, znaków 0');
-    await expect(powierzenie(page)).toBeChecked();
+    await rozpoznana(page, wersja);
   } finally {
     panel.zamknij();
   }
@@ -231,9 +269,8 @@ test('W-06/K4, K5: nowa wersja trafia do panelu, rozpoczęte sprawdzenie kończy
   request,
 }) => {
   const stara = await wydaj();
-  await otworzStart(page, request, plikDocx(UMOWA));
-  await expect(powierzenie(page)).toBeChecked();
-  await expect(page.getByText(`wersja ${stara}`)).toBeVisible();
+  await otworz(page, request, plikDocx(UMOWA));
+  await rozpoznana(page, stara);
 
   // Word oddaje plik dopiero na znak z testu.
   await page.evaluate(() => {
@@ -246,31 +283,29 @@ test('W-06/K4, K5: nowa wersja trafia do panelu, rozpoczęte sprawdzenie kończy
       };
     };
   });
-  await przycisk(page, 'Sprawdź dokument').click();
+  await przyciskSprawdz(page).click();
   await expect(page.getByText('Czytamy dokument…')).toBeVisible();
   const nowa = await wydaj();
   await wrocDoPanelu(page);
-  await expect(page.getByText(`wersja ${nowa}`)).toBeVisible();
+  await rozpoznana(page, nowa);
   await page.evaluate(() => (globalThis as unknown as { oddaj: () => void }).oddaj());
   await odczytany(page, stara);
 
   await wrocDoWyboru(page);
-  await expect(page.getByText(`wersja ${nowa}`)).toBeVisible();
-  await expect(powierzenie(page)).toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
+  await rozpoznana(page, nowa);
+  await przyciskSprawdz(page).click();
   await odczytany(page, nowa);
 
   await wycofaj([nowa]);
+  await wrocDoWyboru(page);
   await page.reload();
-  // Sam wybór list: poprzednie sprawdzenie tego dokumentu niżej słusznie podaje wersję, na której je zrobiono.
-  const wybor = page.getByRole('radiogroup', { name: 'Listy kontrolne' });
-  await expect(wybor.getByText(`wersja ${stara}`)).toBeVisible();
-  await expect(wybor.getByText(`wersja ${nowa}`)).toHaveCount(0);
+  await rozpoznana(page, stara);
 
   await wycofaj([stara]);
   await page.reload();
   await expect(page.getByText('Lista „Umowa powierzenia” jest teraz niedostępna, bo żadna jej wersja nie obowiązuje.')).toBeVisible();
-  await expect(powierzenie(page)).toHaveCount(0);
+  await expect(opcja(page, 'Szczegółowo')).toBeDisabled();
+  await expect(opcja(page, 'Ogólnie')).toBeChecked();
   await sprawdzEkran(page);
 });
 
@@ -279,15 +314,14 @@ test('W-07/K4: za długi dokument pokazuje limit i pozwala sprawdzić zaznaczeni
   request,
 }) => {
   const wersja = await wydaj();
-  await otworzStart(page, request, plikDocx(UMOWA + zdanie('Zapis umowy. '.repeat(14_000))));
-  await expect(powierzenie(page)).toBeChecked();
-  const alarm = (tekst: string) => expect(page.getByRole('alert').filter({ hasText: tekst })).toBeVisible();
+  await otworz(page, request, plikDocx(UMOWA + zdanie('Zapis umowy. '.repeat(14_000))));
+  await rozpoznana(page, wersja);
 
-  await przycisk(page, 'Sprawdź dokument').click();
-  await alarm('Dokument jest za długi. Sprawdzamy do 60 stron. Zaznacz fragment i wybierz „Sprawdź zaznaczenie”.');
+  await przyciskSprawdz(page).click();
+  await alarm(page, 'Dokument jest za długi. Sprawdzamy do 60 stron. Zaznacz fragment i wybierz „Sprawdź zaznaczenie”.');
   await sprawdzEkran(page);
   await przycisk(page, 'Sprawdź zaznaczenie').click();
-  await alarm('Zaznacz dłuższy fragment.');
+  await alarm(page, 'Zaznacz dłuższy fragment.');
   await page.evaluate(() => {
     (globalThis as unknown as Atrapa).atrapaWorda.zaznaczenie = 'Zapis umowy.\r'.repeat(20);
   });
@@ -299,23 +333,24 @@ test('W-07/K4: za długi dokument pokazuje limit i pozwala sprawdzić zaznaczeni
     (globalThis as unknown as Atrapa).atrapaWorda.pakiet = btoa('uszkodzony plik');
   });
   await wrocDoWyboru(page);
-  await powierzenie(page).focus();
-  await page.keyboard.press('Space');
-  await expect(powierzenie(page)).toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
-  await alarm('Nie udało się odczytać dokumentu. Zapisz go, otwórz ponownie i spróbuj jeszcze raz.');
+  await przyciskSprawdz(page).click();
+  await alarm(page, 'Nie udało się odczytać dokumentu. Zapisz go, otwórz ponownie i spróbuj jeszcze raz.');
 });
 
-test('R3: listę wybiera się z klawiatury, a dokument innego rodzaju można sprawdzić mimo podpowiedzi', async ({ page, request }) => {
+test('W-18/K13, R3: „Szczegółowo” bez rodzaju nie zaczyna sprawdzenia, a inny dokument można sprawdzić mimo podpowiedzi', async ({
+  page, request,
+}) => {
   const wersja = await wydaj();
-  await otworzStart(page, request, plikDocx(zdanie('Umowa najmu sali')));
-  await expect(page.getByText('Ten dokument nie wygląda na umowę powierzenia. Możesz sprawdzić go mimo to.')).toBeVisible();
-  await expect(powierzenie(page)).not.toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
-  await expect(page.getByRole('alert').filter({ hasText: 'Wybierz listę.' })).toBeVisible();
-  await powierzenie(page).focus();
-  await page.keyboard.press('Space');
-  await expect(powierzenie(page)).toBeChecked();
-  await przycisk(page, 'Sprawdź dokument').click();
+  await otworz(page, request, plikDocx(zdanie('Umowa najmu sali')));
+  await expect(page.getByText('Zrobimy przegląd ogólny. Jeśli to umowa powierzenia, wybierz „Szczegółowo”.')).toBeVisible();
+  await expect(opcja(page, 'Ogólnie')).toBeChecked();
+  await zaznacz(page, 'Szczegółowo');
+  await przyciskSprawdz(page).click();
+  await alarm(page, 'Wybierz rodzaj dokumentu albo sprawdź ogólnie.');
+  await expect(rodzaj(page)).toBeFocused();
+  await expect(naglowek(page, WYBOR)).toBeVisible();
+  await sprawdzEkran(page);
+  await rodzaj(page).selectOption({ label: 'Umowa powierzenia' });
+  await przyciskSprawdz(page).click();
   await odczytany(page, wersja);
 });
