@@ -78,10 +78,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (42)
+## Wszystkie zadania zrobione (43)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | M3-sprawdz-dokument | 8 Sprawdź dokument | #106 | 2026-12-30 |
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M3-sprawdz-dokument | 8 Sprawdź dokument | #105 | 2026-12-30 |
 | #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | M3-sprawdz-dokument | 8 Sprawdź dokument | #104 | 2026-12-30 |
 | #96 Wczytanie listy z pliku do działającej bazy | M3-sprawdz-dokument | 8 Sprawdź dokument | #103 | 2026-12-30 |

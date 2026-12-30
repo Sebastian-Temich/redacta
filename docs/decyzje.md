@@ -507,3 +507,8 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-98 | Poziomy nagłówków w dokumencie Worda? | z częściami: część 1, sekcja 2, punkt 3. Bez części jak dotąd. |
 | 2026-12-30 | T-98 | Pliki spoza „Zakresu”? | `apps/panel/src/sprawdzenie/wynik.ts`: funkcja `pominietePrzegladu`, bo liczba musi pomijać komentarze Redacty tak samo jak wynik, a ta reguła jest w tym pliku. |
 | 2026-12-30 | T-98 | Źródła spoza „Wejścia”? | raport T-97, plansza `word-PanelRaport.png`, `decyzje.md` i ADR-011 (wyszukane fragmenty), silnik przeglądu, `packages/kontrakt/src/lista.ts`, manifest wtyczki. |
+| 2026-12-30 | T-99 | W jakiej kolejności opisać aktualizację? | Kopia przed pobraniem, jak w issue. Klucz zostaje krokiem 5, bo prowadzą do niego odnośniki. |
+| 2026-12-30 | T-99 | Gdzie w pokazie jest O-19? | Na początku, bo bez opublikowanego przeglądu nie działa „Ogólnie”. O-20–O-25 są po O-17, a O-24 i O-25 zaraz po O-20, bo używają tej samej umowy. |
+| 2026-12-30 | T-99 | Na jakim koncie przechodzić O-20–O-25? | Na koncie organizacji (Jan z O-15), bo demo ma tylko 5 sprawdzeń, a O-14 je zużywa. |
+| 2026-12-30 | T-99 | Skąd wziąć dokumenty do O-21–O-23? | Krótkie zmyślone teksty w `pokaz.md` do wklejenia, bo w repo jest tylko fikcyjna umowa powierzenia. |
+| 2026-12-30 | T-99 | Co było czytane dodatkowo? | Kod panelu, panelu ISKT, API i `scripts/dane`, migracje oraz raporty T-95–T-98, żeby teksty przycisków i komunikatów były dokładne. |

@@ -46,6 +46,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #96 Wczytanie listy z pliku do działającej bazy | M | 43min | 1 | 1 | 0 | PR #103 |
 | #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | M | 1h 28min | 1 | 1 | 0 | PR #104 |
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M | 22min | 1 | 1 | 0 | PR #105 |
+| #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | M | 13min | 1 | 1 | 0 | PR #106 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
