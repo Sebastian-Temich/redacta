@@ -100,3 +100,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #103 (#96 Wczytanie listy z pliku do działającej bazy) | 1 | 3 | 1 | 0 | 0 |
 | review PR #104 (#97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie) | 1 | 2 | 0 | 0 | 0 |
 | review PR #105 (#98 Jeden raport z listy szczegółowej i przeglądu ogólnego) | 1 | 1 | 0 | 0 | 0 |
+| QA M8 | 1 | 0 | 2 | 0 | 0 |

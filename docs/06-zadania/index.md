@@ -48,6 +48,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | done | 1 | 8 Sprawdź dokument | #104 merged | pass |
 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | done | 1 | 8 Sprawdź dokument | #105 merged | pass |
 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | done | 1 | 8 Sprawdź dokument | #106 merged | pass |
+| #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | todo | 0 | 8 Sprawdź dokument | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -100,4 +101,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T32 | #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | #94 |
 | T33 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | #97 |
 | T34 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | #95, #96, #98 |
+| QA-M8-1 | #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | - |
 <!-- shctl:mapa:end -->

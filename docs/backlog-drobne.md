@@ -146,9 +146,9 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-84 | W tym samym przebiegu job e2e (webkit, część 2) padł przed testami, bo pobieranie pakietów z apt było za wolne w 3 próbach. | otwarta |
 | 2026-12-30 | T-86 | `docs/04-plan/plan.md` i `docs/00-intake/specyfikacja.md` nadal mówią o próbach 8 i 10–12. To zapis planu, poza zakresem. | otwarta |
 | 2026-12-30 | T-86 | Gdy sprzątanie nie znajdzie zakładki, `wstawZapis` uznaje, że tekstu nie ma. Gdyby Word wstawił tekst bez zakładki, zostałby w dokumencie. Tak było przed tym zadaniem. | otwarta |
-| 2026-12-30 | review PR #88 | Instrukcja użytkownika i `README.md` podają 8 z 12 prób w Word online zamiast 9 z 12. (`docs/wydanie/produktowa/uzytkownik.md:146`, `README.md:60`) | otwarta |
-| 2026-12-30 | review PR #88 | „Wstaw zapis” jest opisany bez zastrzeżenia, że poprawka #86 nie jest sprawdzona w prawdziwym Wordzie. (`docs/wydanie/produktowa/uzytkownik.md:108`) | otwarta |
-| 2026-12-30 | review PR #88 | Scenariusz O-12 nie mówi, co pokazać, gdy „Wstaw zapis” zwróci błąd. (`docs/wydanie/techniczna/pokaz.md:327`) | otwarta |
+| 2026-12-30 | review PR #88 | Instrukcja użytkownika i `README.md` podają 8 z 12 prób w Word online zamiast 9 z 12. (`docs/wydanie/produktowa/uzytkownik.md:146`, `README.md:60`) | zamknięta (#99) |
+| 2026-12-30 | review PR #88 | „Wstaw zapis” jest opisany bez zastrzeżenia, że poprawka #86 nie jest sprawdzona w prawdziwym Wordzie. (`docs/wydanie/produktowa/uzytkownik.md:108`) | zamknięta (#99) |
+| 2026-12-30 | review PR #88 | Scenariusz O-12 nie mówi, co pokazać, gdy „Wstaw zapis” zwróci błąd. (`docs/wydanie/techniczna/pokaz.md:327`) | zamknięta (#99) |
 | 2026-12-30 | T-93 | „Aneks do umowy powierzenia” daje `mozliwa` dopiero z 3 różnymi frazami z treści albo z frazą tytułu w mianowniku. Sam odmieniony tytuł daje `brak`, zgodnie z ADR-011. Ekspert może dodać do fraz z treści odmienione formy tytułu. | otwarta |
 | 2026-12-30 | T-93 | `odczyt/dokument.ts` oddaje nagłówek strony po całej treści. Tytuł, który jest tylko w nagłówku, da więc `mozliwa`, chyba że T32 poda silnikowi nagłówek na początku. | otwarta |
 | 2026-12-30 | T-94 | Komunikat ISKT dla kodu `listy` („Wybierz co najmniej jedną listę”) nie wspomina o przeglądzie ogólnym. Do sprawdzenia w T30 i T32. | otwarta |
@@ -180,3 +180,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | review PR #105 | Przycisk na wstążce (także opis w linii 113) nazywa się „Sprawdź zgodność”, a W-18/R8 i Z5 mówią o „Sprawdź dokument”; `teksty.test.ts` nie przeszukuje manifestu. Drobne, bo plik jest poza „Zakresem” #98, nazwa wynika z decyzji z 2026-12-27, a worker opisał to w „Ryzykach”; właściciel powinien rozstrzygnąć nazwę, a potem trzeba zmienić manifest i objąć go testem K8. (`apps/panel/manifest/redacta.xml:105`) | otwarta |
 | 2026-12-30 | T-99 | Przycisk na wstążce nadal nazywa się „Sprawdź zgodność”, a produkt mówi już „Sprawdź dokument”. Nazwa czeka na decyzję właściciela, dokumentacja podaje obecną. | otwarta |
 | 2026-12-30 | T-99 | Panel ISKT nie ma usuwania szkicu. Pomyłkowe wczytanie z pliku cofa w całości tylko kopia bazy. | otwarta |
+| 2026-12-30 | QA M8 | Część 1 testów E2E w webkit trwała 9 min przy limicie 11 min, a w chromium 5,3 min. Przed kolejnym kamieniem wyrównaj podział albo dodaj trzecią część. | otwarta |

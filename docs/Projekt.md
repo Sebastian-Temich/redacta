@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M3-sprawdz-dokument"
-etap_opis: "Odbiór i wydanie"
+etap_opis: "Realizacja, kamień 8 Sprawdź dokument"
 postep_etapy: "3/5"
-postep_zadania: "7/7"
+postep_zadania: "7/8"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-30T21:55:53Z
+nastepny_krok: "Start #108"
+ostatnia_synchronizacja: 2026-12-30T22:25:57Z
 ---
 
 # redacta
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T21:55:53Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
+- **Etap:** Realizacja, kamień 8 Sprawdź dokument
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 7/7 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu odbiór i wydanie
+- **Postęp:** Etapy 3/5 · Zadania 7/8 w bieżącym zleceniu (łącznie 44)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #108
+- **Szacowany czas:** ok. 50 min pracy agentów (1 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | 8 Sprawdź dokument | brak |
 
 ### Zrobione w bieżącym zleceniu (7)
 
@@ -57,6 +62,7 @@ Zamknięte (7): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Lista startowa](00-intake/lista-startowa.md)
 - [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
+- [Raport QA M8](08-qa/raport-M8.md)
 - Karty funkcji: [W-18](00-intake/funkcje/W-18.md), [W-19](00-intake/funkcje/W-19.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
