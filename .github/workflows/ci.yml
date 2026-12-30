@@ -5,7 +5,7 @@
 #   joba check-dod (jeden job = jedna minuta zamiast dwóch);
 # - lint i test tylko na PR ze zmianą poza docs/ i *.md, nocą po świeżych commitach i ręcznie;
 # - e2e tylko przy zmianie kodu aplikacji (poza WZORCE_BEZ_E2E) i gdy jest playwright.config.*;
-#   osobny job na przeglądarkę, przeglądarki z cache, kroki z własnym limitem czasu i komunikatem ::error zamiast przerwania joba;
+#   osobny job na przeglądarkę i część zestawu, przeglądarki z cache, kroki z własnym limitem czasu i komunikatem ::error zamiast przerwania joba;
 # - baza tylko przy zmianie w supabase/ (WZORCE_BAZA) i gdy jest supabase/config.toml: migracje na
 #   czystej bazie, pgTAP, lint i advisors (w sandboxie workera Supabase CLI nie startuje);
 # - po merge'u na main (i po commitach orkiestratora) tylko smoke: jeden job check-dod z gitleaks.
@@ -121,11 +121,13 @@ jobs:
   e2e:
     needs: check-dod
     if: needs.check-dod.outputs.e2e == 'true'
-    # Każda przeglądarka ma własną maszynę i lokalną bazę. Checki: „e2e (chromium)” i „e2e (webkit)”.
+    # 4 joby: każda przeglądarka w 2 częściach, każda część z własną maszyną, lokalną bazą i kluczem HMAC.
+    name: e2e (${{ matrix.przegladarka }}, część ${{ matrix.czesc }})
     strategy:
       fail-fast: false
       matrix:
         przegladarka: [chromium, webkit]
+        czesc: [1, 2]
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
     timeout-minutes: 35
@@ -179,18 +181,22 @@ jobs:
       - name: Testy E2E
         env:
           PRZEGLADARKA: ${{ matrix.przegladarka }}
+          CZESC: ${{ matrix.czesc }}
+          # Playwright dzieli po liczbie testów, a dłuższe są na początku listy. Wagi wyrównują czas części
+          # (T-68.md); po dodaniu testów zmienia się tylko równowaga, każdy test i tak jest w jednej części.
+          PWTEST_SHARD_WEIGHTS: "30:71"
         run: |
           kod=0
-          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" || kod=$?
+          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" --shard="$CZESC/2" || kod=$?
           if [ "$kod" -eq 124 ]; then
-            echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
+            echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA, część $CZESC) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
           fi
           exit "$kod"
       - name: Raport Playwright
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ matrix.przegladarka }}
+          name: playwright-report-${{ matrix.przegladarka }}-${{ matrix.czesc }}
           path: playwright-report/
           retention-days: 7
 
