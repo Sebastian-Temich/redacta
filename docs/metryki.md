@@ -38,6 +38,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M | 23min | 1 | 1 | 0 | PR #81 |
 | #60 Dokumentacja wydania i scenariusz pokazu | M | 32min | 1 | 1 | 0 | PR #82 |
 | #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M | 39min | 1 | 1 | 0 | PR #80 |
+| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | M | 46min | 1 | 2 | 0 | PR #85 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -84,3 +85,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M6 | 1 | 1 | 2 | 0 | 0 |
 | review PR #80 (#78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu) | 0 | 0 | 1 | 0 | 0 |
 | QA M7 | 1 | 1 | 1 | 1 | 0 |
+| review PR #85 (#84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API) | 0 | 1 | 0 | 0 | 0 |

@@ -5,9 +5,10 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30, po QA kamienia 7: zamknięte #49–#60, #68, #74, #78 i #79, raport `docs/08-qa/raport-M7.md` (PR #83, FAIL, jeden błąd istotny w testach: #84 QA-M7-1 diagnostyka zastoju API w CI).
+2026-12-30, po zamknięciu testów: wszystkie 17 zadań zlecenia zamknięte (#49–#60, #68, #74, #78, #79, #84), raporty QA kamieni 5–7 na `main`.
 
-- W toku: #84. Następne: zamknięcie etapu `08-qa`, potem wydanie.
+- Następne: etap `wydanie` (PR z `stage/wydanie`, review, odbiór właściciela). Gałąź czeka na zgodę właściciela, bo zgoda na zapis z głównego klonu wymieniała tylko cztery inne gałęzie etapów.
+- Przyczyna jednorazowego zastoju API w CI (PR #80) nadal nieznana; test obciążenia wypisze dane, gdy się powtórzy.
 - Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
 - `shctl doctor` z 2026-12-30T01:44Z: 0 błędów.
 - Decyzje orkiestratora do potwierdzenia przez właściciela: E-004 (A) i E-005 (A).
@@ -53,14 +54,16 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: iteracja 2 (FAIL review PR #48)
 - 2026-12-30 `06-zadania`: done
 - 2026-12-30 `08-qa`: in-progress
+- 2026-12-30 `wydanie`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (34)
+## Wszystkie zadania zrobione (35)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #85 | 2026-12-30 |
 | #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M2-nowy-wyglad | 6 Typy klientów i demo | #80 | 2026-12-30 |
 | #60 Dokumentacja wydania i scenariusz pokazu | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #82 | 2026-12-30 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M2-nowy-wyglad | 6 Typy klientów i demo | #81 | 2026-12-30 |

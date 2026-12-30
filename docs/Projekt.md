@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Realizacja, kamień 7 Zapisy na start i wydanie"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "16/17"
+postep_zadania: "17/17"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #84"
-ostatnia_synchronizacja: 2026-12-30T08:57:19Z
+nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-30T09:44:35Z
 ---
 
 # redacta
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-30T08:57:19Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 16/17 w bieżącym zleceniu (łącznie 35)
-- **Co się dzieje:** #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API (worker, od 0 min)
-- **Następny krok:** Dokończenie #84
-- **Szacowany czas:** ok. 52 min pracy agentów (1 zadań, średnio 52 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 17/17 w bieżącym zleceniu (łącznie 35)
+- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,16 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | 7 Zapisy na start i wydanie | worker | 0 | - | - | 0 min |
-
-### Zrobione w bieżącym zleceniu (16)
+### Zrobione w bieżącym zleceniu (17)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | 7 Zapisy na start i wydanie | #85 |
 | #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | 6 Typy klientów i demo | #80 |
 | #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #82 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | 6 Typy klientów i demo | #81 |
@@ -49,9 +45,8 @@ Nic. Agenci pracują sami.
 | #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | #70 |
 | #58 Limit demo w panelu Worda | 6 Typy klientów i demo | #71 |
 | #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | #66 |
-| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #67 |
 
-Ostatnie 10 z 16. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 17. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

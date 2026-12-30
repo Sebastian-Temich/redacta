@@ -38,3 +38,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #79: QA M6: instalacja przeglądarki w CI nie zawiesza testów (PR #81)
 - #60: Dokumentacja wydania i scenariusz pokazu (PR #82)
 - #78: QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu (PR #80)
+- #84: QA M7: test obciążenia pokazuje, co wstrzymało lokalne API (PR #85)

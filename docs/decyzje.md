@@ -412,3 +412,11 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-78 | Czy przenieść style `.dane` z serwisu do `packages/wyglad`? | Nie, bo pakiet i serwis są poza zakresem; panel ISKT ma własną krótką regułę. |
 | 2026-12-30 | qa | Zastój lokalnego API dostaje osobne zadanie na diagnostykę (#84) | limit 5 s i brak powtórek zostają, żeby nie ukryć problemu; przyczyna nieznana. Cofnięcie: usunięcie dodatkowych logów z testu |
 | 2026-12-30 | qa | O-17 bez osobnego testu w e2e/qa | cały scenariusz sprawdza już e2e/zapisy.spec.ts. Cofnięcie: dopisanie testu w e2e/qa |
+| 2026-12-30 | T-84 | Skąd wziąć przyczynę po stronie bazy, skoro jej log milczy? | Z odczytu `pg_stat_activity` osobnym połączeniem. Włączenie logowania długich zapytań zmieniałoby ustawienia bazy, także bazy właściciela przy uruchomieniu lokalnym. |
+| 2026-12-30 | T-84 | Które zapytania wyznaczają zakres logów? | Najdłuższe i wszystkie z błędem. Szybka odpowiedź 500 też daje czerwony wynik, a nie jest najdłuższa. |
+| 2026-12-30 | T-84 | Gdzie jest kod? | W `scripts/dev/`, bo Vitest nie uruchamia testów z `e2e/`, a `vitest.config.ts` jest poza zakresem. |
+| 2026-12-30 | T-84 | Dlaczego `afterEach`, a nie koniec testu? | Działa po każdej nieudanej asercji i po przekroczeniu czasu testu. |
+| 2026-12-30 | T-84 | Co z dawnym „Końcem logu funkcji API”? | Zastąpiły go logi z czasu zapytań. Obejmował stałą liczbę znaków, a nie czas zdarzenia. |
+| 2026-12-30 | T-84 | Dlaczego asercja o odczytaniu logu nie używa już `toContain`? | Przy błędzie Playwright wypisałby cały log bez zasłaniania. Sprawdzany warunek jest ten sam. |
+| 2026-12-30 | T-84 | Jak sprawdzić czerwony wynik, skoro nie da się go powtórzyć na życzenie? | Tymczasowy commit „próba” wstrzymywał bazę w CI na 6 s: w chromium przez `docker pause`, w webkit przez blokadę tabeli. Następny commit go cofnął. |
+| 2026-12-30 | T-84 | Co przeczytano spoza „Wejścia”? | `ci.yml`, `T-68.md`, `supabase/functions/api/log.ts` i `scripts/check-dod.sh`. |
