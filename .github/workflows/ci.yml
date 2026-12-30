@@ -6,8 +6,8 @@
 # - lint i test tylko na PR ze zmianą poza docs/ i *.md, nocą po świeżych commitach i ręcznie;
 # - e2e tylko przy zmianie kodu aplikacji (poza WZORCE_BEZ_E2E) i gdy jest playwright.config.*;
 #   osobny job na przeglądarkę i część zestawu, przeglądarki z cache, kroki z własnym limitem czasu i komunikatem ::error zamiast przerwania joba;
-# - baza tylko przy zmianie w supabase/ (WZORCE_BAZA) i gdy jest supabase/config.toml: migracje na
-#   czystej bazie, pgTAP, lint i advisors (w sandboxie workera Supabase CLI nie startuje);
+# - baza tylko przy zmianie w supabase/ i scripts/dane/ (WZORCE_BAZA) i gdy jest supabase/config.toml: migracje na
+#   czystej bazie, pgTAP, lint, advisors i polecenia dane:* (w sandboxie workera Supabase CLI nie startuje);
 # - po merge'u na main (i po commitach orkiestratora) tylko smoke: jeden job check-dod z gitleaks.
 # Testy skryptów szablonu (scripts/tests) działają tylko w repo sh-template-projekt (szablon.yml).
 # Zadanie szkieletu zastępuje kroki placeholderów, ale zostawia needs, if i timeout-minutes.
@@ -51,7 +51,8 @@ jobs:
           WZORCE_DOCS: "docs/* *.md"
           # scripts/dev/ to serwer aplikacji, więc jego zmiana uruchamia E2E.
           WZORCE_BEZ_E2E: "scripts/*.sh scripts/tests/* .claude/* .github/ISSUE_TEMPLATE/* .github/workflows/staging.yml .github/workflows/deploy-prod.yml"
-          WZORCE_BAZA: "supabase/*"
+          # scripts/dane/ zapisuje wprost w tabelach, więc jego testy idą też na prawdziwej bazie.
+          WZORCE_BAZA: "supabase/* scripts/dane/*"
         run: bash scripts/ci-zakres.sh
       - name: DoD etapów
         run: bash scripts/check-dod.sh
@@ -218,6 +219,13 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55620-55629
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalacja
+        run: pnpm install --frozen-lockfile
       - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
         with:
           version: 2.121.0
@@ -244,6 +252,12 @@ jobs:
       - name: Advisors (bezpieczeństwo i wydajność)
         if: (success() || failure()) && steps.start.outcome == 'success'
         run: timeout 3m supabase db advisors --local --type all --level info --fail-on error
+      # Czyści tabele list, więc jest po pgTAP; następny krok i tak zakłada bazę od nowa.
+      - name: Wczytanie listy z pliku, eksport i import na prawdziwej bazie (W-19/K8, K9)
+        if: (success() || failure()) && steps.start.outcome == 'success'
+        env:
+          REDACTA_TEST_BAZY: lokalna
+        run: timeout 3m pnpm test scripts/dane/dodaj.test.ts
       # Lokalna baza ma dane właściciela (ADR-008), więc nowe migracje muszą przejść na danych poprzedniej wersji.
       # Kopia i przywrócenie to komendy z docs/07-realizacja/kopia-bazy.md: zmieniaj je razem z tym krokiem.
       # Ostatni krok, bo zakłada bazę od nowa.
