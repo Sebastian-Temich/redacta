@@ -56,7 +56,7 @@ Jako ekspert ISKT chcę prowadzić przegląd ogólny i frazy rozpoznania w panel
 | Wymaganie | Karta | Rodzaj (pelna, skrocona) | Ekrany z designu |
 |---|---|---|---|
 | W-18 | `funkcje/W-18.md` | pelna | `word-PanelStart.png`, `word-PanelLista.png`, `word-PanelNiepewny.png`, `word-PanelInny.png`, `word-PanelBezUwag.png`, `word-PanelRaport.png`; pozostałe układy opisuje karta |
-| W-19 | `funkcje/W-19.md` | skrocona | `iskt-IsktListy.png`; pozostałe układy opisuje karta |
+| W-19 | `funkcje/W-19.md` | pelna | `iskt-IsktListy.png`; pozostałe układy opisuje karta |
 
 Plansze są w `docs/00-intake/zrodla/sprawdz-dokument/`.
 
@@ -108,8 +108,8 @@ Paczka `redacta-sprawdz-dokument`. W repozytorium są tylko plansze bez treści 
 | Dane osobowe | tak | Tekst, tytuł i rozpoznany rodzaj zostają na komputerze. ADR w 04-plan: kształt nowych pól listy (granica danych, logi, test ruchu sieciowego) |
 | Zgodność panelu i serwera | tak | Obecny panel odrzuca nieznane pola. ADR w 04-plan: kształt nowych pól listy (wersja odpowiedzi) |
 | Fałszywe rozpoznanie | tak | Zła lista podważa zaufanie. ADR w 04-plan: kształt nowych pól listy (tytuł decyduje, treść tylko podpowiada) |
-| Ujawnienie treści punktów | tak | Repo jest publiczne. Treść wczytuje właściciel z pliku na iMacu; w repo zmyślona lista |
-| Odczytanie wyniku jako potwierdzenia zgodności | tak | Teksty bez „zgodny” i „niezgodny”, test przeszukuje interfejs i raport (W-18/K8) |
+| Ujawnienie treści punktów | tak | Repo jest publiczne. Treść wczytuje właściciel z pliku na iMacu; w repo zmyślona lista. ADR w 04-plan: kształt nowych pól listy, rozwinięcie ADR-004 (treść tylko w bazie, co wychodzi do panelu, polecenie wczytania spoza repo i bez treści w logach) |
+| Odczytanie wyniku jako potwierdzenia zgodności | tak | Teksty bez „zgodny” i „niezgodny”, test przeszukuje interfejs i raport (W-18/K8). ADR w 04-plan: kształt nowych pól listy (dwa rodzaje punktów, nazwy stanów, brak wagi krytycznej) |
 | Płatności, AI przetwarzające dane, nowe integracje | nie | Poza zakresem |
 
 ## Szacunek poglądowy
@@ -131,7 +131,7 @@ Właściciel przegląda listę rano 31 grudnia 2026. Do tego czasu prace idą we
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
 | Z7 | W-18 | Co zapisujemy w historii z przeglądu ogólnego | Informacje, które dotyczą dokumentu, i znalezione „Zwróć uwagę” | luka bez pytania |
-| Z8 | W-18 | Przegląd ogólny nic nie wskazał, a listy szczegółowej nie było | Wynik widać, ale nie ma go w historii ani na koncie; w demo liczy się jak każde sprawdzenie | luka bez pytania |
+| Z8 | W-18 | Żaden punkt przeglądu nie dotyczy dokumentu, a listy szczegółowej nie było | Wynik widać, ale nie ma go w historii ani na koncie, bo nie ma czego zapisać; w demo liczy się jak każde sprawdzenie. Dokument ze wszystkimi informacjami zapisujemy normalnie | luka bez pytania |
 | Z9 | W-18 | ISKT nie opublikował jeszcze przeglądu ogólnego | Komunikat o błędzie, a lista szczegółowa działa jak dotąd | luka bez pytania |
 | Z3 | W-19 | Jak wczytać gotową listę bez przepisywania | Polecenie na iMacu dodaje szkic z pliku; testy i publikacja w panelu ISKT | luka bez pytania |
 | Z4 | W-19 | Dokument testowy bez oczekiwanego rodzaju | Blokuje publikację listy, która ma frazy rozpoznania | luka bez pytania |
