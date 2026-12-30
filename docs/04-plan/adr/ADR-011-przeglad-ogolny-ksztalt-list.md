@@ -41,7 +41,7 @@ Przegląd ogólny ma działać dla każdego dokumentu i w każdej licencji (W-18
 **Granica danych**
 
 - Tekst dokumentu, tytuł, znalezione fragmenty, spełnione sygnały i rozpoznany rodzaj zostają na komputerze. Nie trafiają do żądań, adresów ani logów panelu i API.
-- Na serwer idą tylko: identyfikator i wersja użytej listy, zakres, skrót dokumentu, identyfikatory punktów ze stanem i grupa. Schemat zapisu odrzuca każde inne pole.
+- W zapisie sprawdzenia na serwer idą tylko: identyfikator sprawdzenia, identyfikator i wersja użytej listy, zakres, skrót dokumentu, identyfikatory punktów ze stanem i grupa. Schemat zapisu odrzuca każde inne pole. Zapis decyzji przy punkcie się nie zmienia.
 - Wybór listy szczegółowej jest widoczny z zapisu. To decyzja użytkownika, a nie osobna informacja o rozpoznaniu.
 
 **Ochrona treści (rozwinięcie ADR-004)**
