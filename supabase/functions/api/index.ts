@@ -10,7 +10,10 @@ declare const Deno: {
   serve(obsluga: (zadanie: Request) => Response | Promise<Response>): void;
   env: { get(nazwa: string): string | undefined };
 };
-/** Bez waitUntil środowisko mogłoby zatrzymać funkcję zaraz po odpowiedzi. */
+/**
+ * Bez waitUntil środowisko mogłoby zatrzymać funkcję zaraz po odpowiedzi. Lokalnie i w CI ta ochrona nie działa:
+ * przy policy = "oneshot" (supabase/config.toml) proces kończy się razem z odpowiedzią, więc niedokończona praca ginie.
+ */
 declare const EdgeRuntime: { waitUntil(praca: Promise<unknown>): void };
 
 /** Te zmienne ustawia środowisko Edge Functions, bez wpisów w .env.local. */

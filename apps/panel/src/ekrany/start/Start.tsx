@@ -46,23 +46,28 @@ function Plan({ organizacja, jednostka, plan, wazna_do }: Uprawnienia) {
 /** Listy z API. Każde sprawdzenie dostępu, np. po powrocie do panelu, pobiera je od nowa (W-06/K4, K5). */
 function useListy(uprawnienia: Uprawnienia) {
   const { sesja } = useSesja();
-  const [stan, ustawStan] = useState<{ listy?: ListaPanelu[]; blad?: boolean }>({});
+  /** `dla`: sprawdzenie dostępu, na które przyszła odpowiedź. Inne niż bieżące oznacza, że listy się wczytują. */
+  const [stan, ustawStan] = useState<{ listy?: ListaPanelu[]; blad?: boolean; dla?: Uprawnienia }>({});
   const ostatnie = useRef(0);
   const pobierz = useCallback(async () => {
     const moje = (ostatnie.current += 1);
     let nowy: typeof stan;
     try {
-      nowy = { listy: await sesja.listy() };
+      nowy = { listy: await sesja.listy(), dla: uprawnienia };
     } catch (blad) {
       if (!(blad instanceof BladZadania)) throw blad;
-      nowy = { blad: true };
+      nowy = { blad: true, dla: uprawnienia };
     }
     if (moje === ostatnie.current) ustawStan(nowy);
-  }, [sesja]);
+  }, [sesja, uprawnienia]);
   useEffect(() => {
     void pobierz();
-  }, [pobierz, uprawnienia]);
-  return { ...stan, pobierz };
+  }, [pobierz]);
+  const ponow = () => {
+    ustawStan(({ listy, blad }) => ({ ...(listy && { listy }), ...(blad && { blad }) }));
+    void pobierz();
+  };
+  return { listy: stan.listy, blad: stan.blad, wczytuje: stan.dla !== uprawnienia, ponow };
 }
 
 const Opis = ({ nazwa, children }: { nazwa: string; children: ReactNode }) => (
@@ -79,11 +84,13 @@ export function Start() {
 
 function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   const word = useWord();
-  const { listy, blad, pobierz } = useListy(uprawnienia);
+  const { listy, blad, wczytuje, ponow } = useListy(uprawnienia);
   const { dane: konto } = useKonto(uprawnienia);
   /** Wybór użytkownika; dopóki go nie ma, działa podpowiedź z dokumentu. */
   const [wybrana, ustawWybrana] = useState<string>();
   const [dokument, ustawDokument] = useState<{ pominiete: Pominiete; powierzenie: boolean; pusty: boolean }>();
+  /** Sprawdzenie dostępu, przy którym skończył się odczyt wstępny, także nieudany. */
+  const [przeczytany, ustawPrzeczytany] = useState<Uprawnienia>();
   const { zglosStart, zacznij, wyczysc, znajdzPoprzednie } = useSprawdzenie();
   const demo = uprawnienia.plan === 'demo';
   const [poprzednie, ustawPoprzednie] = useState<SprawdzenieZHistorii>();
@@ -115,7 +122,9 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
     void wKolejce(async () => {
       if (!aktualny) return;
       const odczyt = await odczytaj(word);
-      if (!aktualny || !odczyt) return;
+      if (!aktualny) return;
+      ustawPrzeczytany(uprawnienia);
+      if (!odczyt) return;
       const pusty = ocen(odczyt) === 'pusty';
       ustawDokument({ pominiete: odczyt.pominiete, powierzenie: wygladaNaPowierzenie(odczyt), pusty });
       // Po wygaśnięciu historia jest zablokowana (W-04 R5). Na odpowiedź serwera nie czeka odczyt dokumentu.
@@ -135,6 +144,14 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   const niePasuje = dokument && !dokument.powierzenie && !dokument.pusty && dostepne.some((l) => l.id === POWIERZENIE);
   const uwaga = dokument && ostrzezenie(dokument.pominiete);
 
+  /** Wybór znany od razu albo ostateczny: po listach i odczycie wstępnym. Błąd list kończy czekanie wcześniej. */
+  const ustalony = lista !== undefined || (!wczytuje && (blad === true || przeczytany === uprawnienia));
+  const wybor = { lista, blad, demo };
+  const poUstaleniu = useRef<(w: typeof wybor) => void>(undefined);
+  useEffect(() => {
+    if (ustalony) poUstaleniu.current?.({ lista, blad, demo });
+  }, [ustalony, lista, blad, demo]);
+
   /** W demo wynik zastąpi dopiero następny: po wykorzystaniu limitu nie dałoby się go odtworzyć (W-22/R6). */
   function odrzucWynik() {
     if (!demo) wyczysc();
@@ -144,12 +161,18 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   async function sprawdz(zakres: Zakres) {
     if (wToku.current) return;
     odrzucWynik();
-    if (!lista) {
-      ustawKomunikat('wybierz');
-      return;
-    }
     wToku.current = true;
     ustawPrace('czytamy');
+    // Kliknięcie przed końcem wczytywania czeka i bierze dane z chwili, gdy wybór jest znany (#68).
+    const { lista, blad, demo } = ustalony ? wybor : await new Promise<typeof wybor>((ok) => (poUstaleniu.current = ok));
+    if (!naEkranie.current) return;
+    if (!lista) {
+      wToku.current = false;
+      ustawPrace(undefined);
+      // Przy błędzie list na ekranie jest już komunikat z „Spróbuj ponownie”.
+      if (!blad) ustawKomunikat('wybierz');
+      return;
+    }
     const wynik = await wKolejce(() => rozpocznij(word, lista, zakres));
     // Osoba przeszła na inny ekran albo się wylogowała, więc nie zabieramy jej do wyniku.
     if (!naEkranie.current) return;
@@ -200,7 +223,7 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
       <p>{TEKSTY_STARTU.wybor}</p>
       <p className="podpis">{TEKSTY_STARTU.lokalnie}</p>
       <Alert>{blad && TEKSTY_STARTU.bladList}</Alert>
-      {blad && <Button onClick={() => void pobierz()}>{TEKSTY.ponow}</Button>}
+      {blad && <Button onClick={ponow}>{TEKSTY.ponow}</Button>}
       {listy && (
         <RadioGroup
           aria-label={TEKSTY_STARTU.listy}
