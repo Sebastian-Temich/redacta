@@ -5,15 +5,12 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-27T11:14Z: `shctl doctor` ok, 0 błędów, 42 GB wolne; uwagi: kopia w Obsidianie do odświeżenia, repo `sh-test-adopt` do usunięcia.
+2026-12-30T01:05Z: cykl M1 zamknięty decyzją właściciela (wariant A), PR #37 scalony. Zadań w toku, eskalacji i wstrzymań brak.
 
-- Kamień 4 zakończony: #15–#18 scalone, QA PASS (`docs/08-qa/raport-M4.md`, PR #36), zgłoszeń brak. Wszystkie 14 zadań i QA czterech kamieni zamknięte.
-- Bieżący etap: `wydanie`, gałąź `stage/wydanie`. Zadań, eskalacji i wstrzymań brak.
-- Niesprawdzone przed odbiorem: prawdziwy Word (O-1, W-01, W-15/K3), osoba spoza zespołu (O-10), prawdziwa lista i umowy testowe.
-- Szkic listy i 22 umów jest poza repo i czeka na zatwierdzenie właściciela, potem import i publikacja według `docs/wydanie/techniczna/pokaz.md`.
-- Lokalna baza działa na potrzeby testów właściciela; nie resetować bez pytania.
-- Autoryzacja: plan PR #3 (`decyzje.md`), do odbioru zlecenia.
-- Następny krok: PR wydania, CI, review etapu, odbiór właściciela.
+- Bieżące zlecenie: cykl M2, nowy wygląd, typy klientów, demo i lista oczekujących. Zakres i autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; bez czekania na checkpointy, przegląd rano.
+- Niepotwierdzone w prawdziwym Wordzie: próby 8 i 10–12, drugi Mac, przejście całego pokazu, akceptacja treści listy i umów.
+- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać.
+- Następny krok: `00-intake` cyklu M2.
 
 ## Dziennik etapów
 
@@ -34,6 +31,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-27 `08-qa`: done
 - 2026-12-27 `wydanie`: in-progress
 - 2026-12-27 `wydanie`: review
+- 2026-12-30 `wydanie`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

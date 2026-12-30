@@ -1,13 +1,13 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Odbiór i wydanie"
-postep_etapy: "4/5"
+etap_opis: "Zakończony"
+postep_etapy: "5/5"
 postep_zadania: "18/18"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-30T00:57:15Z
+nastepny_krok: "Brak, zlecenie zakończone"
+ostatnia_synchronizacja: 2026-12-30T01:02:50Z
 ---
 
 # redacta
@@ -16,15 +16,14 @@ ostatnia_synchronizacja: 2026-12-30T00:57:15Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
-- **Postęp:** Etapy 4/5 · Zadania 18/18
-- **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
+- **Etap:** Zakończony
+- **Postęp:** Etapy 5/5 · Zadania 18/18
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Brak, zlecenie zakończone
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #37, review PASS) (czeka 2 d 13 h)  
-   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #37`
+Nic. Projekt zakończony.
 
 ## Zadania
 
