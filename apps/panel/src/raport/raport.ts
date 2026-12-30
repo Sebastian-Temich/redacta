@@ -1,8 +1,9 @@
 /** Treść raportu (W-12), jedna dla PDF i dokumentu Worda. Powstaje w pamięci panelu i nigdzie nie jest wysyłana. */
 import { MIEJSCA, opisStanu, SEKCJE, STANY_PRZEGLADU, TEKSTY_WYNIKU } from '../ekrany/wyniki/teksty.ts';
 import { ostrzezenie } from '../ekrany/start/teksty.ts';
+import type { Przeglad } from '../odczyt/sprawdzenie.ts';
 import type { Biezace } from '../sprawdzenie/kontekst.tsx';
-import { cytat, type PunktWyniku } from '../sprawdzenie/wynik.ts';
+import { cytat, podzial, pominietePrzegladu, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import { data } from '../teksty.ts';
 import { decyzjaWRaporcie, TEKSTY_RAPORTU, TRESC_RAPORTU } from './teksty.ts';
 
@@ -13,7 +14,8 @@ export interface Czesc {
   zapis?: true;
 }
 export interface Blok {
-  styl: 'tytul' | 'sekcja' | 'punkt' | 'tekst' | 'cytat';
+  /** `czesc`: lista szczegółowa albo przegląd ogólny (W-18). */
+  styl: 'tytul' | 'czesc' | 'sekcja' | 'punkt' | 'tekst' | 'cytat';
   czesci: Czesc[];
   /** Zostaje na jednej stronie z następnym blokiem. */
   zNastepnym?: true;
@@ -31,23 +33,37 @@ const DZIEN = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });
 export const czasSprawdzenia = (kiedy: Date) => CZAS.format(kiedy);
 export const nazwaPliku = (kiedy: Date) => `redacta-raport-${DZIEN.format(kiedy)}.pdf`;
 
-/** Liczby z ekranu raportu. Bez zapisu sprawdzenia, czyli po wygaśnięciu licencji, decyzji nie ma (W-04 R5). */
-export function liczby({ sprawdzenie, punkty, decyzje, id }: Biezace): [nazwa: string, ile: number][] {
+type Liczba = [nazwa: string, ile: number];
+
+function liczbyWynikow({ sprawdzenie, punkty }: Biezace): Liczba[] {
   const braki = punkty.filter((p) => p.stan === 'brak').length;
   // Przegląd ogólny nie mówi „Brakuje zapisu”, bo nie każdy dokument musi mieć tę informację (W-18/R7).
-  const wyniki: [string, number][] = sprawdzenie.sygnaly
+  return sprawdzenie.sygnaly
     ? [[STANY_PRZEGLADU.informacja, braki], [STANY_PRZEGLADU.sygnal, punkty.length - braki]]
     : [['Sprawdzone punkty', punkty.length], ['Brakuje zapisu', braki], ['Zapis jest', punkty.length - braki]];
-  if (id === undefined) return wyniki;
+}
+
+/** Bez zapisu sprawdzenia, czyli po wygaśnięciu licencji, decyzji nie ma (W-04 R5). */
+function liczbyDecyzji({ sprawdzenie, punkty, decyzje, id }: Biezace): Liczba[] {
+  if (id === undefined) return [];
   const ile = (decyzja?: string) => punkty.filter((p) => decyzje[p.id]?.decyzja === decyzja).length;
   return [
-    ...wyniki,
-    ['Wstawione zapisy', ile('wstawiono')],
+    // Przegląd ogólny nie ma wzorów, więc nie ma też wstawionych zapisów.
+    ...(sprawdzenie.sygnaly ? [] : [['Wstawione zapisy', ile('wstawiono')] satisfies Liczba]),
     ['Do przeglądu, z komentarzem', ile('komentarz')],
     ['Treść oceniona przez człowieka', ile('sprawdzone')],
     ['Pominięte', ile('pominieto')],
     ['Bez decyzji', ile()],
   ];
+}
+
+/** Liczby z ekranu raportu: wyniki każdej części, a decyzje razem. */
+export function liczbyRazem(czesci: Biezace[]): Liczba[] {
+  const razem = new Map<string, number>();
+  for (const [nazwa, ile] of [...czesci.flatMap(liczbyWynikow), ...czesci.flatMap(liczbyDecyzji)]) {
+    razem.set(nazwa, (razem.get(nazwa) ?? 0) + ile);
+  }
+  return [...razem];
 }
 
 /** Znaki, których czcionka raportu nie ma albo których nie wolno zapisać w pliku .docx. */
@@ -83,37 +99,76 @@ function blokiPunktu(punkt: PunktWyniku, { decyzje, id, zmienione }: Biezace): B
     ];
   });
   const reszta = miejsca.length - LIMIT_CYTATOW;
+  // Status „Nie znaleźliśmy informacji” mówi już wszystko, a o „zapisie” przegląd nie pisze (W-18/R7).
+  const bezCytatu = punkt.rodzaj ? [] : [pole('Cytat', TEKSTY_WYNIKU.nieZnaleziono)];
   return [
     ...opis.map((b, i): Blok => (i < opis.length - 1 ? { ...b, zNastepnym: true } : b)),
-    ...(miejsca.length === 0 ? [pole('Cytat', TEKSTY_WYNIKU.nieZnaleziono)] : cytaty),
+    ...(miejsca.length === 0 ? bezCytatu : cytaty),
     ...(reszta > 0 ? [tekst(`Dalsze miejsca z tym zapisem w dokumencie: ${reszta}.`)] : []),
   ];
 }
 
-export function utworzRaport(biezace: Biezace, { dokument, osoba }: { dokument: string; osoba: string }): Raport {
-  const { sprawdzenie, punkty, kiedy, id, zmienione } = biezace;
-  const { lista, zakres, odczyt } = sprawdzenie;
-  const wersja = `„${czysc(lista.nazwa)}”, wersja ${lista.wersja}`;
+const grupa = (nazwa: string, punkty: PunktWyniku[], czesc: Biezace): Blok[] =>
+  punkty.length ? [sekcja(nazwa), ...punkty.flatMap((p) => blokiPunktu(p, czesc))] : [];
+const polaLiczb = (liczby: Liczba[]) => liczby.map(([nazwa, ile]) => pole(nazwa, String(ile)));
+
+function czescListy(czesc: Biezace): Blok[] {
+  return [
+    sekcja('Podsumowanie'),
+    ...polaLiczb([...liczbyWynikow(czesc), ...liczbyDecyzji(czesc)]),
+    ...(['krytyczny', 'istotny', 'zalecany'] as const).flatMap((waga) =>
+      grupa(`Punkty ${SEKCJE[waga].toLowerCase()}`, czesc.punkty.filter((p) => p.waga === waga), czesc)),
+  ];
+}
+
+function czescOgolna(czesc: Biezace, przeglad: Przeglad): Blok[] {
+  const { braki: informacje, znalezione: sygnaly } = podzial(czesc.punkty);
+  const { nieDotyczy, naLiscie } = pominietePrzegladu(przeglad);
+  return [
+    sekcja('Podsumowanie'),
+    ...(czesc.punkty.length
+      ? polaLiczb([...liczbyWynikow(czesc), ...liczbyDecyzji(czesc)])
+      : [tekst(`${TEKSTY_WYNIKU.nicNieWskazal} ${TEKSTY_WYNIKU.nieZnaczy}`)]),
+    pole(TRESC_RAPORTU.nieDotyczy, String(nieDotyczy)),
+    ...(naLiscie ? [pole(TRESC_RAPORTU.naLiscie, String(naLiscie))] : []),
+    ...grupa(STANY_PRZEGLADU.informacja, informacje, czesc),
+    ...grupa(STANY_PRZEGLADU.sygnal, sygnaly, czesc),
+  ];
+}
+
+const wersjaListy = ({ sprawdzenie: { lista } }: Biezace) => `„${czysc(lista.nazwa)}”, wersja ${lista.wersja}`;
+const opisListy = (czesc: Biezace): Blok[] => [
+  pole('Lista', wersjaListy(czesc)),
+  pole('Stan prawny', data(czesc.sprawdzenie.lista.stan_prawny)),
+];
+
+/** Nazwa części, taka sama jak na ekranie wyniku. */
+export const nazwaCzesci = ({ sprawdzenie: { sygnaly, lista } }: Biezace) => (sygnaly ? TEKSTY_WYNIKU.przeglad : lista.nazwa);
+
+/** `czesci` w kolejności z ekranu wyniku, co najmniej jedna. Wszystkie są z jednego odczytu dokumentu (W-18). */
+export function utworzRaport(czesci: Biezace[], { dokument, osoba }: { dokument: string; osoba: string }): Raport {
+  const { sprawdzenie: { zakres, odczyt }, kiedy } = czesci[0]!;
   const niesprawdzone = ostrzezenie(odczyt.pominiete, true);
+  // Raport z samej listy szczegółowej nie dzieli się na części.
+  const zCzesciami = czesci.some((c) => c.sprawdzenie.sygnaly);
   return {
-    stopka: `Lista ${wersja}. ${TEKSTY_WYNIKU.zastrzezenie}`,
+    stopka: [...czesci.map((c) => `Lista ${wersjaListy(c)}.`), TEKSTY_WYNIKU.zastrzezenie].join(' '),
     bloki: [
       { styl: 'tytul', czesci: [{ tekst: TEKSTY_RAPORTU.tytul }] },
       { styl: 'tekst', czesci: [{ tekst: TRESC_RAPORTU.obecnosc, gruby: true }] },
       pole('Dokument', dokument || TRESC_RAPORTU.bezNazwy),
       pole('Zakres', zakres === 'dokument' ? 'Cały dokument' : 'Zaznaczony fragment'),
-      pole('Lista', wersja),
-      pole('Stan prawny', data(lista.stan_prawny)),
+      ...(zCzesciami ? [] : czesci.flatMap(opisListy)),
       pole('Sprawdzono', `${czasSprawdzenia(kiedy)}, ${osoba}`),
-      ...(id === undefined ? [tekst(TRESC_RAPORTU.wygasla)] : []),
-      ...(zmienione ? [tekst(TRESC_RAPORTU.zmieniony)] : []),
+      ...(czesci.every((c) => c.id === undefined) ? [tekst(TRESC_RAPORTU.wygasla)] : []),
+      ...(czesci.some((c) => c.zmienione) ? [tekst(TRESC_RAPORTU.zmieniony)] : []),
       ...(niesprawdzone ? [sekcja('Czego nie sprawdzono'), pole(niesprawdzone.tytul, niesprawdzone.tresc)] : []),
-      sekcja('Podsumowanie'),
-      ...liczby(biezace).map(([nazwa, ile]) => pole(nazwa, String(ile))),
-      ...(['krytyczny', 'istotny', 'zalecany'] as const).flatMap((waga) => {
-        const moje = punkty.filter((p) => p.waga === waga);
-        return moje.length ? [sekcja(`Punkty ${SEKCJE[waga].toLowerCase()}`),...moje.flatMap((p) => blokiPunktu(p, biezace))] : [];
-      }),
+      ...czesci.flatMap((c): Blok[] => [
+        ...(zCzesciami
+          ? [{ styl: 'czesc', czesci: [{ tekst: czysc(nazwaCzesci(c)) }], zNastepnym: true } satisfies Blok, ...opisListy(c)]
+          : []),
+        ...(c.sprawdzenie.sygnaly ? czescOgolna(c, c.sprawdzenie) : czescListy(c)),
+      ]),
     ],
   };
 }
