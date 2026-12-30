@@ -1,0 +1,146 @@
+/* Poradniki. Rama, sekcje i pytania: styles/strona.css. Własne klasy mają przedrostek `po-`. */
+.st-plansza__tlo.po-otwarcie {
+  align-items: stretch;
+  color: var(--kolor-tekst);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: clamp(24px, 3vw, 40px);
+  padding-block: clamp(28px, 3.4vw, 48px) clamp(40px, 5vw, 68px);
+}
+
+.po-sciezka {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.po-sciezka a {
+  font-weight: inherit;
+  text-decoration: underline;
+}
+
+.st-h1.po-h1 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  max-width: 21ch;
+}
+
+.po-h2 {
+  max-width: 28ch;
+}
+
+.po-odpowiedz {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 72px;
+}
+
+.po-odpowiedz p {
+  flex: 1.7 1 min(520px, 100%);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 500;
+  line-height: 1.55;
+  max-width: 64ch;
+}
+
+.po-odpowiedz span {
+  flex: 1 1 260px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.po-uwaga {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.po-uwaga p {
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.po-odnosnik {
+  font-weight: 600;
+}
+
+.po-zrodla {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  gap: 12px;
+}
+
+.po-zrodla ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.po-tabela {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.po-tabela :is(th, td) {
+  padding-right: 20px;
+}
+
+.po-tabela tbody th,
+.po-tabela td:last-child {
+  color: var(--kolor-tekst);
+}
+
+.po-tabela thead td {
+  border-bottom: 2px solid var(--kolor-akcent);
+}
+
+@media (min-width: 701px) {
+  .po-tabela thead :is(th, td) {
+    padding-block: 8px 12px;
+  }
+
+  .po-tabela thead tr > :first-child {
+    width: 20%;
+  }
+
+  .po-tabela table:not(.po-porownanie) thead tr > :first-child {
+    width: 24%;
+  }
+
+  .po-tabela table:not(.po-porownanie) thead tr > :last-child {
+    width: 28%;
+  }
+}
+
+/* Na telefonie każdy wiersz jest osobnym blokiem, a w porównaniu komórka zaczyna się od nazwy kolumny. */
+@media (max-width: 700px) {
+  .po-tabela :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+
+  .po-tabela thead {
+    display: none;
+  }
+
+  .po-tabela tbody tr {
+    padding: 16px 0;
+  }
+
+  .po-tabela tbody th {
+    font-size: 18px;
+    padding: 0 0 4px;
+  }
+
+  .po-tabela td {
+    padding: 3px 0;
+  }
+
+  .po-tabela [data-kolumna]::before {
+    color: var(--kolor-akcent);
+    content: attr(data-kolumna) ': ';
+    font-weight: 600;
+  }
+}

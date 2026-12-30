@@ -1,0 +1,100 @@
+---
+/** Cała strona poradnika. Treść: src/poradniki/. */
+import Uklad from '../../layouts/Uklad.astro';
+import type { TrescPoradnika } from '../../poradniki/typy.ts';
+import { danePoradnika } from '../../seo/dane-poradnika.ts';
+import { twardeSpacje as t } from './spacje.ts';
+import Tabela from './Tabela.astro';
+import './poradnik.css';
+
+interface Props {
+  tresc: TrescPoradnika;
+}
+
+const { tresc } = Astro.props;
+---
+
+<Uklad tytul={tresc.tytul} opis={tresc.opis} daneStrukturalne={danePoradnika(tresc)} rodzaj="strona">
+  <section class="st-plansza">
+    <div class="st-plansza__tlo po-otwarcie">
+      <nav class="po-sciezka" aria-label="Ścieżka"><a href="/">Redacta</a> / {t(tresc.sciezka)}</nav>
+      <h1 class="st-h1 po-h1">{t(tresc.naglowek)}</h1>
+      <div class="po-odpowiedz">
+        <p>{t(tresc.odpowiedz)}</p>
+        <span>Stan prawny: {tresc.stanPrawny}</span>
+      </div>
+    </div>
+  </section>
+
+  {
+    tresc.sekcje.map((sekcja, i) => (
+      <section class:list={['st-sekcja', i === 1 && 'st-sekcja--jasna']}>
+        <div class="st-srodek st-kolumna">
+          <h2 class="st-h2 po-h2">{t(sekcja.naglowek)}</h2>
+          {'tabela' in sekcja ? (
+            <Tabela {...sekcja.tabela} />
+          ) : (
+            <>
+              <div class="st-siatka st-siatka--3">
+                {sekcja.uwagi.map(({ tytul, tekst }) => (
+                  <div class="po-uwaga">
+                    <h3 class="st-h3">{t(tytul)}</h3>
+                    <p>{t(tekst)}</p>
+                  </div>
+                ))}
+              </div>
+              {sekcja.dopisek && (
+                <p class="st-sekcja__dopisek">
+                  {t(sekcja.dopisek.przed)}
+                  <a class="po-odnosnik" href={sekcja.dopisek.odnosnik.adres}>
+                    {t(sekcja.dopisek.odnosnik.tekst)}
+                  </a>
+                  {t(sekcja.dopisek.po)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="pytania" class="st-sekcja">
+    <div class="st-srodek st-pytania">
+      <h2 class="st-h2">Częste pytania</h2>
+      <div class="st-pytania__lista">
+        {
+          tresc.pytania.map(({ pytanie, odpowiedz }, i) => (
+            <details open={i === 0}>
+              <summary>
+                {t(pytanie)}
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                  <path d="M3 6.5l6 6 6-6" />
+                </svg>
+              </summary>
+              <p>{t(odpowiedz)}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="st-sekcja st-sekcja--bez-dolu">
+    <div class="st-srodek po-zrodla">
+      <h2 class="st-h3">Źródła</h2>
+      <ul>
+        {
+          tresc.zrodla.map(({ tekst, adres }) => (
+            <li>
+              <a class="po-odnosnik" href={adres}>
+                {t(tekst)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p>{t('To materiał informacyjny, a nie porada prawna.')}</p>
+    </div>
+  </section>
+</Uklad>
