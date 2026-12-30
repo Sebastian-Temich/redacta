@@ -114,6 +114,27 @@ async function kontoOsoby(browser: Browser, baseURL: string, o: Osoba, sprawdz: 
 
 const naglowek = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true });
 
+/** #78: przy 1440 i 390 px odstęp okna od lewej i prawej krawędzi jest równy (do 2 px), a okno mieści się na ekranie. */
+async function oknoNaSrodku(page: Page, nazwa: string) {
+  const rozmiar = page.viewportSize()!;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bledy = () =>
+      page.getByRole('dialog').evaluate((okno, oczekiwana) => {
+        if (innerWidth !== oczekiwana) return [`ekran ma jeszcze ${innerWidth} px`];
+        const { left, right, top, bottom } = okno.getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        const opis = `lewa ${left}, prawa ${clientWidth - right}, góra ${top}, dół ${clientHeight - bottom}`;
+        return [
+          ...(Math.abs(left - (clientWidth - right)) > 2 ? [`nierówne odstępy: ${opis}`] : []),
+          ...(Math.min(left, clientWidth - right, top, clientHeight - bottom) < 0 ? [`poza ekranem: ${opis}`] : []),
+        ];
+      }, width);
+    await expect.configure({ soft: true }).poll(bledy, { message: `${nazwa}, ${width} px`, timeout: 2_000 }).toEqual([]);
+  }
+  await page.setViewportSize(rozmiar);
+}
+
 test('W-23: administrator przypisuje i odrzuca oczekujących', async ({ page, request, browser, baseURL }) => {
   test.setTimeout(180_000);
   // Pierwsze wywołanie funkcji pobiera jej zależności.
@@ -183,6 +204,16 @@ test('W-23: administrator przypisuje i odrzuca oczekujących', async ({ page, re
     await page.keyboard.press('Escape');
     await expect(okno).toHaveCount(0);
     await expect(czynnosc('Przypisz do organizacji', anna)).toBeFocused();
+  });
+
+  await test.step('#78: okna „Przypisz do organizacji” i „Odrzuć” są na środku ekranu przy 1440 i 390 px', async () => {
+    for (const nazwa of ['Przypisz do organizacji', 'Odrzuć']) {
+      await czynnosc(nazwa, anna).click();
+      await expect(okno).toBeVisible();
+      await oknoNaSrodku(page, nazwa);
+      await okno.getByRole('button', { name: 'Anuluj' }).click();
+      await expect(okno).toHaveCount(0);
+    }
   });
 
   const wiadomosci = async (o: Osoba) => {
@@ -315,6 +346,35 @@ test('W-23: administrator przypisuje i odrzuca oczekujących', async ({ page, re
     await expect(page.getByRole('main')).toContainText(maria.email);
     await expect(page.getByRole('form')).toHaveCount(0);
     await sprawdz('klient indywidualny');
+  });
+
+  await test.step('#78: dane osoby przy 1440 px mają wartość obok nazwy w jednej kolumnie, a przy 390 px pod nazwą', async () => {
+    const rozmiar = page.viewportSize()!;
+    const dane = page.getByRole('region', { name: 'Dane klienta' });
+    await expect(dane.getByRole('term')).toHaveText(['E-mail', 'Typ', 'Licencja', 'Wykorzystane demo']);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const bledy = () =>
+        dane.evaluate((sekcja, oczekiwana) => {
+          if (innerWidth !== oczekiwana) return [`ekran ma jeszcze ${innerWidth} px`];
+          const nazwy = [...sekcja.querySelectorAll('dt')];
+          const wartosci = [...sekcja.querySelectorAll('dd')].map((e) => e.getBoundingClientRect());
+          const wynik = nazwy.flatMap((e, i) => {
+            const n = e.getBoundingClientRect();
+            const w = wartosci[i]!;
+            const dobrze = oczekiwana === 1440
+              ? Math.abs(n.top - w.top) <= 2 && w.left >= n.right
+              : w.top >= n.bottom && Math.abs(n.left - w.left) <= 2;
+            return dobrze ? [] : [`${e.textContent}: nazwa (${n.left}, ${n.top}), wartość (${w.left}, ${w.top})`];
+          });
+          if (new Set(wartosci.map((w) => Math.round(w.left))).size !== 1) wynik.push('wartości w różnych kolumnach');
+          const { clientWidth, scrollWidth } = document.documentElement;
+          if (scrollWidth > clientWidth) wynik.push(`strona ma ${scrollWidth} px`);
+          return wynik;
+        }, width);
+      await expect.configure({ soft: true }).poll(bledy, { message: `dane klienta, ${width} px`, timeout: 2_000 }).toEqual([]);
+    }
+    await page.setViewportSize(rozmiar);
   });
 
   await test.step('K8: po przypisaniu do istniejącej organizacji osoba z demo ma jej dostęp', async () => {
