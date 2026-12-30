@@ -1,0 +1,32 @@
+# QA kamienia 8, commit 0a95134, 2026-12-30T22:00Z (UTC)
+# Osoby i organizacje w testach tych zadań są przykładowe (fikcyjne).
+zadania:
+  - id: QA-M8-1
+    tytul: "QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E"
+    cel: >-
+      Cztery czerwone testy E2E w trzech przebiegach z 2026-12-30: 52830022507 (M3-sprawdzenie-umowy, webkit),
+      52830278859 próba 1 (ten sam test, chromium, i panel-raport, webkit), 52836315723 próba 1 (zapisy, webkit). Każdy
+      czekał 5 s na wynik jednego zapytania, a ponowienie było zielone. W trzech przypadkach log funkcji API kończy się
+      na poprzednim zapytaniu, więc następnego jądro funkcji nie zaczęło obsługiwać. W czwartym zapis się wykonał
+      (zapis.przyjety), ale odpowiedź nie wyszła do końca testu. Wskazuje to na warstwę wokół funkcji (serwer
+      deweloperski, bramka albo Edge Runtime z policy oneshot), a nie na kod tras. Przyczyna nie jest ustalona;
+      wcześniejsze ślady: T-68.md, T-84.md. Kroki: na życzenie nie da się tego powtórzyć. Oczekiwane: wiadomo, w
+      której warstwie zapytanie stoi, a jeśli to nasza warstwa, jest naprawiona.
+      Poza zakresem: zmiana policy, wersji Supabase CLI i tras API. Jeśli przyczyna leży w nich, opisz ją w raporcie z
+      propozycją. Nie uruchamiaj shctl db.
+    kryteria:
+      - "Given czerwony test E2E, when zapytanie do /api trwało ponad 2 s albo nie dostało odpowiedzi, then log joba podaje jego metodę, ścieżkę bez parametrów i czasy: przyjęcie przez serwer deweloperski, połączenie z bramką, pierwszy bajt i koniec, obok logu bramki i funkcji ze znacznikami czasu (test jednostkowy)"
+      - "Given treść zapytań, tokeny, adresy e-mail i klucze, when test wypisuje te dane, then nie ma ich w logu (test jednostkowy)"
+      - "Raport T-NR.md opisuje próbę w CI: co najmniej 1000 pojedynczych zapytań z przerwami jak w testach ekranów, najdłuższy czas i warstwę, w której zapytanie stało, albo stwierdzenie, że się nie powtórzyło; kod próby nie zostaje w main"
+      - "Given test ekranu, który nie sprawdza czasu, when jedno zapytanie trwa do 15 s, then test czeka na wynik i przechodzi, a do logu trafia ostrzeżenie z czasem; limity czasu z kryteriów (2 s wyniku, 5 s w api-obciazenie.spec.ts) i retries 0 zostają bez zmian"
+      - "Job e2e w chromium i webkit jest zielony w dwóch kolejnych przebiegach bez ponawiania"
+    pliki:
+      - playwright.config.ts
+      - e2e/pomoc/
+      - scripts/dev/
+    testy: pnpm lint && pnpm typecheck && pnpm test scripts
+    typ: qa
+    waga: istotne
+    milestone: 8 Sprawdź dokument
+    kategoria: testy
+    stack: [playwright, supabase]
