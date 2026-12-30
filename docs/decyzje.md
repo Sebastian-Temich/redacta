@@ -472,3 +472,13 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-95 | Co, gdy formularz dokumentu nie odczytał punktów listy? | Zapis kończy się błędem i nic nie wysyła. Dotąd edycja mogła przejść dalej bez tych punktów, a z oczekiwanym rodzajem skasowałaby zapisane wyniki. |
 | 2026-12-30 | T-95 | Typ wyników przeglądu w kontrakcie? | Bez zmian w `packages/kontrakt`, bo jest poza „Zakresem”. Panel ma własny typ `WynikPunktu`. |
 | 2026-12-30 | T-95 | Źródła spoza „Wejścia” | kontrakt, silnik i trasy API z T29, raport T-94 oraz `e2e/panel-wyniki.spec.ts` jako wzór użytkownika Worda. |
+| 2026-12-30 | T-96 | Jaki kształt ma plik? | Karta go nie podaje. Jeden JSON z polami `lista`, `regulacje`, `tresc`, `dokumenty`, a do uzupełnienia `uzupelnij`. `tresc` ma ten sam schemat co szkic, tylko punkty wskazują przepisy kluczami z pliku, bo właściciel nie zna identyfikatorów z bazy. |
+| 2026-12-30 | T-96 | Po czym poznać, że regulacja albo przepis już są w bazie? | Regulację po numerze i nazwie, przepis po oznaczeniu, treści i datach. Przy innej treści w tym samym okresie polecenie odmawia, zamiast wybierać za eksperta. |
+| 2026-12-30 | T-96 | Kiedy istniejący szkic daje odmowę? | Zawsze, gdy nie powstał z tego pliku, także gdy plik dodaje same dokumenty testowe. Tak mówi kryterium, a nowe dokumenty zmieniłyby ocenę testów czyjegoś szkicu. |
+| 2026-12-30 | T-96 | Co z listą, która ma wersję zaplanowaną na później? | Uzupełnienie odmawia, bo kopia obowiązującej wersji cofnęłaby zaplanowane zmiany. |
+| 2026-12-30 | T-96 | Skąd autor szkicu? | Nie ma go, tak jak po imporcie. Publikacja traktuje taki szkic jak własny i wymaga uzasadnienia. |
+| 2026-12-30 | T-96 | Czy wczytanie zapisuje się w dzienniku? | Tak, tymi samymi zdarzeniami co panel, bez osoby. |
+| 2026-12-30 | T-96 | Jak polecenie odmawia bazy spoza lokalnego adresu? | Połączenie ma stały adres 127.0.0.1, jak w eksporcie i imporcie. Dodatkowo polecenie odmawia, gdy `SUPABASE_URL` wskazuje inny komputer, bo aplikacja pracuje wtedy na innej bazie. |
+| 2026-12-30 | T-96 | Jak testować na prawdziwej bazie bez drugiego zestawu testów? | `REDACTA_TEST_BAZY=lokalna` przełącza `dodaj.test.ts` z PGlite na lokalny Postgres. Testy kasują tabele list, więc poza CI ta zmienna kończy się błędem. |
+| 2026-12-30 | T-96 | Jaki plik spoza zakresu zmieniono? | `scripts/tests/ci-workflow.bats`: jedno porównanie wartości `WZORCE_BAZA`, które bez tego byłoby czerwone. |
+| 2026-12-30 | T-96 | Co przeczytano spoza „Wejścia”? | ADR-011, `zadania.yaml`, raport T-94, migracje list i dziennika, `trasy/redakcja.ts`, `stanowisko.ts`, `packages/kontrakt/src/lista.ts` i `redakcja.ts`, `scripts/dev/`. |
