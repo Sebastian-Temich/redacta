@@ -37,13 +37,14 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | Obszar | Wartość |
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
-| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). PDF: pdfmake; odczyt .docx: fflate |
+| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007). PDF: pdfmake; odczyt .docx: fflate |
+| Lokalna baza | **Ma dane właściciela.** `shctl db` uruchamia tu tylko właściciel albo orkiestrator, nigdy `reset`. Worker nie uruchamia żadnej komendy `shctl db`: migracje tylko poszerzają schemat, a sprawdza je job CI `baza` (ADR-008) |
 | Instalacja | `pnpm install --frozen-lockfile` |
 | Lint | `pnpm lint`, typy: `pnpm typecheck` |
-| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), `shctl db test --projekt redacta` (pgTAP) |
+| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), pgTAP: job CI `baza` (`shctl db test --projekt redacta` tylko właściciel albo orkiestrator) |
 | Build | `pnpm build` |
 | Manifest wtyczki | `pnpm manifest:waliduj` (walidator Microsoftu, wymaga internetu, w sandboxie nie działa; robi to CI) |
-| Uruchomienie lokalne | `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec` |
+| Uruchomienie lokalne | Właściciel albo orkiestrator: `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec` |
 | Gdzie dopisać stronę | Menu i trasy: `apps/www/src/nawigacja.ts`, `apps/iskt/src/strony.tsx`, `apps/panel/src/ekrany.tsx`; trasy API: `supabase/functions/api/app.ts` |
 
 Zmiana kontraktu wymaga ADR w `docs/04-plan/adr/`.
@@ -108,7 +109,8 @@ pętli, `$(...)`, heredoców, `cd` i przekierowań do pliku (szczegóły i przyk
 - Gałąź zadania aktualizujesz o `main` przez `gh pr update-branch NR_PR` i `git pull` (bez PR:
   `git pull --no-rebase origin main`), nie lokalnym `git merge`: ten działa w sandboxie, który nie
   pozwala zapisać plików wspólnych, i pada w połowie, gdy `main` je zmienia.
-- Lokalna baza tylko przez `shctl db` z worktree zadania (Supabase CLI w sandboxie kończy się
+- **W tym projekcie worker nie uruchamia `shctl db`** (wiersz „Lokalna baza” w „Stack (kontrakt)”); reszta tego punktu
+  dotyczy projektów bez danych właściciela. Lokalna baza tylko przez `shctl db` z worktree zadania (Supabase CLI w sandboxie kończy się
   `EPERM`): `shctl db start --projekt NAZWA`, `shctl db reset` (migracje i seedy od zera),
   `shctl db test` (pgTAP), `shctl db status` (adres API i lokalne klucze), `shctl db stop`. Job CI
   `baza` to drugie sprawdzenie (migracje na czystej bazie, pgTAP, `db lint`, `db advisors`; skille
