@@ -1,6 +1,6 @@
 ---
 etap: 00-intake
-status: review
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
@@ -38,5 +38,5 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel zaakceptował specyfikację
+- [x] Review etapu dało PASS (PR #46, commit `881d92d`)
+- [-] Właściciel zaakceptował specyfikację (nie dotyczy: polecenie właściciela z 2026-12-30, praca bez czekania na checkpointy; przegląd założeń Z1–Z20 trwa do odbioru)

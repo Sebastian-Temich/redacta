@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Specyfikacja"
-postep_etapy: "0/5"
+etap_opis: "Plan"
+postep_etapy: "1/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu specyfikacja, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-30T01:26:28Z
+nastepny_krok: "Agent przygotowuje etap plan"
+ostatnia_synchronizacja: 2026-12-30T01:28:46Z
 ---
 
 # redacta
@@ -17,11 +17,11 @@ ostatnia_synchronizacja: 2026-12-30T01:26:28Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Specyfikacja
+- **Etap:** Plan
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 0/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 18)
-- **Co się dzieje:** etap specyfikacja w review
-- **Następny krok:** Review etapu specyfikacja, potem Twoja akceptacja
+- **Postęp:** Etapy 1/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 18)
+- **Co się dzieje:** etap plan w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap plan
 
 ## Czeka na Ciebie
 
@@ -45,6 +45,9 @@ Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 
 ## Dokumenty
 
+- [Specyfikacja](00-intake/specyfikacja.md)
+- [Lista startowa](00-intake/lista-startowa.md)
 - [Decyzje](decyzje.md)
+- Karty funkcji: [W-16](00-intake/funkcje/W-16.md), [W-17](00-intake/funkcje/W-17.md), [W-20](00-intake/funkcje/W-20.md), [W-21](00-intake/funkcje/W-21.md), [W-22](00-intake/funkcje/W-22.md), [W-23](00-intake/funkcje/W-23.md), [W-24](00-intake/funkcje/W-24.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
