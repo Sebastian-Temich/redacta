@@ -1,9 +1,9 @@
-/* Kolory i rozmiary z makiety Serwis.dc.html; fonty systemowe, bez pobierania z obcego serwera. */
+/* Kolory, pismo i podstawowe elementy: packages/wyglad (ADR-007). Tu jest tylko układ serwisu. */
+@import '@redacta/wyglad/wyglad.css';
+
 body {
-  background: #fff;
-  color: #14201f;
-  font: 400 17px/1.55 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
 }
 
 [hidden] {
@@ -12,7 +12,7 @@ body {
 
 header {
   align-items: center;
-  border-bottom: 1px solid #c9d2d1;
+  border-bottom: 1px solid var(--kolor-linia);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
@@ -36,21 +36,8 @@ nav a {
   padding: 10px 0;
 }
 
-a {
-  color: #0b4f4a;
-}
-
-a:hover {
-  color: #07322f;
-}
-
 nav a:not([aria-current]) {
   text-decoration: none;
-}
-
-:focus-visible {
-  outline: 3px solid #0b4f4a;
-  outline-offset: 2px;
 }
 
 main {
@@ -62,8 +49,6 @@ main {
 
 h1,
 h2 {
-  font-family: 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif;
-  font-weight: 700;
   margin: 0;
 }
 
@@ -109,17 +94,12 @@ form {
 }
 
 .ramka {
-  background: #f1f5f4;
-  border-radius: 10px;
-  color: #33413f;
+  background: var(--kolor-tlo-jasne);
+  border-radius: var(--promien-ramka);
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 28px;
-}
-
-.ramka h2 {
-  color: #14201f;
 }
 
 .ramka ol {
@@ -129,44 +109,13 @@ form {
   padding-left: 22px;
 }
 
-.pole {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pole label {
-  font-weight: 600;
-}
-
-.pole input {
-  background: #fff;
-  border: 1px solid #7d8d8b;
-  border-radius: 6px;
-  box-sizing: border-box;
-  color: inherit;
-  font: inherit;
-  min-height: 48px;
-  padding: 10px 12px;
-  width: 100%;
-}
-
-.pole input:disabled {
-  background: #e6ecea;
-}
-
-input[aria-invalid] {
-  border-color: #a3271f;
-  outline-color: #a3271f;
-}
-
 .wybor {
   display: flex;
   gap: 12px;
 }
 
 .wybor input {
-  accent-color: #0b4f4a;
+  accent-color: var(--kolor-akcent);
   flex: none;
   height: 24px;
   margin: 1px 0 0;
@@ -174,7 +123,7 @@ input[aria-invalid] {
 }
 
 .podpowiedz {
-  color: #4a5857;
+  color: var(--kolor-tekst-drugi);
   font-size: 15px;
 }
 
@@ -185,17 +134,18 @@ input[aria-invalid] {
 }
 
 .blad {
-  color: #a3271f;
+  color: var(--kolor-blad);
 }
 
 .sukces {
-  color: #1d5c46;
+  color: var(--kolor-sukces);
 }
 
 .robocza {
   align-self: flex-start;
-  background: #fff1ee;
-  border-radius: 6px;
+  background: var(--kolor-tlo-uwagi);
+  border-radius: var(--promien-pole);
+  color: var(--kolor-uwaga);
   padding: 6px 12px;
 }
 
@@ -206,37 +156,8 @@ input[aria-invalid] {
   margin-top: -18px;
 }
 
-.przycisk {
-  align-self: flex-start;
-  background: #0b4f4a;
-  border: 1px solid #0b4f4a;
-  border-radius: 6px;
-  box-sizing: border-box;
-  color: #fff;
-  cursor: pointer;
-  display: inline-block;
-  font: 600 17px/1.2 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  min-height: 48px;
-  padding: 13px 22px;
-  text-decoration: none;
-}
-
-.przycisk:hover {
-  background: #07322f;
-  color: #fff;
-}
-
 .przycisk:disabled {
-  background: #4a5857;
-  border-color: #4a5857;
   cursor: progress;
-}
-
-.przycisk--drugi,
-.przycisk--drugi:hover {
-  background: #fff;
-  border-color: #7fa5a1;
-  color: #0b4f4a;
 }
 
 .akcje {
@@ -252,18 +173,12 @@ input[aria-invalid] {
 }
 
 .odnosnik {
-  background: none;
-  border: 0;
-  color: #0b4f4a;
-  cursor: pointer;
-  display: inline-block;
-  font: 600 16px/1.3 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  padding: 12px 0;
-  text-decoration: underline;
+  font-size: 16px;
+  line-height: 1.3;
 }
 
 dl div {
-  border-top: 1px solid #c9d2d1;
+  border-top: 1px solid var(--kolor-linia);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -272,7 +187,7 @@ dl div {
 }
 
 dt {
-  color: #33413f;
+  color: var(--kolor-tekst-drugi);
 }
 
 dd {
@@ -281,7 +196,7 @@ dd {
 }
 
 .stopka {
-  border-top: 1px solid #c9d2d1;
+  border-top: 1px solid var(--kolor-linia);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -289,8 +204,8 @@ dd {
 }
 
 .ostrzezenie {
-  background: #fff1ee;
-  border-radius: 8px;
+  background: var(--kolor-tlo-bledu);
+  border-radius: var(--promien-przycisk);
   display: flex;
   flex-direction: column;
   gap: 12px;

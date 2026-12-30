@@ -1,23 +1,50 @@
 import { createLightTheme, type BrandVariants, type Theme } from '@fluentui/react-components';
+import { kolory, pismo, promienie } from '@redacta/wyglad';
 
-// Odcienie między zielenią logo (#163B1D) a jasną zielenią znaku (#86AA79).
+// Fluent bierze główny przycisk ze stopnia 80, a jasne tła ze 160. Stopnie bez nazwy to odcienie pośrednie.
 const zielen: BrandVariants = {
   10: '#040A05',
-  20: '#0A1C0E',
-  30: '#0F2A14',
-  40: '#133419',
-  50: '#163B1D',
-  60: '#1D4825',
-  70: '#25562E',
-  80: '#2F6438',
-  90: '#3D7243',
-  100: '#4D804F',
-  110: '#5F8E5D',
-  120: '#729C6B',
-  130: '#86AA79',
-  140: '#9FBC94',
-  150: '#BACFB1',
-  160: '#D7E3D1',
+  20: '#081309',
+  30: '#0B1F0F',
+  40: '#0E2A14',
+  50: '#102D16',
+  60: '#123218',
+  70: '#14361B',
+  80: kolory.akcent,
+  90: kolory.akcentHover,
+  100: '#3D7243',
+  110: '#4D804F',
+  120: '#6A9562',
+  130: kolory.zielen,
+  140: '#A9C39F',
+  150: kolory.linia,
+  160: kolory.tloJasne,
 };
 
-export const motyw: Theme = createLightTheme(zielen);
+/** Motyw Fluent UI z wartości wspólnych dla trzech aplikacji (ADR-007). */
+export const motyw: Theme = {
+  ...createLightTheme(zielen),
+  fontFamilyBase: pismo.tekst,
+  borderRadiusMedium: promienie.pole,
+
+  colorNeutralForeground1: kolory.tekst,
+  colorNeutralForeground2: kolory.tekstDrugi,
+  colorNeutralForeground3: kolory.tekstDrugi,
+  colorBrandForegroundLink: kolory.akcent,
+  colorBrandForegroundLinkHover: kolory.akcentHover,
+  colorBrandBackgroundHover: kolory.akcentHover,
+
+  // Obramowanie pól i drugiego przycisku; „Accessible” to dolna krawędź pola i kółko wyboru.
+  colorNeutralStroke1: kolory.obramowaniePola,
+  colorNeutralStroke1Hover: kolory.obramowaniePola,
+  colorNeutralStroke1Pressed: kolory.obramowaniePola,
+  colorNeutralStroke1Selected: kolory.obramowaniePola,
+  colorNeutralStrokeAccessible: kolory.obramowaniePola,
+  colorNeutralStrokeAccessibleHover: kolory.obramowaniePola,
+  colorNeutralStrokeAccessiblePressed: kolory.obramowaniePola,
+  colorNeutralStroke2: kolory.linia,
+  colorStrokeFocus2: kolory.fokusObrys,
+
+  colorPaletteRedForeground1: kolory.blad,
+  colorPaletteRedBorder2: kolory.blad,
+};

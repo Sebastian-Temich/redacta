@@ -1,14 +1,28 @@
-body {
-  margin: 0;
-}
+/* Kolory, pismo i podstawowe elementy: packages/wyglad (ADR-007). Tu jest tylko układ panelu w Wordzie. */
+@import '@redacta/wyglad/wyglad.css';
 
 .panel {
   min-height: 100vh;
 }
 
+/* Fluent rysuje fokus po swojemu; podwójna klasa wygrywa z jego stylami dodawanymi w trakcie działania. */
+.panel.panel :is(a, button, select):focus-visible,
+.panel.panel :is(.fui-Input, .fui-Textarea, .fui-Radio):has(:focus-visible) {
+  box-shadow: var(--fokus-cien);
+  outline: var(--fokus-obrys);
+  outline-offset: 3px;
+}
+
+/* Obwódkę ma całe pole, a nie element w środku. Nagłówki i komunikaty dostają fokus tylko dla czytnika. */
+.panel :is(.fui-Input, .fui-Textarea, .fui-Radio) :focus-visible,
+.panel :is(h1, h2, p):focus {
+  box-shadow: none;
+  outline: none;
+}
+
 .panel header {
   align-items: center;
-  background: #f9f2eb;
+  border-bottom: 1px solid var(--kolor-linia);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
@@ -23,10 +37,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-
-.panel nav a {
-  color: #163b1d;
 }
 
 .panel nav a[aria-current] {
@@ -65,12 +75,7 @@ body {
 
 .ekran h1 {
   font-size: 24px;
-  font-weight: 600;
   line-height: 32px;
-}
-
-.ekran h1:focus {
-  outline: none;
 }
 
 /* Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. */
@@ -84,12 +89,12 @@ body {
 }
 
 .ekran .blad {
-  color: #a4262c;
+  color: var(--kolor-blad);
 }
 
 .ramka {
-  background: #f9f2eb;
-  border-radius: 4px;
+  background: var(--kolor-tlo-jasne);
+  border-radius: var(--promien-przycisk);
   padding: 12px;
 }
 
@@ -105,9 +110,9 @@ body {
 }
 
 .pasek {
-  background: #fff4ce;
-  border-left: 4px solid #8a6d00;
-  color: #3b2f00;
+  background: var(--kolor-tlo-uwagi);
+  border-left: 4px solid var(--kolor-uwaga);
+  color: var(--kolor-tekst);
   padding: 8px 12px;
 }
 
@@ -120,14 +125,15 @@ body {
 }
 
 .listy > * {
-  border: 1px solid #8a8a8a;
-  border-radius: 4px;
+  border: 1px solid var(--kolor-obramowanie-pola);
+  border-radius: var(--promien-pole);
 }
 
+/* Grubsza ramka jako obrys do środka, bo `box-shadow` należy do fokusu. */
 .listy > .wybrana {
-  background: #eaf3f1;
-  border-color: #0b4f4a;
-  box-shadow: inset 0 0 0 1px #0b4f4a;
+  background: var(--kolor-tlo-jasne);
+  outline: 1px solid var(--kolor-akcent);
+  outline-offset: -2px;
 }
 
 .lista .nazwa {
@@ -136,9 +142,9 @@ body {
 }
 
 .uwaga {
-  background: #ffe9a8;
-  border-radius: 4px;
-  color: #3b2f00;
+  background: var(--kolor-tlo-uwagi);
+  border-radius: var(--promien-przycisk);
+  color: var(--kolor-tekst);
   padding: 12px;
 }
 
@@ -150,7 +156,6 @@ body {
 /* Klasa zamiast „.ekran a”: przyciski Fluent bywają odnośnikami i mają własny kolor. */
 .powrot {
   align-self: flex-start;
-  color: #0b4f4a;
   display: inline-block;
   padding: 4px 0;
 }
@@ -175,8 +180,8 @@ body {
 
 .punkty a {
   align-items: flex-start;
-  border-top: 1px solid #dce4e3;
-  color: #14201f;
+  border-top: 1px solid var(--kolor-linia);
+  color: var(--kolor-tekst);
   display: flex;
   gap: 8px;
   padding: 8px 4px;
@@ -184,7 +189,7 @@ body {
 }
 
 .punkty a:hover {
-  background: #f1f5f4;
+  background: var(--kolor-tlo-jasne);
 }
 
 .punkty a:hover .nazwa {
@@ -201,14 +206,14 @@ body {
 }
 
 .stan.brak {
-  color: #a3271f;
+  color: var(--kolor-blad);
 }
 
 .stan.jest,
 .ekran .stopka,
 .wzor .podpis,
 .miejsca .podpis {
-  color: #56635f;
+  color: var(--kolor-tekst-drugi);
 }
 
 .meta {
@@ -222,25 +227,25 @@ body {
 }
 
 .ikona circle {
-  fill: #ffffff;
-  stroke: #56635f;
+  fill: var(--kolor-tlo);
+  stroke: var(--kolor-tekst-drugi);
   stroke-width: 1.5;
 }
 
 .ikona path {
   fill: none;
-  stroke: #56635f;
+  stroke: var(--kolor-tekst-drugi);
   stroke-linecap: round;
   stroke-width: 1.8;
 }
 
 .ikona.brak circle {
-  fill: #a3271f;
-  stroke: #a3271f;
+  fill: var(--kolor-blad);
+  stroke: var(--kolor-blad);
 }
 
 .ikona.brak path {
-  stroke: #ffffff;
+  stroke: var(--kolor-tlo);
 }
 
 .miejsca li {
@@ -248,20 +253,20 @@ body {
 }
 
 .miejsca blockquote {
-  border-left: 3px solid #dce4e3;
+  border-left: 3px solid var(--kolor-linia);
   margin: 4px 0;
   padding-left: 8px;
   white-space: pre-wrap;
 }
 
 .miejsca mark {
-  background: #cfe2fa;
+  background: var(--kolor-tlo-uwagi);
   color: inherit;
 }
 
 .wzor {
-  background: #f1f5f4;
-  border-radius: 8px;
+  background: var(--kolor-tlo-jasne);
+  border-radius: var(--promien-przycisk);
   padding: 12px;
 }
 
@@ -277,13 +282,8 @@ body {
   gap: 12px;
 }
 
-.decyzja h2:focus,
-.decyzja .sukces:focus {
-  outline: none;
-}
-
 .decyzja .podpis {
-  color: #56635f;
+  color: var(--kolor-tekst-drugi);
 }
 
 .para {
@@ -298,7 +298,7 @@ body {
 
 .sukces,
 .stan.gotowe {
-  color: #1d5c46;
+  color: var(--kolor-sukces);
 }
 
 .ekran .sukces {
@@ -306,12 +306,12 @@ body {
 }
 
 .ikona.gotowe circle {
-  fill: #1d5c46;
-  stroke: #1d5c46;
+  fill: var(--kolor-sukces);
+  stroke: var(--kolor-sukces);
 }
 
 .ikona.gotowe path {
-  stroke: #ffffff;
+  stroke: var(--kolor-tlo);
 }
 
 .poprzednie {

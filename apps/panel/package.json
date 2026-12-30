@@ -11,6 +11,7 @@
     "@fluentui/react-components": "^9.70.0",
     "@redacta/kontrakt": "workspace:*",
     "@redacta/silnik": "workspace:*",
+    "@redacta/wyglad": "workspace:*",
     "fflate": "^0.8.4",
     "pdfmake": "^0.3.16",
     "react": "catalog:",

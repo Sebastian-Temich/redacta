@@ -1,16 +1,16 @@
 /**
- * Dostępność wszystkich ekranów (W-15). Stany formularzy i okna dialogowe sprawdzają pliki poszczególnych funkcji,
+ * Dostępność i wspólny wygląd wszystkich ekranów (W-15, W-25). Stany formularzy i okna dialogowe sprawdzają pliki poszczególnych funkcji,
  * a ten przechodzi każdy ekran serwisu, panelu ISKT i panelu Worda, po jednym logowaniu na aplikację.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
+import { PANEL_ISKT, PANEL_WORDA, pilnujWygladu, SERWIS } from './pomoc/wyglad.ts';
 
 // Testy zakładają konta i wersje list w lokalnej bazie, więc nie działają na obcym adresie.
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
@@ -87,20 +87,9 @@ function kodTotp(sekret: string): string {
 const naglowek = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name, exact: true });
 const przycisk = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true });
 
-/** W-15/K1: bez naruszeń WCAG 2.1 AA. */
-async function bezNaruszen(page: Page, ekran: string) {
-  // Fluent zmienia kolory przycisku płynnie, a axe w trakcie zmierzyłby kolor pośredni. Animacje bez końca pomijamy.
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished),
-    ).then(() => {}),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), ekran).toEqual([]);
-}
-
-test('W-15/K1: każdy ekran serwisu jest bez naruszeń WCAG 2.1 AA', async ({ page }) => {
+test('W-15/K1, W-25/K1, K2, K3: każdy ekran serwisu: WCAG 2.1 AA, 390 px, bez cudzych serwerów', async ({ page }) => {
   test.setTimeout(90_000);
+  const sprawdz = pilnujWygladu(page, SERWIS);
   for (const [adres, tytul] of [
     ['/', /./], ['/rejestracja', 'Załóż konto'], ['/logowanie', 'Zaloguj się'], ['/haslo', 'Ustaw nowe hasło'],
     ['/haslo/nowe#token=x', 'Wpisz nowe hasło'], ['/regulamin', 'Regulamin'], ['/haslo/nowe', 'Wpisz nowe hasło'],
@@ -110,7 +99,7 @@ test('W-15/K1: każdy ekran serwisu jest bez naruszeń WCAG 2.1 AA', async ({ pa
     await expect(naglowek(page, tytul)).toBeVisible();
     if (adres === '/haslo/nowe') await expect(page.getByRole('link', { name: 'Wyślij nowy link' })).toBeVisible();
     else if (/rejestracja|logowanie|haslo/.test(adres)) await expect(page.locator('form')).toBeVisible();
-    await bezNaruszen(page, adres);
+    await sprawdz(adres);
   }
 
   // Dane konta podstawia test, bo sam wygląd nie potrzebuje rejestracji; prawdziwe konto sprawdza serwis-konto.spec.ts.
@@ -119,7 +108,7 @@ test('W-15/K1: każdy ekran serwisu jest bez naruszeń WCAG 2.1 AA', async ({ pa
   await wKarcie('redacta.rejestracja', { email: 'osoba@example.com', klucz: 'x' });
   await page.goto('/potwierdz');
   await expect(page.getByLabel('Kod z wiadomości')).toBeVisible();
-  await bezNaruszen(page, '/potwierdz');
+  await sprawdz('/potwierdz');
 
   await wKarcie('redacta.sesja', { token: 'x', token_odnowienia: 'x' });
   const pusty = { plan: null, listy: [], wazna_do: null, pelny_dostep_do: null, organizacja: null, jednostka: null };
@@ -139,16 +128,17 @@ test('W-15/K1: każdy ekran serwisu jest bez naruszeń WCAG 2.1 AA', async ({ pa
     await expect(naglowek(page, tytul)).toBeVisible();
     await przycisk(page, 'Usuń konto').click();
     await expect(przycisk(page, 'Usuń konto na stałe')).toBeVisible();
-    await bezNaruszen(page, `/konto, ${stan}`);
+    await sprawdz(`/konto, ${stan}`);
   }
   odpowiedz = undefined;
   await page.goto('/konto');
   await expect(przycisk(page, 'Spróbuj ponownie')).toBeVisible();
-  await bezNaruszen(page, '/konto, awaria');
+  await sprawdz('/konto, awaria');
 });
 
-test('W-15/K1: każdy ekran panelu ISKT jest bez naruszeń WCAG 2.1 AA', async ({ page, request }) => {
+test('W-15/K1, W-25/K1, K3: każdy ekran panelu ISKT: WCAG 2.1 AA, bez cudzych serwerów', async ({ page, request }) => {
   test.setTimeout(120_000);
+  const sprawdz = pilnujWygladu(page, PANEL_ISKT);
   const znak = randomUUID().slice(0, 8);
   const email = `e2e-dostepnosc-${znak}@iskt.example`;
   const id = await zalozKonto(request, email);
@@ -178,12 +168,12 @@ test('W-15/K1: każdy ekran panelu ISKT jest bez naruszeń WCAG 2.1 AA', async (
   const krok = (name: string) => page.getByRole('heading', { level: 2, name, exact: true });
   await page.goto('/iskt/');
   await expect(krok('Zaloguj się')).toBeVisible();
-  await bezNaruszen(page, 'logowanie');
+  await sprawdz('logowanie');
   await zaloguj();
   await expect(krok('Włącz logowanie z kodem')).toBeVisible();
   await page.getByRole('button', { name: 'Pokaż kod QR' }).click();
   const sekret = await page.locator('code').innerText();
-  await bezNaruszen(page, 'pierwszy kod');
+  await sprawdz('pierwszy kod');
   await page.getByLabel('Kod z aplikacji').fill(kodTotp(sekret));
   await page.getByRole('button', { name: 'Potwierdź' }).click();
   await expect(page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Klienci' })).toBeVisible();
@@ -192,7 +182,7 @@ test('W-15/K1: każdy ekran panelu ISKT jest bez naruszeń WCAG 2.1 AA', async (
     await page.goto(`/iskt${sciezka}`);
     await expect(naglowek(page, tytul)).toBeVisible();
     await expect(page.getByText('Wczytujemy…')).toHaveCount(0);
-    await bezNaruszen(page, sciezka);
+    await sprawdz(sciezka);
   };
   await otworz('/', 'Panel ISKT');
   await otworz('/klienci', 'Klienci i licencje');
@@ -212,7 +202,7 @@ test('W-15/K1: każdy ekran panelu ISKT jest bez naruszeń WCAG 2.1 AA', async (
   await page.getByRole('button', { name: 'Wyloguj się' }).click();
   await zaloguj();
   await expect(krok('Wpisz kod')).toBeVisible();
-  await bezNaruszen(page, 'drugi krok logowania');
+  await sprawdz('drugi krok logowania');
 });
 
 /** 320 px przy powiększeniu 200% to dla strony 160 px, a wysokość okna też maleje o połowę. */
@@ -244,10 +234,11 @@ async function wybierz(page: Page, cel: Locator, klawisz?: 'Tab' | 'Shift+Tab') 
   await page.keyboard.press('Enter');
 }
 
-test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawiaturą, każdy ekran bez naruszeń', async ({
+test('W-15/K1, K2, W-25/K1, K2, K3: panel przy 320 px i 200%: od logowania do raportu samą klawiaturą, każdy ekran bez naruszeń, 320 i 380 px', async ({
   page, request,
 }) => {
   test.setTimeout(150_000);
+  const sprawdz = pilnujWygladu(page, PANEL_WORDA);
   const znak = randomUUID().slice(0, 8);
   const email = `dostepnosc-${znak}@gmina.example`;
   const [w] = await sql<{ id: string }[]>`
@@ -278,10 +269,10 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
     await page.keyboard.type(email);
     await dojdz(page, page.getByLabel('Hasło', { exact: true }));
     await page.keyboard.type(HASLO);
-    await bezNaruszen(page, 'logowanie');
+    await sprawdz('logowanie');
     await wybierz(page, przycisk(page, 'Zaloguj się'));
     await expect(naglowek(page, 'Potwierdź e-mail')).toBeVisible();
-    await bezNaruszen(page, 'kod');
+    await sprawdz('kod');
     let kod = '';
     await expect
       .poll(async () => {
@@ -306,22 +297,22 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
     await expect(naglowek(page, 'Co sprawdzić w tym dokumencie?')).toBeVisible();
     const lista = page.getByRole('radio', { name: /^Umowa powierzenia/ });
     await expect(lista).toBeChecked();
-    await bezNaruszen(page, 'start');
+    await sprawdz('start');
     await dojdz(page, lista);
     await wybierz(page, przycisk(page, 'Sprawdź dokument'));
     await expect(naglowek(page, 'Brakuje 2 zapisów')).toBeVisible();
-    await bezNaruszen(page, 'wyniki');
+    await sprawdz('wyniki');
     await dojdz(page, page.getByRole('button', { name: /^Do sprawdzenia/ }));
 
     await wybierz(page, punkt('Prawo do audytu'));
     await expect(naglowek(page, 'Prawo do audytu')).toBeVisible();
     await expect(przycisk(page, 'Wstaw zapis')).toBeEnabled();
-    await bezNaruszen(page, 'szczegół');
+    await sprawdz('szczegół');
     await dojdz(page, przycisk(page, 'Wstaw zapis'));
     await wybierz(page, przycisk(page, 'Dodaj komentarz'));
     await expect(page.getByText('Komentarz dodany. W raporcie: do przeglądu.')).toBeVisible();
     await expect(przycisk(page, 'Cofnij')).toBeEnabled();
-    await bezNaruszen(page, 'szczegół po decyzji');
+    await sprawdz('szczegół po decyzji');
     await dojdz(page, przycisk(page, 'Cofnij'));
     await dojdz(page, page.getByRole('link', { name: 'Następny wynik' }));
     await wybierz(page, wszystkie, 'Shift+Tab');
@@ -338,7 +329,7 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
     const powod = page.getByLabel('Dlaczego pomijasz krytyczny wynik?');
     await expect(powod).toBeFocused();
     await dojdz(page, powod);
-    await bezNaruszen(page, 'powód pominięcia');
+    await sprawdz('powód pominięcia');
     // Wybór z listy klawiszami zależy od systemu, więc wartość ustawia test; pole ma już fokus z klawiatury.
     await powod.selectOption('Strony uzgodniły inaczej');
     await dojdz(page, przycisk(page, 'Anuluj'));
@@ -356,13 +347,13 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
     await pobranie;
     await expect(page.getByText('Raport pobrany. Zwykle trafia do folderu Pobrane.')).toBeVisible();
     await expect(przycisk(page, 'Otwórz jako dokument Worda')).toBeEnabled();
-    await bezNaruszen(page, 'raport');
+    await sprawdz('raport');
     await dojdz(page, przycisk(page, 'Otwórz jako dokument Worda'));
 
     await wybierz(page, page.getByRole('link', { name: 'Moje konto' }), 'Shift+Tab');
     await expect(naglowek(page, 'Moje konto')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Zmiany w listach' })).toBeVisible();
-    await bezNaruszen(page, 'konto');
+    await sprawdz('konto');
     await dojdz(page, page.getByRole('link', { name: 'Napisz do ISKT' }));
     await dojdz(page, page.getByRole('link', { name: 'Zmień hasło' }));
     await dojdz(page, przycisk(page, 'Wyloguj'));
@@ -373,7 +364,7 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
     const poZmianie = async (tytul: string | RegExp, ekran: string) => {
       await page.reload();
       await expect(naglowek(page, tytul)).toBeVisible();
-      await bezNaruszen(page, ekran);
+      await sprawdz(ekran);
     };
     await sql`update redacta.licencje set wazna_do = current_date - 20 where organizacja_id = ${o!.id}`;
     await poZmianie(/^Licencja wygasła/, 'licencja wygasła');
@@ -391,9 +382,10 @@ test('W-15/K1, K2: panel przy 320 px i 200%: od logowania do raportu samą klawi
 
     const stary = await page.context().newPage();
     await stary.setViewportSize(POWIEKSZONY);
+    const sprawdzStary = pilnujWygladu(stary, PANEL_WORDA);
     await otworzWAtrapieWorda(stary, { wordApi: 5 });
     await stary.goto('/panel/');
     await expect(naglowek(stary, 'Za stary Word')).toBeVisible();
-    await bezNaruszen(stary, 'za stary Word');
+    await sprawdzStary('za stary Word');
   });
 });

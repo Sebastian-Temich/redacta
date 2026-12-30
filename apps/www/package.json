@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@redacta/kontrakt": "workspace:*",
+    "@redacta/wyglad": "workspace:*",
     "astro": "catalog:"
   },
   "devDependencies": {

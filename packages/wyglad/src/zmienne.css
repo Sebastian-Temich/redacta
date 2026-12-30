@@ -1,0 +1,37 @@
+/* Te same wartości są w index.ts; zgodność sprawdza wyglad.test.ts. */
+:root {
+  --kolor-tekst: #142217;
+  --kolor-tekst-drugi: #46574a;
+  --kolor-akcent: #163b1d;
+  --kolor-akcent-hover: #2f6239;
+  --kolor-zielen: #86aa79;
+  --kolor-tlo: #ffffff;
+  --kolor-tlo-jasne: #e9f0e5;
+  --kolor-linia: #c9d5c4;
+  --kolor-obramowanie-pola: #163b1d;
+  --kolor-fokus: #e9b824;
+  --kolor-fokus-obrys: #163b1d;
+  --kolor-blad: #a3271f;
+  --kolor-tlo-bledu: #ffe1d9;
+  --kolor-sukces: #2f6239;
+  --kolor-tlo-sukcesu: #dde8d7;
+  --kolor-uwaga: #7a5b00;
+  --kolor-tlo-uwagi: #ffe58a;
+
+  --pismo-naglowek: 'Wix Madefor Display', 'Segoe UI', system-ui, sans-serif;
+  --pismo-tekst: 'Wix Madefor Text', 'Segoe UI', system-ui, sans-serif;
+
+  --odstep-xs: 4px;
+  --odstep-s: 8px;
+  --odstep-m: 12px;
+  --odstep-l: 16px;
+  --odstep-xl: 24px;
+
+  --promien-pole: 6px;
+  --promien-przycisk: 8px;
+  --promien-ramka: 14px;
+
+  /* Żółta obwódka to cień, a ciemna to obrys, więc element ma na `box-shadow` tylko fokus. */
+  --fokus-cien: 0 0 0 3px var(--kolor-fokus);
+  --fokus-obrys: 2px solid var(--kolor-fokus-obrys);
+}

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@redacta/kontrakt": "workspace:*",
+    "@redacta/wyglad": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "^8.0.0"

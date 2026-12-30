@@ -1,20 +1,13 @@
-/* Kolory i miary z makiety PanelOrganizacje.dc.html. */
-:root {
-  --akcent: #0b4f4a;
-  --linia: #c9d2d1;
-  --tekst: #14201f;
-  --tekst-drugi: #33413f;
-}
+/* Kolory, pismo i podstawowe elementy: packages/wyglad (ADR-007). Tu jest tylko układ panelu ISKT. */
+@import '@redacta/wyglad/wyglad.css';
 
 * {
   box-sizing: border-box;
 }
 
 body {
-  background: #fff;
-  color: var(--tekst);
-  font: 400 16px/1.5 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 #aplikacja {
@@ -31,8 +24,8 @@ body {
 }
 
 header {
-  background: var(--akcent);
-  color: #fff;
+  background: var(--kolor-akcent);
+  color: var(--kolor-tlo);
   display: flex;
   flex: 1 1 220px;
   flex-direction: column;
@@ -43,15 +36,15 @@ header {
 
 header img {
   align-self: flex-start;
-  background: #fcf7ef;
-  border-radius: 6px;
+  background: var(--kolor-tlo);
+  border-radius: var(--promien-pole);
   height: 42px;
   margin: 0 6px;
   padding: 9px 12px;
 }
 
 header p {
-  color: #d5e6e3;
+  color: var(--kolor-tlo-jasne);
   font-size: 14px;
   margin: 0;
   padding: 0 14px;
@@ -68,8 +61,8 @@ nav a,
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: 6px;
-  color: #fff;
+  border-radius: var(--promien-pole);
+  color: var(--kolor-tlo);
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -81,7 +74,7 @@ nav a,
 nav a:hover,
 nav a[aria-current],
 .wyloguj:hover {
-  background: #1e6a64;
+  background: var(--kolor-akcent-hover);
 }
 
 nav a[aria-current] {
@@ -103,19 +96,6 @@ section > * {
   margin: 0;
 }
 
-a {
-  color: var(--akcent);
-}
-
-:focus-visible {
-  outline: 3px solid #1b6ac9;
-  outline-offset: 2px;
-}
-
-header :focus-visible {
-  outline-color: #fff;
-}
-
 h1 {
   font-size: 28px;
   line-height: 1.2;
@@ -131,8 +111,8 @@ h3 {
 }
 
 section {
-  background: #f1f5f4;
-  border-radius: 10px;
+  background: var(--kolor-tlo-jasne);
+  border-radius: var(--promien-ramka);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -147,8 +127,8 @@ form {
 }
 
 fieldset {
-  border: 1px solid var(--linia);
-  border-radius: 6px;
+  border: 1px solid var(--kolor-linia);
+  border-radius: var(--promien-pole);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -201,41 +181,15 @@ legend {
 
 .pole {
   align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .pole label {
   font-size: 15px;
-  font-weight: 600;
-}
-
-.pole input,
-.pole select,
-.pole textarea {
-  background: #fff;
-  border: 1px solid #7d8d8b;
-  border-radius: 6px;
-  color: var(--tekst);
-  font: inherit;
-  min-height: 44px;
-  padding: 10px 12px;
-  width: 100%;
-}
-
-.pole :disabled {
-  background: #e6ecea;
-}
-
-[aria-invalid='true'] {
-  border-color: #a3261e !important;
-  box-shadow: 0 0 0 1px #a3261e;
 }
 
 .pole__opis,
 .adres {
-  color: #4a5857;
+  color: var(--kolor-tekst-drugi);
   font-size: 15px;
   margin: 0;
 }
@@ -247,7 +201,7 @@ legend {
 }
 
 .pole__blad {
-  color: #7e1d17;
+  color: var(--kolor-blad);
   font-weight: 600;
   margin: 0;
 }
@@ -260,7 +214,7 @@ legend {
 }
 
 .zaznaczenie input {
-  accent-color: var(--akcent);
+  accent-color: var(--kolor-akcent);
   height: 24px;
   margin: 0;
   width: 24px;
@@ -270,33 +224,6 @@ legend {
   grid-column: 2;
 }
 
-.przycisk {
-  align-items: center;
-  align-self: flex-start;
-  background: var(--akcent);
-  border: 1px solid var(--akcent);
-  border-radius: 6px;
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  font-weight: 600;
-  line-height: 1.2;
-  min-height: 44px;
-  padding: 8px 16px;
-  text-decoration: none;
-}
-
-.przycisk--drugi {
-  background: #fff;
-  color: var(--akcent);
-}
-
-.przycisk:disabled {
-  cursor: default;
-  opacity: 0.65;
-}
-
 .przyciski {
   display: flex;
   flex-wrap: wrap;
@@ -304,45 +231,9 @@ legend {
 }
 
 .link {
-  background: none;
-  border: 0;
-  color: var(--akcent);
-  cursor: pointer;
   display: block;
-  font: inherit;
-  font-weight: 600;
   min-height: 32px;
   padding: 4px 0;
-  text-align: left;
-  text-decoration: underline;
-}
-
-.komunikat {
-  align-items: center;
-  border-radius: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 16px;
-}
-
-.komunikat p {
-  margin: 0;
-}
-
-.komunikat--sukces {
-  background: #ddf0e6;
-  color: #1d5c46;
-}
-
-.komunikat--uwaga {
-  background: #ffe9a8;
-  color: #4b3300;
-}
-
-.komunikat--blad {
-  background: #ffd5ce;
-  color: #7e1d17;
 }
 
 .przyklejone {
@@ -351,35 +242,8 @@ legend {
   z-index: 1;
 }
 
-.tabela {
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
+.tabela table {
   min-width: 760px;
-  width: 100%;
-}
-
-th,
-td {
-  color: var(--tekst-drugi);
-  padding: 14px 16px 14px 0;
-  text-align: left;
-  vertical-align: top;
-}
-
-th {
-  color: var(--tekst);
-  font-weight: 600;
-}
-
-thead th {
-  border-bottom: 2px solid var(--tekst);
-}
-
-tbody tr {
-  border-bottom: 1px solid var(--linia);
 }
 
 td ul {
@@ -389,13 +253,18 @@ td ul {
 }
 
 .stan {
-  background: #e3efed;
+  background: var(--kolor-tlo-jasne);
   border-radius: 4px;
-  color: var(--akcent);
+  color: var(--kolor-akcent);
   font-size: 14px;
   font-weight: 600;
   padding: 3px 8px;
   white-space: nowrap;
+}
+
+/* Etykieta na jasnym tle sekcji byłaby bez widocznego tła. */
+section .stan {
+  background: var(--kolor-tlo);
 }
 
 /* Edytor listy, miary z makiety PanelListy.dc.html. */
@@ -420,8 +289,8 @@ td ul {
 .punkty button {
   background: none;
   border: 0;
-  border-bottom: 1px solid #dde4e3;
-  color: var(--tekst);
+  border-bottom: 1px solid var(--kolor-linia);
+  color: var(--kolor-tekst);
   cursor: pointer;
   font: inherit;
   min-height: 44px;
@@ -433,7 +302,7 @@ td ul {
 
 .punkty button[aria-current='true'],
 .punkty button[data-zmieniony='true'] {
-  background: #e3efed;
+  background: var(--kolor-tlo-sukcesu);
 }
 
 .punkty button[aria-current='true'] {
@@ -483,43 +352,39 @@ td ul {
   margin: 0 0 10px;
 }
 
-.stan--opublikowana,
-.stan--aktywna {
-  background: #ddf0e6;
-  color: #1d5c46;
+.stan.stan--opublikowana,
+.stan.stan--aktywna {
+  background: var(--kolor-tlo-sukcesu);
+  color: var(--kolor-sukces);
 }
 
-.stan--probna {
-  background: #cfe2fa;
-  color: #14365f;
+.stan.stan--probna,
+.stan.stan--zalegla_platnosc {
+  background: var(--kolor-tlo-uwagi);
+  color: var(--kolor-uwaga);
 }
 
-.stan--zalegla_platnosc {
-  background: #ffe9a8;
-  color: #4b3300;
-}
-
-.stan--wygasla,
-.stan--zablokowana {
-  background: #ffd5ce;
-  color: #7e1d17;
+.stan.stan--wygasla,
+.stan.stan--zablokowana {
+  background: var(--kolor-tlo-bledu);
+  color: var(--kolor-blad);
 }
 
 dialog {
-  border: 1px solid var(--linia);
-  border-radius: 10px;
-  color: var(--tekst);
+  border: 1px solid var(--kolor-linia);
+  border-radius: var(--promien-ramka);
+  color: var(--kolor-tekst);
   max-width: min(560px, calc(100vw - 32px));
   padding: 24px;
   width: 100%;
 }
 
 dialog::backdrop {
-  background: rgb(20 32 31 / 55%);
+  background: rgb(0 0 0 / 55%);
 }
 
 .qr {
-  background: #fff;
+  background: var(--kolor-tlo);
   height: 200px;
   padding: 8px;
   width: 200px;
