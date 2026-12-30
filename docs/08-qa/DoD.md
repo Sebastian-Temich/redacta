@@ -10,17 +10,22 @@ akceptacja_wlasciciela: false
 ## Dokumentacja
 
 - [ ] Raport QA powstał dla każdego kamienia milowego
+  Kamień 5: `raport-M5.md`. Pole do zaznaczenia po kamieniach 6 i 7.
 
 ## Funkcjonalność
 
 - [ ] Testy E2E przechodzą (chromium + webkit)
+  Kamień 5: 102/102 w każdej przeglądarce.
 - [ ] Integracja i zgodność z wymaganiami są sprawdzone
+  Kamień 5: O-11, O-12 i O-13 sprawdzone na atrapie Worda.
 - [ ] Błędy z QA są issue i zostały zamknięte
+  Kamień 5: QA-M5-1, do zamknięcia.
 
 ## Checklisty jakości
 
 - [ ] Nie ma otwartych zgłoszeń krytycznych ani istotnych
 - [ ] Bezpieczeństwo i sekrety są sprawdzone
+  Kamień 5: gitleaks i kontrola danych bez uwag, strony bez połączeń z cudzymi serwerami.
 
 ## Checkpoint
 

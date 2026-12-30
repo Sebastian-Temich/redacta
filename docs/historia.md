@@ -5,13 +5,14 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30T01:44Z: cykl M2, etapy 00-intake, 04-plan i 06-zadania zamknięte (PR #46, #47, #48). Realizacja startuje od #49 (T15), sam; potem #50, #51 i #52.
+2026-12-30, po QA kamienia 5: zamknięte #49–#58 i #68, raport `docs/08-qa/raport-M5.md` (PR #73, FAIL, jeden błąd istotny: #74 QA-M5-1).
 
+- W toku: #59 (zapis na listę oczekujących). Następne: #74, QA kamienia 6 (testy gotowe), #60, QA kamienia 7, wydanie.
 - Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
-- `shctl doctor`: 0 błędów, wolne 41 GB; uwagi: kopia redacta w Obsidian różni się od origin, repo `sh-test-adopt` do usunięcia.
-- Eskalacji i wstrzymań brak.
+- `shctl doctor` z 2026-12-30T01:44Z: 0 błędów.
+- Decyzje orkiestratora do potwierdzenia przez właściciela: E-004 (A) i E-005 (A).
 - Niepotwierdzone w prawdziwym Wordzie: próby 8 i 10–12, drugi Mac, przejście całego pokazu, akceptacja treści listy i umów.
-- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Nowe migracje dopiero po pełnej kopii (zadania właściciela w planie).
+- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Migracje kamieni 6 i 7 stosuje właściciel po pełnej kopii (`docs/07-realizacja/kopia-bazy.md`).
 
 ## Dziennik etapów
 

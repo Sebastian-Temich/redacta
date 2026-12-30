@@ -1,0 +1,45 @@
+# QA kamienia 5, commit cd1c01d, 2026-12-30T06:35Z (UTC)
+zadania:
+  - id: QA-M5-1
+    tytul: "QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu"
+    cel: >-
+      Na ekranie wyniku w panelu Worda nagłówek „Proponowany zapis” nachodzi na pierwszy wiersz proponowanego zapisu
+      i oba są nieczytelne (W-20, przyczyna: kod). Kroki: sprawdź umowę z brakami, otwórz „Prawo do audytu”, poczekaj na
+      wczytanie zapisu; okno 380 px. Oczekiwane: nagłówek nad treścią, jak na
+      docs/00-intake/zrodla/wyglad-v10/word-PanelSzczegol.png. Jest: tekst pod nagłówkiem przesunięty o 12 px w górę.
+      Prawdopodobna przyczyna: reguła „.ekran p:empty” w apps/panel/src/style.css daje pustej linii komunikatu
+      ujemny margines 12 px, a ramka „.wzor” nie ma odstępu, który by go wyrównał. Sprawdź tę regułę w każdym miejscu
+      panelu, w którym może wystąpić pusta linia komunikatu. Przy okazji cztery poprawki z tego samego przeglądu:
+      karty list na ekranie startowym mają różne szerokości, a mają zajmować całą szerokość panelu; krok 2 na
+      /rejestracja ma brzmieć „Dostajesz dostęp od organizacji albo włączasz tryb demo.”, jak na konto-Konto.png;
+      w dzienniku ISKT data łamie się w środku roku („30.12.2 / 026”, reguła „.tabela tbody th” w apps/iskt/src/style.css),
+      a ma być w jednym wierszu jak na iskt-IsktDziennik.png; w przykładowej umowie na stronie głównej brakuje spacji
+      („NIP123-456-32-18”, „przez:Anna Wzorcowa”, „tel.32 000 00 00”, Sprawdzanie.astro), bo budowanie strony usuwa
+      przejście do nowego wiersza przed znacznikiem.
+      Poza zakresem: inne zmiany wyglądu i treści. Nie uruchamiaj shctl db.
+    kryteria:
+      - "Given ekran wyniku z wczytanym proponowanym zapisem i szerokość 320 oraz 380 px, when użytkownik go czyta, then nagłówek „Proponowany zapis” kończy się nad treścią zapisu (e2e w chromium i webkit porównuje położenie obu elementów)"
+      - "Given każdy ekran panelu z e2e/dostepnosc.spec.ts, when działa wspólna kontrola wyglądu, then żadne dwa widoczne bloki tekstu w panelu Worda nie nachodzą na siebie (rozszerzenie e2e/pomoc/wyglad.ts dla panelu; test pada na wersji sprzed naprawy)"
+      - "Given ekran startowy panelu z trzema listami, when użytkownik go otwiera, then wszystkie karty list mają tę samą szerokość (e2e)"
+      - "Given /rejestracja, when gość ją czyta, then krok 2 brzmi „Dostajesz dostęp od organizacji albo włączasz tryb demo.” (test)"
+      - "Given dziennik ISKT z wpisami i szerokość 1440 px, when administrator go otwiera, then data i godzina każdego wpisu są w jednym wierszu, a długie nazwy i adresy w innych tabelach nadal się mieszczą (e2e)"
+      - "Given zbudowana strona główna, when gość czyta przykładową umowę, then tekst ma „NIP 123-456-32-18”, „przez: Anna Wzorcowa” i „tel. 32 000 00 00” (test na zbudowanym HTML)"
+    pliki:
+      - apps/panel/src/style.css
+      - apps/panel/src/ekrany/szczegol/Szczegol.tsx
+      - apps/www/src/pages/rejestracja.astro
+      - apps/www/src/components/strona/Sprawdzanie.astro
+      - apps/www/src/strona/strona.test.ts
+      - apps/iskt/src/style.css
+      - apps/iskt/src/strony/Dziennik.tsx
+      - e2e/iskt-klienci.spec.ts
+      - e2e/pomoc/wyglad.ts
+      - e2e/dostepnosc.spec.ts
+      - e2e/panel-start.spec.ts
+      - e2e/serwis-konto.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    typ: qa
+    waga: istotne
+    milestone: 5 Nowy wygląd
+    kategoria: frontend
+    stack: [react, astro]

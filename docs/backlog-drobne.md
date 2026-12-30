@@ -127,3 +127,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-57 | `Dziennik.tsx` nie ma polskich nazw zdarzeń `oczekujace.przypisanie`, `oczekujace.odrzucenie`, `demo.wlaczenie` i `demo.koniec`. | otwarta |
 | 2026-12-30 | T-57 | Pusty wynik filtra nadal mówi „Nie ma takiego klienta. Zmień nazwę albo stan licencji.” (treść z karty), choć filtrem jest teraz także typ. | otwarta |
 | 2026-12-30 | T-57 | `apps/iskt/src/strony/listy.test.tsx` („konflikt i awaria odczytu…”) raz padł pod obciążeniem jeszcze przed zmianami, a uruchomiony osobno przeszedł. | otwarta |
+| 2026-12-30 | QA M5 | (przyczyna: test) Automatyczna kontrola wyglądu nie wykrywa tekstów, które nachodzą na siebie. Rozszerzenie kontroli jest kryterium #74. | otwarta |
+| 2026-12-30 | QA M5 | (bez przyczyny) Na zrzutach z CI (Linux) małe nagłówki mają bardzo wąskie odstępy między słowami, a kreska w „Ź” i „Ś” jest przesunięta. Przyczyna niesprawdzona; obejrzeć na Macu `/regulamin` i dół dowolnego poradnika. | otwarta |
