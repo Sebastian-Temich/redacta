@@ -482,3 +482,19 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-96 | Jak testować na prawdziwej bazie bez drugiego zestawu testów? | `REDACTA_TEST_BAZY=lokalna` przełącza `dodaj.test.ts` z PGlite na lokalny Postgres. Testy kasują tabele list, więc poza CI ta zmienna kończy się błędem. |
 | 2026-12-30 | T-96 | Jaki plik spoza zakresu zmieniono? | `scripts/tests/ci-workflow.bats`: jedno porównanie wartości `WZORCE_BAZA`, które bez tego byłoby czerwone. |
 | 2026-12-30 | T-96 | Co przeczytano spoza „Wejścia”? | ADR-011, `zadania.yaml`, raport T-94, migracje list i dziennika, `trasy/redakcja.ts`, `stanowisko.ts`, `packages/kontrakt/src/lista.ts` i `redakcja.ts`, `scripts/dev/`. |
+| 2026-12-30 | T-97 | Jak nazwać rozpoznany rodzaj bez stałych w kodzie? | „Umowa” z dopełniaczem jest odmieniana („umowę najmu”), a inne nazwy idą jako „dokument „…””, bo odmiana dowolnej nazwy byłaby zgadywaniem. |
+| 2026-12-30 | T-97 | Kiedy „Szczegółowo” jest zaznaczone samo? | tylko przy rozpoznaniu `pewna`; przy `mozliwa` zostaje „Ogólnie” ze zdaniem z karty, a rodzaj nie jest wpisany. |
+| 2026-12-30 | T-97 | Co, gdy pasuje kilka rodzajów albo licencja nie ma list? | ogólne zdanie z karty bez podpowiedzi rodzaju; bez list „Szczegółowo” jest nieaktywne. |
+| 2026-12-30 | T-97 | Z czego panel rozpoznaje rodzaj? | z nagłówka strony i treści; stopki, przypisy, komentarze i właściwości pliku nie biorą udziału. |
+| 2026-12-30 | T-97 | Co z filtrem „Wszystkie/Brakuje/Do sprawdzenia” i pozycjami „Wkrótce”? | zastępują je grupy i wybór z karty W-18. |
+| 2026-12-30 | T-97 | Jak wskazać punkt, gdy dwie listy mają ten sam identyfikator? | adres punktu ma też listę (`?lista=…&punkt=…`); stary adres bez listy dalej działa. |
+| 2026-12-30 | T-97 | Co pokazuje raport przed zadaniem T33? | listę szczegółową, a bez niej przegląd. W `raport/raport.ts` zmieniły się tylko opisy stanów, żeby przegląd nie mówił „Brakuje zapisu” (R7). |
+| 2026-12-30 | T-97 | Gdzie są plan i zmiany list, a gdzie rzeczy zależne od dokumentu? | plan i zmiany list na starcie, ostrzeżenie o częściach poza sprawdzeniem i poprzednie sprawdzenie na ekranie wyboru, bo dopiero on czyta dokument. |
+| 2026-12-30 | T-97 | Którą listę zgłasza start demo? | szczegółową, a bez niej przegląd; po odmowie `lista_spoza_licencji` ponawia z przeglądem pod tym samym identyfikatorem. |
+| 2026-12-30 | T-97 | Co liczy „Podjęte decyzje: X z Y”? | punkty widoczne w obu częściach. |
+| 2026-12-30 | T-97 | Czy „Poprzednie sprawdzenie” pokazuje znalezione informacje przeglądu? | nie, bo nie było ich też na ekranie wyniku. |
+| 2026-12-30 | T-97 | Skąd niebieski kolor informacji? | `informacja` w `packages/wyglad` (`zmienne.css`, `index.ts`, `wyglad.test.ts`). To pliki spoza zakresu, ale karta W-18 wymaga niebieskiego, a ADR-007 i testy pakietu nie pozwalają na kolor w arkuszu aplikacji. |
+| 2026-12-30 | T-97 | Jak zwolnić miejsce po przeglądzie z testu E2E, skoro baza tego zabrania? | test zmienia rodzaj **swojej** listy na szczegółową, z wyzwalaczem `listy_staly_rodzaj` wyłączonym w jednej transakcji, jak robią testy pgTAP (`rownoczesnosc_grupy.sql`). Nic nie jest usuwane. Przegląd testów ma własny identyfikator (`e2e_przeglad_ogolny`), a gdy baza ma inny przegląd, test kończy się błędem, zamiast go zmieniać. |
+| 2026-12-30 | T-97 | Jak pogodzić zakaz słów o zgodności (W-08/K5) ze zdaniem z karty W-18? | testy dopuszczają dokładnie „To nie znaczy, że dokument jest zgodny z przepisami.” i nic więcej. |
+| 2026-12-30 | T-97 | Gdzie trzymać wspólną drogę przez nowy wybór w testach E2E? | `e2e/atrapy/sprawdzenie.ts` (w zakresie). Spoza zakresu zmienione są tylko `packages/wyglad` (wyżej) i `e2e/iskt-listy.spec.ts` (polecenie orkiestratora). |
+| 2026-12-30 | T-97 | Jakie źródła poza „Wejściem”? | ADR-011, ADR-012, T-93, T-94, `packages/kontrakt`, `packages/silnik`, migracje z #94, log CI 52821582060, plansze `sprawdz-dokument`. |

@@ -78,10 +78,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (40)
+## Wszystkie zadania zrobione (41)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | M3-sprawdz-dokument | 8 Sprawdź dokument | #104 | 2026-12-30 |
 | #96 Wczytanie listy z pliku do działającej bazy | M3-sprawdz-dokument | 8 Sprawdź dokument | #103 | 2026-12-30 |
 | #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | M3-sprawdz-dokument | 8 Sprawdź dokument | #102 | 2026-12-30 |
 | #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | M3-sprawdz-dokument | 8 Sprawdź dokument | #101 | 2026-12-30 |

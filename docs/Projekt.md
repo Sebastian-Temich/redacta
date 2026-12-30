@@ -4,11 +4,11 @@ tryb: M
 cykl: "M3-sprawdz-dokument"
 etap_opis: "Realizacja, kamień 8 Sprawdź dokument"
 postep_etapy: "3/5"
-postep_zadania: "4/7"
+postep_zadania: "5/7"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #97"
-ostatnia_synchronizacja: 2026-12-30T20:33:08Z
+nastepny_krok: "Start #98"
+ostatnia_synchronizacja: 2026-12-30T21:18:10Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T20:33:08Z
 
 - **Etap:** Realizacja, kamień 8 Sprawdź dokument
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 4/7 w bieżącym zleceniu (łącznie 43)
-- **Co się dzieje:** #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie (review, od 44 min)
-- **Następny krok:** Dokończenie #97
-- **Szacowany czas:** ok. 51 min pracy agentów (3 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 5/7 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #98
+- **Szacowany czas:** ok. 51 min pracy agentów (2 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,23 +30,23 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | review | 1 | #104 | fail | 44 min |
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | 8 Sprawdź dokument | #97 ✓ |
 
-### Zaplanowane (2)
+### Zaplanowane (1)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | 8 Sprawdź dokument | #97 |
 | #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | 8 Sprawdź dokument | #98 |
 
-### Zrobione w bieżącym zleceniu (4)
+### Zrobione w bieżącym zleceniu (5)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | #104 |
 | #96 Wczytanie listy z pliku do działającej bazy | 8 Sprawdź dokument | #103 |
 | #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | 8 Sprawdź dokument | #102 |
 | #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | 8 Sprawdź dokument | #101 |
