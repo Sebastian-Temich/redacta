@@ -5,9 +5,9 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30, po QA kamienia 5: zamknięte #49–#58 i #68, raport `docs/08-qa/raport-M5.md` (PR #73, FAIL, jeden błąd istotny: #74 QA-M5-1).
+2026-12-30, po QA kamienia 6: zamknięte #49–#59, #68 i #74, raport `docs/08-qa/raport-M6.md` (PR #75, FAIL, dwa błędy istotne: #78 QA-M6-1 okna panelu ISKT, #79 QA-M6-2 instalacja przeglądarki w CI).
 
-- W toku: #59 (zapis na listę oczekujących). Następne: #74, QA kamienia 6 (testy gotowe), #60, QA kamienia 7, wydanie.
+- W toku: #60 (dokumentacja wydania i scenariusz pokazu), #78 i #79. Następne: QA kamienia 7, wydanie.
 - Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
 - `shctl doctor` z 2026-12-30T01:44Z: 0 błędów.
 - Decyzje orkiestratora do potwierdzenia przez właściciela: E-004 (A) i E-005 (A).
