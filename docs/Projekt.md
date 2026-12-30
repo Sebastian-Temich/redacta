@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Realizacja, kamień 7 Zapisy na start i wydanie"
+etap_opis: "Realizacja, kamień 5 Nowy wygląd"
 postep_etapy: "3/5"
-postep_zadania: "11/13"
+postep_zadania: "11/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #59"
-ostatnia_synchronizacja: 2026-12-30T06:50:25Z
+nastepny_krok: "Dokończenie #59, #74"
+ostatnia_synchronizacja: 2026-12-30T07:04:21Z
 ---
 
 # redacta
@@ -17,12 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T06:50:25Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
+- **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 11/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #59
-- **Szacowany czas:** ok. 54 min pracy agentów (2 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 11/14 w bieżącym zleceniu (łącznie 32)
+- **Co się dzieje:** #59 Zapis na listę oczekujących na start (worker, od 13 min); #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (worker, od 0 min)
+- **Następny krok:** Dokończenie #59, #74
+- **Szacowany czas:** ok. 54 min pracy agentów (3 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,11 +30,12 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (2)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #53 ✓, #57 ✓, #58 ✓ |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | worker | 1 | - | - | 13 min |
+| #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | 5 Nowy wygląd | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (1)
 
@@ -71,6 +72,7 @@ Zamknięte (7): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Lista startowa](00-intake/lista-startowa.md)
 - [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
+- [Raport QA M5](08-qa/raport-M5.md)
 - Karty funkcji: [W-16](00-intake/funkcje/W-16.md), [W-17](00-intake/funkcje/W-17.md), [W-20](00-intake/funkcje/W-20.md), [W-21](00-intake/funkcje/W-21.md), [W-22](00-intake/funkcje/W-22.md), [W-23](00-intake/funkcje/W-23.md), [W-24](00-intake/funkcje/W-24.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

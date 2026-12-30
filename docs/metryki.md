@@ -73,3 +73,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #71 (#58 Limit demo w panelu Worda) | 0 | 3 | 0 | 0 | 0 |
 | review PR #70 (#68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle) | 3 | 4 | 0 | 0 | 0 |
 | review PR #72 (#57 Oczekujące i typy klientów w panelu ISKT) | 0 | 2 | 0 | 0 | 0 |
+| QA M5 | 0 | 1 | 1 | 0 | 1 |
