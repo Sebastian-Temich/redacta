@@ -322,7 +322,12 @@ test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać doku
     await page.getByRole('button', { name: 'Zapisz dokument' }).click();
     await expect(page.getByText('Zapisano.')).toBeVisible();
   };
-  const uruchomTesty = () => page.getByRole('button', { name: 'Uruchom testy' }).click();
+  const uruchomTesty = async () => {
+    const przycisk = page.getByRole('button', { name: 'Uruchom testy' });
+    await przycisk.click();
+    // W trakcie testów zamiast niego jest „Przerwij”, więc wraca dopiero z nowym wynikiem.
+    await expect(przycisk).toBeVisible();
+  };
   const opublikuj = async () => {
     await expect(page.getByText('Testy przeszły. Możesz przekazać wersję do zatwierdzenia.')).toBeVisible();
     await pole('Uzasadnienie zatwierdzenia własnego szkicu').fill('Jedna osoba w zespole');
@@ -391,9 +396,10 @@ test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać doku
     await expect(publikuj).toBeDisabled();
     await bezBledowDostepnosci(page);
 
+    // Oczekiwane wyniki punktów baza porównuje na bieżąco, więc sama ich poprawa nie unieważnia testów.
     await zmienDokument(dokumentPrzegladu, 'Opiekun księgi', 'Pokazany', 'Opiekun księgi');
     await otworzWersje(przeglad);
-    await expect(publikuj).toBeDisabled();
+    await expect(publikuj).toBeEnabled();
     await uruchomTesty();
     await opublikuj();
   });
@@ -458,6 +464,9 @@ test('W-19: ekspert prowadzi przegląd ogólny i uczy Redactę rozpoznawać doku
 
     await zmienDokument(dokumentListy, 'Oczekiwany rodzaj dokumentu', 'Rozpoznany na pewno', 'Składka');
     await otworzWersje(lista);
+    // W-19/R5: zmiana oczekiwanego rodzaju unieważnia wynik, także gdy nowy rodzaj się zgadza.
+    await expect(page.getByText('Sprawdzone dokumenty: 0 z 1.')).toBeVisible();
+    await expect(publikuj).toBeDisabled();
     await uruchomTesty();
     await expect(wiersz.getByRole('cell')).toHaveText(['Rozpoznany na pewno', 'Rozpoznany na pewno', 'Zgodny']);
     await opublikuj();
