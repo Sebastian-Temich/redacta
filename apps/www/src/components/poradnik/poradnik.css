@@ -15,7 +15,12 @@
   line-height: 1.4;
 }
 
-.po-sciezka a {
+/*
+ * `[href]` podnosi wagę ponad `nav a:not([aria-current])` z serwis.css, które zdejmuje podkreślenie. Kolor jest stały,
+ * bo jaśniejszy kolor po najechaniu jest na zielonym tle nieczytelny.
+ */
+.po-sciezka a[href] {
+  color: var(--kolor-akcent);
   font-weight: inherit;
   text-decoration: underline;
 }
