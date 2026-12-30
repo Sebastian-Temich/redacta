@@ -66,7 +66,7 @@ const BLEDY: Record<string, string> = {
   data_publikacji: 'Data publikacji musi być późniejsza niż dzisiaj.',
   organizacja: 'Wybierz organizację albo wpisz dane nowej.',
   brak_list: 'Nie ma opublikowanej listy kontrolnej, więc nowa organizacja nic by nie dostała. Najpierw opublikuj listę.',
-  zaplanowana_wersja:'Inna wersja ma już późniejszą datę publikacji. Najpierw ją wycofaj.',
+  zaplanowana_wersja: 'Inna wersja ma już późniejszą datę publikacji. Najpierw ją wycofaj.',
 };
 
 /** Dane zmieniły się od otwarcia strony: zapis jest odrzucony, a strona proponuje odświeżenie. */

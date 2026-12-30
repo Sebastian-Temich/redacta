@@ -54,7 +54,7 @@ function ListaKlientow({ klienci }: { klienci: OrganizacjaNaLiscie[] }) {
           <option value="">{KLIENCI.wszystkie}</option>
           {Object.entries(TYPY_KLIENTOW).map(([typ, nazwa]) => <option key={typ} value={typ}>{nazwa}</option>)}
         </Wybor>
-        <Wybor etykieta={KLIENCI.stan}value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
+        <Wybor etykieta={KLIENCI.stan} value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
           <option value="">{KLIENCI.wszystkie}</option>
           {Object.entries(STANY_LICENCJI).map(([stan, nazwa]) => <option key={stan} value={stan}>{nazwa}</option>)}
         </Wybor>

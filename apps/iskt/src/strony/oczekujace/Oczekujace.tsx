@@ -120,16 +120,18 @@ export function Oczekujace() {
   const zamknij = () => ustawOkno(undefined);
 
   /** Lista i licznik odświeżają się przed zamknięciem okna, więc wynik widać razem z nową listą. */
-  const zakoncz = async (wynik: Wynik | undefined) => {
+  const zakoncz = async (wynik: Wynik | undefined, niepowiadomiona?: Oczekujacy) => {
     await odswiez();
     zamknij();
+    // Razem z zamknięciem: przy otwartym oknie modalnym komunikat nie może dostać fokusu.
+    if (niepowiadomiona) ustawBezWiadomosci((lista) => [...lista, niepowiadomiona]);
     zapis.ustawWynik(wynik);
   };
   const przypisana = async (osoba: Oczekujacy, { stan, wazna_do, wyslano }: WynikPrzypisania) => {
     // Bez dostępu wiadomość celowo nie wychodzi, więc nie ma czego ponawiać (E-005).
     if (!dajeDostep(stan)) return zakoncz(uwaga(przypisanaBezDostepu(stan)));
-    if (!wyslano) ustawBezWiadomosci((lista) => [...lista, osoba]);
-    await zakoncz(wyslano ? sukces(stan === 'probna' && wazna_do ? maDostepDo(wazna_do) : OCZEKUJACE.maDostep) : undefined);
+    if (!wyslano) return zakoncz(undefined, osoba);
+    await zakoncz(sukces(stan === 'probna' && wazna_do ? maDostepDo(wazna_do) : OCZEKUJACE.maDostep));
   };
   const otworz = (rodzaj: 'przypisz' | 'odrzuc', osoba: Oczekujacy) => {
     zapis.ustawWynik(undefined);

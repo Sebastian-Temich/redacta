@@ -44,7 +44,7 @@ export const strony: Strona[] = [
   { sciezka: '/klienci/nowa', role: ADMINISTRATOR, Widok: NowaOrganizacja },
   { sciezka: '/klienci/:id', role: ADMINISTRATOR, Widok: Klient },
   { sciezka: '/oczekujace', etykieta: OCZEKUJACE.tytul, role: ADMINISTRATOR, licznik: true, Widok: Oczekujace },
-  { sciezka: '/przepisy',etykieta: 'Przepisy', role: REDAKCJA, Widok: Przepisy },
+  { sciezka: '/przepisy', etykieta: 'Przepisy', role: REDAKCJA, Widok: Przepisy },
   { sciezka: '/listy', etykieta: 'Listy', role: REDAKCJA, Widok: Listy },
   { sciezka: '/listy/:id/wersje/:wersja', role: REDAKCJA, Widok: Wersja },
   { sciezka: '/dokumenty-testowe', etykieta: 'Dokumenty testowe', role: REDAKCJA, Widok: DokumentyTestowe },

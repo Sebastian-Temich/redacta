@@ -204,7 +204,10 @@ test('W-23: administrator przypisuje i odrzuca oczekujących', async ({ page, re
     await okno.getByLabel('Pierwsza jednostka').fill('Urząd Gminy');
     await sprawdz('okno z nową organizacją');
     await okno.getByRole('button', { name: 'Przypisz do organizacji' }).click();
-    await expect(page.getByText('Osoba ma dostęp, ale wiadomość nie została wysłana.')).toBeVisible();
+    const bezWiadomosci = page.getByRole('status').filter({ hasText: 'Osoba ma dostęp, ale wiadomość nie została wysłana.' });
+    await expect(bezWiadomosci).toBeVisible();
+    await expect(okno).toHaveCount(0);
+    await expect(bezWiadomosci).toBeFocused();
     await expect(wiersz(anna)).toHaveCount(0);
     await licznik(1);
     await sprawdz('dostęp bez wiadomości');
