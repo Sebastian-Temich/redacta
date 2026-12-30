@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Realizacja, kamień 6 Typy klientów i demo"
+etap_opis: "Odbiór i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "15/16"
+postep_zadania: "16/16"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #78"
-ostatnia_synchronizacja: 2026-12-30T08:21:25Z
+nastepny_krok: "Start etapu odbiór i wydanie"
+ostatnia_synchronizacja: 2026-12-30T08:30:29Z
 ---
 
 # redacta
@@ -17,12 +17,11 @@ ostatnia_synchronizacja: 2026-12-30T08:21:25Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Realizacja, kamień 6 Typy klientów i demo
+- **Etap:** Odbiór i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 15/16 w bieżącym zleceniu (łącznie 34)
-- **Co się dzieje:** #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu (review, od 30 min)
-- **Następny krok:** Dokończenie #78
-- **Szacowany czas:** ok. 52 min pracy agentów (1 zadań, średnio 52 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 16/16 w bieżącym zleceniu (łącznie 34)
+- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu odbiór i wydanie
 
 ## Czeka na Ciebie
 
@@ -30,16 +29,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | 6 Typy klientów i demo | review | 1 | #80 | fail | 30 min |
-
-### Zrobione w bieżącym zleceniu (15)
+### Zrobione w bieżącym zleceniu (16)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | 6 Typy klientów i demo | #80 |
 | #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #82 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | 6 Typy klientów i demo | #81 |
 | #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #77 |
@@ -49,9 +45,8 @@ Nic. Agenci pracują sami.
 | #58 Limit demo w panelu Worda | 6 Typy klientów i demo | #71 |
 | #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | #66 |
 | #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #67 |
-| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #69 |
 
-Ostatnie 10 z 15. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 16. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

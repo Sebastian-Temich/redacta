@@ -137,3 +137,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-79 | Job `qa-staging` instaluje przeglądarki tym samym poleceniem `timeout 8m`, więc może zawisnąć tak samo. Inne joby były poza zakresem. | otwarta |
 | 2026-12-30 | T-60 | Profil workera (`.claude/roles/worker/settings.json`) nadal przepuszcza `shctl db`. AGENTS.md tego zabrania, ale technicznej blokady nie ma. | otwarta |
 | 2026-12-30 | T-60 | Wiersz „Baza” w części AGENTS.md wspólnej dla wszystkich projektów nadal wymienia `reset` i `test`. To kontrakt szablonu, więc go nie zmieniałem; wyjątek opisuje wiersz „Lokalna baza”. | otwarta |
+| 2026-12-30 | T-78 | Style listy danych są teraz osobno w `apps/www/src/styles/serwis.css` i `apps/iskt/src/style.css`. Można je połączyć w `packages/wyglad`. | otwarta |
+| 2026-12-30 | review PR #80 | Pomiar położenia okna powtarza logikę funkcji `oknoNaSrodku` z e2e/iskt-oczekujace.spec.ts; warto przenieść ją do e2e/pomoc i używać w obu testach. (`e2e/iskt-klienci.spec.ts:240`) | otwarta |

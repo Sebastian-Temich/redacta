@@ -37,6 +37,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #59 Zapis na listę oczekujących na start | M | 57min | 1 | 3 | 0 | PR #77 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M | 23min | 1 | 1 | 0 | PR #81 |
 | #60 Dokumentacja wydania i scenariusz pokazu | M | 32min | 1 | 1 | 0 | PR #82 |
+| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M | 39min | 1 | 1 | 0 | PR #80 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -81,3 +82,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #76 (#74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu) | 0 | 0 | 1 | 0 | 0 |
 | review PR #77 (#59 Zapis na listę oczekujących na start) | 0 | 3 | 1 | 0 | 0 |
 | QA M6 | 1 | 1 | 2 | 0 | 0 |
+| review PR #80 (#78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu) | 0 | 0 | 1 | 0 | 0 |

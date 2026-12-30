@@ -37,7 +37,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #60 | Dokumentacja wydania i scenariusz pokazu | done | 1 | 7 Zapisy na start i wydanie | #82 merged | pass |
 | #68 | Lokalne API bez zawieszonych zapytań i testy E2E równolegle | done | 2 | 5 Nowy wygląd | #70 merged | pass |
 | #74 | QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | done | 1 | 5 Nowy wygląd | #76 merged | pass |
-| #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | review | 1 | 6 Typy klientów i demo | #80 open | fail |
+| #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | done | 1 | 6 Typy klientów i demo | #80 merged | pass |
 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 <!-- sync-status:end -->
 

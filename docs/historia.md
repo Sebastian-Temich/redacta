@@ -52,14 +52,16 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: review
 - 2026-12-30 `06-zadania`: iteracja 2 (FAIL review PR #48)
 - 2026-12-30 `06-zadania`: done
+- 2026-12-30 `08-qa`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (33)
+## Wszystkie zadania zrobione (34)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M2-nowy-wyglad | 6 Typy klientów i demo | #80 | 2026-12-30 |
 | #60 Dokumentacja wydania i scenariusz pokazu | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #82 | 2026-12-30 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M2-nowy-wyglad | 6 Typy klientów i demo | #81 | 2026-12-30 |
 | #59 Zapis na listę oczekujących na start | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #77 | 2026-12-30 |

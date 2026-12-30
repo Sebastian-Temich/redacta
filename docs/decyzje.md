@@ -407,3 +407,6 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-60 | Jak sprawdzić klucz bez zapisywania danych? | Zapytaniem o wypisanie ze zmyślonym tokenem: `zly_token` oznacza, że API ma klucz, a `blad_serwera`, że go nie ma. Zużywa tylko próbę dla zmyślonego identyfikatora. |
 | 2026-12-30 | T-60 | W jakiej kolejności są scenariusze? | O-13 jest po O-16, żeby było kogo szukać, a O-12 i O-14 używają jednego konta demo. |
 | 2026-12-30 | T-60 | Które źródła spoza „Wejścia” przeczytano? | Kod trzech aplikacji i API (teksty przycisków, tematy wiadomości, trasy), `config.toml`, `ci.yml`, testy E2E, raporty T-55, T-56, T-58, T-59 i T-68, raporty QA M5 i M6 oraz dokumenty wydania M1. |
+| 2026-12-30 | T-78 | Jak szeroka ma być lista danych osoby? | Najwyżej 643 px, tyle co lewa kolumna strony organizacji i podobnie do planszy (630 px); na pełnej szerokości linie miałyby 1168 px. |
+| 2026-12-30 | T-78 | Od jakiej szerokości wartość stoi obok nazwy? | Od 600 px. Issue podaje tylko 1440 i 390 px, a kolumna nazw ma 150 px i 20 px odstępu, jak na planszy. |
+| 2026-12-30 | T-78 | Czy przenieść style `.dane` z serwisu do `packages/wyglad`? | Nie, bo pakiet i serwis są poza zakresem; panel ISKT ma własną krótką regułę. |
