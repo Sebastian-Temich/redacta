@@ -93,3 +93,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-51 | Po #50 warto sprawdzić, czy reguły dla `Uklad.astro` w `serwis.css` są jeszcze używane. | otwarta |
 | 2026-12-30 | T-51 | `/instalacja` nie jest w `e2e/dostepnosc.spec.ts` (poza zakresem). Tę samą kontrolę wywołuje `e2e/serwis-konto.spec.ts`. | otwarta |
 | 2026-12-30 | T-51 | Informacja o danych nie wspomina o skrócie dokumentu, który zapisuje tabela `redacta.sprawdzenia`. Do uwzględnienia przez prawnika. | otwarta |
+| 2026-12-30 | T-52 | `decyzje.test.tsx`, „W-11/K6…”, trwa 2–5 s i na obciążonym komputerze przekracza limit 5 s. Tak samo długo trwał przed zmianą. | otwarta |
+| 2026-12-30 | T-52 | Start: gdy serwer długo nie odpowiada na zapytanie o listy, ekran nie ma listy ani żadnego komunikatu (np. „Pobieramy listy”). Tak było przed zmianą; karta W-20 tego stanu nie opisuje. | otwarta |
+| 2026-12-30 | T-52 | Paski licencji nad ekranem mają nadal żółte tło; karta mówi tylko o ostrzeżeniu przy wyniku. | otwarta |
