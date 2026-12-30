@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sciezkaZAdresu } from './App.tsx';
 import { ekrany, type Ekran } from './ekrany.tsx';
-import { idz, naglowek, otworz, posprzataj, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
+import { idz, naglowek, otworz, posprzataj, przejdzDoTresci, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
 
 afterEach(posprzataj);
 
@@ -73,6 +73,24 @@ it('W-20/K1: kolejny ekran otwiera się od góry, z widocznym nagłówkiem panel
     expect(przewin, adres).toHaveBeenCalledWith(0, 0);
   }
   przewin.mockRestore();
+});
+
+it('„Przejdź do treści” jest pierwszym odnośnikiem, przed nagłówkiem, i nie zmienia ekranu', async () => {
+  const api = udawaneApi();
+  const panel = otworz();
+  await naglowek('Zaloguj się do Redacty');
+  expect(screen.getAllByRole('link')[0]!.textContent).toBe('Przejdź do treści');
+  await przejdzDoTresci();
+  await naglowek('Zaloguj się do Redacty');
+  panel.zamknij();
+
+  zalogowany(api);
+  otworz();
+  await naglowek('Co sprawdzić w tym dokumencie?');
+  await idz('#/konto');
+  await naglowek('Moje konto');
+  await przejdzDoTresci();
+  await naglowek('Moje konto');
 });
 
 // Ekran próby (ekrany/proba) jest narzędziem technicznym i nie ma go w zwykłym buildzie.

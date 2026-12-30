@@ -37,7 +37,7 @@ export function Naglowek({ id, children }: { id?: string; children: ReactNode })
 /** „Wróć” nad nagłówkiem. `cel` mówi czytnikowi ekranu, dokąd prowadzi. */
 export const Powrot = ({ href, cel }: { href: string; cel: string }) => (
   <a className="powrot" href={href}>
-    Wróć<span className="ukryty">: {cel}</span>
+    {TEKSTY.powrot}<span className="ukryty">: {cel}</span>
   </a>
 );
 

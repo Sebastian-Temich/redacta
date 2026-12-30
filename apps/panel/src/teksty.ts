@@ -1,5 +1,7 @@
 /** Treść ekranów logowania i dostępu z kart W-03 i W-04. */
 export const TEKSTY = {
+  doTresci: 'Przejdź do treści',
+  powrot: 'Wróć',
   dane: 'Wpisz poprawny e-mail i hasło.',
   zleDane: 'E-mail lub hasło są nieprawidłowe.',
   /** Odpowiedź właściciela na E-002. */

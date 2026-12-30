@@ -273,6 +273,46 @@ test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje kon
   await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
 });
 
+test('„Przejdź do treści” z klawiatury przenosi fokus do treści, a adres, historia i niezapisany powód zostają', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  // Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie.
+  const alt = process.platform === 'darwin' && test.info().project.name === 'webkit' ? 'Alt+' : '';
+  const doTresci = page.getByRole('link', { name: 'Przejdź do treści' });
+  const stan = () => page.evaluate(() => [location.href, history.length]);
+  const maFokus = (cel: Locator) => cel.evaluate((e) => e === document.activeElement);
+  const przejdz = async () => {
+    await expect(doTresci).toBeFocused();
+    await expect(doTresci).toBeInViewport({ ratio: 1 });
+    expect((await doTresci.boundingBox())!.width, 'odnośnik z fokusem widać').toBeGreaterThan(80);
+    const przed = await stan();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    expect(await stan()).toEqual(przed);
+  };
+  await zaloguj(page, request, {
+    przedLogowaniem: async () => {
+      await expect(naglowek(page, 'Zaloguj się do Redacty')).toBeVisible();
+      await page.keyboard.press(`${alt}Tab`);
+      await przejdz();
+      await page.keyboard.press(`${alt}Tab`);
+      await expect(page.getByLabel('E-mail służbowy')).toBeFocused();
+    },
+  });
+  await expect(naglowek(page, START)).toBeVisible();
+  await sprawdzDokument(page);
+  await punkt(page, KRYTYCZNY).click();
+  await przycisk(page, 'Pomiń').click();
+  const powod = page.getByLabel('Dlaczego pomijasz krytyczny wynik?');
+  await expect(powod).toBeFocused();
+  await powod.selectOption('Strony uzgodniły inaczej');
+  for (let i = 0; i < 10 && !(await maFokus(doTresci)); i += 1) await page.keyboard.press(`${alt}Shift+Tab`);
+  await przejdz();
+  await expect(naglowek(page, 'Dlaczego pomijasz krytyczny wynik?')).toBeVisible();
+  await expect(powod.locator('option:checked')).toHaveText('Strony uzgodniły inaczej');
+  await page.keyboard.press(`${alt}Tab`);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Wróć' })).toBeFocused();
+});
+
 /** Tabele, w których jakikolwiek wiersz zawiera tekst. */
 async function tabeleZ(tekst: string): Promise<string[]> {
   const tabele = await sql<{ schemat: string; tabela: string }[]>`

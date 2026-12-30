@@ -4,6 +4,7 @@ import { Brama } from './ekrany/dostep/Brama.tsx';
 import { ekrany as wszystkieEkrany, type Ekran } from './ekrany.tsx';
 import { PoPierwszymEkranie } from './komponenty.tsx';
 import { motyw } from './motyw.ts';
+import { TEKSTY } from './teksty.ts';
 import type { DokumentWorda } from './word/interfejs.ts';
 import { KontekstWorda } from './word/kontekst.ts';
 import { wordOffice } from './word/office.ts';
@@ -37,6 +38,7 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
   const biezacy = ekrany.find((e) => e.sciezka === sciezka) ?? start;
   const odnosnik = (e: Ekran) => ({ href: `#${e.sciezka}`, 'aria-current': e === biezacy ? ('page' as const) : undefined });
   const poPierwszym = useRef(false);
+  const main = useRef<HTMLElement>(null);
   const tresc = (
     <Suspense fallback="Wczytywanie…">
       <biezacy.Widok />
@@ -45,6 +47,17 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
   return (
     <FluentProvider theme={motyw} className="panel">
       <PoPierwszymEkranie value={poPierwszym}>
+        {/* Adres po # to trasa panelu, więc odnośnik sam przenosi fokus, a adres i historia zostają. */}
+        <a
+          className="do-tresci"
+          href="#tresc"
+          onClick={(e) => {
+            e.preventDefault();
+            main.current?.focus();
+          }}
+        >
+          {TEKSTY.doTresci}
+        </a>
         <header>
           <nav aria-label="Główna">
             <a className="logo" {...odnosnik(start)}>
@@ -59,7 +72,7 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
           </nav>
         </header>
         <KontekstWorda value={word}>
-          <main>
+          <main id="tresc" ref={main} tabIndex={-1}>
             {biezacy.bezLogowania ? tresc : <Brama word={word} poWygasnieciu={biezacy.poWygasnieciu ?? false}>{tresc}</Brama>}
           </main>
         </KontekstWorda>

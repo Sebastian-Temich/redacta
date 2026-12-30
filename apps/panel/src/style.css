@@ -7,14 +7,26 @@
   min-height: 100vh;
 }
 
-/* Tylko dla czytnika ekranu. */
-.ukryty {
+/* Tylko dla czytnika ekranu. „Przejdź do treści” widać, gdy ma fokus. */
+.ukryty,
+.do-tresci:not(:focus) {
   clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+.do-tresci:focus {
+  background: var(--kolor-tlo);
+  border-radius: var(--promien-pole);
+  font-weight: 600;
+  left: 8px;
+  padding: 8px 12px;
+  position: absolute;
+  top: 8px;
+  z-index: 2;
 }
 
 /* Fluent rysuje fokus po swojemu; podwójna klasa wygrywa z jego stylami dodawanymi w trakcie działania. */
@@ -27,7 +39,7 @@
 
 /* Obwódkę ma całe pole, a nie element w środku. Nagłówki i komunikaty dostają fokus tylko dla czytnika. */
 .panel :is(.fui-Input, .fui-Textarea, .fui-Radio) :focus-visible,
-.panel :is(h1, h2, p):focus {
+.panel :is(main, h1, h2, p):focus {
   box-shadow: none;
   outline: none;
 }

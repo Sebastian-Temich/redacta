@@ -201,6 +201,23 @@ export const idz = (adres: string) =>
     window.location.hash = adres;
     await zmiana;
   });
+/** „Przejdź do treści” przenosi fokus do `main`, a adres i historia zostają, bo adres po # to trasa panelu. */
+export async function przejdzDoTresci() {
+  const przed = [window.location.href, window.history.length];
+  const zmiana = vi.fn();
+  window.addEventListener('hashchange', zmiana);
+  const odnosnik = screen.getByRole('link', { name: 'Przejdź do treści' });
+  odnosnik.focus();
+  await act(async () => {
+    fireEvent.click(odnosnik);
+    // Przeglądarka zgłasza zmianę adresu z opóźnieniem.
+    await new Promise((ok) => setTimeout(ok, 20));
+  });
+  window.removeEventListener('hashchange', zmiana);
+  expect(document.activeElement).toBe(screen.getByRole('main'));
+  expect([window.location.href, window.history.length]).toEqual(przed);
+  expect(zmiana).not.toHaveBeenCalled();
+}
 /** Powrót do panelu po chwili pracy w dokumencie. */
 export async function wrocDoPanelu(poMs = 60_000) {
   vi.setSystemTime(Date.now() + poMs);
