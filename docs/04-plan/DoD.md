@@ -1,7 +1,7 @@
 ---
 etap: 04-plan
-status: todo
-iteracja: 0
+status: review
+iteracja: 2
 akceptacja_wlasciciela: true
 ---
 

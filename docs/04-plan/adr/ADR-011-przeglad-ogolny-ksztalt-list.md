@@ -38,6 +38,12 @@ Przegląd ogólny ma działać dla każdego dokumentu i w każdej licencji (W-18
 - Warunki spełnienia, wzory i przepisy nadal nie trafiają do reguł (ADR-006). Nowe pola są dopisywane do reguł z nazwy.
 - Przegląd ogólny dostaje każdy, komu API oddaje dziś listy z licencji, także po jej wygaśnięciu na zasadach z W-04 (wynik na komputerze, bez wzorów, zapisu i historii). Nie jest częścią licencji: nie da się go w niej zaznaczyć i nie widać go w wyborze list licencji.
 
+**Granica danych**
+
+- Tekst dokumentu, tytuł, znalezione fragmenty, spełnione sygnały i rozpoznany rodzaj zostają na komputerze. Nie trafiają do żądań, adresów ani logów panelu i API.
+- Na serwer idą tylko: identyfikator i wersja użytej listy, zakres, skrót dokumentu, identyfikatory punktów ze stanem i grupa. Schemat zapisu odrzuca każde inne pole.
+- Wybór listy szczegółowej jest widoczny z zapisu. To decyzja użytkownika, a nie osobna informacja o rozpoznaniu.
+
 **Ochrona treści (rozwinięcie ADR-004)**
 
 - Prawdziwa treść przeglądu żyje tylko w bazie. Plik do wczytania leży poza repozytorium, a polecenie odmawia pliku z katalogu repozytorium.
@@ -47,7 +53,7 @@ Przegląd ogólny ma działać dla każdego dokumentu i w każdej licencji (W-18
 
 - `informacja` ze stanem `brak`: „Nie znaleźliśmy informacji”. `sygnal` ze stanem `jest`: „Zwróć uwagę”. Interfejs i raport nie mówią o zgodności z prawem, a test przeszukuje ich teksty (W-18/K8).
 
-Minimalne dowody: pgTAP odmowy drugiej listy ogólnej i wagi krytycznej, przejście ze starych danych bez zmiany treści wersji, test starego i nowego kształtu odpowiedzi, testy silnika na zmyślonych dokumentach.
+Minimalne dowody: pgTAP odmowy drugiej listy ogólnej i wagi krytycznej, przejście ze starych danych bez zmiany treści wersji, test starego i nowego kształtu odpowiedzi, testy silnika na zmyślonych dokumentach, test ruchu sieciowego i logów ze zdaniem kontrolnym w treści i w tytule (W-18/K10), odmowa zapisu z nieznanym polem.
 
 ## Rozważane opcje
 

@@ -9,16 +9,18 @@ Jedno kliknięcie „Sprawdź” może użyć dwóch list, a ma być jednym spra
 
 ## Decyzja
 
-- `redacta.sprawdzenia.grupa_id`: opcjonalny uuid bez wartości domyślnej. Jedna lista to jeden wiersz, a dwie listy to dwa wiersze z tą samą grupą.
-- Panel nadaje jeden identyfikator grupy przy „Sprawdź” i wysyła osobny zapis dla każdej listy. Kolejka ponawia każdy zapis osobno, a powtórka tego samego identyfikatora sprawdzenia niczego nie dubluje.
+- `redacta.sprawdzenia.grupa_id`: opcjonalny uuid bez wartości domyślnej. Jedna lista to jeden wiersz, a dwie listy to dwa wiersze z tą samą grupą. Bez grupy zostają tylko dane sprzed zmiany i zapisy starszego panelu.
+- Nowy panel zawsze wysyła grupę, także przy jednej liście. Nadaje jej identyfikator przy „Sprawdź”, tym samym zgłasza start demo i wysyła osobny zapis dla każdej listy. Kolejka ponawia każdy zapis osobno, a powtórka tego samego identyfikatora sprawdzenia niczego nie dubluje.
 - Grupa należy do jednej osoby i jednostki, ma najwyżej jedną listę ogólną i jedną szczegółową. Inny zapis z tą samą grupą dostaje odmowę.
 - Demo: start zgłasza identyfikator grupy, a oba zapisy należą do tego jednego użycia. Zapis bez startu rejestruje użycie grupy raz.
+- Decyzja, która zmienia tekst dokumentu, na przykład „Wstaw zapis”, aktualizuje skrót dokumentu we wszystkich zapisach grupy tej osoby w jednej transakcji. Historia po ponownym otwarciu znajduje więc obie części. Zapis bez grupy działa jak dotąd.
+- Zapis drugiej części, który czekał w kolejce, gdy tekst się zmienił, dostaje nowszy skrót grupy.
 - Konto liczy różne grupy, a wiersz bez grupy jako osobne sprawdzenie. Historia zwraca 50 ostatnich sprawdzeń liczonych tak samo.
 - `/api/sprawdzenia?wersja=2` oddaje zapisy z grupą. Bez parametru zostaje dotychczasowy kształt i tylko listy szczegółowe.
 - Funkcja zapisu z grupą ma własną nazwę, bez przeciążania. Dotychczasowa działa jak dziś.
 - Zapis bez punktów nie jest wysyłany. Tak jest, gdy żaden punkt nie dotyczy dokumentu albo dotyczą go tylko „Zwróć uwagę” i żadnego nie znaleźliśmy. Takie sprawdzenie nie ma wpisu w historii. Dokument ze znalezionymi informacjami ma zapis. Start demo zostaje zużyty.
 
-Minimalne dowody: pgTAP grupy jednej osoby, odmowa cudzej grupy i drugiej listy tego samego rodzaju, jedno użycie demo przy dwóch równoczesnych zapisach, licznik konta i historia na danych sprzed zmiany.
+Minimalne dowody: pgTAP grupy jednej osoby, odmowa cudzej grupy i drugiej listy tego samego rodzaju, ponowne otwarcie dokumentu po wstawieniu zapisu pokazuje obie części (pgTAP i E2E), jedno użycie demo przy dwóch równoczesnych zapisach, licznik konta i historia na danych sprzed zmiany.
 
 ## Rozważane opcje
 
