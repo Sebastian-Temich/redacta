@@ -495,9 +495,14 @@ td ul {
 
 .konflikt dl,
 .konflikt dd,
-.konflikt ul,
-.podglad dl {
+.podglad dl,
+.roznice {
   margin: 0;
+}
+
+/* Trzy frazy obok siebie na szerokość edytora; na wąskim ekranie siatka układa je jedna pod drugą. */
+.siatka > .punkt {
+  min-width: 0;
 }
 
 .konflikt dd,

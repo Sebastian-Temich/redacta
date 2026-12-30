@@ -12,14 +12,15 @@ export const uwaga = (tekst: string): Wynik => ({ rodzaj: 'uwaga', tekst });
 
 /**
  * Dane z API. Przy zmianie adresu odpowiedź na poprzednie zapytanie jest pomijana. Po nieudanym odświeżeniu poprzednie
- * dane zostają obok `blad`, żeby nie zniknęła strona z komunikatem o zapisie i wpisaną treścią.
+ * dane zostają obok `blad`, żeby nie zniknęła strona z komunikatem o zapisie i wpisaną treścią. Bez adresu nic nie pobiera.
  */
-export function useDane<T>(sciezka: string) {
-  const [stan, ustaw] = useState<{ sciezka: string; dane?: T | undefined; blad?: string }>({ sciezka });
+export function useDane<T>(sciezka: string | undefined) {
+  const [stan, ustaw] = useState<{ sciezka: string | undefined; dane?: T | undefined; blad?: string }>({ sciezka });
   const numer = useRef(0);
   /** Odświeża i oddaje odczytane dane; po awarii `undefined`. */
   const wczytaj = useCallback(async (): Promise<T | undefined> => {
     const moj = ++numer.current;
+    if (!sciezka) return undefined;
     try {
       const dane = await zadanie<T>('GET', sciezka);
       if (moj === numer.current) ustaw({ sciezka, dane });
@@ -144,12 +145,16 @@ export function Pole({ etykieta, blad, podpowiedz, ...reszta }: WspolnePola & Co
   );
 }
 
-export function Wybor({ etykieta, blad, podpowiedz, children, ...reszta }: WspolnePola & ComponentProps<'select'>) {
+export function Wybor({ etykieta, blad, podpowiedz, wspolnyOpis, children, ...reszta }: WspolnePola & {
+  /** Identyfikator opisu, który dotyczy kilku pól naraz i stoi poza nimi. */
+  wspolnyOpis?: string;
+} & ComponentProps<'select'>) {
   const { id, aria, opisy } = usePole({ blad, ...(podpowiedz ? { podpowiedz } : {}) });
+  const opis = [aria['aria-describedby'], wspolnyOpis].filter(Boolean).join(' ') || undefined;
   return (
     <div className="pole">
       <label htmlFor={id}>{etykieta}</label>
-      <select {...reszta} {...aria}>{children}</select>
+      <select {...reszta} {...aria} aria-describedby={opis}>{children}</select>
       {opisy}
     </div>
   );

@@ -1,5 +1,6 @@
-import type {
-  ListaKontrolna, StanPunktu, UmowaTestowaNaLiscie, UmowaTestowaSzczegoly, WersjaListy,
+import {
+  PEWNOSCI_RODZAJU, type ListaKontrolna, type PewnoscRodzaju, type UmowaTestowaNaLiscie, type UmowaTestowaSzczegoly,
+  type WersjaListy,
 } from '@redacta/kontrakt';
 import { useState } from 'react';
 import { BladZadania, zadanie } from '../api.ts';
@@ -7,7 +8,7 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Wybor,
   Zapisz, Zaznaczenie, type Wynik, type Zapis,
 } from '../komponenty.tsx';
-import { STANY_PUNKTU, ZAPISANO } from '../komunikaty.ts';
+import { BEZ_RODZAJU, NAZWY_PEWNOSCI, STANY_PUNKTU, WYNIKI_PUNKTU, ZAPISANO, type WynikPunktu } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
 
 interface WlasciwosciFormularza {
@@ -20,13 +21,24 @@ interface WlasciwosciFormularza {
   gotowe: (w: Wynik) => Promise<void>;
 }
 
+type Oczekiwane = Record<string, WynikPunktu>;
+
 /** Punkty najnowszej wersji listy, bo na niej powstaje następny szkic i jego testy. */
-function OczekiwaneWyniki({ wersja, oczekiwane, zmien, blad }: {
+function OczekiwaneWyniki({ wersja, ogolna, oczekiwane, zmien, nieobowiazkowe, blad }: {
   wersja: ReturnType<typeof useDane<WersjaListy>>;
-  oczekiwane: Record<string, StanPunktu>;
-  zmien: (o: Record<string, StanPunktu>) => void;
+  ogolna: boolean;
+  oczekiwane: Oczekiwane;
+  zmien: (o: Oczekiwane) => void;
+  /** Dokument z oczekiwanym rodzajem może nie mieć wyników punktów, więc wybór można cofnąć (W-19/R6). */
+  nieobowiazkowe: boolean;
   blad: string | undefined;
 }) {
+  const wybierz = (id: string, wynik: string) => {
+    const nowe = { ...oczekiwane };
+    if (wynik) nowe[id] = wynik as WynikPunktu;
+    else delete nowe[id];
+    zmien(nowe);
+  };
   if (!wersja.dane) return <Ladowanie blad={wersja.blad} ponow={() => void wersja.odswiez()} />;
   const { punkty } = wersja.dane.tresc;
   if (punkty.length === 0) return <p>Ta lista nie ma jeszcze punktów. Najpierw dodaj je w szkicu.</p>;
@@ -39,11 +51,11 @@ function OczekiwaneWyniki({ wersja, oczekiwane, zmien, blad }: {
             key={p.id}
             etykieta={p.nazwa}
             value={oczekiwane[p.id] ?? ''}
-            onChange={(e) => zmien({ ...oczekiwane, [p.id]: e.target.value as StanPunktu })}
+            onChange={(e) => wybierz(p.id, e.target.value)}
             blad={blad && !oczekiwane[p.id] ? blad : undefined}
           >
-            <option value="" disabled>Wybierz</option>
-            {Object.entries(STANY_PUNKTU).map(([stan, nazwa]) => <option key={stan} value={stan}>{nazwa}</option>)}
+            <option value="" disabled={!nieobowiazkowe}>Wybierz</option>
+            {WYNIKI_PUNKTU[ogolna ? 'ogolna' : 'szczegolowa'].map((w) => <option key={w} value={w}>{STANY_PUNKTU[w]}</option>)}
           </Wybor>
         ))}
       </div>
@@ -59,7 +71,9 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
   const [nazwa, ustawNazwe] = useState(umowa?.nazwa ?? '');
   const [tekst, ustawTekst] = useState(umowa?.tekst ?? '');
   const [fikcyjna, ustawFikcyjna] = useState(umowa !== undefined);
-  const [oczekiwane, ustawOczekiwane] = useState(umowa?.oczekiwane ?? {});
+  const [oczekiwane, ustawOczekiwane] = useState<Oczekiwane>(umowa?.oczekiwane ?? {});
+  const [rodzaj, ustawRodzaj] = useState<PewnoscRodzaju | ''>(umowa?.oczekiwany_rodzaj ?? '');
+  const ogolna = listy.find((l) => l.id === lista)?.rodzaj === 'ogolna';
   // Jeden na otwarcie formularza, więc ponowienie po utracie odpowiedzi nie doda drugiego dokumentu.
   const [operacja] = useState(() => crypto.randomUUID());
   const najnowsza = zWersja.find((l) => l.id === lista)?.wersje[0]?.numer;
@@ -73,14 +87,20 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
         aria-labelledby="umowa"
         wyslij={() =>
           void zapis.zapisz(async () => {
-            const punkty = wersja.dane?.tresc.punkty ?? [];
+            // Bez punktów zapis skasowałby oczekiwane wyniki, których formularz nie pokazał.
+            if (!wersja.dane) throw new Error('brak punktów listy');
+            const { punkty } = wersja.dane.tresc;
+            const wpisane = punkty.filter((p) => oczekiwane[p.id]).length;
             // Kolejność błędów jak w formularzu; braki w pozostałych polach zgłasza API.
-            if (nazwa.trim() && tekst.trim() && (punkty.length === 0 || punkty.some((p) => !oczekiwane[p.id]))) {
-              throw new BladZadania(422, 'oczekiwane');
+            if (nazwa.trim() && tekst.trim()) {
+              if (!ogolna && wpisane === 0 && !rodzaj) throw new BladZadania(422, 'wynik_albo_rodzaj');
+              if (wpisane < punkty.length && (wpisane > 0 || ogolna)) throw new BladZadania(422, 'oczekiwane');
+              if (ogolna && punkty.length === 0) throw new BladZadania(422, 'oczekiwane');
             }
             const dane = {
               nazwa, tekst, fikcyjna,
               oczekiwane: Object.fromEntries(punkty.flatMap(({ id }) => (oczekiwane[id] ? [[id, oczekiwane[id]]] : []))),
+              ...(ogolna ? {} : { oczekiwany_rodzaj: rodzaj || null }),
             };
             if (umowa) await zadanie('PUT', `/api/redakcja/umowy-testowe/${umowa.id}`, { ...dane, rewizja: umowa.rewizja });
             else await zadanie('POST', '/api/redakcja/umowy-testowe', { ...dane, lista, operacja });
@@ -89,7 +109,7 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
           })
         }
       >
-        <Komunikat zapis={zapis} kodyPol={['nazwa_umowy', 'tekst_umowy', 'fikcyjna']} odswiez={() => void odswiez().then(zamknij)} />
+        <Komunikat zapis={zapis} kodyPol={['nazwa_umowy', 'tekst_umowy', 'fikcyjna', 'wynik_albo_rodzaj']} odswiez={() => void odswiez().then(zamknij)} />
         <div className="siatka">
           <Wybor
             etykieta="Lista"
@@ -98,6 +118,7 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
             onChange={(e) => {
               ustawListe(e.target.value);
               ustawOczekiwane({});
+              ustawRodzaj('');
             }}
           >
             {zWersja.map((l) => <option key={l.id} value={l.id}>{l.nazwa}</option>)}
@@ -118,10 +139,24 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
           onChange={(e) => ustawTekst(e.target.value)}
           blad={bladPola(zapis, 'tekst_umowy')}
         />
+        {!ogolna && (
+          <Wybor
+            etykieta="Oczekiwany rodzaj dokumentu"
+            podpowiedz="Czy Redacta ma rozpoznać w tym dokumencie rodzaj z tej listy. Gdy sprawdzasz tylko rozpoznanie, zostaw wyniki punktów puste."
+            value={rodzaj}
+            onChange={(e) => ustawRodzaj(e.target.value as PewnoscRodzaju | '')}
+            blad={bladPola(zapis, 'wynik_albo_rodzaj')}
+          >
+            <option value="">{BEZ_RODZAJU}</option>
+            {PEWNOSCI_RODZAJU.map((r) => <option key={r} value={r}>{NAZWY_PEWNOSCI[r]}</option>)}
+          </Wybor>
+        )}
         <OczekiwaneWyniki
           wersja={wersja}
+          ogolna={ogolna}
           oczekiwane={oczekiwane}
           zmien={ustawOczekiwane}
+          nieobowiazkowe={!ogolna}
           blad={bladPola(zapis, 'oczekiwane')}
         />
         <Zaznaczenie
