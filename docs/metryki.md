@@ -23,6 +23,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #40 QA M4: panel ISKT nie gubi niezapisanych zmian | M | 38min | 1 | 1 | 0 | PR #43 |
 | #44 QA M4: cofnięcie komentarza działa w Word online | M | 23min | 1 | 1 | 0 | PR #45 |
 | #49 Wspólny wygląd trzech aplikacji | M | 25min | 1 | 1 | 0 | PR #61 |
+| #50 Strona główna z menu i stopką | M | 51min | 1 | 2 | 0 | PR #63 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -54,3 +55,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #42 (#41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska) | 0 | 1 | 0 | 1 | 0 |
 | review PR #43 (#40 QA M4: panel ISKT nie gubi niezapisanych zmian) | 0 | 1 | 0 | 0 | 0 |
 | review PR #45 (#44 QA M4: cofnięcie komentarza działa w Word online) | 1 | 0 | 0 | 0 | 0 |
+| review PR #63 (#50 Strona główna z menu i stopką) | 0 | 2 | 0 | 0 | 0 |

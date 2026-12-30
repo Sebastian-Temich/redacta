@@ -23,3 +23,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #40: QA M4: panel ISKT nie gubi niezapisanych zmian (PR #43)
 - #44: QA M4: cofnięcie komentarza działa w Word online (PR #45)
 - #49: Wspólny wygląd trzech aplikacji (PR #61)
+- #50: Strona główna z menu i stopką (PR #63)

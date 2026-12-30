@@ -257,3 +257,15 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-49 | Stan „Próbna” w panelu ISKT był niebieski | Kolor uwagi, bo plansza `iskt-PanelISKT.png` pokazuje go w brązie. Stan nadal nazywa tekst. |
 | 2026-12-30 | T-49 | Szerokość panelu ISKT | Wspólna funkcja jej nie sprawdza, bo kryterium mówi o serwisie i panelu Worda. 375 px sprawdzają dotychczasowe testy dwóch ekranów. |
 | 2026-12-30 | T-49 | Plik spoza „Zakresu”: `apps/panel/src/motyw.test.ts` | Test motywu leży obok motywu. |
+| 2026-12-30 | T-50 | Co w miejscu przycisków „Zapisz się”? | W nagłówku „Zaloguj się”, a na górze strony „Załóż konto” i „Zaloguj się”. Były na poprzedniej stronie głównej, a `serwis-konto.spec.ts` zaczyna od nich rejestrację i logowanie. O ich miejscu obok zapisu decyduje T25. |
+| 2026-12-30 | T-50 | Odpowiedź „Kiedy będzie można korzystać z Redacty?” zachęca do zapisu, którego nie ma | Zostaje zdanie „Pracujemy nad pierwszą wersją.”, resztę dopisze T25. |
+| 2026-12-30 | T-50 | Karta mówi o tym samym menu na każdej stronie, a plansze poradników mają w menu poradniki | Jak na planszach: na stronie głównej sekcje, na poradniku poradniki z podświetlonym bieżącym. Układ i stopka są wspólne. |
+| 2026-12-30 | T-50 | „Umowa powierzenia” w kolumnie „Ochrona danych” prowadzi na planszy donikąd | Prowadzi do poradnika o umowie i pojawia się razem z nim. „Podmioty przetwarzające” i „Historia zmian w listach” są pominięte (Z3). |
+| 2026-12-30 | T-50 | Gdzie są e-mail i telefon ISKT? | W stopce, bo na planszy są przy formularzu zapisu, którego jeszcze nie ma. `REDACTA_ADRES_ISKT` zostaje osobno: to adres dla próśb o dostęp, a nie publiczny kontakt. |
+| 2026-12-30 | T-50 | Które strony trafiają do wyszukiwarek po ustawieniu adresu? | Tylko strona główna i poradniki. Konto, regulamin, informacja o danych i 404 mają zawsze `noindex` i nie ma ich w mapie. |
+| 2026-12-30 | T-50 | Skąd mapa strony? | Mała integracja w `src/strona/mapa.ts`, bez nowej zależności. |
+| 2026-12-30 | T-50 | Zaznaczone miejsca w przykładowej umowie to na planszy odnośniki do góry strony | Prowadzą do wyniku w panelu i przenoszą tam fokus, bo na telefonie panel jest pod dokumentem. Po decyzji fokus przechodzi na „Cofnij” i z powrotem. |
+| 2026-12-30 | T-50 | „Sprawdź dokument” na wstążce przykładu to na planszy przycisk bez działania | Zwykły napis z wyglądem wybranego polecenia. |
+| 2026-12-30 | T-50 | Czcionki dokumentu i okna Worda (Tinos, Open Sans) | Systemowe Times New Roman i Segoe UI z zamiennikami, bo W-25/K3 zabrania cudzych serwerów. Odcienie spoza ADR-007 zastąpiły najbliższe z pakietu; własne szarości ma tylko narysowane okno Worda. |
+| 2026-12-30 | T-50 | Dodatkowo przeczytane pliki | `docs/06-zadania/zadania.yaml` (podział między T16, T17, T18 i T25), plansze konta i SEO, `scripts/dev/`. |
+| 2026-12-30 | orkiestrator | Zadanie #55 (baza) nie czeka na #53 (poradniki) | zależność pilnowała tylko kolejności zmian w .env.example, a po poprawce zadań #53 tego pliku nie zmienia; #50 jest zamknięte, a #53 i #55 nie mają wspólnych plików. Cofnięcie: przywrócenie zależności w issue #55 |

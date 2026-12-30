@@ -24,8 +24,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | done | 1 | 4 Decyzje, raport i wydanie | #42 merged | pass |
 | #44 | QA M4: cofnięcie komentarza działa w Word online | done | 1 | 4 Decyzje, raport i wydanie | #45 merged | pass |
 | #49 | Wspólny wygląd trzech aplikacji | done | 1 | 5 Nowy wygląd | #61 merged | pass |
-| #50 | Strona główna z menu i stopką | in-progress | 2 | 5 Nowy wygląd | #63 open | pass |
-| #51 | Konto w serwisie w nowym wyglądzie | in-progress | 2 | 5 Nowy wygląd | #62 open | pass |
+| #50 | Strona główna z menu i stopką | done | 2 | 5 Nowy wygląd | #63 merged | pass |
+| #51 | Konto w serwisie w nowym wyglądzie | review | 2 | 5 Nowy wygląd | #62 open | pass |
 | #52 | Panel w Wordzie w nowym wyglądzie | in-progress | 1 | 5 Nowy wygląd | #64 open | pending |
 | #53 | Pięć poradników i dane dla wyszukiwarek | todo | 0 | 5 Nowy wygląd | - | - |
 | #54 | Panel ISKT w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
