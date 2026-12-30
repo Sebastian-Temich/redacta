@@ -28,6 +28,13 @@ describe.each(STRONY)('/%s', (strona) => {
     for (const adres of ['/regulamin', '/informacja-o-danych', '/']) expect(stopka).toContain(`href="${adres}"`);
   });
 
+  it('„Przejdź do treści” stoi przed nagłówkiem i prowadzi do main, które przyjmuje fokus', () => {
+    const t = tresc(strona);
+    expect(t).toMatch(/<body\b[^>]*>\s*<a\b[^>]*href="#tresc"[^>]*>Przejdź do treści<\/a>\s*<header\b/);
+    expect(t).toMatch(/<main id="tresc" tabindex="-1">/);
+    expect(ile(t, /id="tresc"/g)).toBe(1);
+  });
+
   it('W-17/K4: nie wspomina o anonimizacji, ocenie AI, demo ani sklepie', () => {
     expect(tresc(strona)).not.toMatch(/anonimiz|\bAI\b|sztuczn\w+ inteligencj|\bdemo\b|marketplace|appsource|sklep/i);
   });

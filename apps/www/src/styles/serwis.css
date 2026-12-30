@@ -92,6 +92,21 @@ h2 {
   flex: 1 0 auto;
 }
 
+/* Pierwszy element strony, poza ekranem, dopóki nie dostanie fokusu z klawiatury. */
+.do-tresci {
+  background: var(--kolor-tlo);
+  font-weight: 600;
+  left: 12px;
+  padding: 10px 16px;
+  position: absolute;
+  top: 12px;
+  z-index: 1;
+}
+
+.do-tresci:not(:focus) {
+  transform: translateY(-200%);
+}
+
 .konto h1 {
   font-size: clamp(32px, 3.5vw, 50px);
   font-weight: 700;

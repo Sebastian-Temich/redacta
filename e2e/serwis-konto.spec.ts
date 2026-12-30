@@ -400,6 +400,28 @@ test('W-17/K2: z konta otwiera się instrukcja instalacji z krokami, bez odnośn
   await expect(page).toHaveURL('/konto');
 });
 
+test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus do treści strony', async ({ page }, info) => {
+  // Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie.
+  const tab = process.platform === 'darwin' && info.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const pomin = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
+  const tresc = page.getByRole('main');
+  // Strona główna ma inny układ (Uklad.astro).
+  for (const adres of STRONY.filter((s) => s !== '/')) {
+    await page.goto(adres);
+    await expect(pomin, adres).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(pomin, adres).toBeFocused();
+    await expect(pomin, adres).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Enter');
+    await expect(tresc, adres).toBeFocused();
+    await expect(pomin, adres).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(tresc.locator(':focus'), `${adres}: następny Tab`).toHaveCount(1);
+    // Zmiana części adresu po # nie psuje linku do nowego hasła.
+    if (adres.startsWith('/haslo/nowe')) await expect(page.getByLabel('Nowe hasło')).toBeVisible();
+  }
+});
+
 test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page }) => {
   await page.goto('/rejestracja');
   for (const nazwa of ['przeczytaj regulamin w nowej karcie', 'Informacja o przetwarzaniu danych']) {

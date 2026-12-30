@@ -21,12 +21,13 @@ const { tytul, naglowek = 'zaloguj' } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/ikona.svg" />
   </head>
   <body class="konto">
+    <a class="do-tresci" href="#tresc">Przejdź do treści</a>
     <header class="gora">
       <a href="/"><img src="/logo.svg" alt="Redacta, strona główna" /></a>
       {naglowek === 'zaloguj' && <a class="odnosnik" href="/logowanie">Zaloguj się</a>}
       {naglowek === 'wyloguj' && <button type="button" class="odnosnik" id="wyloguj" hidden>Wyloguj</button>}
     </header>
-    <main>
+    <main id="tresc" tabindex="-1">
       <slot />
     </main>
     <footer class="dol">
