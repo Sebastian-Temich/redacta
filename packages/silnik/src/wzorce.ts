@@ -1,5 +1,5 @@
 /** Szukanie jednej frazy w dokumencie. Wewnętrzne: index.ts eksportuje stąd tylko typ `Polozenie`. */
-import { ujednolic, type Ujednolicony } from './tekst.ts';
+import { kluczFrazy, ujednolic, type Ujednolicony } from './tekst.ts';
 
 /** Miejsce w oryginalnym tekście: `akapity[akapit].slice(start, start + dlugosc)`. */
 export interface Polozenie {
@@ -66,8 +66,8 @@ export function wzorzec(fraza: string): Wzorzec | undefined {
 
 /** Wzorce bez powtórzeń: fraza zapisana drugi raz, np. inną wielkością liter, nie liczy się jako różna. */
 export function rozneWzorce(frazy: readonly string[]): Wzorzec[] {
-  const wzorce = frazy.map(wzorzec).filter((w) => w !== undefined);
-  return [...new Map(wzorce.map((w) => [w.czesci.join('*'), w])).values()];
+  const rozne = new Map(frazy.map((f) => [kluczFrazy(f), f]));
+  return [...rozne.values()].map(wzorzec).filter((w) => w !== undefined);
 }
 
 /** Koniec dopasowania, które zaczyna się w `start`, albo -1. Bez nawrotów, więc czas jest liniowy. */

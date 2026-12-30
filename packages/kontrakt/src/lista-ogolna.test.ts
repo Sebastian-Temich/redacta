@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import ogolna from '../../silnik/dane/lista-ogolna-przykladowa.json';
 import szczegolowa from '../../silnik/dane/lista-przykladowa.json';
 import umowa from '../../silnik/dane/umowa-przykladowa-1-kompletna.json';
+import { spelnioneSygnaly } from '../../silnik/src/index.ts';
 import {
   bledyTresciListy, bledyUmowyTestowej, czyPaczkaList, czyPaczkaListWersji2, czyRegulyListy, czyRegulyListyWersji2,
   regulyListy, regulyListyWersji2, type TrescListy,
@@ -49,6 +50,20 @@ describe('W-19: lista ogólna', () => {
     [{ inne: 1 }, 'inne', 'nieznane'],
   ])('sygnał %j: błąd pola %s', (zmiana, pole, kod) => {
     expect(bledyTresciListy(zSygnalem(zmiana), 'ogolna')).toEqual([{ pole: `sygnaly.dane.${pole}`, kod }]);
+  });
+
+  it.each([
+    ['twardy łącznik', 'e-mail', 'e\u2011mail'],
+    ['półpauza', 'e-mail', 'e\u2013mail'],
+    ['miękki dywiz', 'naruszenie', 'naru\u00ADszenie'],
+    ['cudzysłowy', '"fraza"', '\u201Efraza\u201D'],
+    ['rozłożone polskie litery', 'żądanie', 'z\u0307a\u0328danie'],
+  ])('fraza, która dla silnika jest tą samą frazą, to powtórzenie: %s', (_, pierwsza, druga) => {
+    const sygnaly = { ...przeglad.sygnaly!, dane: { minimum: 2, frazy: [pierwsza, druga] } };
+    expect(spelnioneSygnaly([pierwsza, druga], sygnaly)).toEqual(['zawsze']);
+    expect(bledyTresciListy({ ...przeglad, sygnaly }, 'ogolna')).toEqual([{ pole: 'sygnaly.dane.frazy[1]', kod: 'powtorzone' }]);
+    const zTytulem = { ...lista, rozpoznanie: { tytul: [pierwsza, druga], tresc: [] } };
+    expect(bledyTresciListy(zTytulem)).toEqual([{ pole: 'rozpoznanie.tytul[1]', kod: 'powtorzone' }]);
   });
 
   it('przyjmuje 50 fraz sygnału i liczbę równą liczbie fraz', () => {

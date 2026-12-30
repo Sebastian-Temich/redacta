@@ -19,6 +19,11 @@ function zamien(znak) {
 	return znak.normalize("NFC").toLowerCase();
 }
 /**
+* Dwie frazy z tym samym kluczem to dla silnika jedna fraza. Schemat list w packages/kontrakt importuje tę funkcję
+* wprost z tego pliku, żeby powtórzenia liczył tak samo, dlatego plik nie może mieć zależności.
+*/
+var kluczFrazy = (fraza) => ujednolic(fraza.trim()).tekst;
+/**
 * Jednakowa wielkość liter, pojedyncze spacje, jeden rodzaj myślnika i cudzysłowu, bez znaków niewidocznych.
 * Litera i jej osobno zapisany znak diakrytyczny („z” + kropka) to jeden znak.
 */
@@ -98,8 +103,7 @@ function wzorzec(fraza) {
 }
 /** Wzorce bez powtórzeń: fraza zapisana drugi raz, np. inną wielkością liter, nie liczy się jako różna. */
 function rozneWzorce(frazy) {
-	const wzorce = frazy.map(wzorzec).filter((w) => w !== void 0);
-	return [...new Map(wzorce.map((w) => [w.czesci.join("*"), w])).values()];
+	return [...new Map(frazy.map((f) => [kluczFrazy(f), f])).values()].map(wzorzec).filter((w) => w !== void 0);
 }
 /** Koniec dopasowania, które zaczyna się w `start`, albo -1. Bez nawrotów, więc czas jest liniowy. */
 function dopasuj({ tekst, slowo }, { czesci, odSlowa, doSlowa }, start) {

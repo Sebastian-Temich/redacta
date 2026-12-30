@@ -2,6 +2,8 @@
  * Treść listy kontrolnej i umowy testowe (W-06, ADR-004). Ten sam schemat sprawdza formularz, serwer,
  * import i panel Worda.
  */
+import { kluczFrazy } from '../../silnik/src/tekst.ts';
+
 export type Waga = 'krytyczny' | 'istotny' | 'zalecany';
 export const WAGI: readonly Waga[] = ['krytyczny', 'istotny', 'zalecany'];
 
@@ -267,7 +269,7 @@ function bledyFraz(frazy: unknown, pole: string, { min = 1, gwiazdki = true } = 
     const kod = sprawdzFraze(fraza);
     if (kod) return blad(kod);
     if (!gwiazdki && (fraza as string).includes('*')) return blad('format');
-    const klucz = (fraza as string).normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    const klucz = kluczFrazy(fraza as string);
     if (znane.has(klucz)) return blad('powtorzone');
     znane.add(klucz);
     return [];

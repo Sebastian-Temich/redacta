@@ -91,6 +91,8 @@ describe('ADR-011: sygnały', () => {
   it('ta sama fraza zapisana dwa razy liczy się raz', () => {
     const dwie = { ...sygnaly, ai: { minimum: 2, frazy: ['robot', 'ROBOT '] } };
     expect(spelnioneSygnaly(['robot'], dwie)).toEqual(['zawsze']);
+    const zLacznikiem = { ...sygnaly, ai: { minimum: 2, frazy: ['e-mail', 'e\u2011mail'] } };
+    expect(spelnioneSygnaly(['e-mail i e\u2011mail'], zLacznikiem)).toEqual(['zawsze']);
   });
 
   it('pusty dokument spełnia tylko „zawsze”', () => {
