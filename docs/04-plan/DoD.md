@@ -1,7 +1,7 @@
 ---
 etap: 04-plan
-status: done
-iteracja: 2
+status: todo
+iteracja: 0
 akceptacja_wlasciciela: true
 ---
 
@@ -11,27 +11,27 @@ Jeden dokument `plan.md`: krótka architektura i plan kamieni milowych (szablon 
 
 ## Dokumentacja
 
-- [x] `plan.md` ma krótką architekturę: moduły, model danych, bezpieczeństwo, środowiska
-- [x] `plan.md` ma kamienie milowe jako pionowe przekroje
-- [x] `plan.md` ma 5–10 scenariuszy odbioru, zakres autoryzacji i jeden następny krok
-- [x] Ważne decyzje i obszary ryzyka mają ADR w `adr/`
-- [x] Sekcja „Stack (kontrakt)” w `AGENTS.md` jest uzupełniona
+- [ ] `plan.md` ma krótką architekturę: moduły, model danych, bezpieczeństwo, środowiska
+- [ ] `plan.md` ma kamienie milowe jako pionowe przekroje
+- [ ] `plan.md` ma 5–10 scenariuszy odbioru, zakres autoryzacji i jeden następny krok
+- [ ] Ważne decyzje i obszary ryzyka mają ADR w `adr/`
+- [ ] Sekcja „Stack (kontrakt)” w `AGENTS.md` jest uzupełniona
 
 ## Funkcjonalność
 
-- [x] Każde wymaganie ze specyfikacji ma kamień milowy
-- [x] Każda funkcja ma wskazany punkt wejścia (strona, trasa, komenda, endpoint)
-- [x] Pierwszy kamień zaczyna się od szkieletu projektu (istnieje z cyklu M1; kamień 5 od wspólnego wyglądu), ostatni kończy dokumentacją wydania
+- [ ] Każde wymaganie ze specyfikacji ma kamień milowy
+- [ ] Każda funkcja ma wskazany punkt wejścia (strona, trasa, komenda, endpoint)
+- [ ] Pierwszy kamień zaczyna się od szkieletu projektu, ostatni kończy dokumentacją wydania
 
 ## Checklisty jakości
 
-- [x] Migracje zgodne wstecz są zasadą modelu danych
-- [x] Zadania właściciela są w planie: konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel oraz kroki typu projektu
+- [ ] Migracje zgodne wstecz są zasadą modelu danych
+- [ ] Zadania właściciela są w planie: konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel oraz kroki typu projektu
 
 ## Checkpoint
 
-- [x] Review etapu dało PASS (PR #47, commit `1f55997`)
-- [-] Właściciel zaakceptował plan (nie dotyczy: polecenie właściciela z 2026-12-30, praca bez czekania na checkpointy; przegląd planu trwa do odbioru)
+- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
+- [ ] Właściciel zaakceptował plan
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 1 zaliczony
 <!-- /tylko-tryb -->
