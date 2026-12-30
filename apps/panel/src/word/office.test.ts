@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { wordOffice } from './office.ts';
 
 const ATRAPA = readFileSync(path.resolve(import.meta.dirname, '../../../../e2e/atrapy/office.js'), 'utf8');
@@ -32,6 +32,22 @@ function otworz(ustawienia: Record<string, unknown> = {}): Stan {
   return (globalThis as unknown as { atrapaWorda: Stan }).atrapaWorda;
 }
 
+interface Zmiana {
+  type: string;
+  text: string;
+}
+
+/** Błąd czynności po najwyżej 5 s czekania na Worda, bez czekania w teście. */
+async function bladPoCzasie(praca: Promise<unknown>): Promise<unknown> {
+  if (!vi.isFakeTimers()) throw new Error('Test musi włączyć vi.useFakeTimers() przed czynnością.');
+  let wynik: { blad: unknown } | undefined;
+  void praca.then(() => (wynik = { blad: undefined }), (blad: unknown) => (wynik = { blad }));
+  await vi.advanceTimersByTimeAsync(5_000);
+  if (!wynik) throw new Error('Czynność trwa dłużej niż 5 s.');
+  return wynik.blad;
+}
+afterEach(() => void vi.useRealTimers());
+
 let stan: Stan;
 beforeEach(() => {
   vi.unstubAllGlobals();
@@ -39,6 +55,8 @@ beforeEach(() => {
 });
 
 describe('wstawienie i cofnięcie śledzonej zmiany', () => {
+  beforeEach(() => void vi.useFakeTimers());
+
   it('wstawia śledzony zapis i przywraca poprzedni tryb śledzenia', async () => {
     await wordOffice.wstawZapis(ZAPIS, KOTWICA);
     expect(stan.akapity[1]).toBe(`Tu jest ${KOTWICA}${ZAPIS}, dalej tekst.`);
@@ -57,7 +75,7 @@ describe('wstawienie i cofnięcie śledzonej zmiany', () => {
     const przed = [...stan.akapity];
     stan = otworz({ niesledz: true });
     for (let i = 0; i < 2; i++) {
-      await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({ kod: 'zmiana_niesledzona' });
+      expect(await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA))).toMatchObject({ kod: 'zmiana_niesledzona' });
       expect(stan.akapity).toEqual(przed);
       expect(stan.zakladki).toEqual({});
       expect(stan.tryb).toBe('Off');
@@ -66,11 +84,76 @@ describe('wstawienie i cofnięcie śledzonej zmiany', () => {
 
   it('gdy nieśledzonego zapisu nie da się usunąć, komunikat mówi, jak zrobić to ręcznie', async () => {
     stan = otworz({ niesledz: true, tryb: 'TrackMineOnly', psuj: 'delete' });
-    await expect(wordOffice.wstawZapis(ZAPIS, KOTWICA)).rejects.toMatchObject({
+    expect(await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA))).toMatchObject({
       kod: 'zapis_pozostal',
       message: expect.stringContaining('otwórz umowę od nowa'),
     });
     expect(stan.tryb).toBe('TrackMineOnly');
+  });
+
+  it('#86: gdy Word oddaje listę zmian z opóźnieniem, panel czyta ją ponownie, a zapis jest w dokumencie raz', async () => {
+    stan = otworz({ spoznioneZmiany: 3, tryb: 'TrackMineOnly' });
+    expect(await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA))).toBeUndefined();
+    expect(stan.akapity[1]).toBe(`Tu jest ${KOTWICA}${ZAPIS}, dalej tekst.`);
+    expect(stan.zmiany).toHaveLength(1);
+    expect(stan.zapisy.filter((z) => z === 'insertText')).toHaveLength(1);
+    expect(stan.tryb).toBe('TrackMineOnly');
+  });
+
+  it('#86: bez zapisu na liście zmian czeka najwyżej 5 s, sprząta i opisuje listę bez jej treści', async () => {
+    const przed = `Tu jest ${KOTWICA}`;
+    const cudze = [
+      { type: 'Added', akapit: 1, start: przed.length - 3, dlugosc: 3, text: 'Jan Przykładowy' },
+      { type: 'Deleted', akapit: 1, start: przed.length - 3, dlugosc: 3, text: 'jan@example.com' },
+    ];
+    stan = otworz({ niesledz: true, tryb: 'TrackMineOnly', zmiany: [...cudze] });
+    const akapity = [...stan.akapity];
+    const blad = await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA));
+    expect(blad).toMatchObject({
+      kod: 'zmiana_niesledzona',
+      szczegoly:
+        'Tryb po włączeniu: TrackAll. Odczyty listy zmian: 7. Zmiany w ostatnim odczycie: 2 (Added: 1, Deleted: 1). ' +
+        'Treść zgodna: nie. Treść wewnątrz większej zmiany: nie.',
+    });
+    expect(stan).toMatchObject({ akapity, zmiany: cudze, zakladki: {}, tryb: 'TrackMineOnly' });
+  });
+
+  it.each([
+    ['z innym typem', (z: Zmiana) => (z.type = 'Formatted'), '1 (Formatted: 1). Treść zgodna: tak. Treść wewnątrz większej zmiany: nie.'],
+    ['połączony z sąsiednią zmianą', (z: Zmiana) => (z.text += 'obok'), '1 (Added: 1). Treść zgodna: nie. Treść wewnątrz większej zmiany: tak.'],
+  ])('#86: szczegóły odróżniają zapis %s', async (_opis, zmien, koniec) => {
+    const { push } = Array.prototype;
+    const zmiany: Zmiana[] = [];
+    zmiany.push = (z) => {
+      zmien(z);
+      return push.call(zmiany, z);
+    };
+    stan = otworz({ zmiany });
+    expect(await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA))).toMatchObject({
+      kod: 'zmiana_niesledzona',
+      szczegoly: expect.stringContaining(`Zmiany w ostatnim odczycie: ${koniec}`),
+    });
+    expect(stan.akapity[1]).toBe(`Tu jest ${KOTWICA}, dalej tekst.`);
+  });
+
+  it('#86: gdy odczyt listy zmian nie wraca, panel też kończy po 5 s i sprząta', async () => {
+    const word = (globalThis as unknown as { Word: { run(p: (k: unknown) => unknown): unknown } }).Word;
+    const { run } = word;
+    let wywolanie = 0;
+    word.run = (praca) =>
+      run((k) => {
+        if (++wywolanie !== 2) return praca(k);
+        const kontekst = k as { sync(): Promise<void> };
+        const sync = kontekst.sync.bind(kontekst);
+        kontekst.sync = () => (stan.zmiany.length > 0 ? new Promise<void>(() => {}) : sync());
+        return praca(k);
+      });
+    const przed = [...stan.akapity];
+    expect(await bladPoCzasie(wordOffice.wstawZapis(ZAPIS, KOTWICA))).toMatchObject({
+      kod: 'zmiana_niesledzona',
+      szczegoly: expect.stringContaining('Odczyty listy zmian: 0.'),
+    });
+    expect(stan).toMatchObject({ akapity: przed, zmiany: [], zakladki: {}, tryb: 'Off' });
   });
 
   it('W-11: błąd już po wstawieniu tekstu też zostawia dokument bez zmian', async () => {
@@ -354,7 +437,7 @@ it('otwiera kopię z tych samych bajtów i zamienia etykiety w dokumencie', asyn
   const bajty = Uint8Array.from({ length: 70_000 }, (_, i) => i % 256);
   await wordOffice.otworzKopie(bajty);
   expect(Uint8Array.from(atob(stan.kopie[0]!), (z) => z.charCodeAt(0))).toEqual(bajty);
-  expect(await wordOffice.zamien([['Wstęp', '[ETYKIETA]'], ['brak', 'x']])).toBe(1);
+  expect(await wordOffice.zamien([['Wstęp', '[ETYKIETA]'], ['brak', 'x']])).toEqual({ znalezione: [1, 0], tryb: 'Off' });
   expect(await wordOffice.czytajAkapity()).toEqual(['[ETYKIETA]', `Tu jest ${KOTWICA}, dalej tekst.`]);
 });
 

@@ -113,15 +113,16 @@ export class AtrapaWorda implements DokumentWorda {
 
   zamien(pary: [string, string][]) {
     return this.wykonaj('zamien', () => {
-      let liczba = 0;
-      for (const [z, na] of pary) {
+      const znalezione = pary.map(([z, na]) => {
+        let liczba = 0;
         this.akapity = this.akapity.map((a) => {
           const czesci = a.split(z);
           liczba += czesci.length - 1;
           return czesci.join(na);
         });
-      }
-      return liczba;
+        return liczba;
+      });
+      return { znalezione, tryb: 'Off' };
     });
   }
 

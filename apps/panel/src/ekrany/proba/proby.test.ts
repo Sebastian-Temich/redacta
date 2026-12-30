@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AtrapaWorda } from '../../word/atrapa.ts';
 import { wordOffice } from '../../word/office.ts';
 import { akapityPakietu } from '../../word/pakiet.ts';
@@ -18,7 +18,7 @@ import {
   type Wynik,
 } from './proby.ts';
 import { opisSystemu, SRODOWISKA, tabelaWynikow } from './tabela.ts';
-import { ETYKIETY, umowaPrzykladowa } from './umowa.ts';
+import { ETYKIETY, KOTWICA, umowaPrzykladowa } from './umowa.ts';
 
 const umowa = umowaPrzykladowa();
 
@@ -46,6 +46,26 @@ function otoczenie(zmiany: Partial<Otoczenie> = {}) {
 }
 
 const uruchom = (id: string, o: Otoczenie, limit?: number) => wykonaj(proby.find((p) => p.id === id)!, o, limit);
+
+const ATRAPA = readFileSync(path.resolve(import.meta.dirname, '../../../../../e2e/atrapy/office.js'), 'utf8');
+const stanAtrapy = () =>
+  (globalThis as unknown as { atrapaWorda: { akapity: string[]; tryb: string; zakladki: object; zapisy: string[] } }).atrapaWorda;
+
+function atrapaOffice(ustawienia: Record<string, unknown>) {
+  vi.stubGlobal('atrapaWorda', ustawienia);
+  new Function(ATRAPA)();
+  vi.useFakeTimers();
+}
+
+/** Wynik próby, która czeka na Worda, bez czekania w teście. */
+async function poCzasie<T>(praca: Promise<T>): Promise<T> {
+  await vi.advanceTimersByTimeAsync(10_000);
+  return praca;
+}
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('W-01/K1: tabela wyników', () => {
   it('ma wersję Worda, system, środowisko i wynik każdej próby, a pozostałe środowiska „niesprawdzone”', async () => {
@@ -154,6 +174,20 @@ describe('W-01/K3: czynności w dokumencie', () => {
     expect(tabela).not.toMatch(/tajne|Jan|Przykładowy|@/);
   });
 
+  it('#86: próba 5 bez śledzonej zmiany podaje w tabeli stan listy zmian, bez treści dokumentu', async () => {
+    const akapity = [`${KOTWICA}. Jan Przykładowy, jan@example.com`];
+    atrapaOffice({ niesledz: true, akapity: [...akapity] });
+    const wynik = await poCzasie(uruchom('wstawienie', otoczenie({ word: wordOffice }).o));
+    const tabela = tabelaWynikow({ srodowisko: await wordOffice.srodowisko(), system: 'macOS', wyniki: { wstawienie: wynik } });
+    expect(tabela).toContain(
+      '| błąd | zmiana_niesledzona: Word wstawił tekst, ale nie jako śledzoną zmianę. Panel usunął ten tekst, próbę można ' +
+        'powtórzyć. Tryb po włączeniu: TrackAll. Odczyty listy zmian: 7. Zmiany w ostatnim odczycie: 0. ' +
+        'Treść zgodna: nie. Treść wewnątrz większej zmiany: nie. |',
+    );
+    expect(tabela).not.toMatch(/Jan|@/);
+    expect(stanAtrapy()).toMatchObject({ akapity, tryb: 'Off', zakladki: {} });
+  });
+
   it('brak widocznego skutku to błąd, choć Word go nie zgłosił', async () => {
     expect(potwierdz(await uruchom('podkreslenie', otoczenie().o), false)).toMatchObject({
       stan: 'blad',
@@ -200,6 +234,52 @@ describe('W-01/K4: PDF, kopia, przywrócenie i sesja', () => {
     }
     expect(await uruchom('przywrocenie', { ...o, word: kopia })).toMatchObject({ stan: 'potwierdz' });
     expect(kopia.akapity).toEqual(akapityPakietu(umowa));
+  });
+
+  describe('#86: przywrócenie, gdy Word pomija zamiany albo spóźnia się z tekstem', () => {
+    const [osoba, , organizacja, email] = ETYKIETY.map(([dana]) => dana);
+    const AKAPIT = 'Administrator: [ORGANIZACJA_1], reprezentowana przez: [OSOBA_1], [EMAIL_1].';
+    const PRZYWROCONY = `Administrator: ${organizacja}, reprezentowana przez: ${osoba}, ${email}.`;
+
+    async function przywroc(ustawienia: Record<string, unknown>) {
+      atrapaOffice({ akapity: [AKAPIT, 'Strona: [OSOBA_2].'], ...ustawienia });
+      const { o } = otoczenie({ word: wordOffice });
+      o.pamiec.zapisz('etykiety', ETYKIETY);
+      return poCzasie(uruchom('przywrocenie', o));
+    }
+
+    it.each([
+      ['pierwsza paczka pominęła jedną zamianę', { pominZamiany: { '[OSOBA_1]': 1 } }],
+      ['tekst odczytano za wcześnie', { spoznionyTekst: 1 }],
+      ['jedno i drugie', { pominZamiany: { '[EMAIL_1]': 1 }, spoznionyTekst: 2 }],
+    ])('trzy etykiety w jednym akapicie wracają: %s', async (_opis, ustawienia) => {
+      expect(await przywroc(ustawienia)).toEqual({ stan: 'potwierdz', szczegoly: 'przywrócone miejsca: 4' });
+      expect(stanAtrapy().akapity).toEqual([PRZYWROCONY, `Strona: ${ETYKIETY[1]![0]}.`]);
+    });
+
+    it('sam spóźniony tekst nie powoduje drugiej zamiany', async () => {
+      await przywroc({ spoznionyTekst: 1 });
+      expect(stanAtrapy().zapisy.filter((z) => z === 'insertText')).toHaveLength(4);
+    });
+
+    it('etykieta, która zostaje, daje etykiety_pozostaly z liczbami i trybem, bez danych', async () => {
+      const wynik = await przywroc({ pominZamiany: { '[EMAIL_1]': 99 } });
+      expect(wynik).toEqual({
+        stan: 'blad',
+        kod: 'etykiety_pozostaly',
+        szczegoly:
+          'Liczba nieprzywróconych etykiet: 1. [EMAIL_1]: miejsca znalezione: 1, zamienione: 0. ' +
+          'Przebiegi zamiany: 3. Tryb śledzenia: Off.',
+      });
+      for (const [dana] of ETYKIETY) expect(JSON.stringify(wynik)).not.toContain(dana);
+    });
+
+    it('przy włączonym śledzeniu nie zamienia drugi raz, bo usunięta etykieta może być nadal w tekście', async () => {
+      expect(await przywroc({ tryb: 'TrackAll', pominZamiany: { '[EMAIL_1]': 1 } })).toMatchObject({
+        kod: 'etykiety_pozostaly',
+        szczegoly: expect.stringContaining('Przebiegi zamiany: 1. Tryb śledzenia: TrackAll.'),
+      });
+    });
   });
 
   it('przywrócenie bez klucza albo w oryginale daje błąd z kodem', async () => {

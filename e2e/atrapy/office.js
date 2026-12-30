@@ -36,6 +36,13 @@
     psuj: undefined,
     /** Word wstawia tekst, ale mimo włączonego trybu nie oznacza go jako śledzonej zmiany. */
     niesledz: false,
+    /** Ile pierwszych odczytów listy zmian jest pustych, choć zmiana już jest w dokumencie (#86). */
+    spoznioneZmiany: 0,
+    /** Ile zamian tego tekstu Word pominie bez błędu, np. { '[OSOBA_1]': 1 } (#86). */
+    pominZamiany: {},
+    /** Ile odczytów akapitów po zamianie oddaje jeszcze tekst sprzed niej (#86). */
+    spoznionyTekst: 0,
+    tekstSprzedZamiany: undefined,
     /** Word online podaje na liście odpowiedzi także sam komentarz (próba 8, #44). */
     komentarzWOdpowiedziach: true,
     ...globalThis.atrapaWorda,
@@ -142,6 +149,15 @@
       this.context.zlec('insertText', () => {
         const { akapit, start, dlugosc } = this.miejsce();
         const a = stan.akapity[akapit];
+        if (gdzie === 'Replace') {
+          stan.tekstSprzedZamiany ??= [...stan.akapity];
+          const zamieniany = this.tekst();
+          if (stan.pominZamiany[zamieniany] > 0) {
+            stan.pominZamiany[zamieniany]--;
+            nowe = this.miejsce();
+            return;
+          }
+        }
         const od = gdzie === 'After' ? start + dlugosc : start;
         stan.akapity[akapit] = a.slice(0, od) + tekst + a.slice(start + dlugosc);
         przesun(akapit, start + dlugosc, od + tekst.length - (start + dlugosc), this.miejsce());
@@ -176,6 +192,10 @@
     getTrackedChanges() {
       return kolekcja(this.context, () => {
         const m = this.miejsce();
+        if (stan.spoznioneZmiany > 0) {
+          stan.spoznioneZmiany--;
+          return [];
+        }
         // Word oddaje też zmiany, które tylko stykają się z zakresem.
         return stan.zmiany
           .filter((z) => z.akapit === m.akapit && z.start <= m.start + m.dlugosc && z.start + z.dlugosc >= m.start)
@@ -223,9 +243,13 @@
   class Tresc extends Obiekt {
     constructor(kontekst) {
       super(kontekst, {});
-      this.paragraphs = kolekcja(kontekst, () =>
-        stan.akapity.map((a, akapit) => new Akapit(kontekst, () => ({ akapit, start: 0, dlugosc: a.length }))),
-      );
+      this.paragraphs = kolekcja(kontekst, () => {
+        if (stan.tekstSprzedZamiany && stan.spoznionyTekst > 0) {
+          stan.spoznionyTekst--;
+          return stan.tekstSprzedZamiany.map((a) => new Obiekt(kontekst, { text: () => a }));
+        }
+        return stan.akapity.map((a, akapit) => new Akapit(kontekst, () => ({ akapit, start: 0, dlugosc: a.length })));
+      });
     }
     search(szukany) {
       return kolekcja(this.context, () =>

@@ -62,6 +62,32 @@ interface Znacznik {
   zapisano: string;
 }
 
+const PRZEBIEGI_ZAMIANY = 3;
+const ODCZYTY_PO_ZAMIANIE = 3;
+const PRZERWA_MS = 500;
+
+/**
+ * Zamienia etykiety na dane i sprawdza skutek w tekście (#86). Word mógł pominąć zamianę albo oddać tekst sprzed niej,
+ * dlatego najpierw czyta tekst ponownie, a dopiero potem powtarza zamianę tego, co zostało.
+ */
+async function przywrocEtykiety(word: DokumentWorda, klucz: typeof ETYKIETY) {
+  const miejsca = klucz.map(() => 0);
+  for (let przebieg = 1; ; przebieg++) {
+    const { znalezione, tryb } = await word.zamien(klucz.map(([dana, etykieta]) => [etykieta, dana]));
+    znalezione.forEach((n, i) => (miejsca[i] = Math.max(miejsca[i]!, n)));
+    let pozostale: number[] = [];
+    for (let odczyt = 1; odczyt <= ODCZYTY_PO_ZAMIANIE; odczyt++) {
+      if (odczyt > 1) await new Promise((ok) => setTimeout(ok, PRZERWA_MS));
+      const tekst = (await word.czytajAkapity()).join('\n');
+      pozostale = klucz.map(([, etykieta]) => tekst.split(etykieta).length - 1);
+      if (pozostale.every((n) => n === 0)) break;
+    }
+    // Przy śledzeniu zmian usunięta etykieta może być nadal w tekście, a druga zamiana wstawiłaby dane podwójnie.
+    const koniec = pozostale.every((n) => n === 0) || przebieg === PRZEBIEGI_ZAMIANY || tryb !== 'Off';
+    if (koniec) return { miejsca, pozostale, przebiegi: przebieg, tryb };
+  }
+}
+
 export const proby: [Proba, ...Proba[]] = [
   {
     id: 'polaczenie',
@@ -194,11 +220,21 @@ export const proby: [Proba, ...Proba[]] = [
     async uruchom({ word, pamiec }) {
       const klucz = pamiec.czytaj<typeof ETYKIETY>('etykiety');
       if (!klucz) throw new BladWorda('brak_klucza', 'Panel nie widzi klucza etykiet. Najpierw utwórz kopię.');
-      const liczba = await word.zamien(klucz.map(([dana, etykieta]) => [etykieta, dana]));
+      const { miejsca, pozostale, przebiegi, tryb } = await przywrocEtykiety(word, klucz);
+      const zostalo = klucz.flatMap(([, etykieta], i) =>
+        pozostale[i]! > 0
+          ? [`${etykieta}: miejsca znalezione: ${miejsca[i]}, zamienione: ${Math.max(0, miejsca[i]! - pozostale[i]!)}.`]
+          : [],
+      );
+      if (zostalo.length > 0) {
+        throw new BladWorda(
+          'etykiety_pozostaly',
+          `Liczba nieprzywróconych etykiet: ${zostalo.length}.`,
+          `${zostalo.join(' ')} Przebiegi zamiany: ${przebiegi}. Tryb śledzenia: ${tryb}.`,
+        );
+      }
+      const liczba = miejsca.reduce((a, b) => a + b, 0);
       if (liczba === 0) throw new BladWorda('brak_etykiet', 'W tym dokumencie nie ma etykiet. Otwórz panel w kopii.');
-      const tekst = (await word.czytajAkapity()).join('\n');
-      const zostalo = klucz.filter(([, etykieta]) => tekst.includes(etykieta)).length;
-      if (zostalo > 0) throw new BladWorda('etykiety_pozostaly', `Liczba nieprzywróconych etykiet: ${zostalo}.`);
       return `przywrócone miejsca: ${liczba}`;
     },
   },
