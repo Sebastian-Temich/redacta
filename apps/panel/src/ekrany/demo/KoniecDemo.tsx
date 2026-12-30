@@ -61,7 +61,7 @@ export function KoniecDemo() {
   if (!wykorzystane || etap.etap !== 'dostep') return null;
   return (
     <div className="ekran">
-      {!wynik &&<Powrot href="#/" cel={TEKSTY_KONCA.start} />}
+      {!wynik && <Powrot href="#/" cel={TEKSTY_KONCA.start} />}
       <Naglowek>{TEKSTY_KONCA.tytul(demo)}</Naglowek>
       <p>{TEKSTY_KONCA.opis}</p>
       <section aria-labelledby="co-dalej">
@@ -70,7 +70,7 @@ export function KoniecDemo() {
       </section>
       <Akcje>
         <Powiadom email={etap.email} />
-        {wynik &&<Button as="a" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>}
+        {wynik && <Button as="a" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>}
       </Akcje>
     </div>
   );

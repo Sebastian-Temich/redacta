@@ -4,7 +4,7 @@ import { Konto } from './ekrany/konto/Konto.tsx';
 import { Raport } from './ekrany/raport/Raport.tsx';
 import { Start } from './ekrany/start/Start.tsx';
 import { Wybor } from './ekrany/start/Wybor.tsx';
-import { Szczegol }from './ekrany/szczegol/Szczegol.tsx';
+import { Szczegol } from './ekrany/szczegol/Szczegol.tsx';
 import { Wyniki } from './ekrany/wyniki/Wyniki.tsx';
 
 export interface Ekran {
@@ -24,7 +24,7 @@ export interface Ekran {
 export const ekrany: [Ekran, ...Ekran[]] = [
   { sciezka: '/', etykieta: 'Start', Widok: Start },
   { sciezka: '/wybor', etykieta: 'Wybór', Widok: Wybor, bezMenu: true },
-  { sciezka: '/wyniki',etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },
+  { sciezka: '/wyniki', etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },
   { sciezka: '/szczegol', etykieta: 'Punkt', Widok: Szczegol, bezMenu: true },
   { sciezka: '/raport', etykieta: 'Raport', Widok: Raport, bezMenu: true },
   { sciezka: '/koniec-demo', etykieta: 'Koniec demo', Widok: KoniecDemo, bezMenu: true },

@@ -25,6 +25,8 @@ export const kolory = {
   tloSukcesu: '#DDE8D7',
   uwaga: '#7A5B00',
   tloUwagi: '#FFE58A',
+  /** Stan „Nie znaleźliśmy informacji” w przeglądzie ogólnym (W-18): ani błąd, ani uwaga. */
+  informacja: '#1D4F91',
 } as const;
 
 export const pismo = {

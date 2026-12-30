@@ -251,6 +251,7 @@ function Formularz({ uprawnienia }: { uprawnienia: Uprawnienia }) {
         {rozpoznanie &&
           opisRozpoznania(
             rozpoznanie.pewnosc, nazwy(szczegolowe.filter((l) => rozpoznanie.listy.includes(l.id))), nazwy(szczegolowe),
+            szczegolowa !== undefined && szczegolowa.id === pewny,
           )}
       </p>
       <Alert>{blad ? TEKSTY_WYBORU.bladList : bladPrzegladu && TEKSTY_WYBORU.bladPrzegladu}</Alert>

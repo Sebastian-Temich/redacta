@@ -10,7 +10,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import {
-  opcja, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, wycofajPrzeglad, wydajPrzeglad, WYNIK,
+  opcja, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, posprzatajListy, wydajPrzeglad, WYNIK,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { PANEL_ISKT, PANEL_WORDA, pilnujWygladu, SERWIS } from './pomoc/wyglad.ts';
@@ -37,7 +37,7 @@ test.beforeAll(async ({ request }) => {
 const wydane: string[] = [];
 const kontaIskt: string[] = [];
 test.afterEach(async () => {
-  await wycofajPrzeglad(sql);
+  await posprzatajListy(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and id in ${sql(wydane.splice(0))}`;
   }

@@ -9,7 +9,7 @@ import {
 } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { panelZRejestratorem } from './atrapy/rejestrator.ts';
 import {
-  czesc, opcja, otworzWybor, PRZEGLAD, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, wycofajPrzeglad, wydajNajem,
+  czesc, opcja, otworzWybor, posprzatajListy, PRZEGLAD, przyciskSprawdz, rodzaj, START, TRESC_LISTY, WYBOR, wydajNajem,
   wydajPrzeglad, WYNIK, zaznacz,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
@@ -46,7 +46,7 @@ test.beforeAll(async ({ request }) => {
 });
 test.beforeEach(() => wydajPrzeglad(sql));
 test.afterEach(async () => {
-  await wycofajPrzeglad(sql);
+  await posprzatajListy(sql);
   if (wydane.length) await wycofaj(wydane.splice(0));
   const wynik = test.info();
   if (!process.env.CI || wynik.status === wynik.expectedStatus) return;

@@ -70,7 +70,7 @@ function blokiPunktu(punkt: PunktWyniku, { decyzje, id, zmienione }: Biezace): B
   const decyzja = decyzje[punkt.id];
   const opis: Blok[] = [
     { styl: 'punkt', czesci: [{ tekst: czysc(nazwa) }] },
-    pole('Status', opisStanu(punkt) +(zmienione?.has(punkt.id) ? `, ${TEKSTY_WYNIKU.zmieniony}` : '')),
+    pole('Status', opisStanu(punkt) + (zmienione?.has(punkt.id) ? `, ${TEKSTY_WYNIKU.zmieniony}` : '')),
     ...(id === undefined ? [] : [pole('Decyzja', decyzja ? decyzjaWRaporcie(decyzja) : 'Bez decyzji')]),
     pole('Podstawa', podstawa),
     pole('Pytanie', pytanie),

@@ -124,6 +124,20 @@ describe('wybór sposobu', () => {
     await odczytany('1.0');
   });
 
+  it('zapowiada sprawdzenie zapisów tylko wtedy, gdy wybrana jest rozpoznana lista', async () => {
+    api.listy.listy.push(listaNajmu());
+    await otworzUmowe();
+    await status(PEWNA);
+    wybierz('Ogólnie');
+    await status('To wygląda na umowę powierzenia.');
+    expect(screen.queryByText(/Sprawdzimy też wymagane/)).toBeNull();
+    wybierz('Szczegółowo');
+    await status(PEWNA);
+    wybierzRodzaj('lista_najmu');
+    await status('To wygląda na umowę powierzenia.');
+    expect(screen.queryByText(/Sprawdzimy też wymagane/)).toBeNull();
+  });
+
   it('W-18/K14: druga lista z licencji jest w wyborze i ma swoje rozpoznanie', async () => {
     api.listy.listy.push(listaNajmu());
     await otworzUmowe(najem);
@@ -143,14 +157,14 @@ describe('wybór sposobu', () => {
   });
 
   it('zdanie o rodzaju powstaje z nazwy listy, a nazwa, której nie umiemy odmienić, zostaje w cudzysłowie', () => {
-    const pewna = (nazwa: string) => opisRozpoznania('pewna', [nazwa], [nazwa]);
+    const pewna = (nazwa: string) => opisRozpoznania('pewna', [nazwa], [nazwa], true);
     expect(pewna('Umowa zlecenia')).toBe('To wygląda na umowę zlecenia. Sprawdzimy też wymagane w niej zapisy.');
     expect(pewna('Umowa licencyjna')).toBe('To wygląda na dokument „Umowa licencyjna”. Sprawdzimy też wymagane w nim zapisy.');
-    expect(opisRozpoznania('mozliwa', ['Klauzula informacyjna'], ['Klauzula informacyjna'])).toBe(
+    expect(opisRozpoznania('mozliwa', ['Klauzula informacyjna'], ['Klauzula informacyjna'], false)).toBe(
       'To może być dokument „Klauzula informacyjna”. Wybierz „Szczegółowo”, jeśli chcesz sprawdzić wymagane w nim zapisy.',
     );
-    expect(opisRozpoznania('mozliwa', ['A', 'B'], ['A', 'B'])).toContain('Jeśli znasz rodzaj dokumentu');
-    expect(opisRozpoznania('brak', [], [])).toBe('Zrobimy przegląd ogólny.');
+    expect(opisRozpoznania('mozliwa', ['A', 'B'], ['A', 'B'], false)).toContain('Jeśli znasz rodzaj dokumentu');
+    expect(opisRozpoznania('brak', [], [], false)).toBe('Zrobimy przegląd ogólny.');
   });
 
   it('W-18/K12: licencja bez list szczegółowych daje sam przegląd', async () => {

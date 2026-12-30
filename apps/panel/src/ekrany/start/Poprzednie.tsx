@@ -7,7 +7,7 @@ import { opisStanu, TEKSTY_WYNIKU } from '../wyniki/teksty.ts';
 const CHWILA = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Warsaw' });
 
 type Historia = SprawdzenieZHistoriiWersji2;
-type PunktZapisu =Pick<PunktWyniku, 'id' | 'nazwa' | 'stan' | 'rodzaj'>;
+type PunktZapisu = Pick<PunktWyniku, 'id' | 'nazwa' | 'stan' | 'rodzaj'>;
 
 /** Punkty jednego zapisu. Punkt usunięty z listy od tamtej pory nie ma nazwy, bo serwer jej nie zwraca. */
 function punktyZapisu(

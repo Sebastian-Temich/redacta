@@ -153,13 +153,13 @@ export function udawaneApi() {
       if (trasa.startsWith('POST')) api.zapisany = true;
       return { status: 200, tresc: { zapisany: api.zapisany } };
     }
-    if (trasa === 'GET /api/konto/panel' &&api.dostep.status === 200) {
+    if (trasa === 'GET /api/konto/panel' && api.dostep.status === 200) {
       const dostep = api.dostep.tresc as Uprawnienia;
       if (dostep.stan === 'czeka') return { status: 403, tresc: { kod: 'brak_dostepu' } };
       const nowe = new Set(api.historia.map((h) => h.grupa ?? h.id)).size;
       return { status: 200, tresc: { ...api.konto, sprawdzenia: api.konto.sprawdzenia + nowe, dostep } };
     }
-    if (trasa === LISTY &&api.dostep.status === 200) {
+    if (trasa === LISTY && api.dostep.status === 200) {
       if (naglowki.get('if-none-match') === `"${api.listy.znacznik}"`) return { status: 304 };
       return { status: 200, tresc: api.listy };
     }

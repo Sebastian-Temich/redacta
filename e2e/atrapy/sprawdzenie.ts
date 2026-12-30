@@ -10,6 +10,8 @@ export const START = 'Co chcesz zrobić z tym dokumentem?';
 export const WYBOR = 'Jak sprawdzić ten dokument?';
 export const WYNIK = 'Wynik sprawdzenia';
 export const PRZEGLAD = 'Przegląd RODO i AI Act';
+/** Przegląd ogólny tych testów. Prawdziwy ma inny identyfikator, więc testy go nie zmienią. */
+export const ID_PRZEGLADU = 'e2e_przeglad_ogolny';
 
 const dane = (plik: string) =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, '../../packages/silnik/dane', plik), 'utf8')) as object;
@@ -25,7 +27,7 @@ export const TRESC_LISTY = JSON.stringify({
 
 const nowyNumer = () => `${randomInt(1000, 10_000)}.${randomInt(0, 10_000)}`;
 
-/** Przeglądy i umowy najmu wydane w tym pliku testów. Baza jest wspólna, więc po teście wycofuje je `wycofajPrzeglad`. */
+/** Wersje przeglądu i umowy najmu wydane w tym pliku testów. */
 const wydane: string[] = [];
 /** Druga lista szczegółowa, rozpoznawana po tytule (W-18/K14). Zwraca jej identyfikator do licencji. */
 export async function wydajNajem(sql: Sql): Promise<string> {
@@ -37,21 +39,48 @@ export async function wydajNajem(sql: Sql): Promise<string> {
   wydane.push(w!.id);
   return 'e2e_umowa_najmu';
 }
-/** Publikuje przegląd ogólny o klubie sportowym. Samej listy nie da się usunąć, a może być tylko jedna. */
+
+/**
+ * Zmienia rodzaj listy założonej przez test. Aplikacja tego nie potrafi, a przegląd może być w bazie tylko jeden i nie da
+ * się go usunąć, więc bez tego pierwszy test z przeglądem zająłby jego miejsce wszystkim następnym. Wyzwalacz jest
+ * wyłączony tylko w tej transakcji, jak w `supabase/tests/rownoczesnosc_grupy.sql`.
+ */
+const zmienRodzaj = (sql: Sql, id: string, rodzaj: 'ogolna' | 'szczegolowa') =>
+  sql.begin(async (t) => {
+    await t`alter table redacta.listy disable trigger listy_staly_rodzaj`;
+    await t`update redacta.listy set rodzaj = ${rodzaj} where id = ${id}`;
+    await t`alter table redacta.listy enable trigger listy_staly_rodzaj`;
+  });
+
+/** Oddaje miejsce po przeglądzie założonym przez test: baza znów nie ma przeglądu, a lista i sprawdzenia zostają. */
+export async function zwolnijPrzeglad(sql: Sql, id: string) {
+  await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and lista_id = ${id}`;
+  await zmienRodzaj(sql, id, 'szczegolowa');
+}
+
+/** Publikuje przegląd ogólny o klubie sportowym. Gdy baza ma już inny przegląd, kończy się błędem, zamiast go zmieniać. */
 export async function wydajPrzeglad(sql: Sql): Promise<string> {
-  await sql`insert into redacta.listy (id, nazwa, rodzaj) values ('przeglad_ogolny', 'Przegląd ogólny', 'ogolna')
-            on conflict do nothing`;
+  await sql`insert into redacta.listy (id, nazwa) values (${ID_PRZEGLADU}, 'Przegląd ogólny') on conflict (id) do nothing`;
+  await zmienRodzaj(sql, ID_PRZEGLADU, 'ogolna');
   const numer = nowyNumer();
   const [w] = await sql<{ id: string }[]>`
     insert into redacta.wersje_list (lista_id, numer, stan, tresc, obowiazuje_od)
-    select id, ${numer}, 'opublikowana', ${JSON.stringify(dane('lista-ogolna-przykladowa.json'))}::text::jsonb, now()
-    from redacta.listy where rodzaj = 'ogolna' returning id`;
+    values (${ID_PRZEGLADU}, ${numer}, 'opublikowana', ${JSON.stringify(dane('lista-ogolna-przykladowa.json'))}::text::jsonb, now())
+    returning id`;
   wydane.push(w!.id);
   return numer;
 }
+
+/** Wycofuje wersje wydane przez test. Przegląd zostaje bez obowiązującej wersji. */
 export async function wycofajPrzeglad(sql: Sql) {
   if (wydane.length === 0) return;
   await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and id in ${sql(wydane.splice(0))}`;
+}
+
+/** Po teście: wycofuje jego listy i oddaje miejsce po przeglądzie. */
+export async function posprzatajListy(sql: Sql) {
+  await wycofajPrzeglad(sql);
+  await zwolnijPrzeglad(sql, ID_PRZEGLADU);
 }
 
 /** Logi wszystkich kontenerów lokalnego Supabase tego projektu. */

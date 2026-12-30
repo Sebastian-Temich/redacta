@@ -2,8 +2,6 @@
 @import '@redacta/wyglad/wyglad.css';
 
 .panel {
-  /* Niebieski stan „Nie znaleźliśmy informacji” jest tylko w panelu (W-18). */
-  --kolor-informacja: #1d4f91;
   display: flex;
   flex-direction: column;
   min-height: 100vh;

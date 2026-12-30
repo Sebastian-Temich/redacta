@@ -7,8 +7,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import postgres from 'postgres';
 import { plikDocx, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import {
-  braki, czesc, opcja, otworzWybor, przyciskSprawdz, PRZEGLAD, START, TRESC_LISTY, wrocNaStart, wycofajPrzeglad, wydajPrzeglad,
-  WYNIK,
+  braki, czesc, ID_PRZEGLADU, opcja, otworzWybor, posprzatajListy, przyciskSprawdz, PRZEGLAD, START, TRESC_LISTY, wrocNaStart,
+  wydajPrzeglad, WYNIK,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 import { PANEL_WORDA, pilnujWygladu } from './pomoc/wyglad.ts';
@@ -36,7 +36,7 @@ test.beforeAll(async ({ request }) => {
 /** Baza jest wspólna, więc po teście wersje list są wycofywane. */
 const wydane: string[] = [];
 test.afterEach(async () => {
-  await wycofajPrzeglad(sql);
+  await posprzatajListy(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana' where stan = 'opublikowana' and id in ${sql(wydane.splice(0))}`;
   }
@@ -154,7 +154,7 @@ test('od /panel/: start przed zapisem dwóch list z tą samą grupą, licznik i 
   await licznik(page, 1);
   // W-18/K6: dwa zapisy jednej grupy to jedno sprawdzenie, to samo, które zgłosił start.
   await expect.poll(() => wyslane.map((w) => [w.trasa, w.lista])).toEqual([
-    ['/api/sprawdzenia/start', 'umowa_powierzenia'], ['/api/sprawdzenia', 'umowa_powierzenia'], ['/api/sprawdzenia', 'przeglad_ogolny'],
+    ['/api/sprawdzenia/start', 'umowa_powierzenia'], ['/api/sprawdzenia', 'umowa_powierzenia'], ['/api/sprawdzenia', ID_PRZEGLADU],
   ]);
   expect(wyslane.slice(1).map((w) => w.grupa)).toEqual([wyslane[0]!.id, wyslane[0]!.id]);
   expect(await zuzyte()).toBe(1);

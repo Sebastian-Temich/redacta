@@ -8,8 +8,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import postgres from 'postgres';
 import { plikDocx, stopka, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import {
-  braki, czesc, logi, opcja, otworzWybor, PRZEGLAD, przyciskSprawdz, sprawdzUmowe, TRESC_LISTY, wrocNaStart, wycofajPrzeglad,
- wydajPrzeglad, WYNIK, zaznacz,
+  braki, czesc, ID_PRZEGLADU, logi, opcja, otworzWybor, posprzatajListy, PRZEGLAD, przyciskSprawdz, sprawdzUmowe, TRESC_LISTY,
+  wrocNaStart, wycofajPrzeglad, wydajPrzeglad, WYNIK, zaznacz,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
@@ -48,7 +48,7 @@ test.beforeAll(async ({ request }) => {
   expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
 });
 test.afterEach(async () => {
-  await wycofajPrzeglad(sql);
+  await posprzatajListy(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana'
               where lista_id = 'umowa_powierzenia' and stan = 'opublikowana' and numer in ${sql(wydane.splice(0))}`;
@@ -286,7 +286,7 @@ test('W-18/K3, K4, K5, K6: dwie części to jedno sprawdzenie, widać je po „M
   await expect(czesc(page, PRZEGLAD).getByRole('heading', { level: 3 })).toHaveText('Zwróć uwagę: 2');
   await sprawdzEkran(page);
 
-  await expect.poll(async () => (await zapisane(organizacja)).map((z) => z.lista)).toEqual(['umowa_powierzenia', 'przeglad_ogolny']);
+  await expect.poll(async () => (await zapisane(organizacja)).map((z) => z.lista)).toEqual(['umowa_powierzenia', ID_PRZEGLADU]);
   const [lista, przeglad] = await zapisane(organizacja);
   expect(lista!.grupa).toBe(przeglad!.grupa);
   expect(przeglad!.wyniki).toEqual({ 'przyklad-czas': 'brak', 'przyklad-koszulka': 'jest', 'przyklad-brudnopis': 'jest' });

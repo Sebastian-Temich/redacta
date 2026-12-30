@@ -54,11 +54,13 @@ function odmiana(nazwa: string) {
 
 /**
  * Zdanie o rozpoznanym rodzaju (W-18, stany ekranu). Nazwy pochodzą z list, więc nowy rodzaj nie wymaga zmiany kodu (K14).
- * `rozpoznane`: nazwy rozpoznanych list, `wszystkie`: nazwy list do wyboru.
+ * `rozpoznane`: nazwy rozpoznanych list, `wszystkie`: nazwy list do wyboru, `wybrana`: rozpoznana lista jest wybrana.
  */
-export function opisRozpoznania(pewnosc: PewnoscRodzaju, rozpoznane: string[], wszystkie: string[]): string {
+export function opisRozpoznania(pewnosc: PewnoscRodzaju, rozpoznane: string[], wszystkie: string[], wybrana: boolean): string {
   const jeden = rozpoznane.length === 1 ? odmiana(rozpoznane[0]!) : undefined;
-  if (jeden && pewnosc === 'pewna') return `To wygląda na ${jeden.biernik}. Sprawdzimy też wymagane w ${jeden.w} zapisy.`;
+  if (jeden && pewnosc === 'pewna') {
+    return `To wygląda na ${jeden.biernik}.${wybrana ? ` Sprawdzimy też wymagane w ${jeden.w} zapisy.` : ''}`;
+  }
   if (jeden) {
     return `To może być ${jeden.mianownik}. Wybierz „Szczegółowo”, jeśli chcesz sprawdzić wymagane w ${jeden.w} zapisy.`;
   }

@@ -10,7 +10,8 @@ import { plikDocx, stopka, ukryte, wstawione, zdanie } from '../apps/panel/src/o
 import { tekstStron } from '../apps/panel/src/raport/tekstPdf.ts';
 import { akapityPakietu } from '../apps/panel/src/word/pakiet.ts';
 import {
-  logi, otworzWybor, sprawdzUmowe as sprawdzDokument, START, wrocNaStart, wycofajPrzeglad, wydajPrzeglad, WYNIK,
+  braki, logi, otworzWybor, posprzatajListy, przyciskSprawdz, rozwin, sprawdzUmowe as sprawdzDokument, START, wrocNaStart,
+  wybierzUmowe, wydajPrzeglad, WYNIK,
 } from './atrapy/sprawdzenie.ts';
 import { otworzWAtrapieWorda } from './atrapy/word.ts';
 
@@ -53,7 +54,7 @@ test.beforeAll(async ({ request }) => {
   expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
 });
 test.afterEach(async () => {
-  await wycofajPrzeglad(sql);
+  await posprzatajListy(sql);
   if (wydane.length) {
     await sql`update redacta.wersje_list set stan = 'wycofana'
               where lista_id = 'umowa_powierzenia' and stan = 'opublikowana' and numer in ${sql(wydane.splice(0))}`;
@@ -239,8 +240,16 @@ test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje kon
   await otworzWybor(page);
   await uklad('wybór sposobu', 'Sprawdź');
   await wrocNaStart(page);
-  await sprawdzDokument(page);
+  await otworzWybor(page);
+  await wybierzUmowe(page);
+  await przyciskSprawdz(page).click();
+  await expect(naglowek(page, WYNIK)).toBeVisible();
+  await braki(page, 2);
   await sprawdzUklad(page, 'wyniki', odnosnik('Utwórz raport'));
+  // Rozwijanie grup przewija okno, więc rozwinięty wynik sprawdzamy po powrocie na górę.
+  await rozwin(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sprawdzUklad(page, 'rozwinięte wyniki', odnosnik('Utwórz raport'));
 
   await punkt(page, KRYTYCZNY).click();
   await uklad('szczegół', 'Wstaw zapis');

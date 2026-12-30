@@ -54,7 +54,7 @@ function MojeKonto({ email, uprawnienia, demo, zPamieci }:Extract<Etap, { etap: 
 
   return (
     <div className="ekran" ref={ekran}>
-      {wynik ?<Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
+      {wynik ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_KONTA.tytul}</Naglowek>
       <p>
         {TEKSTY_KONTA.zalogowano} <strong>{email}</strong>
