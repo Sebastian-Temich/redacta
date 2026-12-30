@@ -49,8 +49,15 @@
   max-width: 64ch;
 }
 
-.po-odpowiedz span {
+.po-zapis {
+  align-items: flex-start;
+  display: flex;
   flex: 1 1 260px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.po-odpowiedz span {
   font-size: 15px;
   font-weight: 500;
 }

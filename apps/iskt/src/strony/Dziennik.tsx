@@ -28,6 +28,8 @@ const ZDARZENIA: Record<string, string> = {
   'lista.wycofanie': 'Wycofanie wersji listy',
   'umowa_testowa.zapis': 'Zapis dokumentu testowego',
   'ustawienia.wlasne_szkice': 'Ustawienie publikacji',
+  'zapisy.pobranie': 'Pobranie zapisów na start',
+  'zapisy.usuniecie': 'Usunięcie zapisu na start',
 };
 
 const POLA: Record<string, string> = {
@@ -38,7 +40,7 @@ const POLA: Record<string, string> = {
   role: 'role', wysylka: 'wysyłka', zmieniono: 'zmieniono', numer: 'numer', zrodlo: 'źródło', oznaczenie: 'oznaczenie',
   tresc: 'tekst przepisu', od: 'od', do: 'do', zmienione_punkty: 'zmienione punkty', obowiazuje_od: 'obowiązuje od',
   wlasny_szkic: 'własny szkic', uzasadnienie: 'uzasadnienie', tekst_skrot: 'skrót tekstu', oczekiwane: 'oczekiwane wyniki',
-  wlasne_szkice: 'autor może zatwierdzić własny szkic',
+  wlasne_szkice: 'autor może zatwierdzić własny szkic', liczba: 'liczba zapisów',
 };
 
 const WARTOSCI: Record<string, string> = {

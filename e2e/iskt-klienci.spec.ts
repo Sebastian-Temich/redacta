@@ -157,7 +157,7 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await page.getByLabel('Kod z aplikacji').fill(kodTotp(sekret));
     await page.getByRole('button', { name: 'Potwierdź' }).click();
     // Baza jest wspólna dla wszystkich plików, więc liczba oczekujących bywa różna.
-    await expect(menu.getByRole('link')).toHaveText(['Start', 'Klienci', /^Oczekujące/, 'Konta ISKT', 'Dziennik']);
+    await expect(menu.getByRole('link')).toHaveText(['Start', 'Klienci', /^Oczekujące/, 'Zapisy na start', 'Konta ISKT', 'Dziennik']);
 
     await page.getByRole('button', { name: 'Wyloguj się' }).click();
     await zaloguj();
@@ -169,7 +169,7 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
   });
 
   await test.step('W-21/K1: strony z menu otwierają się, mają bieżącą pozycję i mieszczą się na telefonie', async () => {
-    await expect(menu.getByRole('link', { name: 'Start' })).toHaveAttribute('aria-current', 'page');
+    await expect(menu.getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('aria-current', 'page');
     for (const [pozycja, tytul, sciezka] of [
       ['Dziennik', 'Dziennik', '/iskt/dziennik'],
       ['Konta ISKT', 'Konta ISKT', '/iskt/konta'],

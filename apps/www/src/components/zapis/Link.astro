@@ -1,0 +1,29 @@
+---
+/** Strona z linku w wiadomości: jeden przycisk, bez którego nic się nie zmienia (W-24/K3). */
+import BezSkryptu from '../konto/BezSkryptu.astro';
+import Plansza from '../konto/Plansza.astro';
+import Konto from '../../layouts/Konto.astro';
+import { TEKSTY_LINKOW } from '../../zapis/teksty.ts';
+
+interface Props {
+  rodzaj: 'potwierdz' | 'wypisz';
+}
+
+const T = TEKSTY_LINKOW[Astro.props.rodzaj];
+---
+
+<Konto tytul={T.tytul}>
+  <Plansza tytul={T.tytul}>
+    <Fragment slot="opis">
+      <p class="lead">{T.wstep}</p>
+      <p>{T.opis}</p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <p id="blad" class="blad" role="alert"></p>
+      <button type="submit" class="przycisk">{T.wyslij}</button>
+      <a id="ponownie" class="odnosnik" href="/#zapis" hidden>{TEKSTY_LINKOW.ponownie}</a>
+    </form>
+    <p id="wynik" class="sukces" role="status" tabindex="-1"></p>
+  </Plansza>
+</Konto>

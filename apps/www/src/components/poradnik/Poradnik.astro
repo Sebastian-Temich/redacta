@@ -1,8 +1,11 @@
 ---
 /** Cała strona poradnika. Treść: src/poradniki/. */
 import Uklad from '../../layouts/Uklad.astro';
+import { ZAPIS } from '../../nawigacja.ts';
 import type { TrescPoradnika } from '../../poradniki/typy.ts';
 import { danePoradnika } from '../../seo/dane-poradnika.ts';
+import { TEKSTY_ZAPISU } from '../../zapis/teksty.ts';
+import Zapis from '../zapis/Zapis.astro';
 import { twardeSpacje as t } from './spacje.ts';
 import Tabela from './Tabela.astro';
 import './poradnik.css';
@@ -21,7 +24,10 @@ const { tresc } = Astro.props;
       <h1 class="st-h1 po-h1">{t(tresc.naglowek)}</h1>
       <div class="po-odpowiedz">
         <p>{t(tresc.odpowiedz)}</p>
-        <span>Stan prawny: {tresc.stanPrawny}</span>
+        <div class="po-zapis">
+          <a class="przycisk" href={ZAPIS.adres}>{TEKSTY_ZAPISU.tytul}</a>
+          <span>Stan prawny: {tresc.stanPrawny}</span>
+        </div>
       </div>
     </div>
   </section>
@@ -79,6 +85,8 @@ const { tresc } = Astro.props;
       </div>
     </div>
   </section>
+
+  <Zapis />
 
   <section class="st-sekcja st-sekcja--bez-dolu">
     <div class="st-srodek po-zrodla">

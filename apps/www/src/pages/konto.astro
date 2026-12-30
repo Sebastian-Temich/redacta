@@ -3,6 +3,7 @@ import BezSkryptu from '../components/konto/BezSkryptu.astro';
 import Konto from '../layouts/Konto.astro';
 import { wiadomoscDoIskt } from '../konto/dostep.ts';
 import { TEKSTY_KONTA as T } from '../konto/komunikaty.ts';
+import { ZAPIS_NA_KONCIE as Z } from '../zapis/teksty.ts';
 
 // Adres przykładowy do czasu, aż właściciel poda prawdziwy (plan.md, „Zadania właściciela”).
 const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
@@ -22,7 +23,7 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
       <button type="button" class="przycisk" id="ponow">{T.ponow}</button>
     </div>
     <div id="dane" class="uklad" data-adres-iskt={adresIskt} hidden>
-      <div class="kolumna">
+      <div class="kolumna" id="dane-konta">
         <dl class="dane">
           {Object.entries(T.wiersze).map(([id, nazwa]) => <div><dt>{nazwa}</dt><dd id={id}></dd></div>)}
         </dl>
@@ -41,6 +42,13 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
         <p id="blad" class="blad" role="alert"></p>
         <div id="potwierdzenie" class="ostrzezenie" role="group" aria-labelledby="ostrzezenie" tabindex="-1" hidden>
           <p id="ostrzezenie">{T.usunOstrzezenie}</p>
+          <div id="zapis-po-usunieciu" class="kolumna" hidden>
+            <p id="zapis-zostaje">{Z.poUsunieciu}</p>
+            <div class="wybor">
+              <input id="wypisz-tez" type="checkbox" />
+              <label for="wypisz-tez">{Z.wypiszTez}</label>
+            </div>
+          </div>
           <div class="akcje">
             <button type="button" class="przycisk przycisk--usun" id="usun-na-stale">{T.usunNaStale}</button>
             <button type="button" class="przycisk przycisk--drugi" id="zostaw">{T.zostaw}</button>
@@ -58,6 +66,13 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
       <aside class="ramka" data-widok="demo">
         <h2>{T.poDemo.tytul}</h2>
         <p>{T.poDemo.opis}</p>
+        <div id="lista-oczekujacych" class="kolumna" hidden>
+          <p id="stan-zapisu" class="sukces" role="status" tabindex="-1"></p>
+          <p id="blad-zapisu" class="blad" role="alert"></p>
+          <button type="button" class="przycisk" id="powiadom">{Z.powiadom}</button>
+          <button type="button" class="przycisk przycisk--drugi" id="wypisz" hidden>{Z.wypisz}</button>
+          <button type="button" class="przycisk przycisk--drugi" id="ponow-zapis" hidden>{T.ponow}</button>
+        </div>
         <a class="odnosnik" href="/instalacja">{T.instalacja}</a>
       </aside>
       <aside class="ramka" data-widok="czeka">
@@ -78,9 +93,10 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
 <script>
   import { SCIEZKI_KONTA, type DaneKonta } from '@redacta/kontrakt';
   import { pamiecSesji, wyloguj, wyslijZSesja } from '../konto/api.ts';
-  import { najpierwWybor, opisKonta, tytulKonta, wiadomoscDoIskt, widokKonta } from '../konto/dostep.ts';
+  import { drogiDoDostepu, najpierwWybor, opisKonta, tytulKonta, widokKonta } from '../konto/dostep.ts';
   import { element, jednoNaRaz } from '../konto/formularz.ts';
   import { komunikatBledu, KOMUNIKATY, TEKSTY_KONTA as T } from '../konto/komunikaty.ts';
+  import { uruchomZapisNaKoncie, wypiszZKonta } from '../zapis/konto.ts';
 
   const wczytywanie = element('#wczytywanie');
   const awaria = element('#awaria');
@@ -109,17 +125,20 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
       e.parentElement!.hidden = !wartosc;
     }
     element('#uwaga').textContent = uwaga;
-    // Osoba z listy organizacji (np. po cofnięciu dostępu) nie wyśle prośby z serwisu, więc pisze do ISKT.
-    if (konto.wybor_dostepu === false) {
+    const { prosba, demo } = drogiDoDostepu(konto, location.hash, dane.dataset.adresIskt!);
+    element('#demo').hidden = !demo;
+    if (prosba) {
       const popros = element<HTMLAnchorElement>('#popros');
-      popros.href = wiadomoscDoIskt(dane.dataset.adresIskt!, T.wiadomosc.dostep, T.wiadomosc.tresc(konto.email));
+      popros.href = prosba;
       popros.addEventListener('click', () => {
         element('#poproszono').textContent = T.poproszono;
       });
-      element('#demo').hidden = true;
     }
     dane.hidden = false;
     przyciskWyloguj.hidden = false;
+    void uruchomZapisNaKoncie({
+      demo: widok === 'demo', email: konto.email, bezSesji: () => location.replace('/logowanie'),
+    });
   }
 
   const wczytaj = jednoNaRaz(async () => {
@@ -168,7 +187,9 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
   });
   element('#usun-na-stale').addEventListener('click', () => {
     czynnosc = async () => {
-      const wynik = await wyslijZSesja('DELETE', SCIEZKI_KONTA.konto);
+      // Najpierw wypisanie: po usunięciu konta nie ma już sesji, z której dałoby się je zrobić.
+      const wypisany = element<HTMLInputElement>('#wypisz-tez').checked ? await wypiszZKonta() : undefined;
+      const wynik = wypisany?.ok === false ? wypisany : await wyslijZSesja('DELETE', SCIEZKI_KONTA.konto);
       if (wynik.ok) {
         pamiecSesji.usun();
         location.replace('/logowanie#usuniete');

@@ -105,9 +105,12 @@ describe('W-16/K4: sześć stron dla wyszukiwarek', () => {
 describe('W-25/K4: treść poradnika jest w kodzie strony', () => {
   it.each(PORADNIKI)('%s: teksty, tabele i źródła są słowo w słowo z planszy', (nazwa, nazwaPlanszy) => {
     const wzor = plansza(nazwaPlanszy).querySelector('main')!;
-    // Zapis na listę dodaje osobne zadanie.
-    for (const e of wzor.querySelectorAll('#lista, a[href="#lista"]')) e.remove();
     const tresc = strona(nazwa).querySelector('main')!;
+    // Zdanie obok formularza jest inne na każdej planszy. Resztę formularza sprawdza strona.test.ts.
+    const zdanie = (e: ParentNode, sekcja: string) => tekst(e.querySelector(`${sekcja} h2 ~ p, ${sekcja} h2 ~ * p`));
+    expect(zdanie(tresc, '#zapis')).toBe(zdanie(wzor, '#lista'));
+    for (const e of wzor.querySelectorAll('#lista, a[href="#lista"]')) e.remove();
+    for (const e of tresc.querySelectorAll('#zapis, a[href="#zapis"]')) e.remove();
 
     const bloki = 'nav, h1, h2, h3, p, thead th, tbody th, tbody td, summary';
     // „Źródła” są na stronie nagłówkiem h2, bo nie należą do pytań; kolejność i treść się nie zmienia.

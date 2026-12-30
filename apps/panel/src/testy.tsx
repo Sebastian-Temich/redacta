@@ -60,6 +60,8 @@ export function udawaneApi() {
     zamiast: {} as Record<string, { status: number; tresc?: unknown } | Promise<{ status: number; tresc?: unknown }>>,
     /** Trasa, którą serwer wykona, ale odpowiedź zginie po drodze. */
     utracona: '',
+    /** Zapis na listę oczekujących (W-24). */
+    zapisany: false,
     /** Sprawdzenia, które zużyły demo. */
     uzyciaDemo: new Set<string>(),
     zapytania: [] as { trasa: string; tresc: unknown }[],
@@ -118,7 +120,11 @@ export function udawaneApi() {
       return { status: 204 };
     }
     if (!api.potwierdzone.has(urzadzenie)) return { status: 403, tresc: { kod: 'kod_wymagany' } };
-    if (trasa === 'GET /api/konto/panel' && api.dostep.status === 200) {
+    if (trasa.endsWith(' /api/zapisy/moje')) {
+      if (trasa.startsWith('POST')) api.zapisany = true;
+      return { status: 200, tresc: { zapisany: api.zapisany } };
+    }
+    if (trasa === 'GET /api/konto/panel' &&api.dostep.status === 200) {
       const dostep = api.dostep.tresc as Uprawnienia;
       if (dostep.stan === 'czeka') return { status: 403, tresc: { kod: 'brak_dostepu' } };
       return { status: 200, tresc: { ...api.konto, dostep } };

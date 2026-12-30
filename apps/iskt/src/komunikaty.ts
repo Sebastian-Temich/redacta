@@ -1,5 +1,5 @@
 import type {
-  PostepDemo, RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypKlienta, TypOrganizacji, Waga,
+  MiejsceUzycia, PostepDemo, RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypKlienta, TypOrganizacji, Waga,
 } from '@redacta/kontrakt';
 import { BladZadania } from './api.ts';
 
@@ -201,7 +201,45 @@ export const OCZEKUJACE = {
   demoDlaNowej: 'Organizacja dostanie demo na 14 dni.',
   rola: 'Rola',
 };
-export const maDostepDo = (dzien: string) => `${OCZEKUJACE.maDostep} Organizacja ma demo do ${data(dzien)}.`;
+/** Lista osób, które chcą dostać wiadomość o starcie Redacty (W-24). */
+export const ZAPISY = {
+  tytul: 'Zapisy na start',
+  opis: 'Osoby, które potwierdziły e-mail i czekają na start Redacty. Pobranie i usunięcie trafiają do dziennika.',
+  pusta: 'Nikt jeszcze się nie zapisał.',
+  brakPasujacych: 'Nikt nie pasuje do filtra. Zmień go albo wyczyść.',
+  szukaj: 'Szukaj po adresie lub organizacji',
+  miejsce: 'Gdzie użyje Redacty',
+  prezentacja: 'Prezentacja',
+  wszystkie: 'Wszystkie',
+  chce: 'Chce zobaczyć',
+  kolumny: ['Osoba', 'Gdzie użyje Redacty', 'Prezentacja', 'Strona', 'Zapis potwierdzony', 'Czynności'],
+  pobierz: 'Pobierz całą listę',
+  pobieramy: 'Pobieramy…',
+  pobrana: 'Lista jest pobrana. Zwykle trafia do folderu Pobrane.',
+  niePobrana: 'Nie udało się pobrać listy. Spróbuj ponownie.',
+  usun: 'Usuń',
+  usuwamy: 'Usuwamy…',
+  usunac: 'Usunąć zapis?',
+  poUsunieciu: 'Ta osoba nie dostanie wiadomości o starcie. Tego nie da się cofnąć.',
+  usuniety: 'Zapis jest usunięty.',
+  nieUsuniety: 'Nie udało się usunąć zapisu. Spróbuj ponownie.',
+  juzUsuniety: 'Tego zapisu już nie było na liście.',
+};
+export const MIEJSCA: Record<MiejsceUzycia, string> = {
+  urzad: 'Urząd lub samorząd', firma: 'Firma', iod: 'Inspektor ochrony danych', samodzielnie: 'Samodzielnie',
+};
+/** Skąd przyszedł zapis: strony z formularzem i „Powiadom mnie”. */
+export const STRONY_ZAPISU: Record<string, string> = {
+  '/': 'Strona główna',
+  '/anonimizacja-dokumentow-bip': 'Anonimizacja w BIP',
+  '/sprawdzenie-dokumentu-rodo-ai-act': 'Dokument a RODO i AI Act',
+  '/umowa-powierzenia-rodo': 'Umowa powierzenia RODO',
+  '/klauzula-informacyjna-rodo': 'Klauzula informacyjna',
+  '/polityka-korzystania-z-ai': 'Polityka korzystania z AI',
+  konto: 'Konto w serwisie',
+  word: 'Panel w Wordzie',
+};
+export const maDostepDo =(dzien: string) => `${OCZEKUJACE.maDostep} Organizacja ma demo do ${data(dzien)}.`;
 /** E-005: założenie orkiestratora, czeka na potwierdzenie właściciela. Treść jest tylko tutaj. */
 export const przypisanaBezDostepu = (stan: StanLicencji) =>
   `Osoba jest przypisana, ale licencja organizacji nie daje dostępu. Stan licencji: ${STANY_LICENCJI[stan]}.`;

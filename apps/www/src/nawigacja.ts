@@ -1,9 +1,14 @@
 import { istniejacePoradniki, type Poradnik } from './strona/poradniki.ts';
+import { TEKSTY_ZAPISU } from './zapis/teksty.ts';
 
 export interface Odnosnik {
   adres: string;
   etykieta: string;
 }
+
+/** Formularz zapisu jest na każdej stronie z pełnym menu i stopką, więc odnośnik zostaje na tej samej stronie. */
+export const ZAPIS: Odnosnik = { adres: '#zapis', etykieta: TEKSTY_ZAPISU.menu };
+const ZAPIS_W_STOPCE: Odnosnik = { adres: ZAPIS.adres, etykieta: TEKSTY_ZAPISU.stopka };
 
 /** Sekcje strony głównej w menu. */
 export const SEKCJE: Odnosnik[] = [
@@ -29,6 +34,7 @@ export function stopka(poradniki: Poradnik[] = istniejacePoradniki): { tytul: st
         { adres: '/#anonimizacja', etykieta: 'Anonimizacja dokumentów' },
         { adres: '/#dokumenty-przeglad', etykieta: 'Sprawdzanie dokumentów' },
         { adres: '/logowanie', etykieta: 'Logowanie do serwisu' },
+        ZAPIS_W_STOPCE,
       ],
     },
     { tytul: 'Poradniki', odnosniki: poradniki.map((p) => ({ adres: p.adres, etykieta: p.stopka })) },

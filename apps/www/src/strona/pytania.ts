@@ -36,8 +36,8 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
       'Word z Microsoft 365 na Windows lub Macu. W organizacji wtyczkę udostępnia administrator Microsoft 365. Jeśli pracujesz samodzielnie, dodajesz ją z Microsoft Marketplace.',
   },
   {
-    // Zachętę do zapisu na listę dopisze zadanie z formularzem zapisu.
     pytanie: 'Kiedy będzie można korzystać z Redacty?',
-    odpowiedz: 'Pracujemy nad pierwszą wersją.',
+    odpowiedz:
+      'Pracujemy nad pierwszą wersją. Zapisz się na listę oczekujących, a napiszemy, gdy będzie gotowa.',
   },
 ];

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DaneKonta, StanProsby } from '@redacta/kontrakt';
 import { pamiecSesji } from './api.ts';
-import { najpierwWybor, opisKonta, tytulKonta, widokKonta, wyslijWybor } from './dostep.ts';
+import { drogiDoDostepu, najpierwWybor, opisKonta, tytulKonta, widokKonta, wyslijWybor } from './dostep.ts';
 import { uruchomFormularz } from './formularz.ts';
 import { KOMUNIKATY_DOSTEPU } from './komunikaty.ts';
 import { bladProsby, bladZgod } from './walidacja.ts';
@@ -65,6 +65,24 @@ describe('konto po wyborze dostępu (W-22)', () => {
   });
 });
 
+describe('drogi do dostępu na koncie bez dostępu', () => {
+  const konto = { dostep: czeka, wybor_dostepu: true, prosba: null, email: 'jan@gmina.example' };
+  const drogi = (zmiany: object, hash = '') => drogiDoDostepu({ ...konto, ...zmiany }, hash, 'redacta@iskt.example');
+
+  it('demo da się wybrać, dopóki nie jest wykorzystane', () => {
+    expect(drogi({})).toEqual({ prosba: undefined, demo: true });
+    expect(drogi({}, '#demo-wykorzystane')).toEqual({ prosba: undefined, demo: false });
+  });
+
+  it('W-13: po cofnięciu dostępu prośba idzie wiadomością do ISKT, bez demo', () => {
+    const { prosba: adres, demo: zDemo } = drogi({ dostep: { stan: 'cofniety' }, wybor_dostepu: false });
+    expect(zDemo).toBe(false);
+    expect(decodeURIComponent(adres!)).toBe(
+      'mailto:redacta@iskt.example?subject=Prośba o dostęp do Redacty&body=Proszę o dostęp do Redacty dla konta jan@gmina.example.',
+    );
+  });
+});
+
 describe('formularze demo i prośby', () => {
   const fetchAtrapa = vi.fn<typeof fetch>();
   const odpowiada = (status: number, kod: string) => fetchAtrapa.mockImplementation(async () => Response.json({ kod }, { status }));
@@ -86,6 +104,7 @@ describe('formularze demo i prośby', () => {
     [422, 'organizacja', { komunikat: 'Wpisz nazwę organizacji.', pola: ['organizacja'] }],
     [422, 'rodzaj', { komunikat: 'Wybierz rodzaj organizacji.', pola: ['rodzaj'] }],
     [422, 'nip', { komunikat: 'NIP ma 10 cyfr. Sprawdź numer.', pola: ['nip'] }],
+    [422, 'imie_nazwisko', { komunikat: 'Na koncie brakuje imienia i nazwiska. Napisz do ISKT.', pola: [] }],
     [500, 'blad_serwera', { komunikat: 'Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.', pola: [] }],
   ])('odpowiedź %s %s: %j', async (status, kod, wynik) => {
     odpowiada(status, kod);

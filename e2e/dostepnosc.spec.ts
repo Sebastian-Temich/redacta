@@ -94,11 +94,12 @@ test('W-15/K1, W-25/K1, K2, K3: każdy ekran serwisu: WCAG 2.1 AA, 390 px, bez c
     ['/', /./], ['/rejestracja', 'Załóż konto'], ['/logowanie', 'Zaloguj się'], ['/haslo', 'Ustaw nowe hasło'],
     ['/haslo/nowe#token=x', 'Wpisz nowe hasło'], ['/regulamin', 'Regulamin'], ['/haslo/nowe', 'Wpisz nowe hasło'],
     ['/informacja-o-danych', 'Informacja o przetwarzaniu danych'], ['/nie-ma', 'Nie ma takiej strony'],
+    ['/zapis/potwierdz#token=x', 'Potwierdź zapis'], ['/zapis/wypisz', 'Wypisz się z listy'],
   ] as const) {
     await page.goto(adres);
     await expect(naglowek(page, tytul)).toBeVisible();
     if (adres === '/haslo/nowe') await expect(page.getByRole('link', { name: 'Wyślij nowy link' })).toBeVisible();
-    else if (/rejestracja|logowanie|haslo/.test(adres)) await expect(page.locator('form')).toBeVisible();
+    else if (/rejestracja|logowanie|haslo|zapis/.test(adres)) await expect(page.locator('form')).toBeVisible();
     await sprawdz(adres);
   }
 
@@ -113,6 +114,7 @@ test('W-15/K1, W-25/K1, K2, K3: każdy ekran serwisu: WCAG 2.1 AA, 390 px, bez c
   await wKarcie('redacta.sesja', { token: 'x', token_odnowienia: 'x' });
   const pusty = { plan: null, listy: [], wazna_do: null, pelny_dostep_do: null, organizacja: null, jednostka: null };
   let odpowiedz: object | undefined;
+  await page.route('**/api/zapisy/moje', (trasa) => trasa.fulfill({ json: { zapisany: true } }));
   await page.route('**/api/konto', (trasa) =>
     odpowiedz
       ? trasa.fulfill({ json: { imie_nazwisko: 'Ewa Próbna', email: 'osoba@example.com', dostep: odpowiedz } })
@@ -128,6 +130,7 @@ test('W-15/K1, W-25/K1, K2, K3: każdy ekran serwisu: WCAG 2.1 AA, 390 px, bez c
     await expect(naglowek(page, tytul)).toBeVisible();
     await przycisk(page, 'Usuń konto').click();
     await expect(przycisk(page, 'Usuń konto na stałe')).toBeVisible();
+    await expect(przycisk(page, 'Wypisz mnie')).toBeVisible();
     await sprawdz(`/konto, ${stan}`);
   }
   odpowiedz = undefined;
@@ -188,6 +191,7 @@ test('W-15/K1, W-25/K1, K3: każdy ekran panelu ISKT: WCAG 2.1 AA, bez cudzych s
   await otworz('/klienci', 'Klienci i licencje');
   await otworz('/klienci/nowa', 'Nowa organizacja');
   await otworz(`/klienci/${o!.id}`, klient);
+  await otworz('/zapisy', 'Zapisy na start');
   await otworz('/przepisy', 'Przepisy');
   await otworz('/listy', 'Listy kontrolne');
   await otworz(`/listy/${lista}/wersje/1.0`, `${nazwa}, wersja 1.0`);

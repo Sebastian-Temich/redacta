@@ -106,6 +106,7 @@ async function zaloguj(page: Page, request: APIRequestContext, { demo = true, wy
   await page.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(page, 'Zaloguj się').click();
   return {
+    email,
     zuzyte: async () =>
       (await sql<{ ile: number }[]>`
         select count(*)::int as ile from redacta.uzycia_demo u join redacta.osoby o on o.organizacja_id = u.organizacja_id
@@ -153,7 +154,7 @@ test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu 
 }) => {
   test.setTimeout(120_000);
   const sprawdz = pilnujWygladu(page, PANEL_WORDA);
-  const { zuzyte } = await zaloguj(page, request, { wykorzystane: 4 });
+  const { zuzyte, email } = await zaloguj(page, request, { wykorzystane: 4 });
   await gotowyStart(page);
   await licznik(page, 4);
 
@@ -179,8 +180,16 @@ test('W-22/K4, K5: utracona odpowiedź liczy się raz, a po piątym sprawdzeniu 
   await expect.poll(() => page.evaluate(() => scrollY), 'ekran otwarty od góry').toBe(0);
   await page.setViewportSize({ width: 380, height: 800 });
   await expect(page.getByText('To był ostatni dokument w trybie demo. Zapisane raporty zostają u Ciebie.')).toBeVisible();
-  await expect(page.getByText('Powiadom mnie')).toHaveCount(0);
+  await expect(przycisk(page, 'Powiadom mnie')).toBeVisible();
   await sprawdz('koniec demo');
+  // W-24/K6
+  await przycisk(page, 'Powiadom mnie').click();
+  await expect(page.getByText(`Napiszemy na ${email}`, { exact: true })).toBeVisible();
+  await expect(przycisk(page, 'Powiadom mnie')).toHaveCount(0);
+  await sprawdz('koniec demo, na liście');
+  expect(await sql`delete from redacta.zapisy_na_start where email = ${email} and potwierdzono is not null returning strona`).toMatchObject([
+    { strona: 'word' },
+  ]);
   const adres = page.url();
   expect(new URL(adres).hash).toBe('#/koniec-demo');
   await page.getByRole('link', { name: 'Przejdź do treści' }).focus();

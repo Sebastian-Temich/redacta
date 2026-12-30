@@ -1,9 +1,51 @@
 import { Button } from '@fluentui/react-components';
-import { useEffect } from 'react';
-import { Akcje, Naglowek, Powrot } from '../../komponenty.tsx';
+import { SCIEZKI_ZAPISOW, type MojZapis, type NowyMojZapis } from '@redacta/kontrakt';
+import { useEffect, useRef, useState } from 'react';
+import { Akcje, Alert, fokusWPasku, Naglowek, Powrot, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
 import { TEKSTY_KONCA } from './teksty.ts';
+
+/** „Powiadom mnie”, a po zapisie „Napiszemy na” i adres konta (W-24/K6). Wypisać się można na koncie i linkiem. */
+function Powiadom({ email }: { email: string }) {
+  const { sesja } = useSesja();
+  const { trwa, blad, wykonaj } = useCzynnosc();
+  const [zapisany, ustawZapisany] = useState(false);
+  const wynik = useRef<HTMLParagraphElement>(null);
+  const poKliknieciu = useRef(false);
+  useEffect(() => {
+    let aktualny = true;
+    // Bez odpowiedzi zostaje przycisk: ponowny zapis niczego nie zmienia i nie wysyła drugiej wiadomości.
+    sesja.zadanie<MojZapis>('GET', SCIEZKI_ZAPISOW.moje).then(
+      (z) => aktualny && ustawZapisany((byl) => byl || z.zapisany),
+      () => {},
+    );
+    return () => {
+      aktualny = false;
+    };
+  }, [sesja]);
+  // Kliknięty przycisk zniknął, więc fokus przechodzi na wynik.
+  useEffect(() => {
+    if (zapisany && poKliknieciu.current) fokusWPasku(wynik.current);
+  }, [zapisany]);
+  const zapisz = () =>
+    void wykonaj(async () => {
+      const z = await sesja.zadanie<MojZapis>('POST', SCIEZKI_ZAPISOW.moje, { strona: 'word' } satisfies NowyMojZapis);
+      poKliknieciu.current = true;
+      ustawZapisany(z.zapisany);
+    });
+  return (
+    <>
+      <Alert>{blad === undefined ? null : trescBledu(blad)}</Alert>
+      <p ref={wynik} role="status" tabIndex={-1}>{zapisany && TEKSTY_KONCA.napiszemy(email)}</p>
+      {!zapisany && (
+        <Przycisk appearance="primary" trwa={trwa} wTrakcie={TEKSTY_KONCA.zapisujemy} onClick={zapisz}>
+          {TEKSTY_KONCA.powiadom}
+        </Przycisk>
+      )}
+    </>
+  );
+}
 
 /** Koniec demo po próbie ponad limit (W-22/K5). Ostatni wynik, decyzje i raport działają dalej (R6). */
 export function KoniecDemo() {
@@ -15,7 +57,7 @@ export function KoniecDemo() {
   useEffect(() => {
     if (!wykorzystane) window.location.hash = '/';
   }, [wykorzystane]);
-  if (!wykorzystane) return null;
+  if (!wykorzystane || etap.etap !== 'dostep') return null;
   return (
     <div className="ekran">
       {!biezace && <Powrot href="#/" cel={TEKSTY_KONCA.start} />}
@@ -25,11 +67,10 @@ export function KoniecDemo() {
         <h2 id="co-dalej">{TEKSTY_KONCA.coDalej}</h2>
         <p>{TEKSTY_KONCA.wPrzygotowaniu}</p>
       </section>
-      {biezace && (
-        <Akcje>
-          <Button as="a" appearance="primary" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>
-        </Akcje>
-      )}
+      <Akcje>
+        <Powiadom email={etap.email} />
+        {biezace && <Button as="a" href="#/wyniki">{TEKSTY_KONCA.wyniki}</Button>}
+      </Akcje>
     </div>
   );
 }

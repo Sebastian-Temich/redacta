@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import {
-  czyListaZapisow, czyNowyZapis, czyOczekujacy, czyPotwierdzenieZapisu, czyProsbaODostep, czyPrzypisanie, czyStanProsby,
-  czyStartSprawdzenia, czyUprawnienia, czyWlaczenieDemo, czyWynikStartu, czyWypisanieZapisu,
+  czyListaZapisow, czyNowyMojZapis, czyNowyZapis, czyOczekujacy, czyPotwierdzenieZapisu, czyProsbaODostep, czyPrzypisanie,
+  czyStanProsby, czyStartSprawdzenia, czyUprawnienia, czyWlaczenieDemo, czyWynikStartu, czyWypisanieZapisu,
 } from './index.ts';
 
 const ID = 'dddddddd-0000-4000-8000-000000000001';
@@ -45,6 +45,7 @@ const przypadki: [string, Straznik, unknown[], unknown[]][] = [
   ]],
   ['potwierdzenie zapisu', czyPotwierdzenieZapisu, [{ token: TOKEN }], [{ token: 'x' }, { token: TOKEN.toUpperCase() }, {}]],
   ['wypisanie', czyWypisanieZapisu, [{ id: ID, token: TOKEN }], [{ id: ID }, { token: TOKEN }, { id: 'x', token: TOKEN }]],
+  ['„Powiadom mnie”', czyNowyMojZapis, [{ strona: 'konto' }, { strona: 'word' }], [{}, { strona: '/' }, { strona: 'konto', email: 'x@gmina.example' }]],
   ['lista zapisów', czyListaZapisow, [[], [zapisany]], [[{ ...zapisany, miejsce: 'dom' }], [{ ...zapisany, token_skrot: TOKEN }], {}]],
 ];
 

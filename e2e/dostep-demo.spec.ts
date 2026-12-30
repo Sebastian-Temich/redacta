@@ -222,6 +222,7 @@ test('stany z karty: włączanie, awaria i demo wykorzystane na usuniętym konci
       },
     }),
   );
+  await page.route('**/api/zapisy/moje', (trasa) => trasa.fulfill({ json: { zapisany: false } }));
   let pusc = () => {};
   const czekaj = new Promise<void>((ok) => (pusc = ok));
   let odmowa = false;
@@ -243,6 +244,8 @@ test('stany z karty: włączanie, awaria i demo wykorzystane na usuniętym konci
   await expect(
     page.getByText('Tryb demo był już włączony na koncie z tym adresem e-mail. Możesz poprosić o dostęp przez organizację.'),
   ).toBeVisible();
+  await expect(odnosnik(page, 'Poproś o dostęp')).toBeVisible();
+  await expect(odnosnik(page, 'Wypróbuj tryb demo')).toHaveCount(0);
   await sprawdz('/konto po odmowie demo');
 });
 

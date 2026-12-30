@@ -1,4 +1,5 @@
 ---
+import { TEKSTY_ZAPISU } from '../../zapis/teksty.ts';
 import Pokaz from './Pokaz.astro';
 ---
 
@@ -12,8 +13,9 @@ import Pokaz from './Pokaz.astro';
         poprawki.
       </p>
       <div class="st-plansza__akcje">
-        <a class="przycisk" href="/rejestracja">Załóż konto</a>
+        <a class="przycisk" href="#zapis">{TEKSTY_ZAPISU.tytul}</a>
         <a class="przycisk st-przycisk-na-zieleni" href="#funkcje">Poznaj obie funkcje</a>
+        <a class="st-odnosnik" href="/rejestracja">Załóż konto</a>
         <a class="st-odnosnik" href="/logowanie">Zaloguj się</a>
       </div>
       <p class="st-plansza__dopisek">Dane ukrywasz na swoim komputerze, zanim cokolwiek wyślesz.</p>

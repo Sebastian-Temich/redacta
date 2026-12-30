@@ -388,6 +388,7 @@ test('W-17/K2: z konta otwiera się instrukcja instalacji z krokami, bez odnośn
   await page.goto('/logowanie');
   await page.evaluate(() => sessionStorage.setItem('redacta.sesja', '{"token":"x","token_odnowienia":"x"}'));
   let stan = '';
+  await page.route('**/api/zapisy/moje', (trasa) => trasa.fulfill({ json: { zapisany: false } }));
   await page.route('**/api/konto', (trasa) =>
     trasa.fulfill({
       json: { imie_nazwisko: 'Ewa Próbna', email: 'osoba@example.com', dostep: { stan, organizacja: 'Gmina Przykładowa' } },
@@ -415,8 +416,7 @@ test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus d
   const tab = klawiszTab();
   const pomin = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
   const tresc = page.getByRole('main');
-  // Strona główna ma inny układ (Uklad.astro).
-  for (const adres of STRONY.filter((s) => s !== '/')) {
+  for (const adres of STRONY) {
     await page.goto(adres);
     await expect(pomin, adres).not.toBeInViewport();
     await page.keyboard.press(tab);
@@ -424,6 +424,7 @@ test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus d
     await expect(pomin, adres).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Enter');
     await expect(tresc, adres).toBeFocused();
+    await expect(page).toHaveURL(adres);
     await expect(pomin, adres).not.toBeInViewport();
     await page.keyboard.press(tab);
     await expect(tresc.locator(':focus'), `${adres}: następny Tab`).toHaveCount(1);
@@ -476,7 +477,7 @@ test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page
 test('bez JavaScriptu strony konta mówią, że jest wymagany, i nie pokazują formularza', async ({ browser, baseURL }) => {
   const kontekst = await browser.newContext({ javaScriptEnabled: false, ignoreHTTPSErrors: true, baseURL });
   const page = await kontekst.newPage();
-  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto', '/dostep', '/dostep/demo', '/dostep/organizacja']) {
+  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto', '/dostep', '/dostep/demo', '/dostep/organizacja', '/zapis/potwierdz', '/zapis/wypisz']) {
     await page.goto(adres);
     // getByText pomija wnętrze <noscript>, także gdy przeglądarka je pokazuje.
     const komunikat = page.locator('noscript p');

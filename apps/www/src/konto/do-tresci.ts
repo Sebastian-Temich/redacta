@@ -3,7 +3,7 @@
  * Bez JavaScriptu działa samo `href="#tresc"`.
  */
 export function uruchomDoTresci() {
-  document.querySelector('.do-tresci')!.addEventListener('click', (e) => {
+  document.querySelector('a[href="#tresc"]')!.addEventListener('click', (e) => {
     e.preventDefault();
     document.querySelector<HTMLElement>('#tresc')!.focus();
   });

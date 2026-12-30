@@ -156,8 +156,34 @@ describe('poradniki w menu, stopce i treści', () => {
     }
   });
 
-  it('nie ma jeszcze zapisu na listę', () => {
-    expect(tekst(otworz(bez, 'index.html').body)).not.toMatch(/zapisz się|lista oczekujących|listę oczekujących/i);
+});
+
+describe('W-24: zapis na listę oczekujących', () => {
+  const STRONY = ['index', ...PIEC.map((p) => p.slice(1))];
+
+  it.each(STRONY)('/%s: menu, nagłówek i stopka prowadzą do jedynego formularza, który zna swoją stronę', (nazwa) => {
+    const d = otworz(bez, `${nazwa}.html`);
+    const formularze = d.querySelectorAll<HTMLElement>('form');
+    expect(formularze).toHaveLength(1);
+    expect(formularze[0]!.closest('section')!.id).toBe('zapis');
+    expect(formularze[0]!.dataset.strona).toBe(nazwa === 'index' ? '/' : `/${nazwa}`);
+    const doFormularza = [...d.querySelectorAll('a[href="#zapis"]')].map(tekst);
+    expect(doFormularza).toEqual(['Zapisz się', 'Zapisz się na listę oczekujących', 'Lista oczekujących']);
+    const id = [...d.querySelectorAll('[id]')].map((e) => e.id);
+    expect(id.filter((x, i) => id.indexOf(x) !== i), 'powtórzone id').toEqual([]);
+    for (const pole of d.querySelectorAll('#zapis :is(input, select)')) {
+      expect(d.querySelector(`label[for="${pole.id}"]`), pole.id).not.toBeNull();
+    }
+    expect(d.querySelector('#zapis a[href="/informacja-o-danych"]')).not.toBeNull();
+  });
+
+  it('dane kontaktowe ISKT są przy formularzu tylko po ustawieniu', () => {
+    for (const nazwa of STRONY) {
+      const adresyPrzy = (s: Serwis) => adresy(otworz(s, `${nazwa}.html`).querySelector('.za-opis')!);
+      expect(adresyPrzy(zDanymi), nazwa).toEqual(['mailto:kontakt@iskt.example', 'tel:320000000']);
+      expect(adresyPrzy(bez), nazwa).toEqual([]);
+      expect(tekst(otworz(bez, `${nazwa}.html`).querySelector('.za-opis')), nazwa).not.toContain('Masz pytanie?');
+    }
   });
 });
 

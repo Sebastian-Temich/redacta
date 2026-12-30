@@ -17,7 +17,7 @@ it('strona dopisana do listy ma pozycję w menu i otwiera się pod swoim adresem
   const nowa = { sciezka: '/nowa', etykieta: 'Nowa strona', Widok: () => <h1>Treść nowej strony</h1> };
   otworz('/nowa', {}, { lista: [...strony, nowa] });
   await naglowek('Treść nowej strony');
-  expect(menu()).toEqual(['Start', 'Klienci', 'Oczekujące', 'Konta ISKT', 'Dziennik', 'Nowa strona']);
+  expect(menu()).toEqual(['Start', 'Klienci', 'Oczekujące', 'Zapisy na start', 'Konta ISKT', 'Dziennik', 'Nowa strona']);
 });
 
 it('nieznany adres pokazuje komunikat i menu', async () => {
