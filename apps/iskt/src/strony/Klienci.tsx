@@ -1,6 +1,6 @@
 import type { OrganizacjaNaLiscie } from '@redacta/kontrakt';
 import { useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
 import { data, KLIENCI, liczba, STANY_LICENCJI, TYPY } from '../komunikaty.ts';
 import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from './filtr.ts';
@@ -12,11 +12,13 @@ import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from
 function useFiltr() {
   const [parametry, ustawParametry] = useSearchParams();
   const { key, state } = useLocation() as { key: string; state: { filtr?: boolean } | null };
+  const nawigacja = useNavigationType();
   const [filtr, ustaw] = useState(() => filtrZAdresu(parametry));
   const [wpis, ustawWpis] = useState(key);
   if (wpis !== key) {
     ustawWpis(key);
-    if (!state?.filtr) ustaw(filtrZAdresu(parametry));
+    // „Wstecz” też trafia na wpisy z tym znacznikiem, ale wtedy filtr ma wrócić z adresu.
+    if (nawigacja === 'POP' || !state?.filtr) ustaw(filtrZAdresu(parametry));
   }
   const zmien = (zmiana: Partial<Filtr>) => {
     const nowy = { ...filtr, ...zmiana };

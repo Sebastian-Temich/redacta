@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type { OrganizacjaNaLiscie, StanLicencji } from '@redacta/kontrakt';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App.tsx';
@@ -30,7 +30,7 @@ function otworzZAdresem(adres: string) {
     Response.json(sciezka === '/api/sesja' ? { role: ['administrator'], drugi_skladnik: true, totp: true } : KLIENCI));
   const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [adres] });
   render(<RouterProvider router={router} />);
-  return () => Object.fromEntries(new URLSearchParams(router.state.location.search));
+  return { router, adres: () => Object.fromEntries(new URLSearchParams(router.state.location.search)) };
 }
 
 describe('W-21/K2: szukanie klienta', () => {
@@ -43,7 +43,7 @@ describe('W-21/K2: szukanie klienta', () => {
   });
 
   it('tabela pokazuje tylko pasujących, a filtr trafia do adresu strony', async () => {
-    const adres = otworzZAdresem('/klienci');
+    const { adres } = otworzZAdresem('/klienci');
     await screen.findByLabelText('Szukaj klienta');
     wpisz('Szukaj klienta', 'ŁĄK');
     expect(nazwy()).toEqual(['Gmina Łąka', 'Miasto Łąkowe']);
@@ -64,6 +64,21 @@ describe('W-21/K2: szukanie klienta', () => {
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Główna' })).getByRole('link', { name: 'Klienci' }));
     await vi.waitFor(() => expect(nazwy()).toHaveLength(3));
     expect([szukaj().value, stan().value]).toEqual(['', '']);
+  });
+
+  it('„Wstecz” po „Klienci” w menu przywraca filtr z adresu', async () => {
+    const { adres, router } = otworzZAdresem('/klienci');
+    await screen.findByLabelText('Szukaj klienta');
+    wpisz('Szukaj klienta', 'miasto');
+    wpisz('Stan licencji', 'wygasla');
+    await vi.waitFor(() => expect(adres()).toEqual({ szukaj: 'miasto', stan: 'wygasla' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Główna' })).getByRole('link', { name: 'Klienci' }));
+    await vi.waitFor(() => expect(nazwy()).toHaveLength(3));
+    expect(adres()).toEqual({});
+    await act(() => router.navigate(-1));
+    await vi.waitFor(() => expect(adres()).toEqual({ szukaj: 'miasto', stan: 'wygasla' }));
+    expect([szukaj().value, stan().value]).toEqual(['miasto', 'wygasla']);
+    expect(nazwy()).toEqual(['Miasto Łąkowe']);
   });
 
   it('nieznany stan w adresie nie ukrywa klientów', async () => {
@@ -125,7 +140,7 @@ describe('W-21/K1: nagłówek i menu', () => {
   });
 
   it('„Przejdź do treści” przenosi fokus do treści i nie zmienia filtra w adresie', async () => {
-    const adres = otworzZAdresem('/klienci?szukaj=gmina');
+    const { adres } = otworzZAdresem('/klienci?szukaj=gmina');
     await screen.findByRole('link', { name: 'Gmina Łąka' });
     fireEvent.click(screen.getByRole('link', { name: 'Przejdź do treści' }));
     expect(document.activeElement).toBe(screen.getByRole('main'));
@@ -134,7 +149,7 @@ describe('W-21/K1: nagłówek i menu', () => {
 
   it('nowa strona zaczyna się od góry, a zmiana filtra nie przewija listy', async () => {
     const przewin = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    const adres = otworzZAdresem('/klienci');
+    const { adres } = otworzZAdresem('/klienci');
     await screen.findByLabelText('Szukaj klienta');
     przewin.mockClear();
     wpisz('Szukaj klienta', 'gmina');
