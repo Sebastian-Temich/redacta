@@ -17,7 +17,7 @@ akceptacja_wlasciciela: true
 - [ ] `architektoniczna/` zawiera dokumentację
 <!-- /tylko-tryb -->
 - [x] `CHANGELOG.md` obejmuje wszystkie zadania
-  14 zadań, #5–#18.
+  18 zadań: #5–#18 oraz poprawki z prób właściciela #38, #40, #41 i #44.
 - [x] `techniczna/` zawiera listę migracji i plan rollbacku
   `techniczna/pokaz.md`, „Lista migracji” (7 z 7 plików) i „Plan rollbacku”.
 
@@ -26,15 +26,16 @@ akceptacja_wlasciciela: true
 - [x] Aplikacja uruchamia się według dokumentacji technicznej
   CI, przebieg 52098768835: instalacja, lokalny Supabase, zbudowane aplikacje i podgląd. Testy E2E zakładają administratora,
   organizację, licencję i konto z zaproszenia, potem logują się w panelu Worda (atrapa).
-  Całej instrukcji nikt jeszcze nie przeszedł na iMacu. Zostaje do odbioru: `.env.local`, zaufanie certyfikatowi, import
-  listy i instalacja wtyczki w prawdziwym Wordzie.
+  Na iMacu właściciel uruchomił bazę, API, panel ISKT i wtyczkę w Word online. Całej instrukcji nikt jeszcze nie przeszedł.
+  Warunek odbioru: udana próba 8 w Word online po #44. Decyzją właściciela z 2026-12-30 (`docs/decyzje.md`) próby 10–12,
+  akceptacja treści i import listy oraz przejście pokazu przechodzą do następnego zlecenia.
 - [x] Wdrożenie przez `scripts/deploy-prod.sh` jest opisane dla właściciela (w pilocie bez deployu prod)
   `techniczna/pokaz.md`, „Wdrożenie”: w tym wydaniu nie ma wdrożenia, produkcja to osobne zlecenie.
 
 ## Checklisty jakości
 
 - [x] `metryki.md` jest uzupełniony
-  14 zadań oraz przyczyny uwag z review i QA czterech kamieni.
+  18 zadań oraz przyczyny uwag z review i QA czterech kamieni.
 - [x] Przekazanie do eksploatacji jest opisane w dokumentacji wydania
   `produktowa/uzytkownik.md`, „Obsługa i eksploatacja”; `techniczna/pokaz.md`, „Monitoring” i „Znane ograniczenia”.
 
