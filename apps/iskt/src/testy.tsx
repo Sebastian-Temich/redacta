@@ -48,7 +48,7 @@ export const kliknij = (name: string) => fireEvent.click(screen.getByRole('butto
 export const ID = '00000000-0000-4000-8000-000000000001';
 export const organizacja = (zmiany: Partial<OrganizacjaSzczegoly> = {}): OrganizacjaSzczegoly => ({
   id: ID, nazwa: 'Gmina Przykładowa', nip: '1111111111', typ: 'samorzad', kontakt_nazwa: null, kontakt_email: null,
-  informatyk_nazwa: null, informatyk_email: null, wersja: 1,
+  informatyk_nazwa: null, informatyk_email: null, demo: null, wersja: 1,
   jednostki: [{ id: '00000000-0000-4000-8000-000000000011', nazwa: 'Urząd Gminy', stanowiska: 3, zajete: 1 }],
   licencja: {
     wersja: 1, rodzaj: 'szkic', stan: 'szkic', wazna_od: null, wazna_do: null, umowa_data: null, pokaz_od: null, listy: [],

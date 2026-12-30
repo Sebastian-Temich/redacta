@@ -1,5 +1,5 @@
 import type {
-  RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypOrganizacji, Waga,
+  PostepDemo, RolaIskt, RolaOsoby, StanLicencji, StanPunktu, StanWersji, TypKlienta, TypOrganizacji, Waga,
 } from '@redacta/kontrakt';
 import { BladZadania } from './api.ts';
 
@@ -64,6 +64,8 @@ const BLEDY: Record<string, string> = {
   wlasny_szkic: 'Ten szkic musi zatwierdzić inna osoba niż jego autor.',
   uzasadnienie: 'Wpisz uzasadnienie zatwierdzenia własnego szkicu.',
   data_publikacji: 'Data publikacji musi być późniejsza niż dzisiaj.',
+  organizacja: 'Wybierz organizację albo wpisz dane nowej.',
+  brak_list: 'Nie ma opublikowanej listy kontrolnej, więc nowa organizacja nic by nie dostała. Najpierw opublikuj listę.',
   zaplanowana_wersja: 'Inna wersja ma już późniejszą datę publikacji. Najpierw ją wycofaj.',
 };
 
@@ -103,6 +105,8 @@ export const STANY_LICENCJI: Record<StanLicencji, string> = {
   zablokowana: 'Zablokowana',
 };
 export const TYPY: Record<TypOrganizacji, string> = { samorzad: 'Samorząd', firma: 'Firma' };
+/** Razem z klientem, który powstaje sam po włączeniu demo (W-23 R1, R8). */
+export const TYPY_KLIENTOW: Record<TypKlienta, string> = { ...TYPY, osoba: 'Osoba indywidualna' };
 export const ROLE_OSOB: Record<RolaOsoby, string> = { uzytkownik: 'Użytkownik', iod: 'IOD' };
 export const ROLE_ISKT: Record<RolaIskt, string> = {
   administrator: 'Administrator',
@@ -141,12 +145,74 @@ export const ANULUJ = 'Anuluj';
 export const WSZYSCY_KLIENCI = 'Wszyscy klienci';
 export const KLIENCI = {
   szukaj: 'Szukaj klienta',
+  typ: 'Typ klienta',
   stan: 'Stan licencji',
   wszystkie: 'Wszystkie',
+  /** Stan działającej licencji osoby indywidualnej. */
+  demo: 'Demo',
   brak: 'Nie ma jeszcze klientów. Dodaj pierwszą organizację.',
   brakPasujacych: 'Nie ma takiego klienta. Zmień nazwę albo stan licencji.',
   kolumny: ['Klient', 'Typ', 'Licencja', 'Ważna do', 'Stan', 'Osoby'],
 };
+export const postepDemo = ({ wykorzystane, limit }: PostepDemo) => `${wykorzystane} z ${limit} sprawdzeń`;
+export const OSOBA_INDYWIDUALNA = {
+  dziennik: 'Dziennik zmian tego klienta',
+  dane: 'Dane klienta',
+  email: 'E-mail',
+  typ: 'Typ',
+  licencja: 'Licencja',
+  demo: 'Wykorzystane demo',
+};
+/** Treści z karty W-23. */
+export const OCZEKUJACE = {
+  tytul: 'Oczekujące',
+  pusta: 'Nikt nie czeka na dostęp.',
+  kolumny: ['Osoba', 'Organizacja', 'Rodzaj', 'Czeka od', 'Czynności'],
+  maDemo: 'Ma demo',
+  bezWyboru: 'Bez wyboru',
+  odDzisiaj: 'od dzisiaj',
+  przypisz: 'Przypisz do organizacji',
+  przypisujemy: 'Przypisujemy…',
+  odrzuc: 'Odrzuć',
+  odrzucamy: 'Odrzucamy…',
+  odrzucona: 'Prośba jest odrzucona.',
+  poOdrzuceniu: 'Osoba zobaczy odmowę na swoim koncie. Konto i demo zostają, a prośbę można wysłać ponownie.',
+  maDostep: 'Osoba ma dostęp.',
+  bezWiadomosci: 'Osoba ma dostęp, ale wiadomość nie została wysłana.',
+  wyslijPonownie: 'Wyślij ponownie',
+  wysylamy: 'Wysyłamy…',
+  wyslana: 'Wiadomość jest wysłana.',
+  nieWyslana: 'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+  awaria: 'Nie udało się zapisać. Spróbuj ponownie.',
+  brakStanowisk: 'W tej jednostce nie ma wolnego stanowiska. Zwiększ liczbę stanowisk albo wybierz inną jednostkę.',
+  zmienione: 'Te dane zmieniły się w międzyczasie. Twoja decyzja nie jest zapisana.',
+  organizacja: 'Organizacja',
+  wybierz: 'Wybierz',
+  nowa: 'Nowa organizacja',
+  klienci: 'Klienci',
+  znanyNip: 'Klient z podanym NIP już istnieje, więc jest wybrany.',
+  jednostka: 'Jednostka',
+  licencjaZostaje: 'Licencja organizacji się nie zmieni.',
+  nazwa: 'Nazwa organizacji',
+  typ: 'Typ',
+  nip: 'NIP',
+  pierwszaJednostka: 'Pierwsza jednostka',
+  stanowiska: 'Stanowiska',
+  demoDlaNowej: 'Organizacja dostanie demo na 14 dni.',
+  rola: 'Rola',
+};
+export const maDostepDo = (dzien: string) => `${OCZEKUJACE.maDostep} Organizacja ma demo do ${data(dzien)}.`;
+/** E-005: założenie orkiestratora, czeka na potwierdzenie właściciela. Treść jest tylko tutaj. */
+export const przypisanaBezDostepu = (stan: StanLicencji) =>
+  `Osoba jest przypisana, ale licencja organizacji nie daje dostępu. Stan licencji: ${STANY_LICENCJI[stan]}.`;
+export const wolneStanowiska = (nazwa: string, wolne: number) => `${nazwa} (wolne stanowiska: ${wolne})`;
+export const ileOsob = (n: number) => liczba(n, 'osoba', 'osoby', 'osób');
+/** Dzień w Polsce, od którego osoba czeka, i ile to już trwa. */
+export function czekaOd(iso: string, teraz = new Date()) {
+  const dzien = dzisWWarszawie(new Date(iso));
+  const dni = Math.round((Date.parse(dzisWWarszawie(teraz)) - Date.parse(dzien)) / 86_400_000);
+  return { dzien: data(dzien), ile: dni > 0 ? liczba(dni, 'dzień', 'dni', 'dni') : OCZEKUJACE.odDzisiaj };
+}
 export const konczySieZa = (dni: number) => `Kończy się za ${liczba(dni, 'dzień', 'dni', 'dni')}`;
 export const CO_DALEJ = {
   tytul: 'Co dalej?',

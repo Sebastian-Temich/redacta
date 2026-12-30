@@ -9,6 +9,8 @@ export const SCIEZKA_OCZEKUJACYCH = '/api/admin/oczekujace';
 export const sciezkaPrzypisania = (konto: string) => `${SCIEZKA_OCZEKUJACYCH}/${encodeURIComponent(konto)}/przypisz`;
 /** POST bez treści; 204. */
 export const sciezkaOdrzucenia = (konto: string) => `${SCIEZKA_OCZEKUJACYCH}/${encodeURIComponent(konto)}/odrzuc`;
+/** POST bez treści; `WynikWiadomosci`. Ponawia samą wiadomość o dostępie i niczego nie zmienia (W-23/K2). */
+export const sciezkaWiadomosci = (konto: string) => `${SCIEZKA_OCZEKUJACYCH}/${encodeURIComponent(konto)}/wiadomosc`;
 
 /** Typ klienta razem z osobą indywidualną, która powstaje sama po włączeniu demo (W-23 R1, R8). */
 export type TypKlienta = TypOrganizacji | 'osoba';
@@ -38,13 +40,20 @@ export interface NowaOrganizacja {
 /** Jednostka istniejącej organizacji albo dane nowej. */
 export type Przypisanie = { rola: RolaOsoby } & ({ jednostka_id: string } | { nowa: NowaOrganizacja });
 
-export interface WynikPrzypisania {
+export interface WynikWiadomosci {
+  /** `false`: wiadomość nie wyszła. Po przypisaniu powodem jest awaria poczty albo licencja bez dostępu (`dajeDostep`). */
+  wyslano: boolean;
+}
+
+const STANY_Z_DOSTEPEM: readonly StanLicencji[] = ['probna', 'aktywna', 'zalegla_platnosc'];
+/** Szkic, wygasła i zablokowana licencja nie dają dostępu, więc osoba nie dostaje wiadomości o nim (E-005). */
+export const dajeDostep = (stan: StanLicencji) => STANY_Z_DOSTEPEM.includes(stan);
+
+export interface WynikPrzypisania extends WynikWiadomosci {
   organizacja_id: string;
   stan: StanLicencji;
   /** RRRR-MM-DD */
   wazna_do: string | null;
-  /** `false`: osoba ma dostęp, ale wiadomość nie wyszła. */
-  wyslano: boolean;
 }
 
 const ADMIN = {
@@ -69,6 +78,11 @@ export const KONTRAKT_PRZYPISANIA = {
 export const KONTRAKT_ODRZUCENIA = {
   sukces: [204],
   bledy: { ...ADMIN, 403: ROLA, 404: ['nie_znaleziono'], 409: ['juz_rozpatrzona'] },
+} as const;
+/** 404 także wtedy, gdy osoba nie dostała dostępu z „Oczekujących” albo teraz go nie ma, także przez stan licencji. */
+export const KONTRAKT_WIADOMOSCI = {
+  sukces: [200],
+  bledy: { ...ADMIN, 403: ROLA, 404: ['nie_znaleziono'] },
 } as const;
 
 /** Kształt żądania; wartości pól sprawdza baza. */

@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
 import {
-  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, Stan, sukces, useDane, useZapis, uwaga,
-  Zapisz,
+  BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, sukces, useDane, useZapis, uwaga, Zapisz,
 } from '../komponenty.tsx';
-import { SZKIC, WSZYSCY_KLIENCI, ZAPISANO } from '../komunikaty.ts';
+import {
+  liczba, OSOBA_INDYWIDUALNA, postepDemo, SZKIC, TYPY_KLIENTOW, WSZYSCY_KLIENCI, ZAPISANO,
+} from '../komunikaty.ts';
 import { FormularzOrganizacji } from './FormularzOrganizacji.tsx';
+import { StanKlienta } from './Klienci.tsx';
 import { Licencja } from './Licencja.tsx';
 import { Osoby } from './Osoby.tsx';
 
@@ -27,7 +29,7 @@ function Naglowek({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Prom
       <div className="naglowek">
         <h1>{o.nazwa}</h1>
         <div className="naglowek__akcje">
-          <Stan stan={o.licencja.stan} />
+          <StanKlienta typ={o.typ} stan={o.licencja.stan} />
           {o.blokada ? (
             <button
               type="button"
@@ -175,6 +177,34 @@ function Szczegoly(odczyt: Odczyt) {
   );
 }
 
+/** Bez dodawania osób i zmiany licencji: demo osoby prowadzi serwis (W-23 R8). */
+function KlientIndywidualny({ o, odswiez }: Pick<Odczyt, 'o' | 'odswiez'>) {
+  const stanowiska = o.jednostki.reduce((suma, j) => suma + j.stanowiska, 0);
+  return (
+    <>
+      <Naglowek o={o} odswiez={odswiez} />
+      <p><Link to={`/dziennik?organizacja=${o.id}`}>{OSOBA_INDYWIDUALNA.dziennik}</Link></p>
+      <section aria-labelledby="dane-klienta">
+        <h2 id="dane-klienta">{OSOBA_INDYWIDUALNA.dane}</h2>
+        <dl>
+          <dt>{OSOBA_INDYWIDUALNA.email}</dt>
+          <dd>{o.osoby.map((osoba) => osoba.email).join(', ')}</dd>
+          <dt>{OSOBA_INDYWIDUALNA.typ}</dt>
+          <dd>{TYPY_KLIENTOW[o.typ]}</dd>
+          <dt>{OSOBA_INDYWIDUALNA.licencja}</dt>
+          <dd>{liczba(stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}</dd>
+          {o.demo && (
+            <>
+              <dt>{OSOBA_INDYWIDUALNA.demo}</dt>
+              <dd>{postepDemo(o.demo)}</dd>
+            </>
+          )}
+        </dl>
+      </section>
+    </>
+  );
+}
+
 export function Klient() {
   const { id } = useParams();
   const { dane, blad, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
@@ -184,7 +214,11 @@ export function Klient() {
       {dane ? (
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
-          <Szczegoly key={dane.id} o={dane} blad={blad} odswiez={odswiez} wczytaj={wczytaj} />
+          {dane.typ === 'osoba' ? (
+            <KlientIndywidualny key={dane.id} o={dane} odswiez={odswiez} />
+          ) : (
+            <Szczegoly key={dane.id} o={dane} blad={blad} odswiez={odswiez} wczytaj={wczytaj} />
+          )}
         </>
       ) : (
         <>

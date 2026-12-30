@@ -1,5 +1,6 @@
 /** Panel ISKT: umowa między API a apps/iskt (W-05). Wszystkie trasy wymagają roli administratora i kodu TOTP. */
-import type { RolaIskt } from './dostep.ts';
+import type { PostepDemo, RolaIskt } from './dostep.ts';
+import type { TypKlienta } from './oczekujace.ts';
 
 export type TypOrganizacji = 'samorzad' | 'firma';
 export type RodzajLicencji = 'szkic' | 'pokazowa' | 'aktywna';
@@ -11,8 +12,9 @@ export type StanOsoby = 'zaproszona' | 'aktywna' | 'cofnieta';
 /** GET /api/admin/organizacje */
 export interface OrganizacjaNaLiscie {
   id: string;
+  /** Klient indywidualny ma tu imię i nazwisko osoby. */
   nazwa: string;
-  typ: TypOrganizacji;
+  typ: TypKlienta;
   jednostki: number;
   stanowiska: number;
   /** Osoby zajmujące stanowiska: zaproszone i aktywne. */
@@ -20,6 +22,8 @@ export interface OrganizacjaNaLiscie {
   stan: StanLicencji;
   /** RRRR-MM-DD */
   wazna_do: string | null;
+  /** Sprawdzenia w demo; tylko u osoby indywidualnej. */
+  demo: PostepDemo | null;
 }
 
 export interface JednostkaDane {
@@ -64,11 +68,17 @@ export interface OsobaNaLiscie {
 }
 
 /** GET /api/admin/organizacje/:id */
-export interface OrganizacjaSzczegoly extends Omit<OrganizacjaDane, 'jednostki'> {
+export interface OrganizacjaSzczegoly extends Omit<OrganizacjaDane, 'jednostki' | 'typ' | 'nip'> {
   id: string;
+  typ: TypKlienta;
+  /** `null` u osoby indywidualnej. */
+  nip: string | null;
+  demo: PostepDemo | null;
   wersja: number;
   jednostki: { id: string; nazwa: string; stanowiska: number; zajete: number }[];
-  licencja: LicencjaDane & {
+  licencja: Omit<LicencjaDane, 'rodzaj'> & {
+    /** `demo`: licencja osoby indywidualnej, której nie zmienia się w panelu. */
+    rodzaj: RodzajLicencji | 'demo';
     stan: StanLicencji;
     /** Pierwszy dzień dostępu pokazowego; od niego liczy się 30 dni. */
     pokaz_od: string | null;

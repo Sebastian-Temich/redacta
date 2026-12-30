@@ -1,26 +1,34 @@
-import type { OrganizacjaNaLiscie, StanLicencji } from '@redacta/kontrakt';
-import { dzisWWarszawie, konczySieZa, STANY_LICENCJI } from '../komunikaty.ts';
+import type { OrganizacjaNaLiscie, StanLicencji, TypKlienta } from '@redacta/kontrakt';
+import { dzisWWarszawie, konczySieZa, STANY_LICENCJI, TYPY_KLIENTOW } from '../komunikaty.ts';
 
 export interface Filtr {
   nazwa: string;
+  /** Pusty: wszystkie typy. */
+  typ: TypKlienta | '';
   /** Pusty: wszystkie stany. */
   stan: StanLicencji | '';
 }
 
-/** Filtr zapisany w adresie strony. Nieznany stan jest pomijany. */
+/** Filtr zapisany w adresie strony. Nieznany typ i stan są pomijane. */
 export function filtrZAdresu(parametry: URLSearchParams): Filtr {
-  const stan = parametry.get('stan') ?? '';
-  return { nazwa: parametry.get('szukaj') ?? '', stan: Object.hasOwn(STANY_LICENCJI, stan) ? (stan as StanLicencji) : '' };
+  const znany = <K extends string>(nazwa: string, slownik: Record<K, string>) => {
+    const w = parametry.get(nazwa) ?? '';
+    return Object.hasOwn(slownik, w) ? (w as K) : '';
+  };
+  return { nazwa: parametry.get('szukaj') ?? '', typ: znany('typ', TYPY_KLIENTOW), stan: znany('stan', STANY_LICENCJI) };
 }
 
-export const filtrDoAdresu = ({ nazwa, stan }: Filtr) => ({
+export const filtrDoAdresu = ({ nazwa, typ, stan }: Filtr) => ({
   ...(nazwa ? { szukaj: nazwa } : {}),
+  ...(typ ? { typ } : {}),
   ...(stan ? { stan } : {}),
 });
 
-export function filtruj(lista: OrganizacjaNaLiscie[], { nazwa, stan }: Filtr) {
+export function filtruj(lista: OrganizacjaNaLiscie[], { nazwa, typ, stan }: Filtr) {
   const szukana = nazwa.trim().toLocaleLowerCase('pl');
-  return lista.filter((o) => (!stan || o.stan === stan) && o.nazwa.toLocaleLowerCase('pl').includes(szukana));
+  return lista.filter(
+    (o) => (!typ || o.typ === typ) && (!stan || o.stan === stan) && o.nazwa.toLocaleLowerCase('pl').includes(szukana),
+  );
 }
 
 const DZIEN_MS = 86_400_000;

@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { NavLink, Route, Routes, ScrollRestoration } from 'react-router';
 import { Komunikat, useZapis } from './komponenty.tsx';
-import { BLAD_POLACZENIA, BRAK_UPRAWNIEN, DO_TRESCI } from './komunikaty.ts';
+import { BLAD_POLACZENIA, BRAK_UPRAWNIEN, DO_TRESCI, ileOsob } from './komunikaty.ts';
 import { Brama, Role, useSesja } from './sesja.tsx';
+import { useOczekujace, ZrodloOczekujacych } from './strony/oczekujace/zrodlo.tsx';
 import { strony as wszystkieStrony, type Strona } from './strony.tsx';
 
 function NieZnaleziono() {
@@ -23,6 +24,21 @@ function BrakUprawnien() {
   );
 }
 
+function PozycjaMenu({ strona }: { strona: Strona }) {
+  const { dane } = useOczekujace();
+  const ile = strona.licznik ? (dane?.length ?? 0) : 0;
+  return (
+    <NavLink
+      to={strona.sciezka}
+      end={strona.sciezka === '/'}
+      aria-label={ile > 0 ? `${strona.etykieta}, ${ileOsob(ile)}` : undefined}
+    >
+      {strona.etykieta}
+      {ile > 0 && <> <span className="licznik">{ile}</span></>}
+    </NavLink>
+  );
+}
+
 export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
   const s = useSesja();
   const wylogowanie = useZapis(BLAD_POLACZENIA);
@@ -31,7 +47,7 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
   const dostepna = (strona: Strona) => !strona.role || strona.role.some((r) => role.includes(r));
   const tresc = useRef<HTMLElement>(null);
   return (
-    <>
+    <ZrodloOczekujacych aktywne={role.includes('administrator')}>
       <a
         className="do-tresci"
         href="#tresc"
@@ -47,13 +63,7 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
         <img src="/iskt/logo.svg" alt="Redacta" />
         <nav aria-label="Główna">
           {strony.map(
-            (strona) =>
-              strona.etykieta &&
-              dostepna(strona) && (
-                <NavLink key={strona.sciezka} to={strona.sciezka} end={strona.sciezka === '/'}>
-                  {strona.etykieta}
-                </NavLink>
-              ),
+            (strona) => strona.etykieta && dostepna(strona) && <PozycjaMenu key={strona.sciezka} strona={strona} />,
           )}
         </nav>
         {zalogowana && (
@@ -91,6 +101,6 @@ export function App({ strony = wszystkieStrony }: { strony?: Strona[] }) {
       </main>
       {/* Nowa strona zaczyna się od góry, a „Wstecz” wraca do poprzedniego miejsca. */}
       <ScrollRestoration />
-    </>
+    </ZrodloOczekujacych>
   );
 }

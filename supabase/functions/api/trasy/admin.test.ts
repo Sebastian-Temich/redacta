@@ -110,6 +110,7 @@ describe('organizacje', () => {
     const lista = (await wywolaj('GET', '/organizacje')).tresc as unknown as object[];
     expect(lista).toContainEqual({
       id: o.id, nazwa: 'Gmina Szkicowa', typ: 'samorzad', jednostki: 1, stanowiska: 3, osoby: 1, stan: 'szkic', wazna_do: null,
+      demo: null,
     });
   });
 

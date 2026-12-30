@@ -39,7 +39,7 @@ describe('lista klientów', () => {
     otworz('/klienci', {
       'GET /api/admin/organizacje': () =>
         dziala
-          ? { status: 200, tresc: [{ id: ID, nazwa: 'Gmina', typ: 'samorzad', jednostki: 2, stanowiska: 25, osoby: 7, stan: 'zalegla_platnosc', wazna_do: '2026-12-20' }] }
+          ? { status: 200, tresc: [{ id: ID, nazwa: 'Gmina', typ: 'samorzad', jednostki: 2, stanowiska: 25, osoby: 7, stan: 'zalegla_platnosc', wazna_do: '2026-12-20', demo: null }] }
           : { status: 500 },
     });
     await alarm('Nie udało się pobrać danych. Spróbuj ponownie.Spróbuj ponownie');
@@ -50,6 +50,20 @@ describe('lista klientów', () => {
       'Gmina', 'Samorząd', '2 jednostki, 25 stanowisk', '20.12.2026', 'Zaległa płatność', '7',
     ]);
   });
+});
+
+it('W-23 R8: klient indywidualny ma dane i postęp, bez dodawania osób, licencji i danych organizacji', async () => {
+  const o = organizacja({ nazwa: 'Maria Przykładna', nip: null, typ: 'osoba', demo: { wykorzystane: 2, limit: 5 } });
+  o.jednostki[0]!.stanowiska = 1;
+  o.licencja = { ...o.licencja, rodzaj: 'demo', stan: 'probna' };
+  otworz(`/klienci/${ID}`, { [`GET ${ADRES}`]: () => ({ status: 200, tresc: o }) });
+  await screen.findByRole('heading', { level: 1, name: 'Maria Przykładna' });
+  expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual([
+    'jan.testowy@gmina.example', 'Osoba indywidualna', '1 stanowisko', '2 z 5 sprawdzeń',
+  ]);
+  expect(screen.getByText('Demo')).toBeTruthy();
+  expect(screen.queryByRole('form')).toBeNull();
+  expect(within(screen.getByRole('main')).getAllByRole('button').map((p) => p.textContent)).toEqual(['Zablokuj']);
 });
 
 describe('nowa organizacja', () => {

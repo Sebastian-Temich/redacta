@@ -69,6 +69,18 @@ nav a[aria-current] {
   border-bottom-color: var(--kolor-zielen);
 }
 
+.licznik {
+  background: var(--kolor-akcent);
+  border-radius: 12px;
+  color: var(--kolor-tlo);
+  font-size: 14px;
+  line-height: 24px;
+  margin-left: 6px;
+  min-width: 24px;
+  padding: 0 7px;
+  text-align: center;
+}
+
 main {
   display: flex;
   flex-direction: column;

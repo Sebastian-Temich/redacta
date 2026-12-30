@@ -37,7 +37,7 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/zapisy', trasyZapisow());
   api.route('/admin', trasyAdmina(z));
   // Po trasyAdmina: jej kontrola roli i drugiego składnika obejmuje wszystko pod /admin.
-  api.route('/admin/oczekujace', trasyOczekujacych());
+  api.route('/admin/oczekujace', trasyOczekujacych(z));
   api.route('/admin', trasyListyZapisow());
   api.route('/redakcja', trasyRedakcji(z));
 
