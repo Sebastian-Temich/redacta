@@ -186,18 +186,24 @@ function KlientIndywidualny({ o, odswiez }: Pick<Odczyt, 'o' | 'odswiez'>) {
       <p><Link to={`/dziennik?organizacja=${o.id}`}>{OSOBA_INDYWIDUALNA.dziennik}</Link></p>
       <section aria-labelledby="dane-klienta">
         <h2 id="dane-klienta">{OSOBA_INDYWIDUALNA.dane}</h2>
-        <dl>
-          <dt>{OSOBA_INDYWIDUALNA.email}</dt>
-          <dd>{o.osoby.map((osoba) => osoba.email).join(', ')}</dd>
-          <dt>{OSOBA_INDYWIDUALNA.typ}</dt>
-          <dd>{TYPY_KLIENTOW[o.typ]}</dd>
-          <dt>{OSOBA_INDYWIDUALNA.licencja}</dt>
-          <dd>{liczba(stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}</dd>
+        <dl className="dane">
+          <div>
+            <dt>{OSOBA_INDYWIDUALNA.email}</dt>
+            <dd>{o.osoby.map((osoba) => osoba.email).join(', ')}</dd>
+          </div>
+          <div>
+            <dt>{OSOBA_INDYWIDUALNA.typ}</dt>
+            <dd>{TYPY_KLIENTOW[o.typ]}</dd>
+          </div>
+          <div>
+            <dt>{OSOBA_INDYWIDUALNA.licencja}</dt>
+            <dd>{liczba(stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}</dd>
+          </div>
           {o.demo && (
-            <>
+            <div>
               <dt>{OSOBA_INDYWIDUALNA.demo}</dt>
               <dd>{postepDemo(o.demo)}</dd>
-            </>
+            </div>
           )}
         </dl>
       </section>

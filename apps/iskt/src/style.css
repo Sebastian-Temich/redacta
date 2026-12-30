@@ -520,10 +520,41 @@ td ul {
   margin: 0 0 10px;
 }
 
+/* Nazwa nad wartością, a od 600 px obok niej, jak dane konta na planszy v10. */
+.dane {
+  max-width: 643px;
+}
+
+.dane div {
+  border-top: 1px solid var(--kolor-linia);
+  display: grid;
+  gap: 2px 20px;
+  padding: 12px 0;
+}
+
+@media (min-width: 600px) {
+  .dane div {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+}
+
+.dane dt {
+  color: var(--kolor-akcent);
+  font-weight: 600;
+}
+
+.dane dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* `margin: auto` środkuje okno: reguła „main > *, section > *” wyżej zeruje margines przeglądarki (#78). */
 dialog {
   border: 1px solid var(--kolor-linia);
   border-radius: var(--promien-ramka);
   color: var(--kolor-tekst);
+  margin: auto;
   max-width: min(560px, calc(100vw - 32px));
   padding: 24px;
   width: 100%;

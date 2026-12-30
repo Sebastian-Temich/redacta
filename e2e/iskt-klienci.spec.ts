@@ -230,6 +230,27 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await page.setViewportSize({ width: 1280, height: 800 });
   });
 
+  await test.step('#78: okno „Zablokować” na stronie klienta jest na środku ekranu przy 1440 i 390 px', async () => {
+    await page.getByRole('button', { name: 'Zablokuj', exact: true }).click();
+    const okno = page.getByRole('dialog', { name: `Zablokować: ${klient}?` });
+    await expect(okno).toBeVisible();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+      const odstepy = await okno.evaluate((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        return { lewy: left, prawy: clientWidth - right, gorny: top, dolny: clientHeight - bottom };
+      });
+      const opis = `${width} px: ${JSON.stringify(odstepy)}`;
+      expect.soft(Math.abs(odstepy.lewy - odstepy.prawy), opis).toBeLessThanOrEqual(2);
+      expect.soft(Math.min(...Object.values(odstepy)), opis).toBeGreaterThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await okno.getByRole('button', { name: 'Anuluj' }).click();
+    await expect(okno).toHaveCount(0);
+  });
+
   await test.step('W-21/K2: część nazwy i stan zawężają listę, a filtr zostaje w adresie', async () => {
     const szkic = `Firma Testowa ${znak}`;
     const [o] = await sql<{ id: string }[]>`
