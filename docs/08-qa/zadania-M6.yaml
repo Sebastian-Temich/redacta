@@ -1,4 +1,5 @@
 # QA kamienia 6, commit 1357177, 2026-12-30T07:20Z (UTC)
+# Osoby i organizacje w testach tych zadań są przykładowe (fikcyjne).
 zadania:
   - id: QA-M6-1
     tytul: "QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu"
