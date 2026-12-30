@@ -68,11 +68,10 @@ zadania:
       - "W-19/K3: Given lista szczegółowa, when ekspert wpisuje frazy z tytułu, frazy z treści i zastąpione punkty i ją publikuje, then /api/listy?wersja=2 je oddaje, a błędny punkt daje komunikat z karty (e2e)"
       - "W-19/K4: Given dokument testowy z oczekiwanym rodzajem Nierozpoznany, when lista go rozpoznaje, then testy nie przechodzą, a tabela pokazuje rozpoznany i oczekiwany rodzaj słowem (e2e)"
       - "W-19/K10 i W-19/K11: Given brakujący oczekiwany rodzaj albo zły wynik pokazany/ukryty, when ekspert ogląda szkic, then widzi liczbę dokumentów do uzupełnienia albo różnicę i zablokowaną publikację, a po poprawie i testach może ją zrobić (e2e)"
-      - "Porównanie wersji pokazuje zmiany nowych pól, wybór list w licencji nie ma przeglądu ogólnego, a kontrola axe i układ przy 390 px przechodzą (e2e i test komponentu)"
+      - "Porównanie wersji pokazuje zmiany nowych pól, wybór list w licencji nie ma przeglądu ogólnego, a kontrola axe i układ przy 390 px przechodzą (e2e w iskt-listy.spec.ts i test komponentu; iskt-klienci.spec.ts zmienia T32)"
     pliki:
       - apps/iskt/src/
       - e2e/iskt-listy.spec.ts
-      - e2e/iskt-klienci.spec.ts
     testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt && pnpm build
     zaleznosci: [T29]
     milestone: 8 Sprawdź dokument
@@ -88,7 +87,7 @@ zadania:
       Karta: docs/00-intake/funkcje/W-19.md; kryteria W-19/K8, K9. Design: brak, polecenie. Wejście: pnpm dane:dodaj
       --plik ŚCIEŻKA. Poza zakresem: testy i publikacja listy, które zostają w panelu ISKT.
     kryteria:
-      - "W-19/K9: Given działająca baza z danymi i plik, when właściciel uruchamia polecenie, then w jednej transakcji powstaje szkic nowej listy albo nowej wersji istniejącej, z brakującymi regulacjami i przepisami oraz dokumentami testowymi, a reszta danych się nie zmienia; ponowienie niczego nie dubluje, a błąd w pliku niczego nie zapisuje (test w jobie CI baza na prawdziwej bazie i test jednostkowy)"
+      - "W-19/K9: Given działająca baza z danymi i plik, when właściciel uruchamia polecenie, then w jednej transakcji powstaje szkic nowej listy albo nowej wersji istniejącej, z brakującymi regulacjami i przepisami oraz dokumentami testowymi, a reszta danych się nie zmienia; ponowienie niczego nie dubluje, a błąd w pliku niczego nie zapisuje (test w jobie CI baza na prawdziwej bazie i test jednostkowy; zmiana w scripts/dane/ uruchamia job baza przez WZORCE_BAZA w ci.yml, a job ma Node i pnpm)"
       - "Plik może też tylko uzupełnić istniejącą listę: frazy rozpoznania, zastąpione punkty, nowe dokumenty testowe i oczekiwany rodzaj w istniejących dokumentach, które go nie mają; treść punktów kopiuje z obowiązującej wersji, a istniejący szkic daje odmowę z wyjaśnieniem, bez nadpisania (test w jobie baza)"
       - "Polecenie ma --sprawdz, które waliduje plik i pokazuje liczby zmian bez zapisu, odmawia pliku z katalogu repozytorium i bazy spoza lokalnego adresu, a komunikaty podają miejsce i kod błędu bez treści pliku (test jednostkowy)"
       - "W-19/K8: Given eksport i import danych, when odtworzymy bazę, then rodzaj listy, sygnały, frazy rozpoznania, zastąpione punkty i oczekiwany rodzaj są takie same, a starszy plik eksportu nadal się wczytuje (test jednostkowy i job baza)"
@@ -113,7 +112,7 @@ zadania:
       word-PanelInny.png, word-PanelBezUwag.png; układ wyniku i punktów opisuje karta. Panel prosi API o wersja=2.
       Poza zakresem: raport w dwóch częściach (T33; do tego czasu raport obejmuje listę szczegółową albo sam przegląd), anonimizacja, ocena AI.
     kryteria:
-      - "Ekran startowy ma przycisk Sprawdź dokument, który otwiera wybór „Jak sprawdzić ten dokument?”. W-18/K2: Given umowa serwisowa ze wzmianką o powierzeniu, when otwiera się wybór, then zaznaczone jest Ogólnie; W-18/K13: Szczegółowo bez rodzaju daje komunikat z karty i nie zaczyna sprawdzenia; W-18/K14: druga lista w licencji pojawia się bez zmiany kodu, a z kodu znika stała umowa_powierzenia (e2e panel-start.spec.ts wchodzi z /panel/ i test komponentu)"
+      - "Ekran startowy ma przycisk Sprawdź dokument, który otwiera wybór „Jak sprawdzić ten dokument?”. W-18/K2: Given umowa serwisowa ze wzmianką o powierzeniu, when otwiera się wybór, then zaznaczone jest Ogólnie; W-18/K13: Szczegółowo bez rodzaju daje komunikat z karty i nie zaczyna sprawdzenia; W-18/K14: druga lista w licencji pojawia się bez zmiany kodu, a z kodu znika stała umowa_powierzenia; testy innych części, które wchodzą na dawny ekran startowy (dostep-demo, iskt-oczekujace, iskt-klienci), przechodzą przez nowy wybór (e2e panel-start.spec.ts wchodzi z /panel/ i test komponentu)"
       - "W-18/K3 i W-18/K5: Given umowa powierzenia, when użytkownik wybiera Sprawdź, then wynik ma dwie części bez zastąpionych punktów, a po zmianie na Ogólnie ma tylko przegląd z tymi punktami (e2e panel-wyniki.spec.ts)"
       - "W-18/K12 i stany z karty: przegląd działa bez zaznaczonych list w licencji, lista poza licencją i brak przeglądu mają swoje komunikaty, a grupy pokazują najpierw 5 punktów i Pokaż wszystkie z aria-expanded (test komponentu i e2e)"
       - "W-18/K6, W-18/K4 i W-18/K15: Given sprawdzenie z dwiema listami, when użytkownik otwiera Moje konto i wraca do dokumentu, then licznik rośnie o jeden, także w demo, i widać obie części, również po wstawieniu zapisu; gdy nie ma punktów do zapisania (żaden nie dotyczy dokumentu albo tylko nieznalezione Zwróć uwagę), zapis nie idzie, a dokument ze wszystkimi informacjami jest zapisany (e2e i test komponentu)"
@@ -129,6 +128,9 @@ zadania:
       - e2e/panel-raport.spec.ts
       - e2e/panel-logowanie.spec.ts
       - e2e/dostepnosc.spec.ts
+      - e2e/dostep-demo.spec.ts
+      - e2e/iskt-oczekujace.spec.ts
+      - e2e/iskt-klienci.spec.ts
       - e2e/atrapy/
       - e2e/qa/
     testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
