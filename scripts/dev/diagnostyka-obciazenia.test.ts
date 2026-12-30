@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  logKontenera,
   oknaZapytan,
   opiszProbki,
   probkujBaze,
   probkujMaszyne,
   raportObciazenia,
+  skrotZapytania,
   stanZProc,
   wybierzWiersze,
   zaslon,
@@ -50,6 +52,24 @@ describe('#84: wiersze logu z czasu najdłuższego zapytania', () => {
 
   it('bez zapytań nie ma okien', () => {
     expect(oknaZapytan([])).toEqual([]);
+  });
+});
+
+describe('#84: odczyt logu kontenera', () => {
+  const wynik = { stdout: 'pełny 1\nurwany KRUG', stderr: 'pełny 2\nurwany ewa@isk' };
+
+  it.each(['ETIMEDOUT', 'ENOBUFS'])('po przerwaniu (%s) pomija urwany wiersz każdego strumienia i podaje błąd', (kod) => {
+    const log = logKontenera('baza', new Date(0), () => ({ ...wynik, error: new Error(`spawnSync docker ${kod}`) }));
+    expect(log).toContain('pełny 1\n');
+    expect(log).toContain('pełny 2\n');
+    expect(log).not.toContain('urwany');
+    expect(log).toContain(`docker logs baza: spawnSync docker ${kod}`);
+  });
+
+  it('bez błędu zostawia ostatni wiersz także bez znaku nowej linii', () => {
+    const log = logKontenera('baza', new Date(0), () => wynik);
+    expect(log).toContain('urwany KRUG');
+    expect(log).toContain('urwany ewa@isk');
   });
 });
 
@@ -118,6 +138,26 @@ describe('#84: próbki sesji bazy', () => {
   });
 });
 
+describe('#84: skrót zapytania z pg_stat_activity', () => {
+  it('zostawia polecenie i nazwy, w jednym wierszu, najwyżej 100 znaków', () => {
+    expect(skrotZapytania('select redacta.regulacja_zapisz($1, $2)\n  as id')).toBe('select redacta.regulacja_zapisz($1, $2) as id');
+    expect(skrotZapytania(`select ${'kolumna, '.repeat(50)}`)).toHaveLength(100);
+  });
+
+  it.each([
+    ['literał ucięty przez Postgresa', "select * from auth.users where email = 'ewa@isk", 'ewa'],
+    ['literał z dolarami', 'select $x$KRUGS4', 'KRUG'],
+    ['komentarz', 'select 1 -- KRUGS4', 'KRUG'],
+    ['komentarz blokowy', 'select 1 /* KRUGS4', 'KRUG'],
+    ['znany sekret na granicy 100 znaków', `select ${'a'.repeat(5)}, ${'b, '.repeat(27)} KRUGS4Z`, 'KRUG'],
+    ['adres e-mail na granicy 100 znaków', `select ${'a'.repeat(5)}, ${'b, '.repeat(27)} ewa@iskt.example`, 'ewa'],
+  ])('%s nie zostawia początku', (_nazwa, zapytanie, poczatek) => {
+    const skrot = skrotZapytania(zapytanie, ['KRUGS4Z']);
+    expect(skrot).toMatch(/^select/);
+    expect(skrot).not.toContain(poczatek);
+  });
+});
+
 describe('#84: raport czerwonego wyniku', () => {
   const stan = (czas: number): StanMaszyny => ({ czas, praca: czas, wolne: 0, pamiec: 2, pamiecWolna: 1 });
   const dane = {
@@ -142,6 +182,15 @@ describe('#84: raport czerwonego wyniku', () => {
 
   it('mówi wprost, że logu nie ma, i podaje powód', () => {
     expect(raportObciazenia(dane, () => 'Error: No such container')).toContain('brak wierszy z tego czasu. Error: No such container');
+  });
+
+  it.each([
+    ['znany sekret', 'KRUGS4Z', 'KRUG'],
+    ['adres e-mail', 'ewa@iskt.example', 'ewa@'],
+  ])('%s na granicy skrócenia komunikatu nie zostawia początku', (_nazwa, tajne, poczatek) => {
+    const raport = raportObciazenia(dane, () => `${'x '.repeat(148)}${tajne} dalej`);
+    expect(raport).toContain('brak wierszy z tego czasu. x x');
+    expect(raport).not.toContain(poczatek);
   });
 
   it('błąd przed pierwszym zapytaniem: logi od początku testu', () => {

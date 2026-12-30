@@ -70,6 +70,15 @@ export function zaslon(tekst: string, znane: string[] = []): string {
   );
 }
 
+/**
+ * Początek zapytania z pg_stat_activity, bez literałów i komentarzy. Postgres sam ucina długie zapytania, więc wartość
+ * może być niepełna i `zaslon` by jej nie rozpoznał. Dlatego tekst kończy się przed pierwszą z nich.
+ */
+export function skrotZapytania(zapytanie: string, znane: string[] = []): string {
+  const bezWartosci = zapytanie.split(/'|\$(?:[a-z_]\w*)?\$|--|\/\*/i)[0]!;
+  return zaslon(bezWartosci.replace(/\s+/g, ' ').trim(), znane).slice(0, 100);
+}
+
 /** Liczniki procesora rosną od startu maszyny, więc obciążenie to różnica dwóch odczytów. Pamięć w MB. */
 export interface StanMaszyny {
   czas: number;
@@ -157,13 +166,16 @@ export function probkujBaze(sesje: () => Promise<string[]>): () => string[] {
   };
 }
 
+const uruchomDocker = (argumenty: string[]): { stdout: string | null; stderr: string | null; error?: Error } =>
+  spawnSync('docker', argumenty, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 15_000 });
+
 /** Cały log kontenera od podanej chwili, z dwóch strumieni. */
-export function logKontenera(kontener: string, od: Date): string {
-  const { stdout, stderr, error } = spawnSync('docker', ['logs', '--timestamps', '--since', od.toISOString(), kontener], {
-    encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 15_000,
-  });
-  const blad = error ? `\n${new Date().toISOString()} docker logs ${kontener}: ${error.message}` : '';
-  return `${stdout ?? ''}\n${stderr ?? ''}${blad}`;
+export function logKontenera(kontener: string, od: Date, uruchom = uruchomDocker): string {
+  const { stdout, stderr, error } = uruchom(['logs', '--timestamps', '--since', od.toISOString(), kontener]);
+  if (!error) return `${stdout ?? ''}\n${stderr ?? ''}`;
+  // Po przekroczeniu czasu albo rozmiaru ostatni wiersz bywa urwany w połowie sekretu, którego `zaslon` nie rozpozna.
+  const pelneWiersze = (strumien: string | null) => (strumien ?? '').slice(0, (strumien ?? '').lastIndexOf('\n') + 1);
+  return `${pelneWiersze(stdout)}\n${pelneWiersze(stderr)}\n${new Date().toISOString()} docker logs ${kontener}: ${error.message}`;
 }
 
 const KONTENERY = { bazy: 'supabase_db_redacta', logowania: 'supabase_auth_redacta', 'funkcji API': 'supabase_edge_runtime_redacta' };
@@ -180,7 +192,8 @@ export function raportObciazenia(
     const log = czytajLog(kontener, new Date(okna[0]!.od));
     const wiersze = wybierzWiersze(log, okna);
     // Ostatni wiersz pokazuje, czy kontener milczał, czy nie dało się odczytać jego logu.
-    if (!wiersze.length) wiersze.push(`brak wierszy z tego czasu. ${log.trim().split('\n').at(-1)!.slice(0, 300)}`);
+    // Najpierw zasłonięcie, potem skrócenie: po ucięciu początku sekretu nie da się już rozpoznać.
+    if (!wiersze.length) wiersze.push(`brak wierszy z tego czasu. ${zaslon(log.trim().split('\n').at(-1)!, tajne).slice(0, 300)}`);
     czesci.push(`Log ${nazwa} (${kontener}):`, ...wiersze.map((w) => zaslon(w, tajne)));
   }
   czesci.push('Sesje bazy (pg_stat_activity):', ...wybierzWiersze(baza.join('\n'), okna).map((w) => zaslon(w, tajne)));

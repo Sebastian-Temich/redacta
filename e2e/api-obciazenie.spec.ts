@@ -10,7 +10,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import postgres from 'postgres';
 import {
-  logKontenera, probkujBaze, probkujMaszyne, raportObciazenia, zaslon, type Zapytanie,
+  logKontenera, probkujBaze, probkujMaszyne, raportObciazenia, skrotZapytania, zaslon, type Zapytanie,
 } from '../scripts/dev/diagnostyka-obciazenia.ts';
 
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
@@ -36,13 +36,13 @@ test.afterAll(() => Promise.all([sql.end(), podglad.end({ timeout: 5 })]));
 
 /** Kto w bazie pracuje albo czeka, na co i jak długo. */
 async function sesjeBazy(): Promise<string[]> {
-  const wiersze = await podglad<{ opis: string }[]>`
+  const wiersze = await podglad<{ opis: string; zapytanie: string }[]>`
     select concat_ws(' ', usename, state, coalesce(wait_event_type || '/' || wait_event, 'bez czekania'),
-      round(extract(epoch from clock_timestamp() - query_start) * 1000) || ' ms:', left(query, 100)) as opis
+      round(extract(epoch from clock_timestamp() - query_start) * 1000) || ' ms:') as opis, query as zapytanie
     from pg_stat_activity
     where backend_type = 'client backend' and state <> 'idle' and pid <> pg_backend_pid()
     order by query_start`;
-  return wiersze.map((w) => w.opis);
+  return wiersze.map((w) => `${w.opis} ${skrotZapytania(w.zapytanie, tajne)}`);
 }
 
 let zapytania: Zapytanie[] = [];
