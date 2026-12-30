@@ -270,3 +270,16 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-50 | Dodatkowo przeczytane pliki | `docs/06-zadania/zadania.yaml` (podział między T16, T17, T18 i T25), plansze konta i SEO, `scripts/dev/`. |
 | 2026-12-30 | orkiestrator | Zadanie #55 (baza) nie czeka na #53 (poradniki) | zależność pilnowała tylko kolejności zmian w .env.example, a po poprawce zadań #53 tego pliku nie zmienia; #50 jest zamknięte, a #53 i #55 nie mają wspólnych plików. Cofnięcie: przywrócenie zależności w issue #55 |
 | 2026-12-30 | orkiestrator | Poprawka #52 po review commita 28c65c2 idzie poleceniem, bez podbicia licznika iteracji; commit 5e40772 „#52 iteracja 2” na main zapisał tylko odświeżenie widoku | review ruszyło przed odczytem czerwonego CI, a worker w tym czasie wypchnął nowy commit raportu, więc task iter odmówił; uwagi z review są nadal aktualne. Cofnięcie: nie dotyczy: poprawkę ocenia zwykłe CI i review nowego commita |
+| 2026-12-30 | T-51 | Skąd układ stron konta, skoro `Uklad.astro` zmienia równolegle #50? | `Konto.astro` jest osobnym dokumentem HTML. Plansze konta mają inny nagłówek i stopkę niż strona główna, a zadania nie wchodzą sobie w drogę. |
+| 2026-12-30 | T-51 | Dawne reguły `header`, `nav` i `main` w `serwis.css` | Zostają dla `Uklad.astro` z tą samą wagą, ale nie działają na stronach konta. |
+| 2026-12-30 | T-51 | Strony konta w wyszukiwarce | Zawsze `noindex`, także regulamin i informacja o danych, bo są wersją roboczą. |
+| 2026-12-30 | T-51 | Nazwy inne na planszach („E-mail”, „Regulamin serwisu”, „Załóż konto w Redakcie”, „Wyloguj się”, „Jeszcze nieprzyznany”) | Zostają dotychczasowe, zgodnie z zasadą z `zadania.yaml`. |
+| 2026-12-30 | T-51 | „Wyloguj” | Przeniesione do nagłówka jak na planszy. Testy szukają go teraz w nagłówku, a błąd wylogowania jest pod tytułem strony. |
+| 2026-12-30 | T-51 | Pole „Powtórz hasło” z planszy | Pominięte. Karta mówi, że zasady konta się nie zmieniają, a testy innych zadań wypełniają jedno pole. |
+| 2026-12-30 | T-51 | Zdanie „Masz dostęp do obu funkcji Redacty” | „Masz dostęp do Redacty w Wordzie”, tylko przy działającym dostępie. |
+| 2026-12-30 | T-51 | Tryb demo na planszach rejestracji, konta i regulaminu | Pominięty, dodaje go T22. |
+| 2026-12-30 | T-51 | Kroki instalacji | Word w przeglądarce, według `docs/07-realizacja/proba-word.md` (A4 i A6). Word na komputerze: przez informatyka, jak na planszy. |
+| 2026-12-30 | T-51 | Regulamin: punkty o anonimizacji i AI | „Sprawdzanie dokumentów” i „Odpowiedzialność”. Zamiast nawiasów „[Treść od prawnika]” jest zdanie „Treść przygotuje prawnik.”. |
+| 2026-12-30 | T-51 | Gdzie stoi komunikat przy kilku błędnych polach? | Pod ostatnim z nich. Komunikat bez pola zostaje nad przyciskiem. |
+| 2026-12-30 | T-51 | Droga do rejestracji w E2E | Przez „Zaloguj się” na stronie głównej, bo nowa strona główna (#50) nie ma „Załóż konto”. |
+| 2026-12-30 | T-51 | `e2e/qa/M2-konto-i-dostep.spec.ts` | Bez zmian, bo nazwy, których używa, zostały. |

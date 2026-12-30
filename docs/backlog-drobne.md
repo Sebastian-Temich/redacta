@@ -90,3 +90,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-49 | Raport PDF (`apps/panel/src/raport/pdf.ts`) ma własne kolory i czcionkę. | otwarta |
 | 2026-12-30 | T-50 | `serwis.css` ma nadal style `header`, `nav` i `header img` dawnego nagłówka. Nadpisuje je `strona.css`; można je usunąć w T18. | otwarta |
 | 2026-12-30 | T-50 | Test W-11/K6 w `apps/panel/src/decyzje/decyzje.test.tsx` jest na granicy limitu 5 s i na wolnym komputerze bywa czerwony. | otwarta |
+| 2026-12-30 | T-51 | Po #50 warto sprawdzić, czy reguły dla `Uklad.astro` w `serwis.css` są jeszcze używane. | otwarta |
+| 2026-12-30 | T-51 | `/instalacja` nie jest w `e2e/dostepnosc.spec.ts` (poza zakresem). Tę samą kontrolę wywołuje `e2e/serwis-konto.spec.ts`. | otwarta |
+| 2026-12-30 | T-51 | Informacja o danych nie wspomina o skrócie dokumentu, który zapisuje tabela `redacta.sprawdzenia`. Do uwzględnienia przez prawnika. | otwarta |
