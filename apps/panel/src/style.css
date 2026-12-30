@@ -181,8 +181,12 @@
   line-height: 32px;
 }
 
-/* Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. */
-.ekran p:empty,
+/*
+ * Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. Ujemny margines znosi odstęp 12 px
+ * między elementami, więc tylko tam, gdzie rodzic go ma (`.decyzja` oddaje swoje elementy ekranowi). W zwykłej sekcji
+ * wciągnąłby następny tekst na nagłówek (#74).
+ */
+:is(.ekran, .akcje, .decyzja) > p:empty,
 .ekran > div:empty {
   margin-top: -12px;
 }
@@ -228,7 +232,9 @@
   margin-bottom: 8px;
 }
 
-.listy {
+/* Fluent wyrównuje karty do lewej; dwie klasy wygrywają z jego stylami dodawanymi w trakcie działania. */
+.ekran .listy {
+  align-items: stretch;
   gap: 8px;
 }
 

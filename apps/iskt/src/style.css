@@ -396,6 +396,11 @@ main:has(.plansza) {
   overflow-wrap: anywhere;
 }
 
+/* Data i godzina w jednym wierszu; reguła wyżej łamałaby je w środku roku (#74). */
+.tabela .chwila {
+  white-space: nowrap;
+}
+
 td ul {
   list-style: none;
   margin: 0;

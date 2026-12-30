@@ -117,7 +117,7 @@ export function Dziennik() {
         <Tabela opis="Dziennik" naglowki={DZIENNIK.kolumny}>
           {dane.wpisy.map((w) => (
             <tr key={w.id}>
-              <th scope="row">{czas.format(new Date(w.kiedy))}</th>
+              <th scope="row" className="chwila">{czas.format(new Date(w.kiedy))}</th>
               <td>{w.kto ?? 'konto usunięte'}</td>
               <td>{ZDARZENIA[w.zdarzenie] ?? w.zdarzenie}</td>
               <td>{[...new Set([w.organizacja, w.obiekt])].filter(Boolean).join(', ')}</td>
