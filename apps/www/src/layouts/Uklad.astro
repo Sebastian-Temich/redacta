@@ -1,13 +1,28 @@
 ---
-import { nawigacja } from '../nawigacja';
+/**
+ * Rama każdej strony serwisu: nagłówek, stopka i dane dla wyszukiwarek.
+ * `strona`: strona główna i poradniki, z pełnym menu i stopką. `konto`: konto, dokumenty i 404, z samym logo i krótką
+ * stopką. Slot `akcja` zastępuje „Zaloguj się” w nagłówku.
+ */
+import Naglowek from '../components/strona/Naglowek.astro';
+import Stopka from '../components/strona/Stopka.astro';
 import '../styles/serwis.css';
+import '../styles/strona.css';
 
 interface Props {
   tytul: string;
+  opis?: string;
+  /** Obiekt albo lista obiektów schema.org zgodnych z treścią strony. */
+  daneStrukturalne?: object;
+  rodzaj?: 'strona' | 'konto';
+  /** Treść na całą szerokość okna; sekcje same pilnują marginesów. */
+  szeroka?: boolean;
 }
 
-const { tytul } = Astro.props;
+const { tytul, opis, daneStrukturalne, rodzaj = 'konto', szeroka = rodzaj === 'strona' } = Astro.props;
 const biezacy = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+// Bez adresu publicznego wyszukiwarki nie pokazują żadnej strony (ADR-010), a z nim tylko strony z treścią dla gości.
+const kanoniczny = rodzaj === 'strona' && Astro.site ? new URL(biezacy, Astro.site).href : undefined;
 ---
 
 <!doctype html>
@@ -16,23 +31,29 @@ const biezacy = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tytul}</title>
+    {opis && <meta name="description" content={opis} />}
+    {kanoniczny ? <link rel="canonical" href={kanoniczny} /> : <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/ikona.svg" />
+    {
+      daneStrukturalne && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(daneStrukturalne).replaceAll('<', '\\u003c')}
+        />
+      )
+    }
   </head>
-  <body>
-    <header>
-      <img src="/logo.svg" alt="Redacta" />
-      <nav aria-label="Główna">
-        {
-          nawigacja.map(({ adres, etykieta }) => (
-            <a href={adres} aria-current={adres === biezacy ? 'page' : undefined}>
-              {etykieta}
-            </a>
-          ))
-        }
-      </nav>
-    </header>
-    <main>
+  <body class="st-strona">
+    <a class="st-pomin" href="#tresc">Przejdź do treści</a>
+    <Naglowek biezacy={biezacy} pelny={rodzaj === 'strona'}>
+      <slot name="akcja" slot="akcja">
+        {!['/logowanie', '/konto'].includes(biezacy) && <a class="st-logowanie" href="/logowanie">Zaloguj się</a>}
+      </slot>
+    </Naglowek>
+    <main id="tresc" tabindex="-1" class:list={['st-tresc', szeroka && 'st-tresc--szeroka']}>
       <slot />
     </main>
+    <Stopka pelna={rodzaj === 'strona'} />
   </body>
 </html>

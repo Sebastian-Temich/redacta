@@ -1,0 +1,65 @@
+---
+const miejsca = [
+  {
+    tytul: 'Zostaje na Twoim komputerze',
+    opis: 'Tych rzeczy nie wysyłamy nigdzie.',
+    lista: ['Oryginał dokumentu', 'Ukryte dane i klucz, którym je przywrócisz', 'Kopie dokumentu i raport PDF'],
+  },
+  {
+    tytul: 'Trafia do AI, gdy się zgodzisz',
+    opis: 'Przegląd działa bez AI. Do AI możesz osobno zlecić ocenę treści zapisów.',
+    lista: [
+      'Fragmenty dokumentu z etykietami zamiast ukrytych danych',
+      'Wymagania, z którymi AI porównuje te fragmenty',
+    ],
+  },
+  {
+    tytul: 'Zapisujemy na koncie organizacji',
+    opis: 'Dzięki temu później wiadomo, kto sprawdził dokument i z jakim wynikiem.',
+    lista: ['Kto sprawdzał i kiedy', 'Według których list wymagań', 'Wynik i Twoja decyzja przy każdym wymaganiu'],
+    uwaga: 'Nie zapisujemy treści dokumentu ani nazwy pliku.',
+  },
+];
+---
+
+<section id="dane" class="st-sekcja st-sekcja--ciemna">
+  <div class="st-srodek st-kolumna">
+    <div class="st-wstep">
+      <h2 class="st-h2">Najpierw ukrywasz dane, dopiero potem coś wysyłasz</h2>
+      <p>
+        Redacta jest wtyczką desktopową i działa bezpośrednio w Wordzie. Nie wgrywasz dokumentu do żadnego serwisu, a
+        dane ukrywasz na własnym komputerze. AI dostaje dopiero tekst z etykietami, po Twojej zgodzie.
+      </p>
+    </div>
+    <div class="st-porownanie">
+      <div>
+        <h3>W Twoim dokumencie</h3>
+        <p>Osoba do kontaktu: Jan Testowy, Przykładowe Systemy sp. z o.o., tel. 32 000 00 00.</p>
+      </div>
+      <div>
+        <h3>W tekście wysłanym do AI</h3>
+        <p>Osoba do kontaktu: <mark>OSOBA_1</mark>, <mark>FIRMA_1</mark>, tel. <mark>TELEFON_1</mark>.</p>
+      </div>
+    </div>
+    <div class="st-siatka st-siatka--3 st-miejsca">
+      {
+        miejsca.map(({ tytul, opis, lista, uwaga }) => (
+          <div>
+            <h3 class="st-h3">{tytul}</h3>
+            <p>{opis}</p>
+            <ul>
+              {lista.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+            {uwaga && <p class="st-miejsca__uwaga">{uwaga}</p>}
+          </div>
+        ))
+      }
+    </div>
+    <p class="st-sekcja__dopisek">
+      Ukrywamy to, co wykryje wtyczka, i to, co zaznaczysz. Z reszty tekstu nadal może wynikać, o kogo chodzi, dlatego
+      przed wysłaniem zobaczysz listę ukrytych danych i to Ty ją zatwierdzasz.
+    </p>
+  </div>
+</section>

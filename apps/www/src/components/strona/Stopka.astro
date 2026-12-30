@@ -1,0 +1,59 @@
+---
+import { stopka } from '../../nawigacja.ts';
+import { daneIskt } from '../../strona/ustawienia.ts';
+
+interface Props {
+  pelna: boolean;
+}
+
+const { pelna } = Astro.props;
+const { siedziba, nip, email, telefon } = daneIskt();
+---
+
+{
+  pelna ? (
+    <footer class="st-stopka">
+      <div class="st-srodek st-stopka__kolumny">
+        <div class="st-stopka__iskt">
+          <img src="/logo.svg" width="125" height="24" alt="Redacta" />
+          <address>
+            <p>ISKT</p>
+            {siedziba && <p>{siedziba}</p>}
+            {nip && <p>NIP {nip}</p>}
+            {email && (
+              <p>
+                <a href={`mailto:${email}`}>{email}</a>
+              </p>
+            )}
+            {telefon && (
+              <p>
+                <a href={`tel:${telefon.replace(/[^\d+]/g, '')}`}>{telefon}</a>
+              </p>
+            )}
+          </address>
+        </div>
+        {stopka().map(({ tytul, odnosniki }) => (
+          <div class="st-stopka__kolumna">
+            <h2>{tytul}</h2>
+            <ul>
+              {odnosniki.map(({ adres, etykieta }) => (
+                <li>
+                  <a href={adres}>{etykieta}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </footer>
+  ) : (
+    <footer class="st-stopka st-stopka--krotka">
+      <div class="st-srodek st-stopka__wiersz">
+        <span>Redacta, ISKT</span>
+        <a href="/regulamin">Regulamin</a>
+        <a href="/informacja-o-danych">Informacja o danych</a>
+        <a href="/">Strona główna</a>
+      </div>
+    </footer>
+  )
+}

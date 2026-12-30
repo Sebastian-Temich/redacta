@@ -1,0 +1,125 @@
+---
+import { DANE, licznikDanych, OPISY_WERSJI, POCZATEK_ANONIMIZACJI } from '../../strona/przyklady.ts';
+import Dana from './Dana.astro';
+import Kroki from './Kroki.astro';
+import OdnosnikPoradnika from './OdnosnikPoradnika.astro';
+
+const stan = POCZATEK_ANONIMIZACJI;
+const zastosowania = [
+  {
+    tytul: 'Korzystaj z AI bez ujawniania danych',
+    opis: 'Streść pismo albo przygotuj odpowiedź w ChatGPT lub innym narzędziu. AI widzi etykiety, na przykład OSOBA_1 i FIRMA_1, a potem przywracasz prawdziwe dane.',
+  },
+  {
+    tytul: 'Publikuj dokumenty w BIP i na stronie',
+    opis: 'Przygotuj wersję umowy, decyzji lub protokołu, z której wskazane dane są usunięte na stałe. Oryginał zostaje u Ciebie bez zmian.',
+  },
+  {
+    tytul: 'Ukrywaj także dane firm',
+    opis: 'Dokument to nie tylko nazwiska. Ukryjesz też nazwę spółki, NIP, REGON, numer konta, adres i każdy inny fragment, który zaznaczysz.',
+  },
+];
+const kroki = [
+  { tytul: 'Otwórz dokument', opis: 'Na karcie Redacta w Wordzie wybierz „Anonimizuj”.' },
+  {
+    tytul: 'Sprawdź listę danych',
+    opis: 'Wtyczka znajduje nazwiska, PESEL, NIP, REGON, numer konta, e-mail i telefon. Nazwy firm i to, co pominie, zaznaczasz w tekście.',
+  },
+  { tytul: 'Utwórz kopię', opis: 'Wybierasz wersję do pracy z AI albo do publikacji.' },
+];
+---
+
+<section id="anonimizacja" class="st-sekcja st-sekcja--jasna">
+  <div class="st-srodek st-kolumna">
+    <div class="st-wstep">
+      <h2 class="st-h2">Anonimizacja dokumentów: ukryj dane osób i firm</h2>
+      <p>
+        Czasem dokument musi trafić dalej, ale dane w nim już nie. Redacta przygotuje kopię, którą możesz przekazać do
+        AI albo opublikować. Wszystko dzieje się na Twoim komputerze.
+      </p>
+    </div>
+    <div class="st-siatka st-siatka--3">
+      {
+        zastosowania.map(({ tytul, opis }) => (
+          <div class="st-karta">
+            <h3 class="st-h3">{tytul}</h3>
+            <p>{opis}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="st-przyklad" role="group" aria-label="Przykład anonimizacji" data-przyklad="anonimizacja">
+      <div class="st-okno st-okno__praca">
+        <div class="st-okno__biurko">
+          <div class="st-kartka">
+            <p class="st-dokument st-dokument--tytul">Decyzja w sprawie zwrotu opłaty</p>
+            <p class="st-dokument">
+              Po rozpatrzeniu wniosku, który złożył(a) <Dana klucz="osoba" stan={stan} />, zam. <Dana
+                klucz="adres"
+                stan={stan}
+              />, PESEL <Dana klucz="pesel" stan={stan} />, w imieniu firmy <Dana klucz="firma" stan={stan} />, NIP <Dana
+                klucz="nip"
+                stan={stan}
+              />, orzekam zwrot opłaty w całości.
+            </p>
+            <p class="st-dokument">
+              Kwotę należy przekazać na rachunek <Dana klucz="konto" stan={stan} />. Telefon do kontaktu: <Dana
+                klucz="telefon"
+                stan={stan}
+              />.
+            </p>
+            <p class="st-dokument">Od decyzji przysługuje odwołanie w terminie 14 dni od dnia jej doręczenia.</p>
+          </div>
+        </div>
+        <div class="st-panel">
+          <div class="st-panel__pasek">
+            <img src="/ikona.svg" width="32" height="32" alt="" />
+            <span class="st-nazwa">Anonimizacja</span>
+            <span class="st-stan" data-stan aria-live="polite">{licznikDanych(stan)}</span>
+          </div>
+          <div class="st-wybor" role="group" aria-label="Wybierz wersję dokumentu">
+            {
+              Object.entries(OPISY_WERSJI).map(([wersja, { przycisk }]) => (
+                <button
+                  type="button"
+                  class="st-przelacznik"
+                  data-wersja={wersja}
+                  aria-pressed={wersja === stan.wersja ? 'true' : 'false'}
+                >
+                  {przycisk}
+                </button>
+              ))
+            }
+          </div>
+          <div class="st-panel__opis" aria-live="polite">
+            <h3 class="st-h4" data-tytul>{OPISY_WERSJI[stan.wersja].tytul}</h3>
+            <p data-opis>{OPISY_WERSJI[stan.wersja].tekst}</p>
+          </div>
+          <fieldset class="st-dane">
+            <legend>Ty wybierasz, co ukryć</legend>
+            {
+              DANE.map(({ klucz, wartosc, rodzaj }) => (
+                <label>
+                  {/* Bez autocomplete Firefox po odświeżeniu przywraca odznaczenia, a przykład zaczyna od nowa. */}
+                  <input type="checkbox" checked autocomplete="off" data-ukrywaj={klucz} />
+                  <span class="st-dane__wartosc">{wartosc}</span>
+                  <span class="st-dane__rodzaj">{rodzaj}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+        </div>
+      </div>
+      <p class="st-podpis">
+        Działający przykład na zmyślonych danych. Przełącz wersję dokumentu albo odznacz dane, które mają zostać.
+      </p>
+    </div>
+    <div class="st-jak">
+      <div class="st-jak__tytul">
+        <h3 class="st-h3 st-h3--sredni">Jak zanonimizować dokument?</h3>
+        <OdnosnikPoradnika nazwa="anonimizacja-dokumentow-bip" />
+      </div>
+      <div class="st-jak__kroki"><Kroki kroki={kroki} /></div>
+    </div>
+  </div>
+</section>

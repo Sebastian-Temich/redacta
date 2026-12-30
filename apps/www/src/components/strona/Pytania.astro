@@ -1,0 +1,24 @@
+---
+import { PYTANIA } from '../../strona/pytania.ts';
+---
+
+<section id="pytania" class="st-sekcja">
+  <div class="st-srodek st-pytania">
+    <h2 class="st-h2">Pytania o Redactę</h2>
+    <div class="st-pytania__lista">
+      {
+        PYTANIA.map(({ pytanie, odpowiedz }, i) => (
+          <details open={i === 0}>
+            <summary>
+              {pytanie}
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                <path d="M3 6.5l6 6 6-6" />
+              </svg>
+            </summary>
+            <p>{odpowiedz}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

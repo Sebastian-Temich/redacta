@@ -1,0 +1,49 @@
+---
+import type { NazwaPoradnika } from '../../strona/poradniki.ts';
+import OdnosnikPoradnika from './OdnosnikPoradnika.astro';
+
+const dokumenty: { tytul: string; przepisy: string; opis: string; poradnik: NazwaPoradnika }[] = [
+  {
+    tytul: 'Dowolny dokument',
+    przepisy: 'RODO i AI Act',
+    opis: 'Regulamin, procedura, umowa lub pismo. Zobaczysz, jakich informacji nie ma i co wymaga uwagi.',
+    poradnik: 'sprawdzenie-dokumentu-rodo-ai-act',
+  },
+  {
+    tytul: 'Umowa powierzenia',
+    przepisy: 'Art. 28 RODO',
+    opis: 'Sprawdź zapisy o podwykonawcach, naruszeniach i końcu współpracy. Do braków dostajesz gotowy zapis.',
+    poradnik: 'umowa-powierzenia-rodo',
+  },
+  {
+    tytul: 'Klauzula informacyjna',
+    przepisy: 'Art. 13 i 14 RODO',
+    opis: 'Upewnij się, że osoba przeczyta, kto ma jej dane, po co, na jakiej podstawie, jak długo i jakie ma prawa.',
+    poradnik: 'klauzula-informacyjna-rodo',
+  },
+  {
+    tytul: 'Polityka korzystania z AI',
+    przepisy: 'AI Act i RODO',
+    opis: 'Sprawdź, czy mówi, z czego wolno korzystać, czego nie wpisywać i kto sprawdza wynik.',
+    poradnik: 'polityka-korzystania-z-ai',
+  },
+];
+---
+
+<section id="listy" class="st-sekcja">
+  <div class="st-srodek st-kolumna">
+    <h2 class="st-h2">Jakie dokumenty sprawdzisz?</h2>
+    <div class="st-siatka st-siatka--4">
+      {
+        dokumenty.map(({ tytul, przepisy, opis, poradnik }) => (
+          <div class="st-karta">
+            <h3 class="st-h3">{tytul}</h3>
+            <p class="st-karta__przepisy">{przepisy}</p>
+            <p>{opis}</p>
+            <OdnosnikPoradnika nazwa={poradnik} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,10 +1,33 @@
 ---
 import Uklad from '../layouts/Uklad.astro';
+import { istniejacePoradniki } from '../strona/poradniki.ts';
+
+const odnosniki = [
+  { adres: '/', etykieta: 'Strona główna' },
+  ...istniejacePoradniki.flatMap(({ adres, nieMaStrony }) => (nieMaStrony ? [{ adres, etykieta: nieMaStrony }] : [])),
+];
 ---
 
-<Uklad tytul="Nie ma takiej strony – Redacta">
-  <div class="tekst">
-    <h1>Nie ma takiej strony</h1>
-    <p><a href="/">Wróć na stronę główną</a></p>
-  </div>
+<Uklad tytul="Nie ma takiej strony – Redacta" szeroka>
+  <section class="st-plansza">
+    <div class="st-plansza__tlo st-plansza__tlo--wysokie">
+      <div class="st-plansza__tekst">
+        <h1 class="st-h1 st-h1--mniejszy">Nie ma takiej strony</h1>
+        <p class="st-plansza__wstep">Adres mógł się zmienić albo ma literówkę.</p>
+      </div>
+      <div class="st-biala-karta">
+        <h2 class="st-h3 st-h3--sredni">Dokąd chcesz przejść?</h2>
+        <ul>
+          {
+            odnosniki.map(({ adres, etykieta }) => (
+              <li>
+                <a href={adres}>{etykieta}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="st-odnosnik" href="/logowanie">Zaloguj się do konta</a>
+      </div>
+    </div>
+  </section>
 </Uklad>
