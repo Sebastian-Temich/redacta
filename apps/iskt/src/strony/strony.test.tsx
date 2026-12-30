@@ -39,7 +39,7 @@ describe('lista klientów', () => {
     otworz('/klienci', {
       'GET /api/admin/organizacje': () =>
         dziala
-          ? { status: 200, tresc: [{ id: ID, nazwa: 'Gmina', typ: 'samorzad', jednostki: 2, stanowiska: 25, stan: 'zalegla_platnosc', wazna_do: '2026-12-20' }] }
+          ? { status: 200, tresc: [{ id: ID, nazwa: 'Gmina', typ: 'samorzad', jednostki: 2, stanowiska: 25, osoby: 7, stan: 'zalegla_platnosc', wazna_do: '2026-12-20' }] }
           : { status: 500 },
     });
     await alarm('Nie udało się pobrać danych. Spróbuj ponownie.Spróbuj ponownie');
@@ -47,7 +47,7 @@ describe('lista klientów', () => {
     kliknij('Spróbuj ponownie');
     const wiersz = (await screen.findByRole('link', { name: 'Gmina' })).closest('tr')!;
     expect([...wiersz.cells].map((k) => k.textContent)).toEqual([
-      'Gmina', 'Samorząd', '2 jednostki, 25 stanowisk', '20.12.2026', 'Zaległa płatność',
+      'Gmina', 'Samorząd', '2 jednostki, 25 stanowisk', '20.12.2026', 'Zaległa płatność', '7',
     ]);
   });
 });

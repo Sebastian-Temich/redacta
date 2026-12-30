@@ -1,5 +1,6 @@
 import type { RolaIskt } from '@redacta/kontrakt';
 import type { ComponentType } from 'react';
+import { BEZ_DOKUMENTOW } from './komunikaty.ts';
 import { DokumentyTestowe } from './strony/DokumentyTestowe.tsx';
 import { Dziennik } from './strony/Dziennik.tsx';
 import { Klient } from './strony/Klient.tsx';
@@ -25,6 +26,7 @@ function Start() {
     <>
       <h1>Panel ISKT</h1>
       <p>Tu ISKT prowadzi klientów, osoby, licencje i listy kontrolne. Wybierz pozycję z menu.</p>
+      <p>{BEZ_DOKUMENTOW}</p>
     </>
   );
 }

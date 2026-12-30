@@ -45,7 +45,7 @@ export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
     });
 
   return (
-    <section aria-labelledby="licencja">
+    <section className="ramka" aria-labelledby="licencja">
       <h2 id="licencja">Licencja</h2>
       <Formularz zapis={zapis} zablokowany={zablokowany} wyslij={wyslij} aria-label="Licencja">
         <Komunikat zapis={zapis} kodyPol={KODY_POL} odswiez={poKonflikcie} />
@@ -59,17 +59,17 @@ export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
           checked={pokazowy}
           onChange={(e) => ustawPokazowy(e.target.checked)}
         />
-        <div className="siatka">
-          {pokazowy ? (
-            <Wybor etykieta="Stan licencji" disabled value="pokazowa">
-              <option value="pokazowa">Próbna</option>
-            </Wybor>
-          ) : (
-            <Wybor etykieta="Stan licencji" value={rodzaj} onChange={(e) => ustawRodzaj(e.target.value as typeof rodzaj)}>
-              <option value="szkic">Szkic</option>
-              <option value="aktywna">Aktywna</option>
-            </Wybor>
-          )}
+        {pokazowy ? (
+          <Wybor etykieta="Stan licencji" disabled value="pokazowa">
+            <option value="pokazowa">Próbna</option>
+          </Wybor>
+        ) : (
+          <Wybor etykieta="Stan licencji" value={rodzaj} onChange={(e) => ustawRodzaj(e.target.value as typeof rodzaj)}>
+            <option value="szkic">Szkic</option>
+            <option value="aktywna">Aktywna</option>
+          </Wybor>
+        )}
+        <div className="siatka siatka--daty">
           <Pole etykieta="Ważna od" type="date" value={od} onChange={(e) => ustawOd(e.target.value)} />
           <Pole
             etykieta="Ważna do"

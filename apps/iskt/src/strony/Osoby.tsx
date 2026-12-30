@@ -22,6 +22,8 @@ function konto(o: OsobaNaLiscie): string {
   return new Date(o.zaproszenie.wazne_do) > new Date() ? 'Czeka na rejestrację' : 'Zaproszenie wygasło';
 }
 
+const KOLORY_KONTA: Partial<Record<OsobaNaLiscie['stan'], string>> = { aktywna: 'aktywna', cofnieta: 'szkic' };
+
 type Props = { o: OrganizacjaSzczegoly; odswiez: () => Promise<void> };
 
 function WyborJednostki({ o, value, onChange }: { o: OrganizacjaSzczegoly; value: string; onChange: (id: string) => void }) {
@@ -164,7 +166,7 @@ export function Osoby({ o, odswiez }: Props) {
                 <td>{nazwy.get(osoba.jednostka_id)}</td>
                 <td>{ROLE_OSOB[osoba.rola]}</td>
                 <td>
-                  {konto(osoba)}
+                  <span className={`stan stan--${KOLORY_KONTA[osoba.stan] ?? 'czeka'}`}>{konto(osoba)}</span>
                   {osoba.stan === 'zaproszona' && przycisk('Wyślij ponownie', () => void wykonaj(osoba, 'zaproszenie'))}
                 </td>
                 <td>

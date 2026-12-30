@@ -6,12 +6,13 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, Stan, sukces, useDane, useZapis, uwaga,
   Zapisz,
 } from '../komponenty.tsx';
-import { SZKIC, ZAPISANO } from '../komunikaty.ts';
+import { SZKIC, WSZYSCY_KLIENCI, ZAPISANO } from '../komunikaty.ts';
 import { FormularzOrganizacji } from './FormularzOrganizacji.tsx';
 import { Licencja } from './Licencja.tsx';
 import { Osoby } from './Osoby.tsx';
 
-function Blokada({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promise<void> }) {
+/** Nazwa klienta, stan licencji i blokada dostępu. */
+function Naglowek({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promise<void> }) {
   const zapis = useZapis();
   const [okno, ustawOkno] = useState(false);
   const [powod, ustawPowod] = useState('');
@@ -22,35 +23,35 @@ function Blokada({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promi
     zapis.ustawWynik(undefined);
   };
   return (
-    <section aria-labelledby="blokada">
-      <h2 id="blokada">Blokada</h2>
+    <>
+      <div className="naglowek">
+        <h1>{o.nazwa}</h1>
+        <div className="naglowek__akcje">
+          <Stan stan={o.licencja.stan} />
+          {o.blokada ? (
+            <button
+              type="button"
+              className="przycisk przycisk--drugi"
+              disabled={zapis.trwa}
+              onClick={() =>
+                void zapis.zapisz(async () => {
+                  await zadanie('DELETE', adres);
+                  await odswiez();
+                  return sukces(ZAPISANO);
+                })
+              }
+            >
+              {zapis.trwa ? 'Zapisujemy…' : 'Odblokuj'}
+            </button>
+          ) : (
+            <button type="button" className="przycisk przycisk--drugi" onClick={() => ustawOkno(true)}>
+              Zablokuj
+            </button>
+          )}
+        </div>
+      </div>
       {!okno && <Komunikat zapis={zapis} odswiez={() => void odswiez().then(() => zapis.ustawWynik(undefined))} />}
-      {o.blokada ? (
-        <>
-          <p>Organizacja jest zablokowana. Powód widoczny tylko dla ISKT: {o.blokada.powod}</p>
-          <button
-            type="button"
-            className="przycisk przycisk--drugi"
-            disabled={zapis.trwa}
-            onClick={() =>
-              void zapis.zapisz(async () => {
-                await zadanie('DELETE', adres);
-                await odswiez();
-                return sukces(ZAPISANO);
-              })
-            }
-          >
-            {zapis.trwa ? 'Zapisujemy…' : 'Odblokuj'}
-          </button>
-        </>
-      ) : (
-        <>
-          <p>Blokada od razu odbiera dostęp wszystkim osobom organizacji.</p>
-          <button type="button" className="przycisk przycisk--drugi" onClick={() => ustawOkno(true)}>
-            Zablokuj
-          </button>
-        </>
-      )}
+      {o.blokada && <p>Organizacja jest zablokowana. Powód widoczny tylko dla ISKT: {o.blokada.powod}</p>}
       {okno && (
         <Okno tytul={`Zablokować: ${o.nazwa}?`} zamknij={zamknij}>
           <Formularz
@@ -70,6 +71,7 @@ function Blokada({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promi
               kodyPol={['powod']}
               odswiez={() => void odswiez().then(zamknij)}
             />
+            <p>Blokada od razu odbiera dostęp wszystkim osobom organizacji.</p>
             <PoleTekstowe
               etykieta="Powód blokady"
               podpowiedz="Widoczny tylko dla ISKT."
@@ -85,7 +87,7 @@ function Blokada({ o, odswiez }: { o: OrganizacjaSzczegoly; odswiez: () => Promi
           </Formularz>
         </Okno>
       )}
-    </section>
+    </>
   );
 }
 
@@ -138,38 +140,37 @@ function Szczegoly(odczyt: Odczyt) {
 
   return (
     <>
-      <div className="naglowek">
-        <h1>{o.nazwa}</h1>
-        <Stan stan={o.licencja.stan} />
-      </div>
+      <Naglowek o={o} odswiez={odswiez} />
       <p><Link to={`/dziennik?organizacja=${o.id}`}>Dziennik zmian tej organizacji</Link></p>
-      <Licencja
-        key={`licencja-${licencja.klucz}`}
-        o={licencja.dane}
-        zapis={zapisLicencji}
-        zablokowany={licencja.czeka}
-        odswiez={licencja.wczytaj}
-        poKonflikcie={poKonflikcie(zapisLicencji, licencja)}
-      />
-      <Osoby o={o} odswiez={odswiez} />
-      <section aria-labelledby="organizacja">
-        <h2 id="organizacja">Organizacja i jednostki</h2>
-        <FormularzOrganizacji
-          key={`organizacja-${organizacja.klucz}`}
-          poczatek={organizacja.dane}
-          zapis={zapisOrganizacji}
-          zablokowany={organizacja.czeka}
-          odswiez={poKonflikcie(zapisOrganizacji, organizacja)}
-          zapisz={(dane) =>
-            void zapisOrganizacji.zapisz(async () => {
-              await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: organizacja.dane.wersja });
-              await organizacja.wczytaj();
-              return sukces(ZAPISANO);
-            })
-          }
+      {/* Kolejność jak przy czytaniu: osoby, licencja, dane organizacji. Na szerokim ekranie licencja stoi po prawej. */}
+      <div className="kolumny klient">
+        <Osoby o={o} odswiez={odswiez} />
+        <Licencja
+          key={`licencja-${licencja.klucz}`}
+          o={licencja.dane}
+          zapis={zapisLicencji}
+          zablokowany={licencja.czeka}
+          odswiez={licencja.wczytaj}
+          poKonflikcie={poKonflikcie(zapisLicencji, licencja)}
         />
-      </section>
-      <Blokada o={o} odswiez={odswiez} />
+        <section aria-labelledby="organizacja">
+          <h2 id="organizacja">Organizacja i jednostki</h2>
+          <FormularzOrganizacji
+            key={`organizacja-${organizacja.klucz}`}
+            poczatek={organizacja.dane}
+            zapis={zapisOrganizacji}
+            zablokowany={organizacja.czeka}
+            odswiez={poKonflikcie(zapisOrganizacji, organizacja)}
+            zapisz={(dane) =>
+              void zapisOrganizacji.zapisz(async () => {
+                await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: organizacja.dane.wersja });
+                await organizacja.wczytaj();
+                return sukces(ZAPISANO);
+              })
+            }
+          />
+        </section>
+      </div>
     </>
   );
 }
@@ -179,7 +180,7 @@ export function Klient() {
   const { dane, blad, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
   return (
     <>
-      <p><Link to="/klienci">Klienci i licencje</Link></p>
+      <p><Link to="/klienci">{WSZYSCY_KLIENCI}</Link></p>
       {dane ? (
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />

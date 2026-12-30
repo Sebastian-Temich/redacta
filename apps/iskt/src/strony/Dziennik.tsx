@@ -1,7 +1,7 @@
-import type { NazwaListy, StronaDziennika } from '@redacta/kontrakt';
+import type { NazwaListy, OrganizacjaNaLiscie, StronaDziennika } from '@redacta/kontrakt';
 import { Link, useSearchParams } from 'react-router';
-import { Ladowanie, Tabela, useDane } from '../komponenty.tsx';
-import { data, ROLE_ISKT, ROLE_OSOB, TYPY } from '../komunikaty.ts';
+import { Ladowanie, Tabela, useDane, Wybor } from '../komponenty.tsx';
+import { data, DZIENNIK, ROLE_ISKT, ROLE_OSOB, TYPY } from '../komunikaty.ts';
 
 const ZDARZENIA: Record<string, string> = {
   'organizacja.zapis': 'Zapis organizacji',
@@ -82,30 +82,42 @@ export function zmiany(przed: Wartosci, po: Wartosci, listy: Nazwy = {}): string
 const czas = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Warsaw' });
 
 export function Dziennik() {
-  const [parametry] = useSearchParams();
+  const [parametry, ustawParametry] = useSearchParams();
   const { dane, blad, odswiez } = useDane<StronaDziennika>(`/api/admin/dziennik?${parametry}`);
   // Bez nazw dziennik też jest czytelny: pokazuje wtedy identyfikatory list.
   const { dane: listy } = useDane<NazwaListy[]>('/api/admin/listy');
   const nazwy = Object.fromEntries((listy ?? []).map((l) => [l.id, l.nazwa]));
+  const { dane: klienci } = useDane<OrganizacjaNaLiscie[]>('/api/admin/organizacje');
+  const wybrana = parametry.get('organizacja') ?? '';
   const starsze = new URLSearchParams(parametry);
   if (dane?.dalej) starsze.set('przed', dane.dalej);
   const najnowsze = new URLSearchParams(parametry);
   najnowsze.delete('przed');
   return (
     <>
-      <h1>Dziennik</h1>
-      {parametry.has('organizacja') && (
-        <p>Wpisy jednej organizacji. <Link to="/dziennik">Pokaż wszystkie</Link></p>
-      )}
+      <div className="naglowek">
+        <h1>Dziennik</h1>
+        <Wybor
+          etykieta={DZIENNIK.organizacja}
+          value={wybrana}
+          // Od najnowszych wpisów: miejsce w dzienniku innej organizacji nic tu nie znaczy.
+          onChange={(e) => ustawParametry(e.target.value ? { organizacja: e.target.value } : {})}
+        >
+          <option value="">{DZIENNIK.wszystkie}</option>
+          {wybrana && !klienci?.some((k) => k.id === wybrana) && <option value={wybrana}>{DZIENNIK.bezNazwy}</option>}
+          {klienci?.map((k) => <option key={k.id} value={k.id}>{k.nazwa}</option>)}
+        </Wybor>
+      </div>
+      <p>{DZIENNIK.opis}</p>
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.wpisy.length === 0 ? (
         <p>Nie ma jeszcze wpisów.</p>
       ) : (
-        <Tabela opis="Dziennik" naglowki={['Kiedy', 'Kto', 'Co', 'Kogo lub czego dotyczy', 'Przed i po']}>
+        <Tabela opis="Dziennik" naglowki={DZIENNIK.kolumny}>
           {dane.wpisy.map((w) => (
             <tr key={w.id}>
-              <td>{czas.format(new Date(w.kiedy))}</td>
+              <th scope="row">{czas.format(new Date(w.kiedy))}</th>
               <td>{w.kto ?? 'konto usunięte'}</td>
               <td>{ZDARZENIA[w.zdarzenie] ?? w.zdarzenie}</td>
               <td>{[...new Set([w.organizacja, w.obiekt])].filter(Boolean).join(', ')}</td>

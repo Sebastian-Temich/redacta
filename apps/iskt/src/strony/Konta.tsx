@@ -5,7 +5,7 @@ import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, sukces, Tabela, useDane, useZapis, Zapisz,
   Zaznaczenie, type Wynik,
 } from '../komponenty.tsx';
-import { ROLE_ISKT, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
+import { DOSTEP_ROL, KONTA_OPIS, ROLE_ISKT, takNie, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
 
 function WyborRol({ role, zmien, blad }: { role: RolaIskt[]; zmien: (r: RolaIskt[]) => void; blad?: string | undefined }) {
   const id = useId();
@@ -113,7 +113,7 @@ function ZatwierdzanieWlasnych() {
   const { dane, blad, odswiez } = useDane<UstawieniaPublikacji>('/api/admin/ustawienia');
   const zapis = useZapis();
   return (
-    <section aria-labelledby="publikacja-list">
+    <section className="ramka" aria-labelledby="publikacja-list">
       <h2 id="publikacja-list">Publikacja list</h2>
       {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
@@ -155,15 +155,19 @@ export function Konta() {
         <>
           <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />
           <Komunikat zapis={zapis} />
-          <Tabela opis="Konta ISKT" naglowki={['Osoba', 'Role', 'Konto', 'Zmiana']}>
+          <Tabela opis="Konta ISKT" naglowki={['Osoba', ...DOSTEP_ROL.map(([, nazwa]) => nazwa), 'Konto', 'Zmiana']}>
             {dane.map((k) => (
               <tr key={k.id}>
                 <th scope="row">
                   {k.imie_nazwisko}
                   <span className="adres">{k.email ?? 'brak adresu'}</span>
                 </th>
-                <td>{k.role.map((r) => ROLE_ISKT[r]).join(', ')}</td>
-                <td>{k.potwierdzone ? 'Aktywne' : 'Czeka na ustawienie hasła'}</td>
+                {DOSTEP_ROL.map(([rola]) => <td key={rola}>{takNie(k.role.includes(rola))}</td>)}
+                <td>
+                  <span className={`stan stan--${k.potwierdzone ? 'aktywna' : 'czeka'}`}>
+                    {k.potwierdzone ? 'Aktywne' : 'Czeka na ustawienie hasła'}
+                  </span>
+                </td>
                 <td>
                   <button
                     type="button"
@@ -177,8 +181,11 @@ export function Konta() {
               </tr>
             ))}
           </Tabela>
-          <NoweKonto odswiez={odswiez} />
-          <ZatwierdzanieWlasnych />
+          <p className="pole__opis">{KONTA_OPIS}</p>
+          <div className="kolumny">
+            <NoweKonto odswiez={odswiez} />
+            <ZatwierdzanieWlasnych />
+          </div>
           {zmieniane && (
             <ZmianaKonta
               konto={zmieniane}
