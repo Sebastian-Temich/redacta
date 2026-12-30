@@ -8,7 +8,7 @@ postep_zadania: "5/13"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #53, #54, #56, potem #68"
-ostatnia_synchronizacja: 2026-12-30T04:02:40Z
+ostatnia_synchronizacja: 2026-12-30T04:19:49Z
 ---
 
 # redacta
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-30T04:02:40Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 5/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #53 Pięć poradników i dane dla wyszukiwarek (worker, od 30 min); #54 Panel ISKT w nowym wyglądzie (worker, od 36 min); #56 Wybór dostępu i demo w serwisie (worker, od 8 min)
+- **Co się dzieje:** #53 Pięć poradników i dane dla wyszukiwarek (worker, od 47 min); #54 Panel ISKT w nowym wyglądzie (worker, iteracja 2, od 53 min); #56 Wybór dostępu i demo w serwisie (worker, od 25 min)
 - **Następny krok:** Dokończenie #53, #54, #56, potem #68
 - **Szacowany czas:** ok. 2 h 30 min pracy agentów (8 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,9 +34,9 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | worker | 1 | #67 | pending | 30 min |
-| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #66 | fail | 36 min |
-| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | worker | 1 | - | - | 8 min |
+| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | worker | 1 | #67 | pending | 47 min |
+| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | worker | 2 | #66 | pending | 53 min |
+| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | worker | 1 | #69 | pending | 25 min |
 
 ### Gotowe do startu (1)
 

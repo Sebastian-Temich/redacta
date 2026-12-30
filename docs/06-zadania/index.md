@@ -28,9 +28,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #51 | Konto w serwisie w nowym wyglądzie | done | 3 | 5 Nowy wygląd | #62 merged | pass |
 | #52 | Panel w Wordzie w nowym wyglądzie | done | 1 | 5 Nowy wygląd | #64 merged | pass |
 | #53 | Pięć poradników i dane dla wyszukiwarek | in-progress | 1 | 5 Nowy wygląd | #67 open | pending |
-| #54 | Panel ISKT w nowym wyglądzie | in-progress | 1 | 5 Nowy wygląd | #66 open | fail |
+| #54 | Panel ISKT w nowym wyglądzie | in-progress | 2 | 5 Nowy wygląd | #66 open | pending |
 | #55 | Baza typów klientów, demo, próśb i zapisów | done | 1 | 6 Typy klientów i demo | #65 merged | pass |
-| #56 | Wybór dostępu i demo w serwisie | in-progress | 1 | 6 Typy klientów i demo | - | - |
+| #56 | Wybór dostępu i demo w serwisie | in-progress | 1 | 6 Typy klientów i demo | #69 open | pending |
 | #57 | Oczekujące i typy klientów w panelu ISKT | todo | 0 | 6 Typy klientów i demo | - | - |
 | #58 | Limit demo w panelu Worda | todo | 0 | 6 Typy klientów i demo | - | - |
 | #59 | Zapis na listę oczekujących na start | todo | 0 | 7 Zapisy na start i wydanie | - | - |
