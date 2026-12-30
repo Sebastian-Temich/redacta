@@ -79,6 +79,8 @@ export function trasyKonta(z: Zaleznosci) {
   async function wyslijMaszJuzKonto(c: Kontekst, email: string): Promise<void> {
     try {
       if (!(await zajmijPowiadomienie(baza, email))) return;
+      // „poczta.start” bez „poczta.wyslana” i „poczta.blad” to wysyłka przerwana razem z procesem (policy = "oneshot").
+      zapiszLog(c, 'poczta.start', 'masz_juz_konto');
       await z.poczta.wyslij(
         zlozWiadomosc({
           do: email,
@@ -93,6 +95,7 @@ export function trasyKonta(z: Zaleznosci) {
           ],
         }),
       );
+      zapiszLog(c, 'poczta.wyslana', 'masz_juz_konto');
     } catch {
       zapiszLog(c, 'poczta.blad', 'masz_juz_konto');
     }

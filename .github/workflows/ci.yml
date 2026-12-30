@@ -132,6 +132,11 @@ jobs:
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
     timeout-minutes: 35
     steps:
+      # Porty projektu leżą w zakresie efemerycznym Linuksa: bez rezerwacji może je zająć dowolne połączenie
+      # wychodzące i supabase start pada z „address already in use”. Pierwszy krok, przed pobieraniem czegokolwiek.
+      - name: Rezerwacja portów projektu
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55620-55629
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -184,6 +189,7 @@ jobs:
           CZESC: ${{ matrix.czesc }}
           # Playwright dzieli po liczbie testów, a dłuższe są na początku listy. Wagi wyrównują czas części
           # (T-68.md); po dodaniu testów zmienia się tylko równowaga, każdy test i tak jest w jednej części.
+          # Zmiennej nie ma w pomocy Playwrighta: po zmianie jego wersji sprawdź, czy nadal działa.
           PWTEST_SHARD_WEIGHTS: "30:71"
         run: |
           kod=0
@@ -209,6 +215,10 @@ jobs:
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     steps:
+      # Jak w jobie e2e: porty projektu leżą w zakresie efemerycznym Linuksa.
+      - name: Rezerwacja portów projektu
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55620-55629
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
         with:

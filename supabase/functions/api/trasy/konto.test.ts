@@ -330,6 +330,28 @@ describe('wiadomość „Masz już konto” (E-001)', () => {
     expect(log.join('\n')).not.toContain(email);
   });
 
+  it('przerwaną wysyłkę widać w logu: jest początek bez końca, a adresu w logu nie ma', async () => {
+    const { email } = await s.konto();
+    const drugi = (await s.konto()).email;
+    const wysylki = () =>
+      log.map((w) => JSON.parse(w) as { zdarzenie: string }).filter((w) => w.zdarzenie.startsWith('poczta.'));
+    const wpis = (zdarzenie: string) => ({ zdarzenie, id: expect.any(String), powod: 'masz_juz_konto' });
+
+    await zarejestruj(email);
+    await s.poOdpowiedzi();
+    expect(wysylki()).toEqual([wpis('poczta.start'), wpis('poczta.wyslana')]);
+
+    log.length = 0;
+    // Poczta, która nie odpowiada: przy policy = "oneshot" proces kończy się w trakcie takiej wysyłki.
+    const api = utworzApi({ ...s.zaleznosci, wTle: () => {}, poczta: { wyslij: () => new Promise<void>(() => {}) } });
+    const o = await api.request(SCIEZKI_KONTA.rejestracja, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dane(drugi)),
+    });
+    expect(o.status).toBe(200);
+    await vi.waitFor(() => expect(wysylki()).toEqual([wpis('poczta.start')]));
+    for (const t of [drugi, drugi.split('@')[0]!, await skrotAdresu(drugi)]) expect(log.join('\n')).not.toContain(t);
+  });
+
   it('na jeden adres wychodzi jedna na 15 minut, a inne adresy i logowanie nie są wstrzymane', async () => {
     const { email } = await s.konto();
     const drugi = (await s.konto()).email;
