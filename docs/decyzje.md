@@ -317,3 +317,23 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-56 | Jak liczyć ślad adresu? | HMAC-SHA-256 z `demo:` i adresu. Przedrostek oddziela ślad od tokenów wypisania z tym samym kluczem. |
 | 2026-12-30 | T-56 | Jaka wersja regulaminu i zgód? | `robocza-2`, bo regulamin dostał punkt „Tryb demo”. |
 | 2026-12-30 | T-56 | Które pliki spoza zakresu zmieniono? | `api/app.ts`, `api/app.test.ts` i `api/log.ts` (podpięcie tras i zdarzenia z karty), `packages/kontrakt/src/konto.ts` (dwa opcjonalne pola) i `.github/workflows/ci.yml` (jednorazowy klucz HMAC w jobie `e2e`, bez niego K2 jest niesprawdzalne). |
+| 2026-12-30 | T-53 | Co w miejscu przycisków „Zapisz się” i formularza? | Nic, tylko stan prawny. Dodaje je T25, a „Zaloguj się” jest w nagłówku. |
+| 2026-12-30 | T-53 | Jak przenieść treść prawną bez pomyłek? | Jednorazowym skryptem z plansz (nie ma go w repo), a zgodność pilnuje test. Zmiana tekstu przez właściciela będzie wymagała zmiany także w tym teście albo na planszy. |
+| 2026-12-30 | T-53 | Twarde spacje z plansz | Wstawia je `components/poradnik/spacje.ts`, więc w plikach treści są zwykłe spacje. |
+| 2026-12-30 | T-53 | Jakie dane strukturalne? | `Article` i `FAQPage`. Bez autora, dat i ścieżki stron: autora i dat nie ma na stronie, a ścieżka wymaga adresu publicznego. |
+| 2026-12-30 | T-53 | „Źródła” to na planszy nagłówek trzeciego poziomu pod „Częste pytania” | Na stronie drugiego poziomu, bo źródła nie należą do pytań. Wygląd bez zmian. |
+| 2026-12-30 | T-53 | Tabela na telefonie składa się w bloki i przeglądarka gubi jej znaczenie | Role tabeli są wpisane w HTML. |
+| 2026-12-30 | T-53 | Plik spoza zakresu: `apps/www/src/strona/zbuduj.ts` | Każdy build testowy ma własny katalog w `apps/www/.astro/`. Przy katalogu tymczasowym poza projektem Astro używa wspólnego `.astro/.prerender`, a dwa równoległe testy kasowały sobie pliki (`ERR_MODULE_NOT_FOUND`). |
+| 2026-12-30 | T-53 | Dodatkowo przeczytane pliki | `docs/06-zadania/zadania.yaml`, `docs/07-realizacja/T-50.md`, `packages/wyglad/src/`, `README.md` plansz. |
+| 2026-12-30 | T-54 | Skąd liczba osób w kolumnie „Osoby”, skoro API jej nie zwracało? | Jedno nowe pole `osoby` w odpowiedzi `GET /api/admin/organizacje` (`packages/kontrakt/src/admin.ts`, `supabase/functions/api/trasy/admin.ts` i jego test, poza „Zakresem”). Karta wymaga tej kolumny. Bez migracji; liczy osoby zaproszone i aktywne, tak jak zajęte stanowiska. |
+| 2026-12-30 | T-54 | Nazwy inne na planszach („Dalej”, „Dodaj organizację” jako tytuł, „Listy kontrolne” w menu, „Zablokuj dostęp”, „Pierwsza jednostka”) | Zostają dotychczasowe, zgodnie z zasadą z `zadania.yaml`. Zostają też „Start” i kolejność menu. |
+| 2026-12-30 | T-54 | Próbna licencja, która zawsze kończy się w ciągu 30 dni | „Próbna” i pod spodem „Kończy się za N dni”. Aktywna pokazuje samo odliczanie, jak na planszy. |
+| 2026-12-30 | T-54 | Ostatni dzień licencji | „Kończy się za 0 dni”, dosłownie według kryterium. |
+| 2026-12-30 | T-54 | Blokada klienta | Przycisk stoi obok nazwy, jak na planszy. Ostrzeżenie o skutku jest teraz w oknie z powodem. |
+| 2026-12-30 | T-54 | Wybór organizacji w dzienniku | Pole z planszy zastępuje odnośnik „Pokaż wszystkie”. Lista wyboru zawiera nazwy wszystkich klientów, więc test M2 sprawdza brak cudzej nazwy w tabeli wpisów, a nie na całej stronie. |
+| 2026-12-30 | T-54 | Kolumny „Używany w punktach” (przepisy) i „Drugi składnik” (konta) oraz „Tak, także własne szkice” | Pominięte: API nie zwraca tych danych, a karta ich nie wymaga. Przepisy zostają pogrupowane według regulacji, bo mają też tekst i datę końca. |
+| 2026-12-30 | T-54 | Przyciski „Dodaj konto” i „Dodaj przepis” na górze strony | Formularz konta jest widoczny pod tabelą, a przepis dodaje się przy jego regulacji, jak dotąd. |
+| 2026-12-30 | T-54 | „Wróć” na planszy kodu | Pominięte: „Wyloguj się” w nagłówku robi to samo. |
+| 2026-12-30 | T-54 | „Od góry” także po „Wstecz” w przeglądarce? | Nie zawsze: „Wstecz” wraca do poprzedniego miejsca, o ile strona zdążyła się wczytać. Tak działa przeglądarka i tak łatwiej wrócić do klienta na liście. Każde przejście odnośnikiem zaczyna się od góry. |
+| 2026-12-30 | T-54 | Które teksty są „nowe”? | Te, które dodało to zadanie. Dotychczasowe teksty w komponentach zostają na miejscu. |
+| 2026-12-30 | T-54 | Pola spoza planszy klienta (informatyk, role, data umowy, dostęp pokazowy) | Zostają, według Z1 w karcie. |

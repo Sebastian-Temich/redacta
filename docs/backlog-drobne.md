@@ -115,3 +115,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | review PR #69 | Przypadkowa zmiana komentarza: „Lista,której” bez spacji po przecinku; przywróć „Lista, której”. (`packages/kontrakt/src/konto.ts:48`) | otwarta |
 | 2026-12-30 | review PR #69 | Przypadkowa zmiana formatowania: „bladKodu =(kod” bez spacji po znaku równości; przywróć poprzedni zapis. (`apps/www/src/konto/walidacja.ts:72`) | otwarta |
 | 2026-12-30 | review PR #69 | Wiersz importu ma wcięcie jednej spacji zamiast dwóch; popraw formatowanie. (`supabase/functions/api/app.test.ts:5`) | otwarta |
+| 2026-12-30 | T-54 | „Wszyscy klienci” na stronie klienta otwiera listę bez filtra. Filtr przywraca „Wstecz” w przeglądarce. | otwarta |

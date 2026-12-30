@@ -15,6 +15,8 @@ export interface OrganizacjaNaLiscie {
   typ: TypOrganizacji;
   jednostki: number;
   stanowiska: number;
+  /** Osoby zajmujące stanowiska: zaproszone i aktywne. */
+  osoby: number;
   stan: StanLicencji;
   /** RRRR-MM-DD */
   wazna_do: string | null;

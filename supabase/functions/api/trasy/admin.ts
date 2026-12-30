@@ -79,6 +79,8 @@ export function trasyAdmina(z: Zaleznosci) {
     const lista = await wBazie(c, (q) =>
       q<OrganizacjaNaLiscie>(
         `select o.id, o.nazwa, o.typ, count(j.id)::int as jednostki, coalesce(sum(j.stanowiska), 0)::int as stanowiska,
+           (select count(*)::int from redacta.osoby s
+            where s.organizacja_id = o.id and s.stan in ('zaproszona', 'aktywna')) as osoby,
            redacta.stan_licencji(o.id) as stan, l.wazna_do::text as wazna_do
          from redacta.organizacje o
          join redacta.licencje l on l.organizacja_id = o.id

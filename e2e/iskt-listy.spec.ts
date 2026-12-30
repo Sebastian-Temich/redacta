@@ -92,6 +92,7 @@ test('ekspert prowadzi listę od przepisu do publikacji', async ({ page, request
       await menu.getByRole('link', { name: pozycja }).click();
       await expect(naglowek(tytul)).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === sciezka);
+      await expect(menu.locator('[aria-current="page"]')).toHaveText([pozycja]);
       await expect(page.getByText('Wczytujemy…')).toHaveCount(0);
       await bezBledowDostepnosci(page);
       await miesciSieNaTelefonie(page);

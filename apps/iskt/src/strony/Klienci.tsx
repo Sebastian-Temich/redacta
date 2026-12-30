@@ -1,7 +1,77 @@
 import type { OrganizacjaNaLiscie } from '@redacta/kontrakt';
-import { Link } from 'react-router';
-import { Ladowanie, Stan, Tabela, useDane } from '../komponenty.tsx';
-import { data, liczba, TYPY } from '../komunikaty.ts';
+import { useState } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
+import { Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
+import { data, KLIENCI, liczba, STANY_LICENCJI, TYPY } from '../komunikaty.ts';
+import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from './filtr.ts';
+
+/**
+ * Filtr zapisany w adresie. Pole trzyma własną kopię, bo router zmienia adres z opóźnieniem i szybko wpisywany tekst
+ * by się cofał. Kopia wraca do adresu, gdy zmienił go ktoś inny, np. „Klienci” w menu.
+ */
+function useFiltr() {
+  const [parametry, ustawParametry] = useSearchParams();
+  const { key, state } = useLocation() as { key: string; state: { filtr?: boolean } | null };
+  const nawigacja = useNavigationType();
+  const [filtr, ustaw] = useState(() => filtrZAdresu(parametry));
+  const [wpis, ustawWpis] = useState(key);
+  if (wpis !== key) {
+    ustawWpis(key);
+    // „Wstecz” też trafia na wpisy z tym znacznikiem, ale wtedy filtr ma wrócić z adresu.
+    if (nawigacja === 'POP' || !state?.filtr) ustaw(filtrZAdresu(parametry));
+  }
+  const zmien = (zmiana: Partial<Filtr>) => {
+    const nowy = { ...filtr, ...zmiana };
+    ustaw(nowy);
+    ustawParametry(filtrDoAdresu(nowy), { replace: true, state: { filtr: true }, preventScrollReset: true });
+  };
+  return { filtr, zmien };
+}
+
+function StanNaLiscie({ o }: { o: OrganizacjaNaLiscie }) {
+  const koniec = koniecLicencji(o);
+  return (
+    <>
+      {!(koniec && o.stan === 'aktywna') && <Stan stan={o.stan} />}
+      {koniec && <span className="stan stan--konczy_sie">{koniec}</span>}
+    </>
+  );
+}
+
+function ListaKlientow({ klienci }: { klienci: OrganizacjaNaLiscie[] }) {
+  const { filtr, zmien } = useFiltr();
+  const pasujacy = filtruj(klienci, filtr);
+  return (
+    <>
+      <div className="filtry" role="search">
+        <Pole etykieta={KLIENCI.szukaj} type="search" value={filtr.nazwa} onChange={(e) => zmien({ nazwa: e.target.value })} />
+        <Wybor etykieta={KLIENCI.stan} value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
+          <option value="">{KLIENCI.wszystkie}</option>
+          {Object.entries(STANY_LICENCJI).map(([stan, nazwa]) => <option key={stan} value={stan}>{nazwa}</option>)}
+        </Wybor>
+      </div>
+      {pasujacy.length === 0 ? (
+        <p role="status">{KLIENCI.brakPasujacych}</p>
+      ) : (
+        <Tabela opis="Klienci" naglowki={KLIENCI.kolumny}>
+          {pasujacy.map((o) => (
+            <tr key={o.id}>
+              <th scope="row"><Link to={`/klienci/${o.id}`}>{o.nazwa}</Link></th>
+              <td>{TYPY[o.typ]}</td>
+              <td>
+                {liczba(o.jednostki, 'jednostka', 'jednostki', 'jednostek')},{' '}
+                {liczba(o.stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}
+              </td>
+              <td>{data(o.wazna_do)}</td>
+              <td><StanNaLiscie o={o} /></td>
+              <td>{o.osoby}</td>
+            </tr>
+          ))}
+        </Tabela>
+      )}
+    </>
+  );
+}
 
 export function Klienci() {
   const { dane, blad, odswiez } = useDane<OrganizacjaNaLiscie[]>('/api/admin/organizacje');
@@ -14,22 +84,9 @@ export function Klienci() {
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.length === 0 ? (
-        <p>Nie ma jeszcze klientów. Dodaj pierwszą organizację.</p>
+        <p>{KLIENCI.brak}</p>
       ) : (
-        <Tabela opis="Klienci" naglowki={['Klient', 'Typ', 'Licencja', 'Ważna do', 'Status']}>
-          {dane.map((o) => (
-            <tr key={o.id}>
-              <th scope="row"><Link to={`/klienci/${o.id}`}>{o.nazwa}</Link></th>
-              <td>{TYPY[o.typ]}</td>
-              <td>
-                {liczba(o.jednostki, 'jednostka', 'jednostki', 'jednostek')},{' '}
-                {liczba(o.stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}
-              </td>
-              <td>{data(o.wazna_do)}</td>
-              <td><Stan stan={o.stan} /></td>
-            </tr>
-          ))}
-        </Tabela>
+        <ListaKlientow klienci={dane} />
       )}
     </>
   );
