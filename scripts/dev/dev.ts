@@ -14,6 +14,7 @@ import path from 'node:path';
 import { PLIK_CA, zapewnijCertyfikat } from './certyfikat.ts';
 import { czytajUstawienia, REPO, srodowiskoBudowania, wczytajEnvLocal } from './ustawienia.ts';
 import { manifestDlaAdresu, PLIK_MANIFESTU } from './manifest.ts';
+import { zapisDoPliku, ZMIENNA_PLIKU } from './pomiar-api.ts';
 import { adresNasluchu, utworzSerwer, type OpcjeSerwera } from './serwer.ts';
 
 type Aplikacje = OpcjeSerwera['aplikacje'];
@@ -80,11 +81,14 @@ async function start() {
   // `pnpm dev` też ma ekran „Próba” (apps/panel/vite.config.ts).
   await writeFile(manifest, await manifestDlaAdresu(adres, { proba: u.proba || !u.zbudowane }));
 
+  const plikPomiarow = process.env[ZMIENNA_PLIKU];
   const serwer = utworzSerwer({
     certyfikat,
     nazwy: [...new Set([u.nazwa, 'localhost', '127.0.0.1'])],
     adresApi: u.adresSupabase,
     aplikacje: u.zbudowane ? zbudowane() : await deweloperskie(),
+    // Tylko w testach E2E (playwright.config.ts).
+    zapiszPomiar: plikPomiarow ? zapisDoPliku(plikPomiarow) : undefined,
   });
   await new Promise<void>((ok, blad) => {
     serwer.once('error', blad);
