@@ -6,12 +6,14 @@ Status: [docs/Projekt.md](docs/Projekt.md) (etap, postęp, co czeka na właścic
 
 ## Cel
 
-Redacta sprawdza w Wordzie, czy umowa powierzenia ma zapisy wymagane przez RODO. Pokazuje braki, podaje
-podstawę prawną i proponuje wzór zapisu, a na końcu tworzy raport PDF. Jest dla urzędników, inspektorów
-ochrony danych i prawników. Tekst dokumentu nie opuszcza komputera, a treść zapisów ocenia człowiek.
+Redacta przegląda w Wordzie dowolny dokument pod kątem RODO i AI Act, a w umowie powierzenia szuka też zapisów
+wymaganych przez RODO. Pokazuje, czego nie znalazła i na co zwrócić uwagę, podaje podstawę prawną i proponuje wzór
+zapisu, a na końcu tworzy raport PDF. Jest dla urzędników, inspektorów ochrony danych i prawników. Tekst dokumentu nie
+opuszcza komputera, a treść ocenia człowiek.
 
-Szczegóły: [specyfikacja bieżącego zlecenia](docs/00-intake/specyfikacja.md) i
-[specyfikacja wersji pokazowej](docs/cykle/M1/00-intake/specyfikacja.md).
+Szczegóły: specyfikacje [bieżącego zlecenia](docs/00-intake/specyfikacja.md),
+[nowego wyglądu, demo i zapisów](docs/cykle/M2-nowy-wyglad/00-intake/specyfikacja.md) i
+[wersji pokazowej](docs/cykle/M1/00-intake/specyfikacja.md).
 
 ## Zakres
 
@@ -21,15 +23,22 @@ W zakresie wersji pokazowej ([karty funkcji](docs/cykle/M1/00-intake/funkcje/)):
 - panel ISKT: organizacje, osoby, przepisy i listy kontrolne,
 - sprawdzenie umowy powierzenia, decyzje przy wynikach i raport PDF.
 
-Bieżące zlecenie ([karty funkcji](docs/00-intake/funkcje/)):
+Bieżące zlecenie, „Sprawdź dokument” ([karty funkcji](docs/00-intake/funkcje/)):
+
+- wybór „Ogólnie” albo „Szczegółowo” i rozpoznanie rodzaju dokumentu na komputerze użytkownika,
+- wynik i raport w dwóch częściach, punkty „Zwróć uwagę”,
+- przegląd ogólny i frazy rozpoznania w panelu ISKT,
+- wczytanie gotowej listy z pliku do działającej bazy.
+
+Poprzednie zlecenie ([karty funkcji](docs/cykle/M2-nowy-wyglad/00-intake/funkcje/)):
 
 - nowy wygląd serwisu, panelu w Wordzie i panelu ISKT oraz pięć poradników,
 - demo na 5 sprawdzeń dla osób pracujących samodzielnie,
 - prośby o dostęp przez organizację („Oczekujące” w panelu ISKT),
 - zapis na listę oczekujących („Zapisy na start” w panelu ISKT).
 
-Poza zakresem: anonimizacja i ocena treści przez AI (strona je opisuje, ale ich nie ma), wdrożenie w internecie, inne
-listy niż „Umowa powierzenia”, płatności.
+Poza zakresem: anonimizacja i ocena treści przez AI (strona je opisuje, ale ich nie ma), wdrożenie w internecie, treść list
+szczegółowych innych niż „Umowa powierzenia”, płatności.
 
 ## Stack
 
@@ -46,18 +55,30 @@ listy niż „Umowa powierzenia”, płatności.
 | `apps/panel` | panel w Wordzie i manifest wtyczki |
 | `packages/wyglad` | wspólny wygląd trzech aplikacji: kolory, odstępy, czcionki i klasy CSS ([ADR-007](docs/04-plan/adr/ADR-007-wspolny-wyglad.md)) |
 | `packages/kontrakt` | typy i adresy API, wspólne dla aplikacji i API |
-| `packages/silnik` | szukanie zapisów w dokumencie |
+| `packages/silnik` | szukanie zapisów, przegląd ogólny i rozpoznawanie rodzaju dokumentu |
 | `supabase` | migracje bazy i API (`functions/api`) |
+| `scripts/dane` | eksport, import i wczytanie list z pliku ([opis](scripts/dane/README.md)) |
+
+### API dla panelu w Wordzie
+
+| Adres | Z `?wersja=2` | Bez parametru |
+|---|---|---|
+| `GET /api/listy` | przegląd ogólny i listy z licencji, z polem `rodzaj`, sygnałami, frazami rozpoznania i `zastepuje` | tylko listy szczegółowe, dotychczasowy kształt |
+| `GET /api/sprawdzenia` | historia z obu list, z grupą, która łączy je w jedno sprawdzenie | tylko listy szczegółowe, dotychczasowy kształt |
+
+Obecny panel pyta o `wersja=2`. Dawny kształt zostaje dla kart Worda otwartych przed aktualizacją
+([ADR-011](docs/04-plan/adr/ADR-011-przeglad-ogolny-ksztalt-list.md),
+[ADR-012](docs/04-plan/adr/ADR-012-jedno-sprawdzenie-dwie-listy.md)).
 
 ## Dokumentacja wydania
 
-- [Aktualizacja i pokaz](docs/wydanie/techniczna/pokaz.md): aktualizacja lokalnej bazy z kopią, scenariusz pokazu, próby w
-  Wordzie, warunki publikacji, migracje i powrót do poprzedniej wersji.
-- [Instrukcja użytkownika](docs/wydanie/produktowa/uzytkownik.md): konto, demo, dostęp przez organizację, sprawdzenie umowy,
-  zapis na listę i obsługa w panelu ISKT.
+- [Aktualizacja i pokaz](docs/wydanie/techniczna/pokaz.md): aktualizacja lokalnej bazy z kopią, wczytanie i publikacja
+  przeglądu ogólnego, scenariusz pokazu, próby w Wordzie, warunki publikacji, migracje i powrót do poprzedniej wersji.
+- [Instrukcja użytkownika](docs/wydanie/produktowa/uzytkownik.md): konto, demo, dostęp przez organizację, sprawdzenie
+  dokumentu, zapis na listę i obsługa w panelu ISKT.
 - [Pełna kopia bazy i jej przywrócenie](docs/07-realizacja/kopia-bazy.md).
 
-W Wordzie online (Chrome na iMacu) działa 8 z 12 prób. Innych wersji Worda jeszcze nie sprawdzono. Próby i ich wyniki:
+W Wordzie online (Chrome na iMacu) działa 9 z 12 prób. Innych wersji Worda jeszcze nie sprawdzono. Próby i ich wyniki:
 [proba-word.md](docs/07-realizacja/proba-word.md).
 
 ## Uruchomienie
@@ -132,6 +153,22 @@ Pozostałe polecenia:
 | `pnpm test:e2e` | testy w przeglądarkach, uruchamia je CI |
 | `pnpm manifest:waliduj` | sprawdzenie manifestu przez walidator Microsoftu |
 | `shctl db migrate --projekt redacta` | nowe migracje w lokalnej bazie; tylko właściciel, zawsze po [kopii](docs/07-realizacja/kopia-bazy.md) |
+| `pnpm dane:dodaj --plik ŚCIEŻKA` | dodaje listę z pliku do działającej bazy jako szkic; z `--sprawdz` niczego nie zapisuje |
+
+### Wczytanie listy z pliku
+
+Plik ma treść list, więc leży poza repozytoriami git; z repo polecenie go nie przyjmie. Przed zapisem zrób
+[kopię bazy](docs/07-realizacja/kopia-bazy.md).
+
+```bash
+pnpm dane:dodaj --plik ŚCIEŻKA --sprawdz    # sprawdza plik, niczego nie zapisuje
+pnpm dane:dodaj --plik ŚCIEŻKA              # zapisuje szkic
+```
+
+Ponowienie z tym samym plikiem niczego nie dubluje. Najpierw wczytaj przegląd ogólny, potem uzupełnienie listy
+szczegółowej. Testy i publikacja są w panelu ISKT:
+[krok po kroku](docs/wydanie/techniczna/pokaz.md#przegląd-ogólny-z-pliku). Kształt pliku i kody błędów:
+[scripts/dane/README.md](scripts/dane/README.md).
 
 ### Eksport i import danych
 

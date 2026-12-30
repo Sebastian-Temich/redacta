@@ -1,13 +1,14 @@
-# Dokumentacja techniczna: Redacta, nowy wygląd, demo i zapisy
+# Dokumentacja techniczna: Redacta, „Sprawdź dokument”
 
-Instrukcja dla osoby, która aktualizuje Redactę na iMacu i prowadzi pokaz. Redacta działa **tylko lokalnie**: nie ma stagingu, produkcji ani kopii w chmurze. Na pokazie używaj wyłącznie dokumentów fikcyjnych.
+Instrukcja dla osoby, która aktualizuje Redactę na iMacu, publikuje przegląd ogólny i prowadzi pokaz. Redacta działa **tylko lokalnie**: nie ma stagingu, produkcji ani kopii w chmurze. Na pokazie używaj wyłącznie dokumentów fikcyjnych.
 
 | Chcesz | Przejdź do |
 |---|---|
 | Zaktualizować wersję, która już działa na iMacu | [Aktualizacja lokalnej wersji](#aktualizacja-lokalnej-wersji) |
+| Wczytać i opublikować przegląd ogólny | [Przegląd ogólny z pliku](#przegląd-ogólny-z-pliku) |
 | Uruchomić Redactę na nowym komputerze | [Pierwsze uruchomienie](#pierwsze-uruchomienie) |
 | Przeprowadzić pokaz | [Scenariusz pokazu](#scenariusz-pokazu) |
-| Dokończyć próby w Wordzie | [Powtórka prób 5, 6, 10 i 11](#powtórka-prób-5-6-10-i-11-w-word-online) |
+| Dokończyć próby w Wordzie | [Powtórka prób 5, 6, 10 i 11](#powtórka-prób-5-6-10-i-11-w-word-online), [Wygląd raportu i długi dokument](#wygląd-raportu-i-długi-dokument) |
 | Sprawdzić, co blokuje publikację w internecie | [Warunki publikacji](#warunki-publikacji) |
 
 Obsługę dla użytkownika opisuje [instrukcja użytkownika](../produktowa/uzytkownik.md).
@@ -18,28 +19,11 @@ Obsługę dla użytkownika opisuje [instrukcja użytkownika](../produktowa/uzytk
 
 Komendy wklejasz w osobnym oknie Terminala, blok po bloku, **w tym samym oknie**. Po każdym bloku sprawdź wynik. Gdy jest inny niż opisany, zatrzymaj się i przekaż orkiestratorowi treść błędu.
 
-Ta aktualizacja dodaje 5 migracji bazy i klucz potrzebny do demo i zapisów.
+Ta aktualizacja dodaje 2 migracje bazy: przegląd ogólny i jedno sprawdzenie z dwiema listami. Gdy baza nie ma jeszcze poprzedniej aktualizacji (demo i zapisy), wejdzie razem 7 migracji. Kroki są te same.
 
-### 1. Pobierz nową wersję
+### 1. Zrób pełną kopię bazy
 
 Zatrzymaj działający serwer Redacty (Ctrl+C w jego oknie). Baza ma dalej działać.
-
-```bash
-cd /Users/Shared/sh/projekty/redacta
-git status --short --branch
-git rev-parse HEAD
-```
-
-Pierwszy wiersz ma zaczynać się od `## main`, a pod nim ma być tylko numer wersji, bez listy zmienionych plików. Zapisz ten numer: przyda się, gdy trzeba będzie wrócić do poprzedniej wersji.
-
-```bash
-git pull
-pnpm install --frozen-lockfile
-```
-
-Obie komendy mają skończyć się bez słowa `error` ani `ERR_PNPM`.
-
-### 2. Zrób pełną kopię bazy
 
 ```bash
 umask 077
@@ -52,7 +36,7 @@ docker exec supabase_db_redacta bash -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump
 
 Wynik: `Kopia gotowa: redacta-….dump`. Plik zawiera dane osobowe, więc zostaje na iMacu: nie wysyłaj go i nie wgrywaj do chmury.
 
-### 3. Sprawdź kopię
+### 2. Sprawdź kopię
 
 ```bash
 ls -l "$KOPIA"
@@ -67,25 +51,45 @@ Kopia jest dobra, gdy:
 
 Zapisz cztery liczby z trzeciej komendy. **Bez dobrej kopii nie przechodź dalej.**
 
+### 3. Pobierz i zainstaluj nową wersję
+
+```bash
+umask 022
+cd /Users/Shared/sh/projekty/redacta
+git status --short --branch
+git rev-parse HEAD
+```
+
+Pierwszy wiersz ma zaczynać się od `## main`, a pod nim ma być tylko numer wersji, bez listy zmienionych plików. Zapisz ten numer: przyda się, gdy trzeba będzie wrócić do poprzedniej wersji.
+
+```bash
+git pull
+pnpm install --frozen-lockfile
+```
+
+Obie komendy mają skończyć się bez słowa `error` ani `ERR_PNPM`.
+
 ### 4. Zastosuj migracje
+
+Migracje tylko dodają nowe pola i funkcje. Dane zostają, bazy nie resetujesz.
 
 ```bash
 cd /Users/Shared/sh/projekty/redacta
 shctl db migrate --projekt redacta
 ```
 
-Sprawdź, czy weszły wszystkie, i porównaj liczby z kroku 3:
+Sprawdź, czy weszły wszystkie, i porównaj liczby z kroku 2:
 
 ```bash
 docker exec supabase_db_redacta psql -U postgres -d postgres -c "select version from supabase_migrations.schema_migrations where version > '20261227093000' order by version"
 docker exec supabase_db_redacta psql -U postgres -d postgres -c "select (select count(*) from auth.users) as konta, (select count(*) from redacta.organizacje) as organizacje, (select count(*) from redacta.licencje) as licencje, (select count(*) from redacta.sprawdzenia) as sprawdzenia"
 ```
 
-Pierwsza komenda ma wypisać 5 wersji: `20261230100000`, `20261230100100`, `20261230100200`, `20261230160000` i `20261230170000`. Druga ma podać te same liczby co przed zmianą. Gdy danych brakuje, przywróć kopię według [kopia-bazy.md, krok 4](../../07-realizacja/kopia-bazy.md#4-przywróć-kopię).
+Pierwsza komenda ma wypisać 7 wersji. Pięć jest z poprzedniej aktualizacji: `20261230100000`, `20261230100100`, `20261230100200`, `20261230160000` i `20261230170000`. Dwie ostatnie są nowe: `20261230180000` i `20261230180100`. Druga ma podać te same liczby co przed zmianą. Gdy danych brakuje, przywróć kopię według [kopia-bazy.md, krok 4](../../07-realizacja/kopia-bazy.md#4-przywróć-kopię).
 
 ### 5. Dodaj klucz demo i zapisów
 
-Bez klucza `REDACTA_KLUCZ_HMAC` **nie działa włączanie demo ani zapis na listę oczekujących**. Reszta Redacty działa bez niego.
+Bez klucza `REDACTA_KLUCZ_HMAC` **nie działa włączanie demo ani zapis na listę oczekujących**. Reszta Redacty działa bez niego. Gdy klucz jest z poprzedniej aktualizacji, i tak wklej oba bloki: sprawdzą go i niczego nie zmienią.
 
 Są dwa bloki. Wklej każdy w całości, po kolei. Żaden nie pokazuje klucza na ekranie i oba można bezpiecznie powtórzyć.
 
@@ -150,7 +154,7 @@ Wynik: `Klucz jest w obu plikach i jest ten sam`. Przy innym komunikacie nie prz
 
 ### 6. Uruchom bazę ponownie (raz)
 
-Baza czyta klucz i nowe ustawienie API (`policy = "oneshot"`) tylko przy starcie. Zatrzymanie nie usuwa danych.
+API działa razem z bazą. Nową wersję API, klucz i ustawienie `policy = "oneshot"` bierze dopiero przy starcie. Zatrzymanie nie usuwa danych.
 
 ```bash
 shctl db stop --projekt redacta
@@ -199,9 +203,103 @@ Pierwsza odpowiedź ma zawierać `"status":"ok"`. Druga to próba ze zmyślonym 
 | `"kod":"blad_serwera"` | API nie dostało klucza albo nie działa baza; powtórz drugi blok z kroku 5 i krok 6, a gdy to nie pomoże, zgłoś orkiestratorowi |
 | `{"kod":"za_duzo_prob"}` | komenda była użyta kilka razy; odczekaj 15 minut |
 
-Potem zaloguj się na `https://localhost:3443/iskt/`. W menu mają być nowe pozycje „Oczekujące” i „Zapisy na start”, a w „Klienci” Twoi dotychczasowi klienci. Aktualizacja jest gotowa.
+Potem zaloguj się na `https://localhost:3443/iskt/`. W menu mają być „Oczekujące” i „Zapisy na start”, w „Klienci” Twoi dotychczasowi klienci, a w „Listy kontrolne” dotychczasowa lista „Umowa powierzenia”.
+
+Aplikacja jest zaktualizowana, ale **nie ma jeszcze przeglądu ogólnego**. Do jego publikacji panel w Wordzie pokazuje „Nie udało się wczytać przeglądu ogólnego. Spróbuj ponownie albo sprawdź samą listę.” i sprawdza tylko „Szczegółowo”. Dlatego przed próbą w Wordzie przejdź przez następną część.
 
 Kopię bazy usuń dopiero, gdy sprawdzisz aplikację. Zawiera też dane osób, które później usuną konto.
+
+## Przegląd ogólny z pliku
+
+Treść przeglądu i uzupełnienia listy „Umowa powierzenia” jest w plikach poza repozytorium. Polecenie `pnpm dane:dodaj` zapisuje je w lokalnej bazie jako **szkice**. Klienci ich nie widzą, dopóki nie opublikujesz ich w panelu ISKT.
+
+Kolejność jest stała: **najpierw plik z przeglądem ogólnym, potem plik z uzupełnieniem listy szczegółowej**. Uzupełnienie wskazuje punkty przeglądu, które zastępuje lista, więc przegląd musi już być w bazie.
+
+### 1. Przygotuj bazę i konto
+
+1. Zrób i sprawdź kopię bazy (kroki 1 i 2 aktualizacji, pełny opis: [kopia-bazy.md](../../07-realizacja/kopia-bazy.md)). Kopia z aktualizacji wystarczy, jeśli od tego czasu nic się w bazie nie zmieniło. Szkicu nie da się usunąć w panelu, więc tylko kopia cofa wczytanie w całości.
+2. W panelu ISKT, „Konta ISKT”, wybierz „Zmień” przy swoim koncie. Potrzebujesz ról „Ekspert” (testy) i „Zatwierdzający” (publikacja).
+3. Na tej samej stronie, w „Publikacja list”, zaznacz „Autor może zatwierdzić własny szkic”. Szkic z pliku nie ma autora, więc Redacta traktuje go jak własny każdej osoby. Bez tego ustawienia nikt go nie opublikuje.
+4. W „Listy kontrolne” sprawdź, czy „Umowa powierzenia” ma obowiązującą wersję oraz nie ma szkicu ani zaplanowanej wersji. Inaczej uzupełnienie nie wejdzie.
+
+### 2. Wczytaj przegląd ogólny
+
+W komendach zamiast `ŚCIEŻKA_PRZEGLĄDU` wstaw ścieżkę swojego pliku. Cudzysłów zostaw. Ścieżka pojawi się sama, gdy przeciągniesz plik z Findera do Terminala; wtedy cudzysłów pomiń. Plik nie może leżeć w żadnym repozytorium git.
+
+Najpierw samo sprawdzenie, bez zapisu:
+
+```bash
+cd /Users/Shared/sh/projekty/redacta
+pnpm dane:dodaj --plik "ŚCIEŻKA_PRZEGLĄDU" --sprawdz
+```
+
+Wynik: `Plik jest poprawny. Nic nie zapisano.`, `Szkic: powstanie 1.0 nowej listy.` i liczby w `Do dodania`. Potem zapis:
+
+```bash
+pnpm dane:dodaj --plik "ŚCIEŻKA_PRZEGLĄDU"
+```
+
+Wynik: `Wczytano plik.`, `Szkic: powstał …`, `Dodane: …` i `Uruchom testy i opublikuj szkic w panelu ISKT.`
+
+### 3. Wczytaj uzupełnienie listy szczegółowej
+
+Dopiero po zapisaniu przeglądu. Inaczej już `--sprawdz` odpowie kodem `zastapiony_punkt`.
+
+```bash
+pnpm dane:dodaj --plik "ŚCIEŻKA_UZUPEŁNIENIA" --sprawdz
+```
+
+Wynik: `Plik jest poprawny. Nic nie zapisano.` i `Szkic: powstanie … istniejącej listy.` Potem:
+
+```bash
+pnpm dane:dodaj --plik "ŚCIEŻKA_UZUPEŁNIENIA"
+```
+
+### 4. Gdy coś pójdzie nie tak
+
+**Ponowienie jest bezpieczne.** Ten sam plik wczytany drugi raz niczego nie dubluje: w `Dodane` są same zera, a przy szkicu jest `ta treść jest już w wersji …`. Gdy Terminal się zamknął albo nie wiesz, czy zapis się udał, uruchom to samo polecenie jeszcze raz.
+
+Po błędzie baza jest taka jak przed poleceniem. Komunikat podaje miejsce i kod, bez treści pliku.
+
+| Komunikat | Co zrobić |
+|---|---|
+| `Nie ma pliku o tej ścieżce…` | Popraw ścieżkę, najlepiej przeciągnij plik do Terminala |
+| `Plik leży w repo git…` | Przenieś plik poza repozytorium |
+| `Lokalna baza nie odpowiada…` | `shctl db start --projekt redacta` i jeszcze raz |
+| `Baza ma starszą wersję…` | Wróć do kroku 4 aktualizacji |
+| `Ktoś w tym czasie zmieniał listy…` | Uruchom polecenie jeszcze raz |
+| `zastapiony_punkt` | Najpierw wczytaj przegląd ogólny. Gdy już jest, plik wskazuje punkt, którego przegląd nie ma |
+| `szkic_istnieje` | Lista ma już inny szkic. Dokończ go w panelu ISKT |
+| `przeglad_istnieje` | Baza ma już przegląd ogólny pod innym id. Plik musi podać to samo |
+| `brak_wersji`, `zaplanowana_wersja` | Lista musi mieć obowiązującą wersję i nie może mieć zaplanowanej |
+| Inny kod | [Tabela wszystkich błędów](../../../scripts/dane/README.md#błędy) |
+
+Orkiestratorowi przekaż sam komunikat, bez pliku i jego treści.
+
+### 5. Uruchom testy i opublikuj
+
+Zrób to dwa razy, w tej kolejności: przegląd ogólny, potem „Umowa powierzenia”. Uruchom `pnpm dev`, jeśli serwer nie działa.
+
+1. Otwórz `https://localhost:3443/iskt/listy`. Przegląd ogólny jest pierwszy, z podpisem „w każdym dokumencie”.
+2. Przy liście wybierz „Otwórz szkic” i przejrzyj punkty. W przeglądzie sprawdź też „Kiedy pokazywać punkty”, a w umowie „Jak rozpoznać dokument” i „Zastąpione punkty przeglądu”. Zmiany zapisz przed testami.
+3. W części „Publikacja wersji …” wybierz „Uruchom testy” i poczekaj na „Testy przeszły. Możesz przekazać wersję do zatwierdzenia.”
+4. „Obowiązuje od” zostaw puste: wersja zacznie obowiązywać od razu.
+5. W „Uzasadnienie zatwierdzenia własnego szkicu” wpisz 5–500 znaków, np. „Treść wczytana z pliku i sprawdzona”. Uzasadnienie trafia do dziennika.
+6. Wybierz „Zatwierdź i opublikuj”. Wynik: „Opublikowano wersję …”.
+
+| Komunikat | Co zrobić |
+|---|---|
+| „Dodaj umowy testowe, aby uruchomić testy.” | Dodaj fikcyjne dokumenty w „Dokumenty testowe” |
+| „Uzupełnij oczekiwany rodzaj w … dokumentach testowych.” | W „Dokumenty testowe” wybierz „Zmień” i ustaw „Oczekiwany rodzaj dokumentu” |
+| „… ma inny rodzaj niż oczekiwany. Popraw frazy z tytułu albo z treści.” | Popraw frazy w szkicu albo oczekiwany rodzaj, zapisz i powtórz testy |
+| Testy pokazują różnice w punktach | Popraw frazy punktu albo oczekiwany wynik dokumentu, zapisz i powtórz testy |
+| „Ten szkic musi zatwierdzić inna osoba niż jego autor.” | Włącz „Autor może zatwierdzić własny szkic” (krok 1) |
+
+W dzienniku wczytanie z pliku jest podpisane „konto usunięte”, bo polecenie nie ma osoby. To nie jest błąd.
+
+### 6. Sprawdź w Wordzie
+
+Otwórz panel w Wordzie od nowa i wybierz „Sprawdź dokument”. Komunikatu „Nie udało się wczytać przeglądu ogólnego…” ma już nie być.
 
 ## Pierwsze uruchomienie
 
@@ -243,12 +341,13 @@ Tylko na komputerze, na którym Redacta jeszcze nie działała. Potrzebne: Node 
 8. Przygotuj listę „Umowa powierzenia”. Bez opublikowanej listy nie da się niczego sprawdzić ani założyć organizacji z demo. Masz dwie drogi:
    - import wcześniejszego eksportu ([Eksport i import](#eksport-i-import-list)),
    - ręcznie: w „Konta ISKT” wybierz „Zmień” przy swoim koncie i dodaj role „Ekspert” i „Zatwierdzający”, potem dodaj przepisy, szkic listy i dokumenty testowe, wybierz „Uruchom testy” i „Zatwierdź i opublikuj”.
+9. Dodaj [przegląd ogólny z pliku](#przegląd-ogólny-z-pliku), jeśli nie było go w imporcie.
 
 ## Przygotowanie pokazu
 
-Zrób to przed spotkaniem.
+Zrób to przed spotkaniem. Przegląd ogólny ma być już [wczytany i opublikowany](#przegląd-ogólny-z-pliku).
 
-1. **Zrób kopię bazy** (kroki 2 i 3 aktualizacji). Pozwala wrócić do stanu sprzed pokazu.
+1. **Zrób kopię bazy** (kroki 1 i 2 aktualizacji). Pozwala wrócić do stanu sprzed pokazu.
 2. **Uruchom zbudowaną wersję.** Działa szybciej niż `pnpm dev` i nie ma ekranu „Próba”:
 
    ```bash
@@ -266,6 +365,7 @@ Zrób to przed spotkaniem.
    - Chrome, zwykłe okno: Word online oraz panel ISKT `https://localhost:3443/iskt/`, zalogowany jako administrator,
    - Chrome, okno incognito: serwis `https://localhost:3443/`, tu wcielasz się w kolejne osoby,
    - skrzynka z wiadomościami: `http://127.0.0.1:55624`.
+5. **Przygotuj trzy krótkie dokumenty** do O-21–O-23: w Wordzie online utwórz trzy puste dokumenty i wklej do nich [teksty do pokazu](#teksty-do-pokazu).
 
 ### Gdzie czytać wiadomości
 
@@ -295,9 +395,55 @@ Wszystkie dane są fikcyjne. Przy następnym pokazie zmień adresy, np. na `ewa2
 | Anna Wzorcowa | `anna@example.com` | dostaje odmowę i wybiera demo |
 | Gość | `gosc@example.com` | zapisuje się na listę |
 
+### Teksty do pokazu
+
+Wszystkie są zmyślone. Pierwszy wiersz to tytuł: ma być na samej górze dokumentu.
+
+**Umowa serwisowa (O-21):**
+
+```text
+Umowa serwisowa
+Zamawiający: Gmina Przykładowo. Wykonawca: Fikcyjna Spółka Testowa.
+§ 1. Wykonawca raz w miesiącu sprawdza działanie drukarek w budynku Zamawiającego.
+§ 2. Jeżeli Wykonawca uzyska dostęp do danych osobowych, strony zawrą osobną umowę powierzenia przetwarzania danych.
+§ 3. Umowa obowiązuje przez 12 miesięcy.
+```
+
+**Zwykłe zamówienie (O-22):**
+
+```text
+Zamówienie nr 1/PRZYKŁAD
+Zamawiamy 20 krzeseł biurowych w kolorze szarym.
+Termin dostawy: 14 dni. Miejsce dostawy: magazyn przy ulicy Przykładowej 1.
+Płatność przelewem w ciągu 30 dni od dostawy.
+```
+
+**Dokument z danymi o zdrowiu (O-23):**
+
+```text
+Regulamin zapisów na zajęcia sportowe
+Do zgłoszenia dołącz imię i nazwisko uczestnika oraz numer telefonu opiekuna.
+Opiekun podaje informacje o stanie zdrowia uczestnika, w tym o chorobach przewlekłych i niepełnosprawności.
+Zgłoszenia przechowujemy do końca sezonu.
+```
+
+Wynik zależy od fraz w opublikowanych listach. Sprawdź te trzy dokumenty **przed pokazem**. Gdy wynik jest inny niż w scenariuszu, zapisz, co się pokazało. Możesz zmienić zdanie w dokumencie albo poprawić frazy w nowym szkicu.
+
 ## Scenariusz pokazu
 
-Przechodź scenariusze w tej kolejności, bo następne korzystają z wyników poprzednich. O-13 jest po O-16, żeby było kogo szukać. Kroki „Serwis” robisz w oknie incognito.
+Przechodź scenariusze w tej kolejności, bo następne korzystają z wyników poprzednich. O-19 jest pierwszy, bo bez opublikowanego przeglądu nie zadziała „Ogólnie”. O-13 jest po O-16, żeby było kogo szukać. Kroki „Serwis” robisz w oknie incognito.
+
+### O-19: przegląd ogólny w panelu ISKT
+
+Kroki 1–3 robisz raz, przed pokazem. Na pokazie zacznij od kroku 4.
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Terminal | Wczytaj szkic przeglądu, a potem uzupełnienie listy ([kroki 1–4](#przegląd-ogólny-z-pliku)) | `Wczytano plik.` po każdym zapisie |
+| 2 | Panel ISKT, `https://localhost:3443/iskt/listy` | Przy przeglądzie wybierz „Otwórz szkic”, potem „Uruchom testy” | „Testy przeszły. Możesz przekazać wersję do zatwierdzenia.” |
+| 3 | Panel ISKT | Wpisz „Uzasadnienie zatwierdzenia własnego szkicu”, wybierz „Zatwierdź i opublikuj”. Powtórz kroki 2 i 3 dla „Umowa powierzenia” | „Opublikowano wersję …” dla obu list |
+| 4 | Panel ISKT, `/iskt/listy` | Odśwież stronę | Przegląd ogólny jest pierwszy, z podpisem „w każdym dokumencie” |
+| 5 | Panel ISKT | Wybierz „Dodaj listę”, wpisz dowolną nazwę, w „Rodzaj listy” wybierz „Przegląd ogólny” i zapisz | „Przegląd ogólny już istnieje. Utwórz jego nową wersję.” Druga lista nie powstaje |
 
 ### O-11: strona na komputerze i telefonie
 
@@ -321,24 +467,38 @@ Przechodź scenariusze w tej kolejności, bo następne korzystają z wyników po
 | 5 | Serwis | Zaznacz „Będę używać Redacty do pracy zawodowej”, „Akceptuję regulamin trybu demo” i „Będę sprawdzać tylko dokumenty fikcyjne”, wybierz „Włącz tryb demo” | „Twoje konto” z napisem „Tryb demo jest włączony.”, Dostęp „Tryb demo”, Sprawdzenia „Wykorzystano 0 z 5” |
 | 6 | Word online, fikcyjna umowa | Karta „Redacta” → „Sprawdź zgodność” | Panel „Zaloguj się do Redacty” |
 | 7 | Panel w Wordzie | Wpisz „E-mail służbowy” i „Hasło” Ewy, wybierz „Zaloguj się” | „Potwierdź e-mail” |
-| 8 | Panel i skrzynka | Przepisz **najnowszy** „Kod do Redacty”, wybierz „Potwierdź” | „Co sprawdzić w tym dokumencie?”, a na górze „Tryb demo. Używaj tylko dokumentów fikcyjnych. Wykorzystano 0 z 5” |
-| 9 | Panel | Wybierz listę „Umowa powierzenia”, potem „Sprawdź dokument” | Lista wyników i „Wykorzystano 1 z 5” |
-| 10 | Panel | Otwórz wynik „Brakuje zapisu” | „W dokumencie”, „Podstawa” i, jeśli lista go ma, „Proponowany zapis” |
-| 11 | Panel | Ustaw kursor w umowie, wybierz „Wstaw zapis” | Zapis w umowie jako śledzona zmiana, w panelu „Cofnij” i „Następny wynik” |
-| 12 | Panel | Wybierz „Cofnij”, potem „Dodaj komentarz” | Zapis znika, a w dokumencie jest komentarz |
-| 13 | Panel | Wybierz „Wszystkie wyniki”, potem „Utwórz raport” | „Raport ze sprawdzenia” |
-| 14 | Panel | Wybierz „Zapisz PDF” | „Raport pobrany. Zwykle trafia do folderu Pobrane.” Plik się otwiera |
+| 8 | Panel i skrzynka | Przepisz **najnowszy** „Kod do Redacty”, wybierz „Potwierdź” | „Co chcesz zrobić z tym dokumentem?”, a na górze „Tryb demo. Używaj tylko dokumentów fikcyjnych. Wykorzystano 0 z 5” |
+| 9 | Panel | Wybierz „Sprawdź dokument” | „Jak sprawdzić ten dokument?”, po chwili zaznaczone „Szczegółowo” i „Umowa powierzenia”. Gdy zaznaczone jest „Ogólnie”, wybierz „Szczegółowo” i tę listę |
+| 10 | Panel | Wybierz „Sprawdź” | „Wynik sprawdzenia” i „Wykorzystano 1 z 5”. Najpierw część „Umowa powierzenia”, niżej „Przegląd RODO i AI Act” |
+| 11 | Panel | W części „Umowa powierzenia” otwórz punkt, którego brakuje | „W dokumencie”, „Podstawa” i, jeśli lista go ma, „Proponowany zapis” |
+| 12 | Panel | Ustaw kursor w umowie, wybierz „Wstaw zapis” | Zapis w umowie jako śledzona zmiana, w panelu „Cofnij” i „Następny wynik”. **Gdy jest błąd**, zobacz [niżej](#gdy-wstaw-zapis-pokaże-błąd) |
+| 13 | Panel | Wybierz „Cofnij”, potem „Dodaj komentarz” | Zapis znika, a w dokumencie jest komentarz |
+| 14 | Panel | Wybierz „Wszystkie wyniki”, potem „Utwórz raport” | „Raport ze sprawdzenia” |
+| 15 | Panel | Wybierz „Zapisz PDF” | „Raport pobrany. Zwykle trafia do folderu Pobrane.” Plik się otwiera |
 
 Serwis, panel i raport mają to samo pismo i te same kolory.
 
+#### Gdy „Wstaw zapis” pokaże błąd
+
+Wstawianie zapisu poprawiliśmy po nieudanej próbie, ale nikt nie sprawdził jeszcze poprawki w prawdziwym Wordzie. Wypróbuj je przed pokazem. Błąd nie zatrzymuje scenariusza:
+
+| Komunikat | Co zrobić |
+|---|---|
+| „Nie udało się wstawić zapisu. Dokument się nie zmienił. Skopiuj zapis i wklej go ręcznie.” | Wybierz „Kopiuj zapis” i wklej tekst w umowie. To też pokazuje, skąd bierze się zapis |
+| „Word wstawił zapis bez śledzenia zmian. Cofnij to w Wordzie skrótem Cmd+Z albo Ctrl+Z.” | Naciśnij Cmd+Z i sprawdź, czy zapis zniknął |
+| „Tego miejsca nie ma już w dokumencie…” | Dokument zmienił się po sprawdzeniu. Wybierz inny punkt |
+| „Word nie przywrócił ustawienia śledzenia zmian…” | Zapis jest w umowie. Sprawdź śledzenie zmian na karcie „Recenzja” i idź dalej |
+
+Potem przejdź do kroku 13 i wybierz od razu „Dodaj komentarz”. Pomiń „Cofnij”, jeśli go nie ma. Nie powtarzaj „Wstaw zapis” wiele razy. Po pokazie przekaż orkiestratorowi treść komunikatu i godzinę.
+
 ### O-14: demo osoby
 
-Ewa ma za sobą jedno sprawdzenie. Liczy się każde udane sprawdzenie, także tego samego dokumentu.
+Ewa ma za sobą jedno sprawdzenie. Liczy się każde udane sprawdzenie, także tego samego dokumentu. Sprawdzenie z dwiema listami liczy się raz.
 
 | Krok | Gdzie | Co zrobić | Co ma się stać |
 |---|---|---|---|
-| 1 | Panel w Wordzie | Wybierz logo „Redacta”, a potem „Sprawdź dokument”. Zrób to 4 razy | Licznik rośnie do „Wykorzystano 5 z 5”, za każdym razem są wyniki |
-| 2 | Panel | Wybierz logo „Redacta” i „Sprawdź dokument” szósty raz | „Wykorzystano 5 z 5 sprawdzeń” i „To był ostatni dokument w trybie demo. Zapisane raporty zostają u Ciebie.” |
+| 1 | Panel w Wordzie | Wybierz logo „Redacta”, „Sprawdź dokument”, a potem „Sprawdź”. Zrób to 4 razy | Licznik rośnie za każdym razem o 1, do „Wykorzystano 5 z 5”, i są wyniki |
+| 2 | Panel | Jeszcze raz wybierz logo „Redacta”, „Sprawdź dokument” i „Sprawdź” | „Wykorzystano 5 z 5 sprawdzeń” i „To był ostatni dokument w trybie demo. Zapisane raporty zostają u Ciebie.” |
 | 3 | Panel | Wybierz „Powiadom mnie” | „Napiszemy na ewa@example.com”, a w skrzynce wiadomość „Jesteś na liście” |
 | 4 | Panel | Wybierz „Wszystkie wyniki”, „Utwórz raport”, „Zapisz PDF” | Ostatni raport nadal da się zapisać |
 | 5 | Serwis, `https://localhost:3443/konto` | Odśwież stronę | Sprawdzenia „Wykorzystano 5 z 5”, w ramce „Co po zakończeniu demo?” napis „Napiszemy na ewa@example.com” |
@@ -395,9 +555,63 @@ NIP `3333333333` jest zmyślony, ale ma poprawną sumę kontrolną. Przy następ
 | 8 | Serwis | Wybierz „Wypisz się” | „Nie ma Cię już na liście. Usunęliśmy Twoje dane.” |
 | 9 | Panel ISKT | Odśwież „Zapisy na start” | Gościa nie ma na liście |
 
+### O-20: umowa powierzenia w dwóch częściach
+
+O-20–O-25 przechodzisz w Wordzie jako Jan z O-15. Jego dostęp nie ma limitu 5 sprawdzeń. O-24 i O-25 są zaraz po O-20, bo używają tej samej umowy.
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Word online, fikcyjna umowa z „Przygotowania pokazu” | Otwórz panel i wybierz „Moje konto”. Zapisz liczbę z wiersza „Sprawdzenia w …” (bieżący miesiąc) | Liczba przyda się w O-24 |
+| 2 | Panel | Wybierz logo „Redacta”, potem „Sprawdź dokument” | „To wygląda na umowę powierzenia. Sprawdzimy też wymagane w niej zapisy.” Zaznaczone „Szczegółowo”, w „Rodzaj dokumentu” jest „Umowa powierzenia” |
+| 3 | Panel | Wybierz „Sprawdź” | „Wynik sprawdzenia” ma dwie części: „Umowa powierzenia” i „Przegląd RODO i AI Act” |
+| 4 | Panel | Porównaj obie części. „Pokaż wszystkie” rozwija dłuższą listę | Ten sam brak nie powtarza się w obu częściach |
+
+Gdy w kroku 2 zaznaczone jest „Ogólnie”, sprawdź, czy opublikowana jest nowa wersja listy „Umowa powierzenia”, z frazami z tytułu.
+
+### O-24: jedno sprawdzenie z dwiema listami
+
+Od razu po O-20, w tym samym dokumencie. Nie zmieniaj jego treści.
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Panel | Wybierz „Moje konto” | „Sprawdzenia w …” jest większe **o 1** niż w O-20, choć użyte były dwie listy. Liczba obejmuje całą jednostkę, więc w tym czasie nikt inny nie może sprawdzać |
+| 2 | Word online | Zamknij kartę z umową i otwórz ją ponownie, otwórz panel | „Co chcesz zrobić z tym dokumentem?” |
+| 3 | Panel | Wybierz „Sprawdź dokument” | „Poprzednie sprawdzenie tego dokumentu” z obiema listami |
+
+### O-25: raport w dwóch częściach
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Panel, ta sama umowa | Wybierz „Sprawdź”, potem „Utwórz raport” | „Raport ze sprawdzenia”, w „Sprawdzono według” obie listy z wersją i stanem prawnym |
+| 2 | Panel | Wybierz „Zapisz PDF” i otwórz plik | Najpierw część „Umowa powierzenia”, potem „Przegląd RODO i AI Act”. Każda ma „Stan prawny” i „Podsumowanie”, a w stopce są wersje obu list |
+| 3 | Panel | Wybierz „Otwórz jako dokument Worda” | Te same dwie części w nowym dokumencie |
+
+### O-21: umowa, która tylko wspomina o powierzeniu
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Word online, dokument „Umowa serwisowa” | Otwórz panel, wybierz „Sprawdź dokument” | Zaznaczone „Ogólnie”. Zdanie wyżej to „To może być umowa powierzenia…” albo „Zrobimy przegląd ogólny…” |
+| 2 | Panel | Wybierz „Sprawdź” | Wynik ma tylko „Przegląd RODO i AI Act” |
+
+### O-22: dokument bez danych osobowych i AI
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Word online, dokument „Zamówienie” | Otwórz panel, wybierz „Sprawdź dokument”, zostaw „Ogólnie”, wybierz „Sprawdź” | „Przegląd ogólny nic nie wskazał.” i „To nie znaczy, że dokument jest zgodny z przepisami.” |
+
+Gdy przegląd ma punkty pokazywane „Zawsze”, mogą się tu pojawić. To nie jest błąd aplikacji. Takie sprawdzenie bez żadnego punktu nie trafia do historii ani do licznika na koncie, a w demo się liczy.
+
+### O-23: „Zwróć uwagę”
+
+| Krok | Gdzie | Co zrobić | Co ma się stać |
+|---|---|---|---|
+| 1 | Word online, dokument „Regulamin zapisów” | Otwórz panel, wybierz „Sprawdź dokument”, zostaw „Ogólnie”, wybierz „Sprawdź” | W przeglądzie jest „Zwróć uwagę: …” |
+| 2 | Panel | Otwórz punkt o danych o zdrowiu | W „W dokumencie” widać znaleziony fragment, a w Wordzie jest on zaznaczony |
+| 3 | Panel | Kliknij w innym miejscu dokumentu, potem wybierz „Pokaż w dokumencie” | Word wraca do fragmentu |
+
 ### O-18: pokaz bez pomocy
 
-Przejdź po kolei wszystkie scenariusze wyżej, korzystając tylko z tej instrukcji. Wynik jest dobry, gdy nie było błędu ani pytania do orkiestratora. Miejsce, w którym trzeba było zgadywać, zapisz (scenariusz, krok, co było na ekranie) i przekaż orkiestratorowi.
+Przejdź po kolei wszystkie scenariusze wyżej, razem z O-19–O-25, korzystając tylko z tej instrukcji. Wynik jest dobry, gdy nie było błędu ani pytania do orkiestratora. Miejsce, w którym trzeba było zgadywać, zapisz (scenariusz, krok, co było na ekranie) i przekaż orkiestratorowi.
 
 ### Sprzątanie po pokazie
 
@@ -443,6 +657,19 @@ Przejdź po kolei wszystkie scenariusze wyżej, korzystając tylko z tej instruk
 Błąd też jest wynikiem. Nie powtarzaj próby wiele razy. Przy błędzie `zmiana_niesledzona` albo `etykiety_pozostaly` panel podaje dodatkowe szczegóły, bez treści dokumentu: przekaż je w całości, bo wskazują przyczynę.
 
 **Po próbach** wybierz „Kopiuj tabelę” w panelu oryginału, a gdy wyniku próby 11 w niej nie ma, także w panelu kopii. Przekaż tabele orkiestratorowi. Zatrzymaj serwer i przed pokazem uruchom `pnpm build`, a potem `pnpm podglad`: bez tego zostanie ekran „Próba”.
+
+## Wygląd raportu i długi dokument
+
+Raport ma teraz dwie części, a wybór i wynik nowe ekrany. Sprawdziły je tylko testy z atrapą Worda. **W prawdziwym Wordzie nikt ich jeszcze nie oglądał**, dlatego obejrzyj je przed odbiorem. Potrzebna jest działająca baza, opublikowany przegląd i zbudowana wersja (`pnpm podglad`). Najłatwiej zrobić to przy O-20 i O-25, na umowie z 60 stronami.
+
+| Próba | Co zrobić | Dobry wynik |
+|---|---|---|
+| Ekrany panelu | Obejrzyj start, wybór i wynik w wąskim panelu Worda | Teksty się nie nakładają i nie wychodzą poza panel, przyciski są widoczne |
+| Czas | Zmierz czas od „Sprawdź” do „Wynik sprawdzenia” | Zapisz liczbę sekund. Samo szukanie ma trwać do 2 s, a czas odczytu pliku przez Worda nie był mierzony |
+| Raport PDF | „Zapisz PDF”, przejrzyj wszystkie strony | Dwie części są wyraźnie oddzielone, polskie znaki są poprawne, żaden tekst nie jest ucięty |
+| Raport w Wordzie | „Otwórz jako dokument Worda”, przejrzyj wszystkie strony | Tak samo jak w PDF: obie części, nagłówki i stopka z wersjami obu list |
+
+Orkiestratorowi przekaż wynik każdej próby, wersję Worda i zrzut ekranu, gdy coś wygląda źle. Zrzut nie może pokazywać treści prawdziwych punktów przeglądu.
 
 ## Warunki publikacji
 
@@ -528,11 +755,24 @@ Eksport zapisuje przepisy, listy z wersjami, dokumenty testowe i ustawienie wła
 
 `pnpm dane:import` działa tylko w nowej bazie, bez przepisów, wersji list i dokumentów testowych. Bierze najnowszy plik, a inny wskazuje `--plik NAZWA`. W bazie z danymi odmawia i niczego nie zmienia. **Nie resetuj bazy, żeby zrobić import**: do odzyskania danych służy kopia.
 
+Jedną listę do działającej bazy dodaje `pnpm dane:dodaj` ([Przegląd ogólny z pliku](#przegląd-ogólny-z-pliku)). Kształt pliku opisuje [scripts/dane/README.md](../../../scripts/dane/README.md).
+
+### Odpowiedzi API dla nowego panelu
+
+Panel w Wordzie pyta o `GET /api/listy?wersja=2` (przegląd ogólny i listy z licencji) oraz `GET /api/sprawdzenia?wersja=2` (historia z obu list). Bez parametru oba adresy oddają dotychczasowy kształt i tylko listy szczegółowe, więc karta Worda otwarta przed aktualizacją działa dalej. Decyzje: [ADR-011](../../04-plan/adr/ADR-011-przeglad-ogolny-ksztalt-list.md) i [ADR-012](../../04-plan/adr/ADR-012-jedno-sprawdzenie-dwie-listy.md).
+
 ## Lista migracji
 
 Wszystkie migracje są zgodne wstecz: poprzednia wersja aplikacji działa na nowym schemacie.
 
 Nowe w tym wydaniu:
+
+| Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
+|---|---|---|---|
+| `20261230180000_przeglad_ogolny.sql` | rodzaj listy, oczekiwany rodzaj dokumentu testowego, reguły dla nowego panelu | tak | expand |
+| `20261230180100_grupa_sprawdzen.sql` | jedno sprawdzenie z dwiema listami: kolumna `grupa_id` i funkcje zapisu, historii i konta | tak | expand |
+
+Z poprzedniej aktualizacji:
 
 | Migracja | Co zmienia | Zgodna wstecz | Faza (expand/contract) |
 |---|---|---|---|
@@ -558,7 +798,7 @@ Wcześniejsze:
 
 Cofamy, gdy po aktualizacji nie działa logowanie, sprawdzenie dokumentu albo raport, a poprawka nie jest pewna. Decyduje właściciel.
 
-**Aplikacja.** Wracasz do numeru wersji zapisanego w kroku 1 aktualizacji. Upewnij się, że agenci nie pracują w tym katalogu, a `git status` nie pokazuje zmian. Zatrzymaj serwer (Ctrl+C) i wpisz ten numer zamiast `COMMIT`:
+**Aplikacja.** Wracasz do numeru wersji zapisanego w kroku 3 aktualizacji. Upewnij się, że agenci nie pracują w tym katalogu, a `git status` nie pokazuje zmian. Zatrzymaj serwer (Ctrl+C) i wpisz ten numer zamiast `COMMIT`:
 
 ```bash
 git switch --detach COMMIT
@@ -571,7 +811,9 @@ pnpm podglad
 
 Ponowny start bazy jest potrzebny, bo API też wraca do starszej wersji. Powrót do nowej: `git switch main`, `pnpm install --frozen-lockfile` i kroki 6–8 aktualizacji. Klucza nie usuwaj ani nie zmieniaj: starsza wersja go nie używa, a nowa potrzebuje tego samego.
 
-**Baza.** Zostaje bez zmian. Nie cofamy migracji i nie kasujemy tabel.
+**Baza.** Zostaje bez zmian. Nie cofamy migracji i nie kasujemy tabel. Poprzednia wersja aplikacji nie używa przeglądu ogólnego.
+
+**Zła treść listy.** Gdy obowiązuje wersja z błędem, popraw ją w nowym szkicu i opublikuj. Do tego nie trzeba cofać aplikacji.
 
 **Brakujące albo uszkodzone dane.** Przywróć kopię według [kopia-bazy.md, krok 4](../../07-realizacja/kopia-bazy.md#4-przywróć-kopię). Nigdy `shctl db reset`.
 
@@ -589,17 +831,23 @@ Nie ma stałego monitoringu. Przed pokazem sprawdź `https://localhost:3443/api/
 | Nie przyszedł kod po rejestracji | sprawdź, czy przyszło „Masz już konto”: ten adres był już użyty |
 | „Tryb demo był już włączony na koncie z tym adresem e-mail…” | użyj innego fikcyjnego adresu |
 | „Nie ma opublikowanej listy kontrolnej…” przy przypisywaniu | opublikuj listę „Umowa powierzenia” |
+| W Wordzie „Nie udało się wczytać przeglądu ogólnego…” | opublikuj przegląd ogólny, potem w panelu wybierz „Spróbuj ponownie”; do tego czasu działa „Szczegółowo” |
+| Umowa powierzenia otwiera się z zaznaczonym „Ogólnie” | sprawdź, czy opublikowana wersja listy ma „Frazy z tytułu” i czy tytuł jest na początku dokumentu |
+| Nie da się opublikować szkicu z pliku | „Konta ISKT”: role i „Autor może zatwierdzić własny szkic”; przy publikacji wpisz uzasadnienie |
 | W panelu organizacji nie ma listy | sprawdź, czy lista ma opublikowaną wersję i jest zaznaczona w licencji |
 
 ## Znane ograniczenia
 
 - **Word:** w całości nie jest sprawdzone żadne środowisko. W Wordzie online (Chrome na iMacu) działa 9 z 12 prób, a próby 5, 6 i 11 czekają na powtórzenie po poprawce. Word na Macu i Windowsie, Office 2024 i konta Personal albo Family są niesprawdzone.
+- **Nowe ekrany i raport w dwóch częściach** nie były oglądane w prawdziwym Wordzie ([próby](#wygląd-raportu-i-długi-dokument)). „Wstaw zapis” po poprawce też nie.
+- **Rozpoznawanie dokumentu** działa po frazach i może się pomylić. Użytkownik zawsze może zmienić wybór.
+- Panel ISKT nie ma usuwania szkicu.
 - **Testy automatyczne** używają atrapy Worda. Przechodzą w Chromium i WebKit.
 - Lokalne API jest wolniejsze niż wcześniej, bo każde zapytanie uruchamia nowy proces. To celowe ustawienie, które usuwa błędy zapisu.
 - Redacta działa tylko, gdy iMac, Docker i serwer są włączone.
-- Dostępna jest tylko lista „Umowa powierzenia”.
+- Szczegółowo da się sprawdzić tylko umowę powierzenia. Inne dokumenty mają sam przegląd ogólny.
 - Kopia bazy nie robi się sama.
 
 ## Przekazanie do eksploatacji
 
-ISKT przejmuje: przypisywanie osób z „Oczekujące” (prośby znikają po 90 dniach), listę „Zapisy na start”, konta i licencje, treść list oraz kopie bazy przed każdą aktualizacją. Błędy aplikacji zgłasza się orkiestratorowi: co było na ekranie, w którym kroku i o której godzinie, bez haseł, kodów, klucza i treści dokumentów.
+ISKT przejmuje: przypisywanie osób z „Oczekujące” (prośby znikają po 90 dniach), listę „Zapisy na start”, konta i licencje, treść przeglądu ogólnego i list oraz kopie bazy przed każdą aktualizacją. Błędy aplikacji zgłasza się orkiestratorowi: co było na ekranie, w którym kroku i o której godzinie, bez haseł, kodów, klucza i treści dokumentów.
