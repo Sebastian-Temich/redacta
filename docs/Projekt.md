@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Odbiór i wydanie"
+etap_opis: "Realizacja, kamień 7 Zapisy na start i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "16/16"
+postep_zadania: "16/17"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-30T08:30:29Z
+nastepny_krok: "Start #84"
+ostatnia_synchronizacja: 2026-12-30T08:56:35Z
 ---
 
 # redacta
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T08:30:29Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
+- **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 16/16 w bieżącym zleceniu (łącznie 34)
-- **Co się dzieje:** etap odbiór i wydanie jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu odbiór i wydanie
+- **Postęp:** Etapy 3/5 · Zadania 16/17 w bieżącym zleceniu (łącznie 35)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #84
+- **Szacowany czas:** ok. 52 min pracy agentów (1 zadań, średnio 52 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | 7 Zapisy na start i wydanie | brak |
 
 ### Zrobione w bieżącym zleceniu (16)
 
@@ -62,6 +67,7 @@ Zamknięte (7): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 - [Decyzje](decyzje.md)
 - [Raport QA M5](08-qa/raport-M5.md)
 - [Raport QA M6](08-qa/raport-M6.md)
+- [Raport QA M7](08-qa/raport-M7.md)
 - Karty funkcji: [W-16](00-intake/funkcje/W-16.md), [W-17](00-intake/funkcje/W-17.md), [W-20](00-intake/funkcje/W-20.md), [W-21](00-intake/funkcje/W-21.md), [W-22](00-intake/funkcje/W-22.md), [W-23](00-intake/funkcje/W-23.md), [W-24](00-intake/funkcje/W-24.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania

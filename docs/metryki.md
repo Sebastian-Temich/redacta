@@ -83,3 +83,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #77 (#59 Zapis na listę oczekujących na start) | 0 | 3 | 1 | 0 | 0 |
 | QA M6 | 1 | 1 | 2 | 0 | 0 |
 | review PR #80 (#78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu) | 0 | 0 | 1 | 0 | 0 |
+| QA M7 | 1 | 1 | 1 | 1 | 0 |

@@ -5,14 +5,14 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30, po QA kamienia 6: zamknięte #49–#59, #68 i #74, raport `docs/08-qa/raport-M6.md` (PR #75, FAIL, dwa błędy istotne: #78 QA-M6-1 okna panelu ISKT, #79 QA-M6-2 instalacja przeglądarki w CI).
+2026-12-30, po QA kamienia 7: zamknięte #49–#60, #68, #74, #78 i #79, raport `docs/08-qa/raport-M7.md` (PR #83, FAIL, jeden błąd istotny w testach: #84 QA-M7-1 diagnostyka zastoju API w CI).
 
-- W toku: #60 (dokumentacja wydania i scenariusz pokazu), #78 i #79. Następne: QA kamienia 7, wydanie.
+- W toku: #84. Następne: zamknięcie etapu `08-qa`, potem wydanie.
 - Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
 - `shctl doctor` z 2026-12-30T01:44Z: 0 błędów.
 - Decyzje orkiestratora do potwierdzenia przez właściciela: E-004 (A) i E-005 (A).
 - Niepotwierdzone w prawdziwym Wordzie: próby 8 i 10–12, drugi Mac, przejście całego pokazu, akceptacja treści listy i umów.
-- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Migracje kamieni 6 i 7 stosuje właściciel po pełnej kopii (`docs/07-realizacja/kopia-bazy.md`).
+- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Migracje kamieni 6 i 7 oraz klucz dodaje właściciel po pełnej kopii (`docs/wydanie/techniczna/pokaz.md`).
 
 ## Dziennik etapów
 

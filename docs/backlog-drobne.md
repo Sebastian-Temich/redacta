@@ -139,3 +139,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-60 | Wiersz „Baza” w części AGENTS.md wspólnej dla wszystkich projektów nadal wymienia `reset` i `test`. To kontrakt szablonu, więc go nie zmieniałem; wyjątek opisuje wiersz „Lokalna baza”. | otwarta |
 | 2026-12-30 | T-78 | Style listy danych są teraz osobno w `apps/www/src/styles/serwis.css` i `apps/iskt/src/style.css`. Można je połączyć w `packages/wyglad`. | otwarta |
 | 2026-12-30 | review PR #80 | Pomiar położenia okna powtarza logikę funkcji `oknoNaSrodku` z e2e/iskt-oczekujace.spec.ts; warto przenieść ją do e2e/pomoc i używać w obu testach. (`e2e/iskt-klienci.spec.ts:240`) | otwarta |
+| 2026-12-30 | QA M7 | (przyczyna: wymaganie) Ekran końca demo w Wordzie mówi „Napiszemy, gdy będzie gotowy”, zanim osoba wybierze „Powiadom mnie”. Do rozważenia: „Możemy dać Ci znać, gdy będzie gotowy”, jak na koncie. | otwarta |
+| 2026-12-30 | QA M7 | (przyczyna: kod) W oknach panelu ISKT odstęp nad tytułem jest większy niż po bokach i na dole. | otwarta |
+| 2026-12-30 | QA M7 | (przyczyna: design) Po udanym potwierdzeniu zapisu albo wypisaniu obok wyniku zostaje instrukcja sprzed kliknięcia. Do rozważenia: ukryć ją po udanej akcji. | otwarta |

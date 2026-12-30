@@ -410,3 +410,5 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-78 | Jak szeroka ma być lista danych osoby? | Najwyżej 643 px, tyle co lewa kolumna strony organizacji i podobnie do planszy (630 px); na pełnej szerokości linie miałyby 1168 px. |
 | 2026-12-30 | T-78 | Od jakiej szerokości wartość stoi obok nazwy? | Od 600 px. Issue podaje tylko 1440 i 390 px, a kolumna nazw ma 150 px i 20 px odstępu, jak na planszy. |
 | 2026-12-30 | T-78 | Czy przenieść style `.dane` z serwisu do `packages/wyglad`? | Nie, bo pakiet i serwis są poza zakresem; panel ISKT ma własną krótką regułę. |
+| 2026-12-30 | qa | Zastój lokalnego API dostaje osobne zadanie na diagnostykę (#84) | limit 5 s i brak powtórek zostają, żeby nie ukryć problemu; przyczyna nieznana. Cofnięcie: usunięcie dodatkowych logów z testu |
+| 2026-12-30 | qa | O-17 bez osobnego testu w e2e/qa | cały scenariusz sprawdza już e2e/zapisy.spec.ts. Cofnięcie: dopisanie testu w e2e/qa |
