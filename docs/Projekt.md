@@ -8,7 +8,7 @@ postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Review etapu specyfikacja, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-30T17:41:12Z
+ostatnia_synchronizacja: 2026-12-30T17:45:57Z
 ---
 
 # redacta
