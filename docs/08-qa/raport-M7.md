@@ -26,7 +26,7 @@ CI w PR #83, przebieg 52714333369, commit `74ab855` (testowany `main` i tymczaso
 | Baza (pgTAP) | pominięty | PR nie zmienia `supabase/`; testy bazy kamienia 7 przeszły w PR #77 (789 testów) |
 | Staging, Lighthouse | nie dotyczy | projekt działa lokalnie, `staging_url` jest pusty |
 
-Liczby nie obejmują tymczasowego testu, który robił zrzuty ekranów i celowo kończył się błędem, żeby CI zachowało raport. Dlatego przebiegi 52712388090 i 52714333369 są czerwone w części chromium 2. W pierwszym z nich część zrzutów nie powstała z winy tego testu, bo nie wybrał wymaganego pola „Gdzie użyjesz Redacty?”. Test jest usunięty, a raport jest scalany dopiero po zielonym przebiegu bez niego.
+Liczby nie obejmują tymczasowego testu, który robił zrzuty ekranów i celowo kończył się błędem, żeby CI zachowało raport. Dlatego przebiegi 52712388090 i 52714333369 są czerwone w części chromium 2. W pierwszym z nich część zrzutów nie powstała z winy tego testu, bo nie wybrał wymaganego pola „Gdzie użyjesz Redacty?”. Test jest usunięty. PR zawiera teraz same dokumenty, więc CI pomija w nim testy, a dowodem jest przebieg 52714333369.
 
 ## Scenariusze odbioru
 
