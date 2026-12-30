@@ -41,9 +41,13 @@ export interface NowaOrganizacja {
 export type Przypisanie = { rola: RolaOsoby } & ({ jednostka_id: string } | { nowa: NowaOrganizacja });
 
 export interface WynikWiadomosci {
-  /** `false`: osoba ma dostęp, ale wiadomość nie wyszła. */
+  /** `false`: wiadomość nie wyszła. Po przypisaniu powodem jest awaria poczty albo licencja bez dostępu (`dajeDostep`). */
   wyslano: boolean;
 }
+
+const STANY_Z_DOSTEPEM: readonly StanLicencji[] = ['probna', 'aktywna', 'zalegla_platnosc'];
+/** Szkic, wygasła i zablokowana licencja nie dają dostępu, więc osoba nie dostaje wiadomości o nim (E-005). */
+export const dajeDostep = (stan: StanLicencji) => STANY_Z_DOSTEPEM.includes(stan);
 
 export interface WynikPrzypisania extends WynikWiadomosci {
   organizacja_id: string;
@@ -75,7 +79,7 @@ export const KONTRAKT_ODRZUCENIA = {
   sukces: [204],
   bledy: { ...ADMIN, 403: ROLA, 404: ['nie_znaleziono'], 409: ['juz_rozpatrzona'] },
 } as const;
-/** 404 także wtedy, gdy osoba nie dostała dostępu z „Oczekujących” albo już go nie ma. */
+/** 404 także wtedy, gdy osoba nie dostała dostępu z „Oczekujących” albo teraz go nie ma, także przez stan licencji. */
 export const KONTRAKT_WIADOMOSCI = {
   sukces: [200],
   bledy: { ...ADMIN, 403: ROLA, 404: ['nie_znaleziono'] },

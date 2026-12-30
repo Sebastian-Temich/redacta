@@ -1,12 +1,12 @@
 import {
-  sciezkaOdrzucenia, sciezkaWiadomosci, type Oczekujacy, type WynikPrzypisania, type WynikWiadomosci,
+  dajeDostep, sciezkaOdrzucenia, sciezkaWiadomosci, type Oczekujacy, type WynikPrzypisania, type WynikWiadomosci,
 } from '@redacta/kontrakt';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { zadanie } from '../../api.ts';
 import {
   BladOdswiezenia, Formularz, Komunikat, Ladowanie, Okno, sukces, Tabela, useZapis, uwaga, Zapisz, type Wynik,
 } from '../../komponenty.tsx';
-import { ANULUJ, czekaOd, maDostepDo, OCZEKUJACE, TYPY } from '../../komunikaty.ts';
+import { ANULUJ, czekaOd, maDostepDo, OCZEKUJACE, przypisanaBezDostepu, TYPY } from '../../komunikaty.ts';
 import { nieaktualne, Przypisanie } from './Przypisanie.tsx';
 import { useOczekujace } from './zrodlo.tsx';
 
@@ -126,6 +126,8 @@ export function Oczekujace() {
     zapis.ustawWynik(wynik);
   };
   const przypisana = async (osoba: Oczekujacy, { stan, wazna_do, wyslano }: WynikPrzypisania) => {
+    // Bez dostępu wiadomość celowo nie wychodzi, więc nie ma czego ponawiać (E-005).
+    if (!dajeDostep(stan)) return zakoncz(uwaga(przypisanaBezDostepu(stan)));
     if (!wyslano) ustawBezWiadomosci((lista) => [...lista, osoba]);
     await zakoncz(wyslano ? sukces(stan === 'probna' && wazna_do ? maDostepDo(wazna_do) : OCZEKUJACE.maDostep) : undefined);
   };

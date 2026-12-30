@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import {
-  czyPrzypisanie, type Oczekujacy, type Przypisanie, type WynikPrzypisania, type WynikWiadomosci,
+  czyPrzypisanie, dajeDostep, type Oczekujacy, type Przypisanie, type StanLicencji, type WynikPrzypisania,
+  type WynikWiadomosci,
 } from '../../../../packages/kontrakt/src/index.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
@@ -14,18 +15,17 @@ interface Adresat {
   organizacja: string;
 }
 
-/** Osoba, która dostała dostęp z „Oczekujących” i nadal go ma. Inaczej 404, żeby trasa nie wysyłała do kogokolwiek. */
-async function adresat(q: Zapytanie, konto: string): Promise<Adresat> {
-  const [a] = await q<Adresat>(
-    `select s.email, o.nazwa as organizacja from redacta.osoby s
+/** Osoba przypisana z „Oczekujących”, która ma teraz dostęp. Bez niego nie ma do kogo pisać (E-005). */
+async function adresat(q: Zapytanie, konto: string): Promise<Adresat | undefined> {
+  const [a] = await q<Adresat & { stan: StanLicencji }>(
+    `select s.email, o.nazwa as organizacja, redacta.stan_licencji(o.id) as stan from redacta.osoby s
      join redacta.organizacje o on o.id = s.organizacja_id
      where s.user_id = $1 and s.stan = 'aktywna' and exists (
        select 1 from redacta.dziennik d where d.zdarzenie = 'oczekujace.przypisanie' and d.obiekt_id = s.id
      )`,
     [konto],
   );
-  if (!a) throw new BladApi(404, 'nie_znaleziono');
-  return a;
+  return a && dajeDostep(a.stan) ? { email: a.email, organizacja: a.organizacja } : undefined;
 }
 
 async function przypisanie(c: Kontekst): Promise<Przypisanie> {
@@ -76,13 +76,15 @@ export function trasyOczekujacych(z: Zaleznosci) {
         return { wynik: w!.wynik, do: await adresat(q, id) };
       });
       const { osoba_id, organizacja_id, stan, wazna_do } = wynik;
-      const wyslano = await wyslij(a);
-      zapiszLog(c, wyslano ? 'oczekujace.przypisano' : 'oczekujace.poczta_blad', undefined, osoba_id);
+      const wyslano = a !== undefined && (await wyslij(a));
+      zapiszLog(c, a && !wyslano ? 'oczekujace.poczta_blad' : 'oczekujace.przypisano', undefined, osoba_id);
       return c.json({ organizacja_id, stan, wazna_do, wyslano } satisfies WynikPrzypisania);
     })
     .post('/:konto/wiadomosc', async (c) => {
       const id = konto(c);
-      const wyslano = await wyslij(await wBazie(c, (q) => adresat(q, id)));
+      const a = await wBazie(c, (q) => adresat(q, id));
+      if (!a) throw new BladApi(404, 'nie_znaleziono');
+      const wyslano = await wyslij(a);
       zapiszLog(c, wyslano ? 'oczekujace.wiadomosc' : 'oczekujace.poczta_blad');
       return c.json({ wyslano } satisfies WynikWiadomosci);
     })

@@ -246,8 +246,26 @@ describe('W-23/K3: przypisanie do istniejącej organizacji', () => {
     expect(okno().getByText('Klient z podanym NIP już istnieje, więc jest wybrany.')).toBeTruthy();
   });
 
-  // E-005: treść i wiadomość dla organizacji bez działającej licencji (szkic, wygasła, zablokowana).
-  it.skip('E-005: przypisanie do organizacji, której licencja nie działa', () => {});
+  it.each([['szkic', 'Szkic'], ['wygasla', 'Wygasła'], ['zablokowana', 'Zablokowana']])(
+    'E-005: licencja „%s” nie daje dostępu: ostrzeżenie ze stanem, bez „Wyślij ponownie”',
+    async (stanLicencji, nazwa) => {
+      const { zapisy, stan } = await ekran({
+        [trasa('przypisz')]: () => ({
+          status: 200, tresc: { organizacja_id: ID, stan: stanLicencji, wazna_do: null, wyslano: false },
+        }),
+      });
+      await otworzPrzypisanie(ID);
+      await screen.findByLabelText('Jednostka');
+      wpisz('Jednostka', JEDNOSTKA);
+      stan.lista = [jan];
+      zatwierdz();
+      await status(`Osoba jest przypisana, ale licencja organizacji nie daje dostępu. Stan licencji: ${nazwa}.`);
+      expect(screen.queryByRole('button', { name: /^Wyślij ponownie/ })).toBeNull();
+      expect(screen.queryByText('Osoba ma dostęp', { exact: false })).toBeNull();
+      expect(osoby()).toEqual(['Jan Testowy']);
+      expect(zapisy()).toHaveLength(1);
+    },
+  );
 });
 
 describe('W-23/K4: odrzucenie', () => {

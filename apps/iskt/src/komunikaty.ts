@@ -202,6 +202,9 @@ export const OCZEKUJACE = {
   rola: 'Rola',
 };
 export const maDostepDo = (dzien: string) => `${OCZEKUJACE.maDostep} Organizacja ma demo do ${data(dzien)}.`;
+/** E-005: założenie orkiestratora, czeka na potwierdzenie właściciela. Treść jest tylko tutaj. */
+export const przypisanaBezDostepu = (stan: StanLicencji) =>
+  `Osoba jest przypisana, ale licencja organizacji nie daje dostępu. Stan licencji: ${STANY_LICENCJI[stan]}.`;
 export const wolneStanowiska = (nazwa: string, wolne: number) => `${nazwa} (wolne stanowiska: ${wolne})`;
 export const ileOsob = (n: number) => liczba(n, 'osoba', 'osoby', 'osób');
 /** Dzień w Polsce, od którego osoba czeka, i ile to już trwa. */

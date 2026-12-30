@@ -248,6 +248,48 @@ describe('przypisanie (W-23/K2, K3)', () => {
     ]);
   });
 
+  it.each([
+    ['szkic', "update redacta.licencje set wazna_od = wazna_od + 1 where organizacja_id = $1"],
+    [
+      'wygasla',
+      'update redacta.licencje set wazna_od = wazna_od - 20, wazna_do = wazna_do - 20, pokaz_od = pokaz_od - 20 where organizacja_id = $1',
+    ],
+    ['zablokowana', "insert into redacta.blokady (organizacja_id, powod) values ($1, 'Powód testowy')"],
+  ])('E-005: licencja „%s” nie daje dostępu, więc przypisanie i ponowienie nie wysyłają wiadomości', async (stan, zmiana) => {
+    const [pierwsza, druga] = [await osoba(PROSBA), await osoba(PROSBA)];
+    const organizacja_id = (await przypisz(pierwsza, nowa())).dane.organizacja_id;
+    const [j] = await s.sql<{ id: string }>('select id from redacta.jednostki where organizacja_id = $1', [organizacja_id]);
+    await s.sql(zmiana, [organizacja_id]);
+    s.skrzynka.length = 0;
+    log.length = 0;
+
+    const { status, dane } = await przypisz(druga, { rola: 'uzytkownik', jednostka_id: j!.id });
+    expect({ status, dane }).toMatchObject({ status: 200, dane: { organizacja_id, stan, wyslano: false } });
+    expect(await s.sql('select stan, jednostka_id from redacta.osoby where user_id = $1', [druga.id])).toEqual([
+      { stan: 'aktywna', jednostka_id: j!.id },
+    ]);
+    expect(await naLiscie()).toEqual([]);
+    expect(zdarzenia(), 'to nie jest awaria poczty').toEqual(['oczekujace.przypisano']);
+    // Także osoba przypisana, gdy licencja jeszcze działała.
+    for (const k of [druga, pierwsza]) expect(await ponow(k)).toEqual({ status: 404, dane: { kod: 'nie_znaleziono' } });
+    expect(s.skrzynka).toEqual([]);
+  });
+
+  it('E-005: zaległa płatność nadal daje dostęp, więc wiadomość wychodzi', async () => {
+    const [pierwsza, druga] = [await osoba(PROSBA), await osoba(PROSBA)];
+    const { dane } = await przypisz(pierwsza, nowa());
+    const [j] = await s.sql<{ id: string }>('select id from redacta.jednostki where organizacja_id = $1', [dane.organizacja_id]);
+    await s.sql(
+      `update redacta.licencje set rodzaj = 'aktywna', umowa_data = wazna_od - 20, wazna_od = wazna_od - 20, wazna_do = wazna_do - 20
+       where organizacja_id = $1`,
+      [dane.organizacja_id],
+    );
+    s.skrzynka.length = 0;
+    expect((await przypisz(druga, { rola: 'uzytkownik', jednostka_id: j!.id })).dane).toMatchObject({ stan: 'zalegla_platnosc', wyslano: true });
+    expect(await ponow(druga)).toEqual({ status: 200, dane: { wyslano: true } });
+    expect(s.skrzynka).toHaveLength(2);
+  });
+
   it('K3: brak wolnego stanowiska daje 409, a osoba zostaje na liście', async () => {
     const [pierwsza, druga] = [await osoba(PROSBA), await osoba(PROSBA)];
     const { dane } = await przypisz(pierwsza, nowa({ stanowiska: 1 }));
