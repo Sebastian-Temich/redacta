@@ -4,11 +4,11 @@ tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Realizacja, kamień 6 Typy klientów i demo"
 postep_etapy: "3/5"
-postep_zadania: "13/16"
+postep_zadania: "14/16"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #60, #78, #79"
-ostatnia_synchronizacja: 2026-12-30T07:51:20Z
+nastepny_krok: "Dokończenie #60, #78"
+ostatnia_synchronizacja: 2026-12-30T08:16:00Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T07:51:20Z
 
 - **Etap:** Realizacja, kamień 6 Typy klientów i demo
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 13/16 w bieżącym zleceniu (łącznie 34)
-- **Co się dzieje:** #60 Dokumentacja wydania i scenariusz pokazu (worker, od 2 min); #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu (worker, od 0 min); #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów (worker, od 0 min)
-- **Następny krok:** Dokończenie #60, #78, #79
-- **Szacowany czas:** ok. 54 min pracy agentów (3 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 14/16 w bieżącym zleceniu (łącznie 34)
+- **Co się dzieje:** #60 Dokumentacja wydania i scenariusz pokazu (review, od 27 min); #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu (review, od 25 min)
+- **Następny krok:** Dokończenie #60, #78
+- **Szacowany czas:** ok. 53 min pracy agentów (2 zadań, średnio 53 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,18 +30,18 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (3)
+### W realizacji (2)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | worker | 1 | - | - | 2 min |
-| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | 6 Typy klientów i demo | worker | 1 | - | - | 0 min |
-| #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | 6 Typy klientów i demo | worker | 0 | - | - | 0 min |
+| #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | review | 1 | #82 | pending | 27 min |
+| #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | 6 Typy klientów i demo | review | 1 | #80 | pending | 25 min |
 
-### Zrobione w bieżącym zleceniu (13)
+### Zrobione w bieżącym zleceniu (14)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | 6 Typy klientów i demo | #81 |
 | #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #77 |
 | #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | 5 Nowy wygląd | #76 |
 | #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | #72 |
@@ -51,9 +51,8 @@ Nic. Agenci pracują sami.
 | #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #67 |
 | #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #69 |
 | #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | #65 |
-| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | #64 |
 
-Ostatnie 10 z 13. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 14. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

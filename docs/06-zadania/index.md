@@ -34,11 +34,11 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #57 | Oczekujące i typy klientów w panelu ISKT | done | 1 | 6 Typy klientów i demo | #72 merged | pass |
 | #58 | Limit demo w panelu Worda | done | 1 | 6 Typy klientów i demo | #71 merged | pass |
 | #59 | Zapis na listę oczekujących na start | done | 3 | 7 Zapisy na start i wydanie | #77 merged | pass |
-| #60 | Dokumentacja wydania i scenariusz pokazu | in-progress | 1 | 7 Zapisy na start i wydanie | - | - |
+| #60 | Dokumentacja wydania i scenariusz pokazu | review | 1 | 7 Zapisy na start i wydanie | #82 open | pending |
 | #68 | Lokalne API bez zawieszonych zapytań i testy E2E równolegle | done | 2 | 5 Nowy wygląd | #70 merged | pass |
 | #74 | QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | done | 1 | 5 Nowy wygląd | #76 merged | pass |
-| #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | in-progress | 1 | 6 Typy klientów i demo | - | - |
-| #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | in-progress | 0 | 6 Typy klientów i demo | - | - |
+| #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | review | 1 | 6 Typy klientów i demo | #80 open | pending |
+| #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

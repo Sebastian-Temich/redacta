@@ -35,6 +35,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #57 Oczekujące i typy klientów w panelu ISKT | M | 2h 12min | 1 | 1 | 0 | PR #72, pytania: 1 |
 | #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | M | 34min | 1 | 1 | 0 | PR #76 |
 | #59 Zapis na listę oczekujących na start | M | 57min | 1 | 3 | 0 | PR #77 |
+| #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M | 23min | 1 | 1 | 0 | PR #81 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
