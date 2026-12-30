@@ -317,3 +317,11 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-56 | Jak liczyć ślad adresu? | HMAC-SHA-256 z `demo:` i adresu. Przedrostek oddziela ślad od tokenów wypisania z tym samym kluczem. |
 | 2026-12-30 | T-56 | Jaka wersja regulaminu i zgód? | `robocza-2`, bo regulamin dostał punkt „Tryb demo”. |
 | 2026-12-30 | T-56 | Które pliki spoza zakresu zmieniono? | `api/app.ts`, `api/app.test.ts` i `api/log.ts` (podpięcie tras i zdarzenia z karty), `packages/kontrakt/src/konto.ts` (dwa opcjonalne pola) i `.github/workflows/ci.yml` (jednorazowy klucz HMAC w jobie `e2e`, bez niego K2 jest niesprawdzalne). |
+| 2026-12-30 | T-53 | Co w miejscu przycisków „Zapisz się” i formularza? | Nic, tylko stan prawny. Dodaje je T25, a „Zaloguj się” jest w nagłówku. |
+| 2026-12-30 | T-53 | Jak przenieść treść prawną bez pomyłek? | Jednorazowym skryptem z plansz (nie ma go w repo), a zgodność pilnuje test. Zmiana tekstu przez właściciela będzie wymagała zmiany także w tym teście albo na planszy. |
+| 2026-12-30 | T-53 | Twarde spacje z plansz | Wstawia je `components/poradnik/spacje.ts`, więc w plikach treści są zwykłe spacje. |
+| 2026-12-30 | T-53 | Jakie dane strukturalne? | `Article` i `FAQPage`. Bez autora, dat i ścieżki stron: autora i dat nie ma na stronie, a ścieżka wymaga adresu publicznego. |
+| 2026-12-30 | T-53 | „Źródła” to na planszy nagłówek trzeciego poziomu pod „Częste pytania” | Na stronie drugiego poziomu, bo źródła nie należą do pytań. Wygląd bez zmian. |
+| 2026-12-30 | T-53 | Tabela na telefonie składa się w bloki i przeglądarka gubi jej znaczenie | Role tabeli są wpisane w HTML. |
+| 2026-12-30 | T-53 | Plik spoza zakresu: `apps/www/src/strona/zbuduj.ts` | Każdy build testowy ma własny katalog w `apps/www/.astro/`. Przy katalogu tymczasowym poza projektem Astro używa wspólnego `.astro/.prerender`, a dwa równoległe testy kasowały sobie pliki (`ERR_MODULE_NOT_FOUND`). |
+| 2026-12-30 | T-53 | Dodatkowo przeczytane pliki | `docs/06-zadania/zadania.yaml`, `docs/07-realizacja/T-50.md`, `packages/wyglad/src/`, `README.md` plansz. |

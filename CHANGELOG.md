@@ -28,3 +28,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #52: Panel w Wordzie w nowym wyglądzie (PR #64)
 - #55: Baza typów klientów, demo, próśb i zapisów (PR #65)
 - #56: Wybór dostępu i demo w serwisie (PR #69)
+- #53: Pięć poradników i dane dla wyszukiwarek (PR #67)

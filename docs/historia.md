@@ -55,10 +55,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (24)
+## Wszystkie zadania zrobione (25)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #53 Pięć poradników i dane dla wyszukiwarek | M2-nowy-wyglad | 5 Nowy wygląd | #67 | 2026-12-30 |
 | #56 Wybór dostępu i demo w serwisie | M2-nowy-wyglad | 6 Typy klientów i demo | #69 | 2026-12-30 |
 | #55 Baza typów klientów, demo, próśb i zapisów | M2-nowy-wyglad | 6 Typy klientów i demo | #65 | 2026-12-30 |
 | #52 Panel w Wordzie w nowym wyglądzie | M2-nowy-wyglad | 5 Nowy wygląd | #64 | 2026-12-30 |
