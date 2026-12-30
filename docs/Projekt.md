@@ -8,7 +8,7 @@ postep_zadania: "9/13"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #57, #68"
-ostatnia_synchronizacja: 2026-12-30T05:04:22Z
+ostatnia_synchronizacja: 2026-12-30T05:35:25Z
 ---
 
 # redacta
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-30T05:04:22Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 9/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (worker, od 26 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 39 min)
+- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (worker, od 57 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 1 h 11 min)
 - **Następny krok:** Dokończenie #57, #68
 - **Szacowany czas:** ok. 1 h 38 min pracy agentów (4 zadań, średnio 49 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,8 +34,8 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | worker | 1 | #72 | pending | 26 min |
-| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 39 min |
+| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | worker | 1 | #72 | fail | 57 min |
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 1 h 11 min |
 
 ### Zaplanowane (2)
 
@@ -64,7 +64,7 @@ Wcześniejsze zlecenia (18 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (5): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md), [E-005](07-realizacja/escalations/E-005.md).
+Zamknięte (6): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md), [E-005](07-realizacja/escalations/E-005.md), [E-006](07-realizacja/escalations/E-006.md).
 
 ## Dokumenty
 
