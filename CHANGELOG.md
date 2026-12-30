@@ -45,3 +45,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #95: Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT (PR #102)
 - #96: Wczytanie listy z pliku do działającej bazy (PR #103)
 - #97: Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie (PR #104)
+- #98: Jeden raport z listy szczegółowej i przeglądu ogólnego (PR #105)

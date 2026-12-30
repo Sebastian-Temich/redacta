@@ -45,6 +45,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | M | 39min | 1 | 1 | 0 | PR #102 |
 | #96 Wczytanie listy z pliku do działającej bazy | M | 43min | 1 | 1 | 0 | PR #103 |
 | #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | M | 1h 28min | 1 | 1 | 0 | PR #104 |
+| #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M | 22min | 1 | 1 | 0 | PR #105 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -97,3 +98,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #102 (#95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT) | 0 | 4 | 1 | 0 | 0 |
 | review PR #103 (#96 Wczytanie listy z pliku do działającej bazy) | 1 | 3 | 1 | 0 | 0 |
 | review PR #104 (#97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie) | 1 | 2 | 0 | 0 | 0 |
+| review PR #105 (#98 Jeden raport z listy szczegółowej i przeglądu ogólnego) | 1 | 1 | 0 | 0 | 0 |

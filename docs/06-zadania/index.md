@@ -46,7 +46,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | done | 1 | 8 Sprawdź dokument | #102 merged | pass |
 | #96 | Wczytanie listy z pliku do działającej bazy | done | 1 | 8 Sprawdź dokument | #103 merged | pass |
 | #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | done | 1 | 8 Sprawdź dokument | #104 merged | pass |
-| #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | todo | 0 | 8 Sprawdź dokument | - | - |
+| #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | done | 1 | 8 Sprawdź dokument | #105 merged | pass |
 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | todo | 0 | 8 Sprawdź dokument | - | - |
 <!-- sync-status:end -->
 
