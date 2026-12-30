@@ -8,6 +8,22 @@ export interface WidokKonta {
   uwaga?: string;
 }
 
+/** Zdanie pod nagłówkiem strony. Wygasły i wstrzymany dostęp opisują same dane konta. */
+export function opisKonta({ dostep }: Pick<DaneKonta, 'dostep'>): string {
+  switch (dostep.stan) {
+    case 'aktywna':
+    case 'zalegla_platnosc':
+    case 'probna':
+      return 'Masz dostęp do Redacty w Wordzie.';
+    case 'czeka':
+    case 'cofniety':
+      return 'E-mail jest potwierdzony. Twoje konto nie jest jeszcze przypisane do licencji organizacji.';
+    case 'wygasla':
+    case 'zablokowana':
+      return '';
+  }
+}
+
 export function widokKonta({ dostep }: Pick<DaneKonta, 'dostep'>): WidokKonta {
   const organizacja = 'organizacja' in dostep ? dostep.organizacja : null;
   switch (dostep.stan) {

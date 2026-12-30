@@ -2,11 +2,14 @@
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { pilnujWygladu, SERWIS } from './pomoc/wyglad.ts';
 
 const HASLO = 'przykladowe-haslo-1';
 const NOWE_HASLO = 'nowe-przykladowe-haslo-2';
 const SKRZYNKA = 'http://127.0.0.1:55624/api/v1';
-const STRONY = ['/', '/rejestracja', '/logowanie', '/haslo', '/haslo/nowe#token=x', '/regulamin', '/informacja-o-danych'];
+const STRONY = [
+  '/', '/rejestracja', '/logowanie', '/haslo', '/haslo/nowe#token=x', '/instalacja', '/regulamin', '/informacja-o-danych',
+];
 
 /** Osoby z supabase/seed.sql. Każda przeglądarka ma własną, bo baza jest wspólna dla całego przebiegu. */
 const Z_LISTY: Record<string, string> = {
@@ -18,6 +21,15 @@ const nowyAdres = () => `osoba-${randomUUID()}@example.com`;
 const alert = (page: Page) => page.getByRole('main').getByRole('alert').filter({ visible: true });
 const przycisk = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true });
 const odnosnik = (page: Page, name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
+/** „Wyloguj” jest w nagłówku strony konta. */
+const wyloguj = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Wyloguj', exact: true });
+
+/** Strona główna ma „Zaloguj się” w menu, a czasem też w treści. */
+async function doLogowania(page: Page) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Zaloguj się', exact: true }).first().click();
+  await expect(page).toHaveURL('/logowanie');
+}
 
 test.beforeAll(async ({ request }) => {
   // Pierwsze wywołanie funkcji pobiera jej zależności.
@@ -58,7 +70,7 @@ async function wypelnijRejestracje(page: Page, email: string, haslo = HASLO) {
 }
 
 async function zalozKonto(page: Page, email: string) {
-  await page.goto('/');
+  await doLogowania(page);
   await odnosnik(page, 'Załóż konto').click();
   await expect(page).toHaveURL('/rejestracja');
   await wypelnijRejestracje(page, email);
@@ -100,13 +112,12 @@ test('W-02/K1: osoba z listy zakłada konto z kodem ze skrzynki, widzi dostęp A
   await expect(page.locator('#dostep')).toHaveText('Aktywny');
   await expect(page.getByRole('heading', { name: 'Otwórz Redactę w Wordzie' })).toBeVisible();
 
-  await przycisk(page, 'Wyloguj').click();
+  await wyloguj(page).click();
   await expect(page).toHaveURL('/logowanie');
   await page.goto('/konto');
   await expect(page).toHaveURL('/logowanie');
 
-  await page.goto('/');
-  await odnosnik(page, 'Zaloguj się').click();
+  await doLogowania(page);
   await zaloguj(page, email, HASLO);
   await expect(page.locator('#dostep')).toHaveText('Aktywny');
 });
@@ -225,7 +236,7 @@ test('logowanie przed potwierdzeniem adresu wysyła nowy kod, a hasło zostaje',
   });
   await potwierdz(page, await kodZeSkrzynki(request, email, 2));
   await expect(page).toHaveURL('/konto');
-  await przycisk(page, 'Wyloguj').click();
+  await wyloguj(page).click();
   await expect(page).toHaveURL('/logowanie');
   await zaloguj(page, email, HASLO);
   await expect(page).toHaveURL('/konto');
@@ -302,6 +313,147 @@ test('wysyłanie, awaria i za dużo prób mają treść z karty, a wpisane dane 
   }
   await zaloguj(page, email, HASLO);
   await expect(alert(page)).toHaveText('Za dużo prób. Spróbuj ponownie za 15 minut.');
+});
+
+/** Położenie elementów względem okna; brak elementu to błąd testu. */
+async function ramka(page: Page, selektor: string) {
+  const r = await page.locator(selektor).boundingBox();
+  expect(r, selektor).not.toBeNull();
+  return r!;
+}
+
+test('W-17/K1: opis jest po lewej, a karta po prawej; na telefonie karta jest pod opisem', async ({ page }) => {
+  await page.goto('/logowanie');
+  await page.evaluate(() => sessionStorage.setItem('redacta.rejestracja', '{"email":"osoba@example.com","klucz":"x"}'));
+  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe#token=x', '/instalacja']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(adres);
+    if (adres !== '/instalacja') await expect(page.locator('form'), adres).toBeVisible();
+    let [opis, karta] = [await ramka(page, '.opis'), await ramka(page, '.karta')];
+    expect(karta.x, adres).toBeGreaterThanOrEqual(opis.x + opis.width);
+    expect(karta.y, adres).toBeLessThan(opis.y + opis.height);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    [opis, karta] = [await ramka(page, '.opis'), await ramka(page, '.karta')];
+    expect(karta.y, `${adres}, telefon`).toBeGreaterThanOrEqual(opis.y + opis.height);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const adres of ['/regulamin', '/informacja-o-danych']) {
+    await page.goto(adres);
+    const [spis, punkty] = [await ramka(page, '.spis'), await ramka(page, '.punkty')];
+    expect(punkty.x, adres).toBeGreaterThanOrEqual(spis.x + spis.width);
+    await page.getByRole('navigation', { name: 'Spis treści' }).getByRole('link').last().click();
+    await expect(page.locator('.punkty section').last()).toBeInViewport();
+  }
+});
+
+test('W-17/K3: na 390 px cała rejestracja mieści się w szerokości ekranu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await doLogowania(page);
+  await odnosnik(page, 'Załóż konto').click();
+  const miesciSie = async (nazwa: string) => {
+    const pola = page.getByRole('main').locator('input, button, a').filter({ visible: true });
+    expect(await pola.count(), nazwa).toBeGreaterThan(2);
+    for (const pole of await pola.all()) {
+      await pole.scrollIntoViewIfNeeded();
+      const { x, width } = (await pole.boundingBox())!;
+      expect(x, `${nazwa}: ${String(pole)}`).toBeGreaterThanOrEqual(0);
+      expect(x + width, `${nazwa}: ${String(pole)}`).toBeLessThanOrEqual(390);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), nazwa).toBeLessThanOrEqual(390);
+  };
+  await expect(przycisk(page, 'Załóż konto')).toBeVisible();
+  await miesciSie('/rejestracja');
+  await przycisk(page, 'Załóż konto').click();
+  await expect(alert(page)).toBeVisible();
+  await miesciSie('/rejestracja z błędem');
+  await wypelnijRejestracje(page, nowyAdres());
+  await przycisk(page, 'Załóż konto').click();
+  await expect(page).toHaveURL('/potwierdz');
+  await expect(przycisk(page, 'Potwierdź')).toBeVisible();
+  await miesciSie('/potwierdz');
+});
+
+test('W-17/K2: z konta otwiera się instrukcja instalacji z krokami, bez odnośnika do sklepu', async ({ page }) => {
+  const sprawdz = pilnujWygladu(page, SERWIS);
+  // Dane konta podstawia test: instrukcja nie zależy od organizacji, a prawdziwe konto sprawdzają testy wyżej.
+  await page.goto('/logowanie');
+  await page.evaluate(() => sessionStorage.setItem('redacta.sesja', '{"token":"x","token_odnowienia":"x"}'));
+  let stan = '';
+  await page.route('**/api/konto', (trasa) =>
+    trasa.fulfill({
+      json: { imie_nazwisko: 'Ewa Próbna', email: 'osoba@example.com', dostep: { stan, organizacja: 'Gmina Przykładowa' } },
+    }),
+  );
+  for (stan of ['aktywna', 'czeka']) {
+    await page.goto('/konto');
+    await odnosnik(page, 'Jak zainstalować Redactę w Wordzie').click();
+    await expect(page).toHaveURL('/instalacja');
+    await expect(page.getByRole('heading', { level: 1, name: 'Zainstaluj Redactę w Wordzie' })).toBeVisible();
+  }
+  const kroki = page.getByRole('main').getByRole('listitem');
+  await expect(kroki.first()).toHaveText('Zapisz na komputerze plik wtyczki od ISKT.');
+  expect(await kroki.count()).toBeGreaterThanOrEqual(4);
+  await expect(page.locator('a[href*="//"]')).toHaveCount(0);
+  await sprawdz('/instalacja');
+  await odnosnik(page, 'Przejdź do konta').click();
+  await expect(page).toHaveURL('/konto');
+});
+
+/** Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie. */
+const klawiszTab = () => (process.platform === 'darwin' && test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+test('„Przejdź do treści” pojawia się po pierwszym Tab i przenosi fokus do treści strony', async ({ page }) => {
+  const tab = klawiszTab();
+  const pomin = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
+  const tresc = page.getByRole('main');
+  // Strona główna ma inny układ (Uklad.astro).
+  for (const adres of STRONY.filter((s) => s !== '/')) {
+    await page.goto(adres);
+    await expect(pomin, adres).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(pomin, adres).toBeFocused();
+    await expect(pomin, adres).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Enter');
+    await expect(tresc, adres).toBeFocused();
+    await expect(pomin, adres).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(tresc.locator(':focus'), `${adres}: następny Tab`).toHaveCount(1);
+  }
+});
+
+test('po „Przejdź do treści” i odświeżeniu link do hasła i zaproszenie nadal działają', async ({ page }) => {
+  const doTresci = async (adres: string) => {
+    // Kolejne adresy różnią się tylko częścią po #, a sama jej zmiana nie wczytuje strony od nowa.
+    await page.goto('about:blank');
+    await page.goto(adres);
+    await page.keyboard.press(klawiszTab());
+    await expect(page.getByRole('link', { name: 'Przejdź do treści', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(adres);
+  };
+  const wyslane = (sciezka: string) =>
+    page.waitForRequest((z) => z.method() === 'POST' && new URL(z.url()).pathname === sciezka);
+  // Tokeny są zmyślone, więc odpowiedzi serwera nie są potrzebne: liczy się to, co strona wysyła.
+  await page.route(/\/api\/konto\/(haslo\/nowe|zaproszenie)$/, (trasa) => trasa.abort());
+
+  for (const [adres, zaproszenie] of [
+    ['/haslo/nowe#token=przykladowy', false],
+    ['/haslo/nowe#zaproszenie=przykladowy', true],
+  ] as const) {
+    await doTresci(adres);
+    await page.reload();
+    await page.getByLabel('Nowe hasło').fill(NOWE_HASLO);
+    const zapis = wyslane('/api/konto/haslo/nowe');
+    await przycisk(page, 'Zapisz hasło').click();
+    expect((await zapis).postDataJSON(), adres).toEqual({ token: 'przykladowy', haslo: NOWE_HASLO, zaproszenie });
+  }
+
+  await doTresci('/rejestracja#zaproszenie=przykladowy');
+  const odczyt = wyslane('/api/konto/zaproszenie');
+  await page.reload();
+  expect((await odczyt).postDataJSON()).toEqual({ token: 'przykladowy' });
 });
 
 test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page }) => {

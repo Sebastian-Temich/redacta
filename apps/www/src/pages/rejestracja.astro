@@ -1,48 +1,52 @@
 ---
+import BezSkryptu from '../components/konto/BezSkryptu.astro';
+import Plansza from '../components/konto/Plansza.astro';
 import Pole from '../components/Pole.astro';
 import Konto from '../layouts/Konto.astro';
 ---
 
 <Konto tytul="Załóż konto">
-  <form method="post" novalidate hidden>
-    <Pole nazwa="imie" etykieta="Imię i nazwisko" autocomplete="name" />
-    <Pole
-      nazwa="email"
-      etykieta="E-mail"
-      typ="email"
-      autocomplete="email"
-      podpowiedz="Jeśli Twoja organizacja ma Redactę, podaj adres służbowy."
-    />
-    <Pole
-      nazwa="haslo"
-      etykieta="Hasło"
-      typ="password"
-      autocomplete="new-password"
-      podpowiedz="Co najmniej 12 znaków."
-    />
-    <div class="wybor">
-      <input id="regulamin" name="regulamin" type="checkbox" required />
-      <span>
-        <label for="regulamin">Akceptuję regulamin</label>
-        (<a href="/regulamin" target="_blank" rel="noopener">przeczytaj regulamin w nowej karcie</a>)
-      </span>
-    </div>
-    <p class="podpowiedz">
-      Administratorem danych konta jest ISKT.
-      <a href="/informacja-o-danych" target="_blank" rel="noopener">Informacja o przetwarzaniu danych</a>
-    </p>
-    <p id="blad" class="blad" role="alert"></p>
-    <button type="submit" class="przycisk">Załóż konto</button>
-    <p>Masz już konto? <a class="odnosnik" href="/logowanie">Zaloguj się</a></p>
-  </form>
-  <aside class="ramka" slot="ramka">
-    <h2>Od konta do pierwszego sprawdzenia</h2>
-    <ol>
-      <li>Zakładasz konto i potwierdzasz e-mail kodem.</li>
-      <li>Dostajesz dostęp od organizacji.</li>
-      <li>Otwierasz Worda i logujesz się w panelu Redacta.</li>
-    </ol>
-  </aside>
+  <Plansza tytul="Załóż konto">
+    <Fragment slot="opis">
+      <p class="lead">Jedno konto służy do serwisu i do wtyczki w Wordzie.</p>
+      <ol class="kroki" role="list">
+        <li>Zakładasz konto i potwierdzasz e-mail kodem.</li>
+        <li>Dostajesz dostęp od organizacji.</li>
+        <li>Logujesz się we wtyczce i pracujesz w Wordzie.</li>
+      </ol>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <Pole nazwa="imie" etykieta="Imię i nazwisko" autocomplete="name" />
+      <Pole
+        nazwa="email"
+        etykieta="E-mail"
+        typ="email"
+        autocomplete="email"
+        podpowiedz="Jeśli Twoja organizacja ma Redactę, podaj adres służbowy."
+      />
+      <Pole
+        nazwa="haslo"
+        etykieta="Hasło"
+        typ="password"
+        autocomplete="new-password"
+        podpowiedz="Co najmniej 12 znaków."
+      />
+      <div class="wybor">
+        <input id="regulamin" name="regulamin" type="checkbox" required />
+        <span>
+          <label for="regulamin">Akceptuję regulamin</label>{' '}
+          (<a href="/regulamin" target="_blank" rel="noopener">przeczytaj regulamin w nowej karcie</a>)
+        </span>
+      </div>
+      <p class="podpowiedz">
+        Administratorem danych konta jest ISKT.{' '}
+        <a href="/informacja-o-danych" target="_blank" rel="noopener">Informacja o przetwarzaniu danych</a>
+      </p>
+      <p id="blad" class="blad" role="alert"></p>
+      <button type="submit" class="przycisk">Załóż konto</button>
+    </form>
+  </Plansza>
 </Konto>
 
 <script>

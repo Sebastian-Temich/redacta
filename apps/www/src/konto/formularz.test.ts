@@ -36,6 +36,26 @@ it('podczas zapisu hasła pole i przycisk są zablokowane, a podwójne kliknięc
   expect(wyslij).toHaveBeenCalledTimes(2);
 });
 
+it('W-17: błąd jednego pola stoi zaraz za nim, a błąd bez pola wraca nad przycisk', async () => {
+  document.body.innerHTML = `<form hidden>
+    <div class="pole"><input name="email" /></div><div class="pole"><input name="haslo" /></div>
+    <p id="blad" role="alert"></p><button type="submit">Zapisz</button></form>`;
+  const formularz = uruchomFormularz({ wTrakcie: '…', sprawdz: () => undefined, wyslij });
+  const alert = document.querySelector('#blad')!;
+  const [email, haslo] = document.querySelectorAll('.pole');
+
+  formularz.pokaz({ komunikat: 'Wpisz poprawny e-mail.', pola: ['email'] });
+  expect([alert.previousElementSibling, alert.textContent]).toEqual([email, 'Wpisz poprawny e-mail.']);
+
+  formularz.pokaz({ komunikat: 'E-mail lub hasło są nieprawidłowe.', pola: ['email', 'haslo'] });
+  expect([alert.previousElementSibling, alert.nextElementSibling]).toEqual([haslo, przycisk()]);
+
+  formularz.pokaz({ komunikat: 'Wpisz poprawny e-mail.', pola: ['email'] });
+  formularz.wyczysc();
+  formularz.pokaz({ komunikat: 'Awaria', pola: [] });
+  expect(alert.nextElementSibling).toBe(przycisk());
+});
+
 it('po zapisie bez zmiany strony fokus wraca na przycisk', async () => {
   zapisz();
   oddaj(undefined);

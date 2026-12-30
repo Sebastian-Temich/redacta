@@ -1,26 +1,33 @@
 ---
+import BezSkryptu from '../components/konto/BezSkryptu.astro';
+import Plansza from '../components/konto/Plansza.astro';
 import Pole from '../components/Pole.astro';
 import Konto from '../layouts/Konto.astro';
 ---
 
 <Konto tytul="Potwierdź e-mail">
-  <form method="post" novalidate hidden>
-    <p>Wysłaliśmy 6-cyfrowy kod na adres <strong id="adres"></strong>. Kod jest ważny 15 minut.</p>
-    <Pole nazwa="kod" etykieta="Kod z wiadomości" autocomplete="one-time-code" inputmode="numeric" />
-    <p id="blad" class="blad" role="alert"></p>
-    <p id="status" class="sukces" role="status"></p>
-    <button type="submit" class="przycisk">Potwierdź</button>
-    <div class="odnosniki">
-      <button type="button" class="odnosnik" id="nowy-kod">Wyślij nowy kod</button>
-      <a class="odnosnik" href="/rejestracja">Zmień e-mail</a>
-    </div>
-  </form>
-  <aside class="ramka" slot="ramka">
-    <h2>Nie widzisz wiadomości?</h2>
-    <p>
-      Sprawdź folder ze spamem. Jeśli po kilku minutach nadal jej nie ma, wyślij nowy kod albo popraw adres.
-    </p>
-  </aside>
+  <Plansza tytul="Potwierdź e-mail">
+    <Fragment slot="opis">
+      <p class="lead" id="wyslano" hidden>
+        Wysłaliśmy 6-cyfrowy kod na adres <strong id="adres"></strong>. Kod jest ważny 15 minut.
+      </p>
+      <p>
+        Nie widzisz wiadomości? Sprawdź folder ze spamem. Jeśli po kilku minutach nadal jej nie ma, wyślij nowy kod albo
+        popraw adres.
+      </p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <Pole nazwa="kod" etykieta="Kod z wiadomości" autocomplete="one-time-code" inputmode="numeric" />
+      <p id="blad" class="blad" role="alert"></p>
+      <p id="status" class="sukces" role="status"></p>
+      <button type="submit" class="przycisk">Potwierdź</button>
+      <div class="odnosniki">
+        <button type="button" class="odnosnik" id="nowy-kod">Wyślij nowy kod</button>
+        <a class="odnosnik" href="/rejestracja">Zmień e-mail</a>
+      </div>
+    </form>
+  </Plansza>
 </Konto>
 
 <script>
@@ -37,6 +44,7 @@ import Konto from '../layouts/Konto.astro';
     const { email, klucz } = rejestracja;
     const status = element('#status');
     element('#adres').textContent = email;
+    element('#wyslano').hidden = false;
 
     const formularz = uruchomFormularz({
       wTrakcie: 'Sprawdzamy kod…',

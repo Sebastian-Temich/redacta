@@ -1,0 +1,25 @@
+---
+import Plansza from '../components/konto/Plansza.astro';
+import Konto from '../layouts/Konto.astro';
+---
+
+<Konto tytul="Zainstaluj Redactę w Wordzie">
+  <Plansza tytul="Zainstaluj Redactę w Wordzie">
+    <Fragment slot="opis">
+      <p class="lead">Wtyczka działa bezpośrednio w Wordzie. Dodajesz ją z pliku, który dostaniesz od ISKT.</p>
+      <p>
+        Kroki obok dotyczą Worda w przeglądarce. W innej przeglądarce dodaj wtyczkę ponownie. Jeśli używasz Worda
+        zainstalowanego na komputerze, poproś informatyka o udostępnienie wtyczki.
+      </p>
+    </Fragment>
+    <ol class="kroki" role="list">
+      <li>Zapisz na komputerze plik wtyczki od ISKT.</li>
+      <li>Otwórz dokument w Wordzie w przeglądarce.</li>
+      <li>Wybierz „Narzędzia główne”, „Dodatki”, „Więcej ustawień”, a potem „Przekaż mój dodatek”.</li>
+      <li>Wskaż zapisany plik wtyczki.</li>
+      <li>Na wstążce otwórz kartę „Redacta” i wybierz „Sprawdź zgodność”.</li>
+      <li>Zaloguj się e-mailem i hasłem z tego serwisu.</li>
+    </ol>
+    <div class="odnosniki"><a class="odnosnik" href="/konto">Przejdź do konta</a></div>
+  </Plansza>
+</Konto>

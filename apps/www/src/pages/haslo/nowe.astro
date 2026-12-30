@@ -1,28 +1,35 @@
 ---
+import BezSkryptu from '../../components/konto/BezSkryptu.astro';
+import Plansza from '../../components/konto/Plansza.astro';
 import Pole from '../../components/Pole.astro';
 import Konto from '../../layouts/Konto.astro';
 ---
 
 <Konto tytul="Wpisz nowe hasło">
-  <form method="post" novalidate hidden>
-    <Pole
-      nazwa="haslo"
-      etykieta="Nowe hasło"
-      typ="password"
-      autocomplete="new-password"
-      podpowiedz="Co najmniej 12 znaków."
-    />
-    <p id="blad" class="blad" role="alert"></p>
-    <button type="submit" class="przycisk">Zapisz hasło</button>
-  </form>
-  <div id="wygasl" class="kolumna" hidden>
-    <p class="blad" role="alert"></p>
-    <p><a class="przycisk" href="/haslo">Wyślij nowy link</a></p>
-  </div>
-  <aside class="ramka" slot="ramka">
-    <h2>Co stanie się po zmianie</h2>
-    <p>Wylogujemy Cię z Redacty na wszystkich komputerach. W Wordzie zaloguj się nowym hasłem.</p>
-  </aside>
+  <Plansza tytul="Wpisz nowe hasło">
+    <Fragment slot="opis">
+      <p class="lead">
+        Hasło musi mieć co najmniej 12 znaków. Dobrze działają trzy lub cztery przypadkowe słowa.
+      </p>
+      <p>Link działa raz. Jeśli wygasł, poproś o nowy.</p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <Pole
+        nazwa="haslo"
+        etykieta="Nowe hasło"
+        typ="password"
+        autocomplete="new-password"
+        podpowiedz="Co najmniej 12 znaków."
+      />
+      <p id="blad" class="blad" role="alert"></p>
+      <button type="submit" class="przycisk">Zapisz hasło</button>
+    </form>
+    <div id="wygasl" class="kolumna" hidden>
+      <p class="blad" role="alert"></p>
+      <p><a class="przycisk" href="/haslo">Wyślij nowy link</a></p>
+    </div>
+  </Plansza>
 </Konto>
 
 <script>

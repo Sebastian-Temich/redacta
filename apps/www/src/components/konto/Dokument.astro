@@ -1,0 +1,40 @@
+---
+/** Dokument serwisu w wersji roboczej: spis treści po lewej, punkty po prawej. */
+import Konto from '../../layouts/Konto.astro';
+
+interface Props {
+  tytul: string;
+  wstep: string;
+  punkty: { id: string; tytul: string; tresc: string }[];
+}
+
+const { tytul, wstep, punkty } = Astro.props;
+---
+
+<Konto tytul={tytul}>
+  <div class="strona">
+    <div class="wstep">
+      <h1>{tytul}</h1>
+      <p class="robocza">Wersja robocza</p>
+      <p>{wstep}</p>
+    </div>
+    <div class="uklad uklad--dokument">
+      <nav class="ramka spis" aria-labelledby="spis">
+        <h2 id="spis">Spis treści</h2>
+        <ul role="list">
+          {punkty.map((p) => <li><a href={`#${p.id}`}>{p.tytul}</a></li>)}
+        </ul>
+      </nav>
+      <div class="punkty">
+        {
+          punkty.map((p) => (
+            <section id={p.id}>
+              <h2>{p.tytul}</h2>
+              <p>{p.tresc}</p>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Konto>
