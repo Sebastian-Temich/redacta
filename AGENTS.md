@@ -41,7 +41,7 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | Lokalna baza | **Ma dane właściciela.** `shctl db` uruchamia tu tylko właściciel albo orkiestrator, nigdy `reset`. Worker nie uruchamia żadnej komendy `shctl db`: migracje tylko poszerzają schemat, a sprawdza je job CI `baza` (ADR-008) |
 | Instalacja | `pnpm install --frozen-lockfile` |
 | Lint | `pnpm lint`, typy: `pnpm typecheck` |
-| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), pgTAP: job CI `baza` (`shctl db test --projekt redacta` tylko właściciel albo orkiestrator) |
+| Testy | `pnpm test` (Vitest, jeden katalog: `pnpm test apps/panel`), `pnpm test:e2e` (Playwright, tylko CI), pgTAP: tylko job CI `baza` (testy zapisują dane, więc `shctl db test` nie uruchamia się na bazie właściciela) |
 | Build | `pnpm build` |
 | Manifest wtyczki | `pnpm manifest:waliduj` (walidator Microsoftu, wymaga internetu, w sandboxie nie działa; robi to CI) |
 | Uruchomienie lokalne | Właściciel albo orkiestrator: `shctl db start --projekt redacta`, potem `pnpm dev`: `/`, `/iskt/`, `/panel/` i `/api/` pod `https://localhost:3443`. Zbudowana wersja: `pnpm podglad`. Tryb sieci lokalnej do prób na drugim Macu: `pnpm dev:siec` |
@@ -88,8 +88,8 @@ dozwolonych dostaje odmowę bez pytania. Jedno wywołanie Bash to jedna prosta k
 pętli, `$(...)`, heredoców, `cd` i przekierowań do pliku (szczegóły i przykłady: skill `sh-worker`).
 
 - Dozwolone: `git`, `gh`, `pnpm`, `npm`, `npx`, `node`, `uv`, `fnm list|current|exec`, lokalne `supabase` (init, migration, db diff,
-  gen types; w sandboxie kończą się `EPERM`), `shctl db` (lokalna baza), `gitleaks`, `bats`, `shellcheck`,
-  `bash scripts/check-dod.sh`, `shctl escalate`, `shctl db`; `rm`, `mv`, `cp`, `mkdir`, `touch` w worktree;
+  gen types; w sandboxie kończą się `EPERM`), `gitleaks`, `bats`, `shellcheck`,
+  `bash scripts/check-dod.sh`, `shctl escalate`; `rm`, `mv`, `cp`, `mkdir`, `touch` w worktree;
   pomocnicze `cat`, `head`, `tail`, `grep`, `wc`, `sort`, `uniq`, `cut`, `diff`, `echo`, `which`.
   Edycja `.env.example` jest dozwolona.
 - Zablokowane (krótka lista deny): sekrety i `.env*` poza `.env.example` (odczyt, edycja, komendy;
@@ -217,7 +217,7 @@ Mechanikę wykonuje `/Users/Shared/sh/bin/shctl`. Agent decyduje i pisze treść
 | `shctl review run` | orkiestrator | Czysty worktree `../wt/review-NR` i review |
 | `shctl task close` | orkiestrator | Zamknięcie zadania i wpis w `CHANGELOG.md` |
 | `shctl escalate` | każdy agent | Eskalacja do właściciela |
-| `shctl db` | worker, orkiestrator | Lokalny Supabase projektu: start, reset, migrate, test (pgTAP), status, stop |
+| `shctl db` | orkiestrator | Lokalny Supabase projektu: start, migrate, status, stop; bez `reset` i `test`, bo baza ma dane właściciela (wiersz „Lokalna baza”) |
 
 shctl jest idempotentny i ma `--dry-run` oraz `--json`. Gdy brakuje komendy, wykonaj operację ręcznie
 i zapisz propozycję w sekcji „Propozycje dla systemu” raportu.

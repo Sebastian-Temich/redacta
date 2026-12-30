@@ -1,0 +1,398 @@
+# Plan: docs/04-plan/plan.md, rozpisano 2026-12-30 (UTC)
+# Ścieżki designu są względem docs/00-intake/zrodla/wyglad-v10/. Gdy plansza różni się od karty, wygrywa karta.
+# Nikt nie uruchamia lokalnej bazy (shctl db): ma dane właściciela. Migracje, pgTAP i E2E sprawdza CI.
+# Nazwy przycisków, pól i nagłówków zostają, chyba że karta mówi inaczej, bo używają ich testy innych zadań.
+zadania:
+  - id: T15
+    tytul: Wspólny wygląd trzech aplikacji
+    cel: >-
+      Strona, konto, Word i panel ISKT mają wspólne kolory, pismo i podstawowe elementy (W-25, ADR-007).
+      Karta: brak, wymaganie niefunkcjonalne W-25 ze specyfikacji. Design: www-Main.png, iskt-PanelISKT.png,
+      word-PanelSzczegol.png. Nie uruchamiaj shctl db. Poza zakresem: układ poszczególnych ekranów (T16–T20).
+    kryteria:
+      - "Pakiet packages/wyglad daje zmienne CSS, klasy przycisku, pola, odnośnika, tabeli i komunikatu oraz te same wartości w TypeScript; używają go apps/www, apps/iskt i motyw Fluent UI w apps/panel, a dawne odcienie zieleni znikają (test jednostkowy)"
+      - "Czcionki Wix Madefor Display i Text z polskimi znakami są serwowane z Redacty razem z plikiem licencji OFL (test jednostkowy)"
+      - "W-25/K1: Given każda strona i ekran, when działa automatyczna kontrola dostępności, then nie ma błędów A i AA, a pary kolorów tekstu mają kontrast co najmniej 4,5 do 1, obramowanie pól (#163B1D) i fokus co najmniej 3 do 1 (test jednostkowy kolorów i e2e dostepnosc.spec.ts)"
+      - "W-25/K2: Given 390 px w serwisie oraz 320 i 380 px w panelu, when użytkownik otwiera ekran, then nic nie wychodzi poza ekran w poziomie (e2e; wspólna funkcja w e2e/pomoc/wyglad.ts dla kolejnych zadań)"
+      - "W-25/K3: Given dowolna strona, when się ładuje, then nie łączy się z cudzym serwerem poza Office.js w panelu (e2e, ta sama wspólna funkcja)"
+      - "Wszystkie dotychczasowe testy przechodzą"
+    pliki:
+      - packages/wyglad/
+      - apps/www/package.json
+      - apps/www/src/styles/
+      - apps/www/src/layouts/
+      - apps/iskt/package.json
+      - apps/iskt/src/style.css
+      - apps/iskt/src/main.tsx
+      - apps/panel/package.json
+      - apps/panel/src/motyw.ts
+      - apps/panel/src/style.css
+      - apps/panel/src/main.tsx
+      - e2e/dostepnosc.spec.ts
+      - e2e/pomoc/wyglad.ts
+      - pnpm-lock.yaml
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [astro, react, vite]
+    db_migracja: false
+
+  - id: T16
+    tytul: Strona główna z menu i stopką
+    cel: >-
+      Gość widzi nową stronę główną (W-16). Karta: docs/00-intake/funkcje/W-16.md, kryteria W-16/K2, K3, K5.
+      Design: www-Main.png, www-Telefon.png, www-Telefon2.png, www-Telefon3.png, konto-NieMaStrony.png, teksty
+      w zrodla/Main.dc.html. Sekcji zapisu, przycisków i pozycji menu Zapisz się nie pokazuj: dodaje je T25.
+      Poza zakresem: poradniki (T17), konto (T18), formularz zapisu (T25).
+    kryteria:
+      - "Strona / ma sekcje, menu i stopkę z planszy poza zapisem, także przy 390 px, a menu prowadzi do sekcji i do /logowanie (e2e strona-glowna.spec.ts wchodzi z /)"
+      - "W-16/K2: Given przykład anonimizacji i przykład sprawdzania, when gość zmienia wersję dokumentu, odznacza dane, wstawia zapis i cofa go myszą albo klawiaturą, then przykład zmienia się zgodnie z projektem; bez skryptów widać pierwszy widok i całą treść (e2e)"
+      - "W-16/K3: Given pusta konfiguracja danych ISKT, when strona się buduje, then nie ma nawiasów [...] ani zmyślonych danych; po ustawieniu wartości są w stopce (test jednostkowy; nazwy zmiennych w .env.example)"
+      - "W-16/K5: Given nieistniejący adres, when gość go otwiera, then widzi stronę Nie ma takiej strony w nowym wyglądzie i odpowiedź 404 (e2e)"
+      - "Kontrola z e2e/pomoc/wyglad.ts przechodzi dla / i strony 404"
+    pliki:
+      - apps/www/src/pages/index.astro
+      - apps/www/src/pages/404.astro
+      - apps/www/src/layouts/Uklad.astro
+      - apps/www/src/nawigacja.ts
+      - apps/www/src/components/strona/
+      - apps/www/src/strona/
+      - apps/www/src/styles/strona.css
+      - apps/www/public/
+      - .env.example
+      - e2e/strona-glowna.spec.ts
+      - e2e/szkielet.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/www && pnpm build
+    zaleznosci: [T15]
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [astro]
+    db_migracja: false
+
+  - id: T17
+    tytul: Pięć poradników i dane dla wyszukiwarek
+    cel: >-
+      Gość czyta poradniki o dokumentach, BIP, umowie powierzenia, klauzuli i polityce AI (W-16, W-25). Karta:
+      docs/00-intake/funkcje/W-16.md, kryteria W-16/K1, K4; W-25/K4, K5 ze specyfikacji. Design: www-Dokument.png,
+      www-Anonimizacja.png, www-Umowa.png, www-Klauzula.png, www-Polityka.png, www-SEO.png i teksty w zrodla/.
+      Treść prawną przenieś bez zmian; potwierdza ją właściciel. Poza zakresem: formularz zapisu (T25), publikacja.
+    kryteria:
+      - "W-16/K1: Given strona główna, when gość używa menu i stopki, then dochodzi do pięciu poradników i /logowanie, a żaden odnośnik wewnętrzny nie prowadzi do 404 (e2e poradniki.spec.ts wchodzi z /)"
+      - "W-16/K4: Given każda z sześciu stron, when się buduje, then ma jeden h1, własny tytuł i opis z planszy SEO, a dane strukturalne zgadzają się z treścią (test zbudowanych stron)"
+      - "W-25/K4: Given strona bez działających skryptów, when czyta ją wyszukiwarka, then treść, tytuł, opis i dane strukturalne są w kodzie (test zbudowanych stron)"
+      - "W-25/K5: Given brak adresu publicznego, when strona się buduje, then ma noindex i nie ma mapy strony; z adresem ma adres kanoniczny i mapę (test jednostkowy)"
+      - "Kontrola z e2e/pomoc/wyglad.ts przechodzi dla pięciu poradników"
+    pliki:
+      - apps/www/src/pages/sprawdzenie-dokumentu-rodo-ai-act.astro
+      - apps/www/src/pages/anonimizacja-dokumentow-bip.astro
+      - apps/www/src/pages/umowa-powierzenia-rodo.astro
+      - apps/www/src/pages/klauzula-informacyjna-rodo.astro
+      - apps/www/src/pages/polityka-korzystania-z-ai.astro
+      - apps/www/src/components/poradnik/
+      - apps/www/src/seo/
+      - apps/www/src/layouts/Uklad.astro
+      - apps/www/src/nawigacja.ts
+      - apps/www/src/pages/index.astro
+      - apps/www/astro.config.mjs
+      - .env.example
+      - e2e/poradniki.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/www && pnpm build
+    zaleznosci: [T16]
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [astro]
+    db_migracja: false
+
+  - id: T18
+    tytul: Konto w serwisie w nowym wyglądzie
+    cel: >-
+      Rejestracja, logowanie i konto wyglądają jak strona Redacty (W-17). Karta: docs/00-intake/funkcje/W-17.md,
+      kryteria W-17/K1–K4. Design: konto-Konto.png, konto-KontoKod.png, konto-Logowanie.png, konto-Haslo.png,
+      konto-HasloNowe.png, konto-KontoAktywne.png, konto-KontoCzeka.png, konto-KontoInstalacja.png,
+      konto-Regulamin.png, konto-InformacjaODanych.png, konto-Telefon*.png. Poza zakresem: wybór dostępu i demo (T22).
+    kryteria:
+      - "W-17/K1: Given trasy rejestracji, kodu, logowania, hasła, konta, regulaminu i informacji o danych, when użytkownik je otwiera, then mają układ z planszy, a dotychczasowe testy zachowania przechodzą (e2e serwis-konto.spec.ts)"
+      - "W-17/K2: Given zalogowany użytkownik, when wybiera Jak zainstalować Redactę w Wordzie, then otwiera się /instalacja z krokami i bez odnośnika do sklepu (e2e wchodzi z /konto)"
+      - "W-17/K3: Given szerokość 390 px, when użytkownik przechodzi rejestrację, then pola i przyciski są widoczne bez przewijania w poziomie (e2e)"
+      - "W-17/K4: Given ekrany konta, when użytkownik je czyta, then nie ma wzmianki o anonimizacji ani ocenie AI jako działających funkcjach (test zbudowanych stron)"
+    pliki:
+      - apps/www/src/layouts/Konto.astro
+      - apps/www/src/components/Pole.astro
+      - apps/www/src/components/konto/
+      - apps/www/src/konto/
+      - apps/www/src/styles/serwis.css
+      - apps/www/src/pages/rejestracja.astro
+      - apps/www/src/pages/potwierdz.astro
+      - apps/www/src/pages/logowanie.astro
+      - apps/www/src/pages/haslo.astro
+      - apps/www/src/pages/haslo/
+      - apps/www/src/pages/konto.astro
+      - apps/www/src/pages/instalacja.astro
+      - apps/www/src/pages/regulamin.astro
+      - apps/www/src/pages/informacja-o-danych.astro
+      - e2e/serwis-konto.spec.ts
+      - e2e/qa/M2-konto-i-dostep.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/www && pnpm build
+    zaleznosci: [T15]
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [astro]
+    db_migracja: false
+
+  - id: T19
+    tytul: Panel w Wordzie w nowym wyglądzie
+    cel: >-
+      Użytkownik przechodzi od logowania do raportu w czytelnym panelu (W-20). Karta:
+      docs/00-intake/funkcje/W-20.md, kryteria W-20/K1–K4. Design: word-PanelLogowanie.png, word-PanelSzczegol.png,
+      word-PanelPominiecie.png, word-PanelRaport.png, word-PanelKonto.png, word-PanelCzeka.png, word-PanelWygasla.png;
+      lista wyników według opisu w karcie. Poza zakresem: licznik demo (T24), anonimizacja, ocena AI, zmiany w silniku.
+    kryteria:
+      - "W-20/K1: Given panel 320 i 380 px, when użytkownik przechodzi od logowania z karty Redacta do raportu i konta, then każdy ekran ma nagłówek z logo i Moje konto, główny przycisk na dole i nic nie wychodzi poza panel (e2e)"
+      - "W-20/K2: Given dotychczasowe testy panelu, when działają na nowym wyglądzie, then przechodzą bez zmiany sprawdzanych zachowań (testy jednostkowe i e2e panel-*)"
+      - "W-20/K3: Given dowolny ekran panelu, when użytkownik go czyta, then nie ma przycisku ani obietnicy anonimizacji, przywracania danych i oceny AI (test jednostkowy tekstów)"
+      - "W-20/K4: Given punkt w wynikach, when użytkownik nie rozróżnia kolorów, then stan wynika z tekstu (test jednostkowy)"
+    pliki:
+      - apps/panel/src/App.tsx
+      - apps/panel/src/App.test.tsx
+      - apps/panel/src/ekrany.tsx
+      - apps/panel/src/ekrany/
+      - apps/panel/src/komponenty.tsx
+      - apps/panel/src/decyzje/
+      - apps/panel/src/raport/
+      - apps/panel/src/teksty.ts
+      - apps/panel/src/style.css
+      - apps/panel/public/
+      - e2e/panel-konto.spec.ts
+      - e2e/panel-start.spec.ts
+      - e2e/panel-decyzje.spec.ts
+      - e2e/panel-wyniki.spec.ts
+      - e2e/panel-logowanie.spec.ts
+      - e2e/panel-raport.spec.ts
+      - e2e/proba.spec.ts
+      - e2e/qa/M1-proba-calosc.spec.ts
+      - e2e/qa/M3-sprawdzenie-umowy.spec.ts
+      - e2e/qa/M4-decyzje-raport-licencja.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: [T15]
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite, office-js]
+    db_migracja: false
+
+  - id: T20
+    tytul: Panel ISKT w nowym wyglądzie
+    cel: >-
+      Administrator szybko znajduje klienta i jego licencję (W-21). Karta: docs/00-intake/funkcje/W-21.md, kryteria
+      W-21/K1–K4. Design: iskt-IsktLogowanie.png, iskt-IsktKod.png, iskt-PanelISKT.png, iskt-IsktKlient.png,
+      iskt-IsktNowa.png, iskt-IsktPrzepisy.png, iskt-IsktDziennik.png, iskt-IsktKonta.png. Poza zakresem: Oczekujące
+      i typ osoba indywidualna (T23), limit miesięczny, przegląd ogólny.
+    kryteria:
+      - "W-21/K1: Given zalogowany administrator, when używa menu na górze, then dochodzi do każdej dotychczasowej strony, a bieżąca pozycja ma aria-current (e2e wchodzi z /iskt/)"
+      - "W-21/K2: Given klienci w różnych stanach, when administrator wpisuje część nazwy bez względu na wielkość liter i wybiera stan, then tabela pokazuje tylko pasujących, a filtr zostaje w adresie strony (test jednostkowy i e2e)"
+      - "W-21/K3: Given dotychczasowe testy klientów, list, publikacji i niezapisanych zmian, when działają na nowym wyglądzie, then przechodzą bez zmiany sprawdzanych zachowań (testy jednostkowe i e2e iskt-*)"
+      - "W-21/K4: Given licencja kończąca się za 30 dni lub mniej, when administrator otwiera listę klientów, then widzi Kończy się za N dni z poprawną odmianą (test jednostkowy: 0, 1, 2, 5, 22, 30 i 31 dni)"
+    pliki:
+      - apps/iskt/src/
+      - apps/iskt/public/
+      - e2e/iskt-klienci.spec.ts
+      - e2e/iskt-listy.spec.ts
+      - e2e/qa/M2-konto-i-dostep.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt && pnpm build
+    zaleznosci: [T15, T18]
+    milestone: 5 Nowy wygląd
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite]
+    db_migracja: false
+
+  - id: T21
+    tytul: Baza typów klientów, demo, próśb i zapisów
+    cel: >-
+      Serwer zna osoby indywidualne, liczy demo i przechowuje prośby oraz zapisy na start (W-22, W-23, W-24, ADR-008,
+      ADR-009). Karty: docs/00-intake/funkcje/W-22.md, W-23.md, W-24.md; kryteria W-22/K3, K6, W-23/K7, W-24/K5.
+      Design: brak, bez ekranów. Nie uruchamiaj shctl db: lokalna baza ma dane właściciela, migracje sprawdza job CI baza.
+      Poza zakresem: ekrany i logika tras (T22–T25).
+    kryteria:
+      - "Migracje tylko poszerzają schemat: baza od zera przechodzi, a na danych poprzedniej wersji konta, organizacje, licencje i sprawdzenia zostają bez zmian; samorząd i firma nadal wymagają NIP (pgTAP i nowy krok joba baza: migracje do 20261227093000, przykładowe dane, supabase migration up, porównanie); docs/07-realizacja/kopia-bazy.md ma komendy pełnej kopii z kontami, jej sprawdzenia i przywrócenia"
+      - "W-22/K3: Given 4 wykorzystane sprawdzenia, when przychodzą dwa równoczesne starty, then udaje się jeden, a drugi dostaje limit_demo; ten sam identyfikator i zapis bez startu nie omijają ani nie dublują licznika (pgTAP i test równoczesny)"
+      - "W-22/K6: Given usunięte konto z demo, when ten sam adres rejestruje się przed upływem 12 miesięcy, then nie dostaje nowego demo; zostaje tylko HMAC adresu (pgTAP)"
+      - "W-23/K7 i W-24/K5: Given prośba starsza niż 90 dni, zapis niepotwierdzony od 7 dni i potwierdzony od 12 miesięcy oraz ślad demo starszy niż 12 miesięcy, when działa czyszczenie, then znikają, a konto zostaje (pgTAP z przesuniętym czasem)"
+      - "Każda nowa tabela ma RLS bez dostępu dla anon i authenticated, a funkcje włączenia demo, prośby, przypisania, odrzucenia i zapisów mają testy pozytywne i odmowy dla każdej innej roli; przypisanie jest jedną transakcją z wpisem w dzienniku (pgTAP)"
+      - "Kontrakt ma typy i schematy nowych danych, a trasy dostep, oczekujace i zapisy są zarejestrowane w API i do czasu T22–T25 odpowiadają 501 (test API)"
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/config.toml
+      - packages/kontrakt/src/
+      - supabase/functions/api/app.ts
+      - supabase/functions/api/app.test.ts
+      - supabase/functions/api/dostep.ts
+      - supabase/functions/api/dane.ts
+      - supabase/functions/api/srodowisko.ts
+      - supabase/functions/api/konfiguracja.test.ts
+      - supabase/functions/api/trasy/dostep.ts
+      - supabase/functions/api/trasy/oczekujace.ts
+      - supabase/functions/api/trasy/zapisy.ts
+      - .github/workflows/ci.yml
+      - docs/07-realizacja/kopia-bazy.md
+      - .env.example
+    testy: pnpm lint && pnpm typecheck && pnpm test packages/kontrakt supabase/functions
+    zaleznosci: [T17]
+    milestone: 6 Typy klientów i demo
+    typ: feature
+    kategoria: baza
+    stack: [supabase]
+    db_migracja: true
+
+  - id: T22
+    tytul: Wybór dostępu i demo w serwisie
+    cel: >-
+      Osoba po rejestracji włącza demo albo prosi o dostęp przez organizację (W-22). Karta:
+      docs/00-intake/funkcje/W-22.md, kryteria W-22/K1, K2, K7. Design: konto-KontoWybor.png, konto-KontoTrybDemo.png,
+      konto-KontoWDemo.png, konto-KontoCzeka.png; formularz prośby jak konto-Konto.png. Nie uruchamiaj shctl db.
+      Poza zakresem: panel ISKT (T23), licznik w Wordzie (T24); przycisku Powiadom mnie nie pokazuj, dodaje go T25.
+    kryteria:
+      - "W-22/K1: Given potwierdzony adres spoza list organizacji, when osoba się loguje, then widzi /dostep; adres z listy organizacji prowadzi od razu do aktywnego konta (e2e dostep-demo.spec.ts od /rejestracja)"
+      - "W-22/K2: Given wybór Dla siebie i trzy zgody, when osoba włącza demo, then ma 5 sprawdzeń, wszystkie opublikowane listy i może pracować w Wordzie bez działania ISKT (e2e i test API)"
+      - "W-22/K7: Given wybór Przez organizację, when osoba wysyła prośbę dwa razy, then istnieje jedna prośba z ostatnimi danymi, a osoba nie ma dostępu do list i wzorów (test API i e2e)"
+      - "Stany z karty: brak zgody, zła nazwa, zły NIP, wysyłanie, awaria i odmowa mają teksty z karty, a błąd dostaje fokus (test jednostkowy)"
+      - "Logi i odpowiedzi nie mają danych osobowych poza własnym kontem (test API); kontrola z e2e/pomoc/wyglad.ts przechodzi dla nowych stron"
+    pliki:
+      - apps/www/src/pages/dostep.astro
+      - apps/www/src/pages/dostep/
+      - apps/www/src/pages/konto.astro
+      - apps/www/src/pages/potwierdz.astro
+      - apps/www/src/pages/regulamin.astro
+      - apps/www/src/pages/informacja-o-danych.astro
+      - apps/www/src/konto/
+      - supabase/functions/api/trasy/dostep.ts
+      - supabase/functions/api/trasy/dostep.test.ts
+      - supabase/functions/api/trasy/konto.ts
+      - supabase/functions/api/trasy/konto.test.ts
+      - e2e/dostep-demo.spec.ts
+      - e2e/serwis-konto.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/www supabase/functions && pnpm build
+    zaleznosci: [T18, T21]
+    milestone: 6 Typy klientów i demo
+    typ: feature
+    kategoria: frontend
+    stack: [astro, supabase]
+    db_migracja: false
+
+  - id: T23
+    tytul: Oczekujące i typy klientów w panelu ISKT
+    cel: >-
+      Administrator widzi czekające osoby i daje im dostęp (W-23). Karta: docs/00-intake/funkcje/W-23.md, kryteria
+      W-23/K1–K6, K8. Design: iskt-PanelISKT.png, iskt-IsktNowa.png; lista Oczekujące w układzie tabeli klientów, brak
+      własnej planszy. Nie uruchamiaj shctl db. Poza zakresem: strony serwisu (T22), zapisy na start (T25).
+    kryteria:
+      - "W-23/K1: Given dwa potwierdzone konta bez dostępu, when administrator otwiera panel, then menu pokazuje Oczekujące z liczbą 2, a lista ich dane i czas oczekiwania; W-23/K8: osoba z prośbą, która włączyła demo, zostaje na liście z napisem Ma demo, po przypisaniu ma dostęp organizacji, a po odrzuceniu zachowuje demo (e2e iskt-oczekujace.spec.ts od /iskt/ i test API)"
+      - "W-23/K2: Given prośba osoby, when administrator przypisuje ją do nowej organizacji, then powstają organizacja, jednostka, demo na 14 dni, osoba i wpis w dzienniku, a osoba od razu ma dostęp w Wordzie (e2e i test API)"
+      - "W-23/K3: Given organizacja bez wolnego stanowiska, when administrator przypisuje osobę, then dostaje komunikat z karty, a osoba zostaje na liście (test API i jednostkowy)"
+      - "W-23/K4: Given prośba, when administrator ją odrzuca, then znika z listy, a osoba widzi odmowę i może wybrać demo albo poprosić ponownie (e2e)"
+      - "W-23/K5: Given klienci trzech typów, when administrator wybiera typ Osoba indywidualna, then widzi tylko osoby z licencją 1 stanowisko i postępem N z 5 sprawdzeń (test jednostkowy i e2e)"
+      - "W-23/K6: Given ekspert bez roli administratora albo użytkownik, when odpytuje API o oczekujących, then dostaje odmowę i żadnych danych (test API)"
+    pliki:
+      - apps/iskt/src/
+      - supabase/functions/api/trasy/oczekujace.ts
+      - supabase/functions/api/trasy/oczekujace.test.ts
+      - supabase/functions/api/trasy/admin.ts
+      - supabase/functions/api/trasy/admin.test.ts
+      - supabase/functions/api/poczta.ts
+      - supabase/functions/api/poczta.test.ts
+      - e2e/iskt-oczekujace.spec.ts
+      - e2e/iskt-klienci.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt supabase/functions && pnpm build
+    zaleznosci: [T20, T22]
+    milestone: 6 Typy klientów i demo
+    typ: feature
+    kategoria: frontend
+    stack: [react, supabase]
+    db_migracja: false
+
+  - id: T24
+    tytul: Limit demo w panelu Worda
+    cel: >-
+      Osoba w demo widzi, ile sprawdzeń zostało, i kończy pracę po piątym (W-22). Karta:
+      docs/00-intake/funkcje/W-22.md, kryteria W-22/K4, K5. Design: word-PanelKoniecDemo.png bez anonimizacji,
+      word-PanelCzeka.png. Nie uruchamiaj shctl db. Poza zakresem: wybór dostępu (T22); przycisku Powiadom mnie nie pokazuj, dodaje go T25.
+    kryteria:
+      - "Panel przed szukaniem fraz wywołuje start sprawdzenia, a licznik N z 5 i przypomnienie o dokumentach fikcyjnych są na ekranie wyboru listy i w Moje konto; zmiana licznika jest ogłaszana czytnikowi (e2e panel-demo.spec.ts od /panel/)"
+      - "W-22/K4: Given start sprawdzenia, when panel ponawia go z tym samym identyfikatorem albo odczyt dokumentu się nie udaje przed startem, then licznik nie rośnie drugi raz (test jednostkowy i API)"
+      - "W-22/K5: Given 5 wykorzystanych sprawdzeń, when osoba wraca do ostatniego wyniku, then decyzje, wzory i raport działają, a nowe Sprawdź pokazuje ekran końca demo (e2e)"
+      - "Organizacje sprawdzają dokumenty bez limitu i bez zmian w zachowaniu (dotychczasowe testy panel-*)"
+      - "Konto bez dostępu ma w Wordzie odnośnik do wyboru dostępu w serwisie (test jednostkowy)"
+    pliki:
+      - apps/panel/src/
+      - supabase/functions/api/trasy/sprawdzenia.ts
+      - supabase/functions/api/trasy/sprawdzenia.test.ts
+      - e2e/panel-demo.spec.ts
+      - e2e/panel-start.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel supabase/functions && pnpm build
+    zaleznosci: [T19, T22]
+    milestone: 6 Typy klientów i demo
+    typ: feature
+    kategoria: frontend
+    stack: [react, office-js, supabase]
+    db_migracja: false
+
+  - id: T25
+    tytul: Zapis na listę oczekujących na start
+    cel: >-
+      Gość zostawia e-mail, a ISKT widzi listę zapisanych (W-24, ADR-009). Karta: docs/00-intake/funkcje/W-24.md,
+      kryteria W-24/K1–K4, K6–K8. Design: formularz na www-Main.png, konto-KontoWDemo.png, word-PanelKoniecDemo.png,
+      strony potwierdzenia jak konto-KontoKod.png, widok ISKT jak iskt-PanelISKT.png. Nie uruchamiaj shctl db.
+      Poza zakresem: wysyłka do całej listy i prawdziwa poczta.
+    kryteria:
+      - "W-24/K1: Given formularz na każdej z sześciu stron, when gość zapisuje się i potwierdza link, then administrator widzi go w menu Zapisy na start ze stroną, z której przyszedł; przyciski i pozycja menu Zapisz się prowadzą do formularza, a dane kontaktowe ISKT są przy nim tylko po ustawieniu (e2e zapisy.spec.ts od /)"
+      - "W-24/K2: Given adres na liście i adres spoza niej, when ktoś je zapisuje, then odpowiedzi są identyczne; seria prób daje 429, a logi nie mają adresów ani tokenów (test API)"
+      - "W-24/K3: Given link otwarty bez kliknięcia przycisku, when program pocztowy go sprawdza, then zapis nie jest potwierdzony ani usunięty (test API i e2e)"
+      - "W-24/K4: Given potwierdzony zapis, when osoba się wypisuje, then w bazie nie ma jej adresu ani organizacji; W-24/K8: zapis przez Powiadom mnie da się usunąć z konta i linkiem z wiadomości, także po usunięciu konta, a cudza sesja i zły token niczego nie usuwają (test API i e2e)"
+      - "W-24/K6: Given osoba w demo, when wybiera Powiadom mnie w koncie albo w Wordzie, then jest zapisana, a przycisk zmienia się w Napiszemy na i jej adres (test jednostkowy i API)"
+      - "W-24/K7: Given administrator, when pobiera plik, then ma polskie znaki, bezpieczne komórki i wpis w dzienniku bez adresów; inne role dostają odmowę (test API)"
+    pliki:
+      - apps/www/src/
+      - apps/iskt/src/
+      - apps/panel/src/ekrany/
+      - apps/panel/src/teksty.ts
+      - supabase/functions/api/trasy/zapisy.ts
+      - supabase/functions/api/trasy/zapisy.test.ts
+      - supabase/functions/api/poczta.ts
+      - supabase/functions/api/poczta.test.ts
+      - e2e/zapisy.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: [T23, T24]
+    milestone: 7 Zapisy na start i wydanie
+    typ: feature
+    kategoria: frontend
+    stack: [astro, react, supabase]
+    db_migracja: false
+
+  - id: T26
+    tytul: Dokumentacja wydania i scenariusz pokazu
+    cel: >-
+      Właściciel przechodzi pokaz i aktualizuje lokalną wersję bez pytania o pomoc (wszystkie wymagania). Karta: brak,
+      dokumentacja. Design: brak. Poza zakresem: zmiany w kodzie aplikacji, regulamin i treść prawna.
+    kryteria:
+      - "docs/wydanie/produktowa/uzytkownik.md opisuje rejestrację, demo, dostęp przez organizację, Oczekujące i zapisy na start językiem użytkownika"
+      - "docs/wydanie/techniczna/pokaz.md ma scenariusz O-11–O-18 krok po kroku, próby 8 i 10–12 w Word online listę warunków publikacji z ADR-010 oraz aktualizację lokalnej bazy przez shctl db migrate z kopią przed zmianą i bez resetu"
+      - "README.md i AGENTS.md opisują nowe trasy, zmienne i packages/wyglad, a wszystkie odnośniki w README.md prowadzą do istniejących plików (sprawdzone poleceniem w raporcie)"
+      - "bash scripts/check-dod.sh i node scripts/dev/dane-w-repo.ts przechodzą"
+    pliki:
+      - docs/wydanie/produktowa/
+      - docs/wydanie/techniczna/
+      - README.md
+      - AGENTS.md
+    testy: bash scripts/check-dod.sh && node scripts/dev/dane-w-repo.ts
+    zaleznosci: [T25]
+    milestone: 7 Zapisy na start i wydanie
+    typ: docs
+    kategoria: frontend
+    stack: [astro, react, supabase]
+    db_migracja: false

@@ -10,7 +10,7 @@ Trzy aplikacje (Astro, React, React z Fluent UI) mają dziś osobne style i inny
 ## Decyzja
 
 - Nowy pakiet `packages/wyglad` trzyma zmienne CSS (kolory, pismo, odstępy, promienie), wspólne klasy podstawowe (przycisk, pole, odnośnik, tabela, komunikat, fokus) i te same wartości w TypeScript dla motywu Fluent UI.
-- Kolory: tekst i główny przycisk `#163B1D`, zieleń `#86AA79`, jasne tło `#E9F0E5`, linie `#C9D5C4`, błąd `#A3271F`, fokus: żółta obwódka `#E9B824` 3 px i przy niej ciemna `#163B1D` 2 px, bo sama żółta ma na bieli za mały kontrast. Zieleń `#86AA79` nie jest kolorem tekstu na białym.
+- Kolory: tekst i główny przycisk `#163B1D`, zieleń `#86AA79`, jasne tło `#E9F0E5`, linie ozdobne `#C9D5C4`, obramowanie pól `#163B1D`, błąd `#A3271F`, fokus: żółta obwódka `#E9B824` 3 px i przy niej ciemna `#163B1D` 2 px, bo sama żółta ma na bieli za mały kontrast. Zieleń `#86AA79` nie jest kolorem tekstu na białym.
 - Czcionki Wix Madefor Display i Text jako pliki WOFF2 w repo albo z pakietu npm na licencji OFL, z polskimi znakami, serwowane z Redacty. Plik licencji idzie razem z nimi.
 - Fluent UI zostaje w panelu Worda: zmienia się motyw i style, nie biblioteka.
 - Test pilnuje kontrastu par kolorów (tekst 4,5 do 1, fokus i obramowania pól 3 do 1), a test E2E braku połączeń z innymi serwerami (wyjątek: Office.js).
