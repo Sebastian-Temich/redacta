@@ -40,6 +40,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 cykl `M2-nowy-wyglad`: start (zlecenie_od 2026-12-30T01:03:16Z), cykl M1 w docs/cykle/M1/
 - 2026-12-30 `00-intake`: in-progress
 - 2026-12-30 `00-intake`: review
+- 2026-12-30 `00-intake`: iteracja 2 (FAIL review PR #46)
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
