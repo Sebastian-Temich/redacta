@@ -210,6 +210,7 @@ test('zrzuty 1: formularz zapisu, potwierdzenie i wypisanie', async ({ page, req
   await zrzut(page, 'zapis-blad');
   await formularz.getByLabel('E-mail').fill(email);
   await formularz.getByLabel('Organizacja (opcjonalnie)').fill('Gmina Zażółcona');
+  await formularz.getByLabel('Gdzie użyjesz Redacty?').selectOption({ label: 'W urzędzie lub samorządzie' });
   await formularz.getByRole('button', { name: 'Zapisz się na listę' }).click();
   await expect(formularz.getByRole('status')).toHaveText(/^Sprawdź pocztę/);
   await zrzut(page, 'zapis-wyslany');
