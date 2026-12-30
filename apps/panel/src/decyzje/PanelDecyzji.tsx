@@ -1,7 +1,7 @@
 import { POWODY, type PowodPominiecia } from '@redacta/kontrakt';
 import { Button, Select } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
-import { Akcje, Alert, Naglowek, Przycisk } from '../komponenty.tsx';
+import { Akcje, Alert, fokusWPasku, Naglowek, Przycisk } from '../komponenty.tsx';
 import { useSprawdzenie } from '../sprawdzenie/kontekst.tsx';
 import { kotwicaPoZdaniu, wedlugWagi, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import { useWord } from '../word/kontekst.ts';
@@ -94,7 +94,7 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
   const { biezace, zapis } = useSprawdzenie();
   const komunikat = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (zFokusem) komunikat.current?.focus();
+    if (zFokusem) fokusWPasku(komunikat.current);
   }, [zFokusem]);
   // Następny bez decyzji za tym punktem, a po ostatnim od początku.
   const kolejne = wedlugWagi(biezace?.punkty ?? []);
@@ -191,7 +191,7 @@ export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
             ustawPowod(false);
             ustawBlad(undefined);
             // Przycisk „Pomiń” wraca dopiero po odświeżeniu ekranu.
-            setTimeout(() => przyciskPomin.current?.focus());
+            setTimeout(() => fokusWPasku(przyciskPomin.current));
           }}
         />
       ) : (

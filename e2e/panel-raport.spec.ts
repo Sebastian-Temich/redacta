@@ -210,7 +210,6 @@ async function sprawdzUklad(page: Page, ekran: string, glowny: Locator) {
   await expect(logo, ekran).toBeInViewport({ ratio: 1 });
   await expect.poll(() => logo.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth), { message: `logo: ${ekran}` }).toBeGreaterThan(0);
   await expect(menu.getByRole('link', { name: 'Moje konto' }), ekran).toBeInViewport({ ratio: 1 });
-  const rozmiar = page.viewportSize()!;
   for (const width of [320, 380]) {
     await page.setViewportSize({ width, height: 800 });
     const usterki = () =>
@@ -230,7 +229,9 @@ async function sprawdzUklad(page: Page, ekran: string, glowny: Locator) {
       }, width);
     await expect.poll(usterki, { message: `${ekran}, ${width} px` }).toEqual([]);
   }
-  await page.setViewportSize(rozmiar);
+  // Następny ekran ma się otworzyć od góry także wtedy, gdy ten był przewinięty do końca niskiego okna.
+  await page.setViewportSize({ width: 320, height: 620 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 }
 
 test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje konto” i główny przycisk na dole', async ({ page, request }) => {
@@ -248,12 +249,21 @@ test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje kon
   await przycisk(page, 'Pomiń').click();
   await expect(naglowek(page, 'Dlaczego pomijasz krytyczny wynik?')).toBeVisible();
   await uklad('powód pominięcia', 'Pomiń wynik');
+  await przycisk(page, 'Anuluj').click();
+  await expect(przycisk(page, 'Pomiń')).toBeFocused();
+  await uklad('szczegół po „Anuluj”', 'Wstaw zapis');
+  await przycisk(page, 'Pomiń').click();
   await page.getByLabel('Dlaczego pomijasz krytyczny wynik?').selectOption('Strony uzgodniły inaczej');
   await przycisk(page, 'Pomiń wynik').click();
   await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeFocused();
   await sprawdzUklad(page, 'szczegół po decyzji', odnosnik('Następny wynik'));
+  await odnosnik('Następny wynik').click();
+  await expect(naglowek(page, KRYTYCZNY)).toHaveCount(0);
+  await uklad('następny punkt', 'Wstaw zapis');
 
   await odnosnik('Wróć').click();
+  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await sprawdzUklad(page, 'powrót do wyników', odnosnik('Utwórz raport'));
   await otworzRaport(page);
   await uklad('raport', 'Zapisz PDF');
   await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Moje konto' }).click();

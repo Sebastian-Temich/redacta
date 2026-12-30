@@ -6,12 +6,25 @@ import { TEKSTY } from './teksty.ts';
 /** `true`, gdy panel pokazał już jakiś ekran. Pierwszy nie zabiera fokusu z dokumentu. */
 export const PoPierwszymEkranie = createContext<{ current: boolean }>({ current: false });
 
-/** Nagłówek ekranu. Po zmianie ekranu dostaje fokus, żeby czytnik od razu go przeczytał. */
+/**
+ * Fokus na elemencie w pasku na dole. Przeglądarka przewinęłaby ekran, chociaż przyklejony pasek już widać, więc
+ * panel przewija sam i tylko wtedy, gdy element jest poza oknem (niskie okno bez przyklejonego paska).
+ */
+export function fokusWPasku(element: HTMLElement | null) {
+  if (!element) return;
+  element.focus({ preventScroll: true });
+  const { top, bottom } = element.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) element.scrollIntoView({ block: 'nearest' });
+}
+
+/** Nagłówek ekranu. Po zmianie ekranu dostaje fokus, żeby czytnik od razu go przeczytał, a panel wraca na górę. */
 export function Naglowek({ id, children }: { id?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const poPierwszym = useContext(PoPierwszymEkranie);
   useEffect(() => {
-    if (poPierwszym.current) ref.current?.focus();
+    if (poPierwszym.current) ref.current?.focus({ preventScroll: true });
+    // Adres po # nie zmienia przewinięcia, więc po długiej liście logo i „Moje konto” byłyby poza widokiem.
+    window.scrollTo(0, 0);
     poPierwszym.current = true;
   }, [poPierwszym]);
   return (

@@ -2,10 +2,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { screen, within } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { sciezkaZAdresu } from './App.tsx';
 import { ekrany, type Ekran } from './ekrany.tsx';
-import { naglowek, otworz, posprzataj, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
+import { idz, naglowek, otworz, posprzataj, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
 
 afterEach(posprzataj);
 
@@ -56,6 +56,23 @@ it('W-20/K1: logo prowadzi na start, a „Moje konto” jest w nagłówku także
   zalogowany(api);
   otworz();
   await naglowekPanelu('Co sprawdzić w tym dokumencie?');
+});
+
+it('W-20/K1: kolejny ekran otwiera się od góry, z widocznym nagłówkiem panelu', async () => {
+  zalogowany(udawaneApi());
+  otworz();
+  await naglowek('Co sprawdzić w tym dokumencie?');
+  const przewin = vi.spyOn(window, 'scrollTo');
+  for (const [adres, tytul] of [
+    ['#/konto', 'Moje konto'], ['#/raport', 'Raport ze sprawdzenia'], ['#/proba', 'Próba możliwości Worda'],
+    ['#/', 'Co sprawdzić w tym dokumencie?'],
+  ] as const) {
+    przewin.mockClear();
+    await idz(adres);
+    await naglowek(tytul);
+    expect(przewin, adres).toHaveBeenCalledWith(0, 0);
+  }
+  przewin.mockRestore();
 });
 
 // Ekran próby (ekrany/proba) jest narzędziem technicznym i nie ma go w zwykłym buildzie.
