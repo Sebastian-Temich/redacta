@@ -28,6 +28,12 @@ export const uprawnienia = (stan: StanDostepu, zmiany: Partial<Uprawnienia> = {}
   ...zmiany,
 });
 
+/** Demo osoby: bez organizacji i daty końca, z licznikiem (W-22). */
+export const wDemo = (wykorzystane: number): Uprawnienia =>
+  uprawnienia('probna', {
+    plan: 'demo', demo: { wykorzystane, limit: 5 }, wazna_do: null, pelny_dostep_do: null, organizacja: null, jednostka: null,
+  });
+
 /** Paczka z listą „Umowa powierzenia” w podanej wersji; `null` to lista bez obowiązującej wersji. */
 export function paczkaList(wersja: string | null, zmiany: Partial<ListaPanelu> = {}): PaczkaList {
   const lista: ListaPanelu = {
@@ -52,6 +58,10 @@ export function udawaneApi() {
     potwierdzone: new Set<string>(),
     /** Odpowiedź na wybraną trasę zamiast zwykłej. */
     zamiast: {} as Record<string, { status: number; tresc?: unknown } | Promise<{ status: number; tresc?: unknown }>>,
+    /** Trasa, którą serwer wykona, ale odpowiedź zginie po drodze. */
+    utracona: '',
+    /** Sprawdzenia, które zużyły demo. */
+    uzyciaDemo: new Set<string>(),
     zapytania: [] as { trasa: string; tresc: unknown }[],
     /** Trasa i status każdej odpowiedzi. */
     odpowiedzi: [] as string[],
@@ -69,6 +79,16 @@ export function udawaneApi() {
         totp: false, urzadzenie_potwierdzone: api.potwierdzone.has(urzadzenie),
       },
     };
+  };
+  /** Jak na serwerze: znane id nie zużywa drugi raz. `false`: limit wykorzystany. */
+  const uzyjDemo = (id: string): boolean => {
+    const dostep = api.dostep.tresc as Uprawnienia;
+    if (!dostep.demo || api.uzyciaDemo.has(id)) return true;
+    const { wykorzystane, limit } = dostep.demo;
+    if (wykorzystane >= limit) return false;
+    api.uzyciaDemo.add(id);
+    api.dostep.tresc = { ...dostep, demo: { wykorzystane: wykorzystane + 1, limit } };
+    return true;
   };
   const odpowiedz = (trasa: string, tresc: Record<string, string>, naglowki: Headers): { status: number; tresc?: unknown } => {
     const urzadzenie = naglowki.get('x-redacta-urzadzenie') ?? '';
@@ -112,6 +132,12 @@ export function udawaneApi() {
       if (stan === 'wygasla') return { status: 403, tresc: { kod: 'licencja_wygasla' } };
       if (trasa === 'GET /api/sprawdzenia/klucz') return { status: 200, tresc: { klucz: '0f'.repeat(32) } };
       if (trasa === 'GET /api/sprawdzenia') return { status: 200, tresc: api.historia };
+      if (/^POST \/api\/sprawdzenia(\/start)?$/.test(trasa) && !uzyjDemo(tresc.id!)) {
+        return { status: 403, tresc: { kod: 'limit_demo' } };
+      }
+      if (trasa === 'POST /api/sprawdzenia/start') {
+        return { status: 200, tresc: { demo: (api.dostep.tresc as Uprawnienia).demo ?? null } };
+      }
       if (trasa === 'POST /api/sprawdzenia') {
         const nowe = { ...(tresc as unknown as NoweSprawdzenie), kiedy: '2026-12-27T10:00:00.000Z', decyzje: {} };
         if (!api.historia.some((h) => h.id === nowe.id)) api.historia.unshift(nowe);
@@ -138,6 +164,7 @@ export function udawaneApi() {
     api.zapytania.push({ trasa, tresc });
     if (!api.polaczenie) throw new TypeError('brak sieci');
     const o = (await api.zamiast[trasa]) ?? odpowiedz(trasa, tresc, new Headers(opcje.headers));
+    if (api.utracona === trasa) throw new TypeError('odpowiedź zginęła');
     api.odpowiedzi.push(`${trasa} ${o.status}`);
     return new Response(o.tresc === undefined ? null : JSON.stringify(o.tresc), { status: o.status });
   });

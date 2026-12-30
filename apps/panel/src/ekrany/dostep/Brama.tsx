@@ -1,4 +1,4 @@
-import type { Uprawnienia } from '@redacta/kontrakt';
+import type { PostepDemo, Uprawnienia } from '@redacta/kontrakt';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KontekstSesji, useSesja } from '../../sesja/kontekst.ts';
 import { utworzPamiec } from '../../sesja/pamiec.ts';
@@ -69,19 +69,21 @@ function Etapy(ekran: Ekran) {
     case 'awaria':
       return <Awaria />;
     case 'dostep': {
-      const { uprawnienia, email, zPamieci } = etap;
+      const { uprawnienia, demo, email, zPamieci } = etap;
       if (uprawnienia.stan === 'czeka') return <Czeka email={email} zPamieci={zPamieci} />;
       // Klucz: inna osoba na tym samym komputerze zaczyna bez wyboru i sprawdzenia poprzedniej.
-      return <ZDostepem key={email} uprawnienia={uprawnienia} zPamieci={zPamieci} {...ekran} />;
+      return <ZDostepem key={email} uprawnienia={uprawnienia} demo={demo} zPamieci={zPamieci} {...ekran} />;
     }
   }
 }
 
-function ZDostepem({ uprawnienia, zPamieci, poWygasnieciu, children }: { uprawnienia: Uprawnienia; zPamieci: boolean } & Ekran) {
+function ZDostepem({ uprawnienia, demo, zPamieci, poWygasnieciu, children }: {
+  uprawnienia: Uprawnienia; demo: PostepDemo | undefined; zPamieci: boolean;
+} & Ekran) {
   const [sameBraki, ustawSameBraki] = useState(false);
   return (
     <ZeSprawdzeniem>
-      <Paski uprawnienia={uprawnienia} zPamieci={zPamieci} />
+      <Paski uprawnienia={uprawnienia} demo={demo} zPamieci={zPamieci} />
       {uprawnienia.stan === 'wygasla' && !sameBraki && !poWygasnieciu ? (
         <Wygasla uprawnienia={uprawnienia} pokazBraki={() => ustawSameBraki(true)} />
       ) : (

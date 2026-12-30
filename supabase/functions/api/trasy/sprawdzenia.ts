@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import {
-  czyNoweSprawdzenie, czyZapisDecyzji, type KluczSkrotu, type SprawdzenieZHistorii, type WzorPunktu, type ZapisaneSprawdzenie,
+  czyNoweSprawdzenie, czyStartSprawdzenia, czyZapisDecyzji, type KluczSkrotu, type SprawdzenieZHistorii, type WynikStartu,
+  type WzorPunktu, type ZapisaneSprawdzenie,
 } from '../../../../packages/kontrakt/src/index.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
@@ -10,7 +11,7 @@ import { zapiszLog } from '../log.ts';
 import { wymagajSesji, wymagajUrzadzenia } from '../sesja.ts';
 import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 
-/** Praca w bazie dla osoby z ważną licencją. Odmowa listy spoza licencji też trafia do logu. */
+/** Praca w bazie dla osoby z ważną licencją. Odmowa listy spoza licencji i wykorzystane demo też trafiają do logu. */
 async function zLicencja<W>(z: Zaleznosci, c: Kontekst, praca: (q: Zapytanie) => Promise<W[]>): Promise<W> {
   try {
     const [w] = await z.baza.jakoOsoba(c.get('sesja').kto, async (q) => {
@@ -20,7 +21,9 @@ async function zLicencja<W>(z: Zaleznosci, c: Kontekst, praca: (q: Zapytanie) =>
     if (!w) throw new Error('funkcja SQL nie zwróciła wiersza');
     return w;
   } catch (blad) {
-    if (blad instanceof BladApi && blad.tresc.kod === 'lista_spoza_licencji') zapiszLog(c, 'dostep.odmowa', blad.tresc.kod);
+    const kod = blad instanceof BladApi ? blad.tresc.kod : undefined;
+    if (kod === 'lista_spoza_licencji') zapiszLog(c, 'dostep.odmowa', kod);
+    if (kod === 'limit_demo') zapiszLog(c, 'sprawdzenie.limit_demo');
     throw blad;
   }
 }
@@ -41,6 +44,16 @@ export function trasySprawdzen(z: Zaleznosci) {
     const { klucz } = await zLicencja(z, c, (q) => q<{ klucz: string | null }>('select redacta.klucz_skrotu() as klucz'));
     if (!klucz) throw new Error('organizacja bez klucza');
     return c.json({ klucz } satisfies KluczSkrotu);
+  });
+
+  /** Przed szukaniem fraz. W demo zużywa jedno sprawdzenie, a ponowienie z tym samym `id` już nie (W-22/K4). */
+  trasy.post('/start', async (c) => {
+    const dane = await pola(c);
+    if (!czyStartSprawdzenia(dane)) throw new BladApi(422, 'niepoprawne_dane');
+    const { wynik } = await zLicencja(z, c, (q) =>
+      q<{ wynik: WynikStartu }>('select redacta.sprawdzenie_start($1, $2) as wynik', [dane.id, dane.lista]),
+    );
+    return c.json(wynik);
   });
 
   trasy.post('/', async (c) => {

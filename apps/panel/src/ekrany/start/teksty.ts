@@ -1,7 +1,17 @@
 import type { Czesc, Pominiete } from '../../odczyt/dokument.ts';
+import { TEKSTY_WYNIKU } from '../wyniki/teksty.ts';
 
 /** Treść ekranu startowego z karty W-07 i makiety `Panel.dc.html`. */
 export const TEKSTY_STARTU = {
+  tytul: 'Co sprawdzić w tym dokumencie?',
+  wybor: 'Wybierz listę kontrolną.',
+  listy: 'Listy kontrolne',
+  wkrotce: 'Wkrótce',
+  czegoNieTytul: 'Czego nie sprawdzimy',
+  sprawdzDokument: 'Sprawdź dokument',
+  sprawdzZaznaczenie: 'Sprawdź zaznaczenie',
+  /** Karta W-22, błąd po naszej stronie. To sprawdzenie się nie liczy. */
+  polaczenie: 'Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.',
   /** Karta W-20, ekran po zalogowaniu. */
   lokalnie: 'Dokument zostaje na Twoim komputerze.',
   czytamy: 'Czytamy dokument…',
@@ -12,10 +22,17 @@ export const TEKSTY_STARTU = {
   za_dlugi: 'Dokument jest za długi. Sprawdzamy do 60 stron. Zaznacz fragment i wybierz „Sprawdź zaznaczenie”.',
   za_krotkie_zaznaczenie: 'Zaznacz dłuższy fragment.',
   wybierz: 'Wybierz listę.',
+  listaPozaLicencja: TEKSTY_WYNIKU.listaPozaLicencja,
   niePasuje: 'Ten dokument nie wygląda na umowę powierzenia. Możesz sprawdzić go mimo to.',
   /** Karta W-08, błąd odczytu reguł. */
   bladList: 'Nie udało się wczytać listy. Spróbuj ponownie.',
   czegoNie: 'Śledzonych zmian, pól tekstowych, tekstu ukrytego i załączników. Ostrzeżemy, jeśli dokument je zawiera.',
+} as const;
+
+/** Podsumowanie dostępu na dole ekranu. */
+export const TEKSTY_PLANU = {
+  organizacja: 'Organizacja', jednostka: 'Jednostka', plan: 'Plan', waznyDo: 'Ważny do',
+  plany: { pokazowy: 'Dostęp pokazowy', organizacja: 'Licencja organizacji', demo: 'Tryb demo' },
 } as const;
 
 /** W-06: wycofanie jedynej wersji. */

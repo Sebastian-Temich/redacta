@@ -1,6 +1,7 @@
 import {
-  czyKontoPanelu, czyPaczkaList, czyUprawnienia, SCIEZKA_LIST, SCIEZKA_UPRAWNIEN, SCIEZKI_KONTA, SCIEZKI_SESJI,
-  SCIEZKI_URZADZEN, type KontoPanelu, type ListaPanelu, type OdpowiedzSesji, type PowodOdmowy, type Uprawnienia,
+  czyKontoPanelu, czyPaczkaList, czyUprawnienia, czyWynikStartu, SCIEZKA_LIST, SCIEZKA_STARTU, SCIEZKA_UPRAWNIEN,
+  SCIEZKI_KONTA, SCIEZKI_SESJI, SCIEZKI_URZADZEN, type KontoPanelu, type ListaPanelu, type OdpowiedzSesji, type PostepDemo,
+  type PowodOdmowy, type StartSprawdzenia, type Uprawnienia,
 } from '@redacta/kontrakt';
 import { BladZadania, utworzKlienta } from './klient.ts';
 import type { Pamiec } from './pamiec.ts';
@@ -17,13 +18,23 @@ export type Etap =
   | { etap: 'logowanie' }
   /** `blad`: kod błędu z wysyłki wiadomości. */
   | { etap: 'kod'; email: string; blad?: string }
-  /** `zPamieci`: serwer nie odpowiada, a dostęp był potwierdzony w ostatnich 24 godzinach (W-03 R5). */
-  | { etap: 'dostep'; email: string; uprawnienia: Uprawnienia; zPamieci: boolean }
+  /**
+   * `zPamieci`: serwer nie odpowiada, a dostęp był potwierdzony w ostatnich 24 godzinach (W-03 R5).
+   * `demo`: bieżący licznik. Po starcie zmienia się tylko on, a nie `uprawnienia`, bo ich zmiana oznacza powrót do
+   * panelu i ponowny odczyt list i dokumentu.
+   */
+  | { etap: 'dostep'; email: string; uprawnienia: Uprawnienia; zPamieci: boolean; demo?: PostepDemo }
   | { etap: 'odmowa'; powod: PowodOdmowy }
   | { etap: 'awaria' };
 
 /** Panel sprawdza dostęp po powrocie do niego, ale nie częściej niż co tyle. */
 const ODSTEP_SPRAWDZEN_MS = 30_000;
+/** Po tym czasie start sprawdzenia to awaria (karta W-22). */
+const LIMIT_STARTU_MS = 10_000;
+
+const zDostepem = (email: string, uprawnienia: Uprawnienia, zPamieci: boolean): Etap => ({
+  etap: 'dostep', email, uprawnienia, zPamieci, ...(uprawnienia.demo ? { demo: uprawnienia.demo } : {}),
+});
 
 /** Sesja panelu poza Reactem, żeby każdy ekran widział ten sam stan. */
 export function utworzSesje(pamiec: Pamiec) {
@@ -96,13 +107,19 @@ export function utworzSesje(pamiec: Pamiec) {
       if (moj !== numer) return;
       if (!czyUprawnienia(uprawnienia)) throw new BladZadania(0, 'nieznana_odpowiedz');
       pamiec.zapiszUprawnienia(uprawnienia);
-      ustaw({ etap: 'dostep', email, uprawnienia, zPamieci: false });
+      ustaw(zDostepem(email, uprawnienia, false));
     } catch (blad) {
       if (!(blad instanceof BladZadania)) throw blad;
       if (await poOdmowie(blad, moj)) return;
       const zapisane = pamiec.uprawnienia();
-      ustaw(zapisane ? { etap: 'dostep', email, uprawnienia: zapisane, zPamieci: true } : { etap: 'awaria' });
+      ustaw(zapisane ? zDostepem(email, zapisane, true) : { etap: 'awaria' });
     }
+  }
+
+  function ustawDemo(demo: PostepDemo) {
+    if (etap.etap !== 'dostep' || !etap.demo) return;
+    pamiec.zapiszUprawnienia({ ...etap.uprawnienia, demo });
+    ustaw({ ...etap, demo });
   }
 
   /** Pyta serwer o dostęp. Bieżący ekran zostaje do czasu odpowiedzi. */
@@ -168,6 +185,28 @@ export function utworzSesje(pamiec: Pamiec) {
         return await klient.zadanie<W>(metoda, sciezka, tresc);
       } catch (blad) {
         if (blad instanceof BladZadania) await poOdmowie(blad, moj);
+        throw blad;
+      }
+    },
+
+    /**
+     * Zgłasza sprawdzenie w demo, zanim panel zacznie szukać zapisów (W-22). Ponowienie z tym samym `id` liczy się raz.
+     * Kończy się wyjątkiem `BladZadania`, gdy sprawdzać nie wolno: `limit_demo` albo awaria.
+     */
+    async zacznijSprawdzenie(start: StartSprawdzenia): Promise<void> {
+      const moj = numer;
+      try {
+        const wynik = await klient.zadanie('POST', SCIEZKA_STARTU, start, undefined, LIMIT_STARTU_MS);
+        if (!czyWynikStartu(wynik)) throw new BladZadania(200, 'nieznana_odpowiedz');
+        if (moj !== numer) return;
+        if (wynik.demo) ustawDemo(wynik.demo);
+        // ISKT przypisał osobę do organizacji, więc demo się skończyło (R5).
+        else void sprawdz();
+      } catch (blad) {
+        if (!(blad instanceof BladZadania)) throw blad;
+        if (!(await poOdmowie(blad, moj)) && blad.kod === 'limit_demo' && etap.etap === 'dostep' && etap.demo) {
+          ustawDemo({ ...etap.demo, wykorzystane: etap.demo.limit });
+        }
         throw blad;
       }
     },

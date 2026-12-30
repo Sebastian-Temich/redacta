@@ -9,15 +9,14 @@ import {
 import { useSesja } from '../../sesja/kontekst.ts';
 import { BladZadania } from '../../sesja/klient.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
-import { data } from '../../teksty.ts';
+import { data, TEKSTY } from '../../teksty.ts';
 import { useWord } from '../../word/kontekst.ts';
 import { zmianaListy } from '../konto/teksty.ts';
 import { useKonto } from '../konto/useKonto.ts';
 import { Poprzednie } from './Poprzednie.tsx';
-import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_STARTU } from './teksty.ts';
+import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_PLANU, TEKSTY_STARTU } from './teksty.ts';
 
 const POWIERZENIE = 'umowa_powierzenia';
-const PLANY = { pokazowy: 'Dostęp pokazowy', organizacja: 'Licencja organizacji', demo: 'Tryb demo' } as const;
 /** Podpisy z makiety; nazwy i wersje dostępnych list podaje API. */
 const PODPISY: Record<string, string> = { [POWIERZENIE]: 'Art. 28 RODO' };
 const WKROTCE = [
@@ -27,10 +26,10 @@ const WKROTCE = [
 
 function Plan({ organizacja, jednostka, plan, wazna_do }: Uprawnienia) {
   const wiersze: [string, string | null][] = [
-    ['Organizacja', organizacja],
-    ['Jednostka', jednostka],
-    ['Plan', plan && PLANY[plan]],
-    ['Ważny do', wazna_do && data(wazna_do)],
+    [TEKSTY_PLANU.organizacja, organizacja],
+    [TEKSTY_PLANU.jednostka, jednostka],
+    [TEKSTY_PLANU.plan, plan && TEKSTY_PLANU.plany[plan]],
+    [TEKSTY_PLANU.waznyDo, wazna_do && data(wazna_do)],
   ];
   return (
     <dl className="plan">
@@ -85,10 +84,13 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   /** Wybór użytkownika; dopóki go nie ma, działa podpowiedź z dokumentu. */
   const [wybrana, ustawWybrana] = useState<string>();
   const [dokument, ustawDokument] = useState<{ pominiete: Pominiete; powierzenie: boolean; pusty: boolean }>();
-  const { zacznij, wyczysc, znajdzPoprzednie } = useSprawdzenie();
+  const { zglosStart, zacznij, wyczysc, znajdzPoprzednie } = useSprawdzenie();
+  const demo = uprawnienia.plan === 'demo';
   const [poprzednie, ustawPoprzednie] = useState<SprawdzenieZHistorii>();
   const [praca, ustawPrace] = useState<'czytamy' | 'szukamy'>();
-  const [komunikat, ustawKomunikat] = useState<Exclude<WynikStartu['stan'], 'gotowy'> | 'wybierz'>();
+  const [komunikat, ustawKomunikat] = useState<
+    Exclude<WynikStartu['stan'], 'gotowy'> | 'wybierz' | 'polaczenie' | 'listaPozaLicencja'
+  >();
   const [zaDlugi, ustawZaDlugi] = useState(false);
   const wToku = useRef(false);
   const naEkranie = useRef(false);
@@ -133,10 +135,15 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   const niePasuje = dokument && !dokument.powierzenie && !dokument.pusty && dostepne.some((l) => l.id === POWIERZENIE);
   const uwaga = dokument && ostrzezenie(dokument.pominiete);
 
+  /** W demo wynik zastąpi dopiero następny: po wykorzystaniu limitu nie dałoby się go odtworzyć (W-22/R6). */
+  function odrzucWynik() {
+    if (!demo) wyczysc();
+    ustawKomunikat(undefined);
+  }
+
   async function sprawdz(zakres: Zakres) {
     if (wToku.current) return;
-    wyczysc();
-    ustawKomunikat(undefined);
+    odrzucWynik();
     if (!lista) {
       ustawKomunikat('wybierz');
       return;
@@ -147,6 +154,24 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
     // Osoba przeszła na inny ekran albo się wylogowała, więc nie zabieramy jej do wyniku.
     if (!naEkranie.current) return;
     if (wynik.stan === 'gotowy') {
+      // Dopiero po udanym odczycie, więc nieudany nie zużywa demo (W-22/K4).
+      if (demo) {
+        const odmowa = await zglosStart(lista.id).then(
+          () => undefined,
+          (b: unknown) => (b instanceof BladZadania ? b.kod : 'nieznany'),
+        );
+        if (!naEkranie.current) return;
+        if (odmowa === 'limit_demo') {
+          window.location.hash = '/koniec-demo';
+          return;
+        }
+        if (odmowa !== undefined) {
+          wToku.current = false;
+          ustawPrace(undefined);
+          ustawKomunikat(odmowa === 'lista_spoza_licencji' ? 'listaPozaLicencja' : 'polaczenie');
+          return;
+        }
+      }
       ustawPrace('szukamy');
       // Długi dokument zajmuje panel nawet na 2 sekundy, dlatego najpierw komunikat.
       await new Promise((ok) => setTimeout(ok, 50));
@@ -171,21 +196,20 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
 
   return (
     <div className="ekran">
-      <Naglowek>Co sprawdzić w tym dokumencie?</Naglowek>
-      <p>Wybierz listę kontrolną.</p>
+      <Naglowek>{TEKSTY_STARTU.tytul}</Naglowek>
+      <p>{TEKSTY_STARTU.wybor}</p>
       <p className="podpis">{TEKSTY_STARTU.lokalnie}</p>
       <Alert>{blad && TEKSTY_STARTU.bladList}</Alert>
-      {blad && <Button onClick={() => void pobierz()}>Spróbuj ponownie</Button>}
+      {blad && <Button onClick={() => void pobierz()}>{TEKSTY.ponow}</Button>}
       {listy && (
         <RadioGroup
-          aria-label="Listy kontrolne"
+          aria-label={TEKSTY_STARTU.listy}
           className="listy"
           value={lista?.id ?? ''}
           onChange={(_, { value }) => {
             ustawWybrana(value);
             // Wynik poprzedniej listy nie może wyglądać jak wynik nowej.
-            wyczysc();
-            ustawKomunikat(undefined);
+            odrzucWynik();
           }}
         >
           {dostepne.map((l) => (
@@ -203,7 +227,7 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
             />
           ))}
           {WKROTCE.filter((w) => !listy.some((l) => l.nazwa === w.nazwa)).map((w) => (
-            <Radio key={w.nazwa} value={w.nazwa} disabled label={<Opis nazwa={w.nazwa}>{w.podpis}, Wkrótce</Opis>} />
+            <Radio key={w.nazwa} value={w.nazwa} disabled label={<Opis nazwa={w.nazwa}>{w.podpis}, {TEKSTY_STARTU.wkrotce}</Opis>} />
           ))}
         </RadioGroup>
       )}
@@ -226,7 +250,7 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
       </div>
       {!uwaga && (
         <section className="ramka" aria-labelledby="czego-nie">
-          <h2 id="czego-nie">Czego nie sprawdzimy</h2>
+          <h2 id="czego-nie">{TEKSTY_STARTU.czegoNieTytul}</h2>
           <p>{TEKSTY_STARTU.czegoNie}</p>
         </section>
       )}
@@ -238,11 +262,11 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
           {praca && TEKSTY_STARTU[praca]}
         </p>
         <Przycisk appearance="primary" trwa={praca !== undefined} onClick={() => void sprawdz('dokument')}>
-          Sprawdź dokument
+          {TEKSTY_STARTU.sprawdzDokument}
         </Przycisk>
         {zaDlugi && (
           <Przycisk trwa={praca !== undefined} onClick={() => void sprawdz('zaznaczenie')}>
-            Sprawdź zaznaczenie
+            {TEKSTY_STARTU.sprawdzZaznaczenie}
           </Przycisk>
         )}
       </Akcje>

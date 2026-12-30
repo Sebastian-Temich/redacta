@@ -4,7 +4,7 @@ import { Akcje, Alert, Naglowek, Powrot, Przycisk, trescBledu, useCzynnosc } fro
 import { useSesja } from '../../sesja/kontekst.ts';
 import type { Etap } from '../../sesja/sesja.ts';
 import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
-import { data } from '../../teksty.ts';
+import { data, wykorzystano } from '../../teksty.ts';
 import { Napisz } from '../dostep/Ekrany.tsx';
 import { daneZ, sprawdzeniaW, STATUSY, TEKSTY_KONTA, wiadomosc, zmianaListy } from './teksty.ts';
 import { useKonto } from './useKonto.ts';
@@ -15,7 +15,7 @@ export function Konto() {
   return etap.etap === 'dostep' ? <MojeKonto {...etap} /> : null;
 }
 
-function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dostep' }>) {
+function MojeKonto({ email, uprawnienia, demo, zPamieci }:Extract<Etap, { etap: 'dostep' }>) {
   const { sesja } = useSesja();
   const { biezace } = useSprawdzenie();
   const { dane, blad, pobierz } = useKonto(uprawnienia);
@@ -24,11 +24,16 @@ function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dost
   const ekran = useRef<HTMLDivElement>(null);
   // Do czasu odpowiedzi widać to, co panel już wie ze sprawdzenia dostępu.
   const { organizacja, jednostka, stan, wazna_do } = dane?.konto.dostep ?? uprawnienia;
-  const wiersze: [string, string | number | null | undefined][] = [
-    ['Organizacja', organizacja],
-    ['Jednostka', jednostka],
-    ['Status', STATUSY[stan]],
-    ['Ważna do', wazna_do && data(wazna_do)],
+  const W = TEKSTY_KONTA.wiersze;
+  // Licznik demo pochodzi z ostatniego startu, więc nie czeka na dane konta.
+  const wiersze: [string, string | number | null | undefined][] = demo ? [
+    [W.status, TEKSTY_KONTA.demo],
+    [W.sprawdzenia, wykorzystano(demo)],
+  ] : [
+    [W.organizacja, organizacja],
+    [W.jednostka, jednostka],
+    [W.status, STATUSY[stan]],
+    [W.waznaDo, wazna_do && data(wazna_do)],
     ...(dane ? [[sprawdzeniaW(dane.konto.miesiac), dane.konto.sprawdzenia] as [string, number]] : []),
   ];
 
@@ -52,7 +57,7 @@ function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dost
       {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_KONTA.tytul}</Naglowek>
       <p>
-        Zalogowano jako <strong>{email}</strong>
+        {TEKSTY_KONTA.zalogowano} <strong>{email}</strong>
       </p>
       <p role="status">
         {dane ? dane.zPamieci !== undefined && daneZ(dane.zPamieci) : !blad && TEKSTY_KONTA.wTrakcie}
@@ -80,13 +85,13 @@ function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dost
         </section>
       )}
       <section aria-labelledby="zmiana-licencji">
-        <h2 id="zmiana-licencji">{TEKSTY_KONTA.licencja}</h2>
-        <p>{TEKSTY_KONTA.licencjaOpis}</p>
+        <h2 id="zmiana-licencji">{demo ? TEKSTY_KONTA.poDemo : TEKSTY_KONTA.licencja}</h2>
+        <p>{demo ? TEKSTY_KONTA.poDemoOpis : TEKSTY_KONTA.licencjaOpis}</p>
       </section>
       <p id="haslo-opis" className="podpis">{TEKSTY_KONTA.hasloOpis}</p>
       <Akcje>
         <Alert>{wylogowanie.blad === undefined ? null : trescBledu(wylogowanie.blad)}</Alert>
-        <Napisz {...wiadomosc(organizacja, jednostka, email)}>{TEKSTY_KONTA.napisz}</Napisz>
+        {!demo && <Napisz {...wiadomosc(organizacja, jednostka, email)}>{TEKSTY_KONTA.napisz}</Napisz>}
         <div className="rzad">
           <Button as="a" href="/haslo" target="_blank" rel="noopener noreferrer" aria-describedby="haslo-opis">
             {TEKSTY_KONTA.haslo}

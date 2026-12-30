@@ -15,6 +15,14 @@ export const TEKSTY_KONTA = {
   hasloOpis: 'W przeglądarce podajesz e-mail i dostajesz link do ustawienia nowego hasła. Potem logujesz się nim w Wordzie.',
   wyloguj: 'Wyloguj',
   wylogowujemy: 'Wylogowujemy…',
+  zalogowano: 'Zalogowano jako',
+  wiersze: {
+    organizacja: 'Organizacja', jednostka: 'Jednostka', status: 'Status', waznaDo: 'Ważna do', sprawdzenia: 'Sprawdzenia',
+  },
+  /** Osoba w demo nie ma licencji organizacji. Treść taka jak na koncie w serwisie (W-22). */
+  demo: 'Tryb demo',
+  poDemo: 'Co po zakończeniu demo?',
+  poDemoOpis: 'Dostęp dla osób pracujących samodzielnie jest w przygotowaniu.',
 } as const;
 
 export const STATUSY: Record<StanDostepu, string> = {
