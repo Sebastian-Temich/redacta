@@ -68,7 +68,9 @@ for (const { adres, h1 } of PORADNIKI) {
     await page.goto(adres);
     await expect(naglowek(page, h1)).toBeVisible();
     await sprawdz(adres);
-    for (const pytanie of await page.locator('#pytania details:not([open]) summary').all()) await pytanie.click();
+    // Pierwsze pytanie jest otwarte od początku.
+    for (const pytanie of (await page.locator('#pytania summary').all()).slice(1)) await pytanie.click();
+    await expect(page.locator('#pytania details:not([open])')).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 800 });
     await sprawdz(`${adres}, 390 px, otwarte pytania`);
   });
@@ -80,7 +82,7 @@ test('W-25/K4: poradnik bez skryptów pokazuje treść i otwiera odpowiedzi', as
   await page.goto('/umowa-powierzenia-rodo');
   await expect(page.getByRole('rowheader', { name: 'Udokumentowane polecenie', exact: true })).toBeVisible();
   await page.getByText('Jaka kara grozi za brak umowy powierzenia?').click();
-  await expect(page.getByText(/^Za naruszenie art\. 28 RODO grozi kara/)).toBeVisible();
+  await expect(page.getByText('Za naruszenie art. 28 RODO grozi kara')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ustawa o ochronie danych osobowych, art. 102' })).toBeVisible();
   await kontekst.close();
 });
