@@ -1,6 +1,6 @@
 ---
 etap: 00-intake
-status: review
+status: done
 iteracja: 2
 akceptacja_wlasciciela: true
 ---
@@ -38,5 +38,5 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel zaakceptował specyfikację
+- [x] Review etapu dało PASS (PR #90, commit `67bfb0e`)
+- [x] Właściciel zaakceptował specyfikację (karty zatwierdzone 2026-12-30; w nocy orkiestrator zatwierdza według nich, `decyzje.md`; Z7–Z9, Z3 i Z4 do przeglądu przy odbiorze)
