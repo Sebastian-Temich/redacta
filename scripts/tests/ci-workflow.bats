@@ -65,7 +65,10 @@ setup() {
   [ "$(yq -r '.jobs.e2e.if' "$W/ci.yml")" = "needs.check-dod.outputs.e2e == 'true'" ]
   yq -r '.jobs.e2e.steps[].uses // ""' "$W/ci.yml" | grep -q '^actions/cache@'
   yq -r '.jobs.e2e.steps[] | select(.uses // "" | test("^actions/cache@")) | .with.path' "$W/ci.yml" | grep -qx '~/.cache/ms-playwright'
-  [ "$(yq -r '.jobs.e2e.steps[].run // ""' "$W/ci.yml" | grep -c 'timeout [0-9]*m')" -eq 2 ]
+  [ "$(yq -r '.jobs.e2e.steps[].run // ""' "$W/ci.yml" | grep -c 'timeout [0-9]*m')" -eq 1 ]
+  # Instalacja przeglądarki ma limit prób w skrypcie i własny limit kroku (#79).
+  [ "$(yq -r '.jobs.e2e.steps[] | select(.name == "Przeglądarka Playwright") | .["timeout-minutes"]' "$W/ci.yml")" -eq 11 ]
+  yq -r '.jobs.e2e.steps[].run // ""' "$W/ci.yml" | grep -q 'node scripts/dev/instalacja-przegladarki.ts'
   yq -r '.jobs.e2e.steps[].run // ""' "$W/ci.yml" | grep -q '::error title='
 }
 
