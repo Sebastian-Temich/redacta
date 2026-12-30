@@ -6,6 +6,8 @@ const FRAGMENT = 4 * 1024 * 1024;
 const NAJWYZSZE_WORDAPI = 12;
 /** Szczegóły odmowy są dodatkiem, więc czekamy na nie krótko: dużo krócej niż limit całej próby. */
 const LIMIT_OPISU_MS = 3_000;
+/** Ile łącznie czekamy, aż wstawiony zapis pojawi się na liście śledzonych zmian (#86). */
+const LIMIT_ZMIAN_MS = 5_000;
 
 const poza = () => new BladWorda('poza_wordem', 'Panel nie jest otwarty w Wordzie.');
 const nieMaTekstu = () =>
@@ -51,17 +53,76 @@ function naBase64(dane: Uint8Array): string {
  * Zapis z kilkoma akapitami Word może podzielić na kilka kolejnych zmian.
  */
 function naszeZmiany(zmiany: Word.TrackedChange[], tresc: string): Word.TrackedChange[] {
-  const bezOdstepow = (t: string) => t.replace(/\s+/g, '');
+  return kolejneZTrescia(zmiany.filter((z) => z.type === 'Added'), tresc);
+}
+
+const bezOdstepow = (t: string) => t.replace(/\s+/g, '');
+
+function kolejneZTrescia(zmiany: Word.TrackedChange[], tresc: string): Word.TrackedChange[] {
   const cel = bezOdstepow(tresc);
-  const dodane = zmiany.filter((z) => z.type === 'Added');
-  for (let od = 0; od < dodane.length; od++) {
+  for (let od = 0; od < zmiany.length; od++) {
     let tekst = '';
-    for (let i = od; i < dodane.length && tekst.length < cel.length; i++) {
-      tekst += bezOdstepow(dodane[i]!.text);
-      if (tekst === cel) return dodane.slice(od, i + 1);
+    for (let i = od; i < zmiany.length && tekst.length < cel.length; i++) {
+      tekst += bezOdstepow(zmiany[i]!.text);
+      if (tekst === cel) return zmiany.slice(od, i + 1);
     }
   }
   return [];
+}
+
+const pauza = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+
+/** false, gdy praca nie skończyła się w podanym czasie. */
+async function zdazy(praca: Promise<unknown>, ms: number): Promise<boolean> {
+  let budzik: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<false>((ok) => {
+    budzik = setTimeout(() => ok(false), ms);
+  });
+  try {
+    return await Promise.race([praca.then(() => true), limit]);
+  } finally {
+    clearTimeout(budzik);
+  }
+}
+
+/**
+ * Sprawdza, czy Word śledzi wstawiony zapis. Word online może oddać listę zmian z opóźnieniem, więc czyta ją ponownie,
+ * ale niczego nie wstawia drugi raz (#86). Szczegóły błędu to liczby, typy i tak/nie, bez treści dokumentu.
+ */
+async function sprawdzSledzenie(
+  kontekst: Word.RequestContext,
+  zapis: Word.Range,
+  tresc: string,
+  tryb: string,
+): Promise<void> {
+  const koniec = Date.now() + LIMIT_ZMIAN_MS;
+  let zmiany: Word.TrackedChange[] = [];
+  let odczyty = 0;
+  for (let przerwa = 250; ; przerwa = Math.min(przerwa * 2, 1_000)) {
+    const lista = zapis.getTrackedChanges();
+    lista.load('items/type,items/text');
+    if (!(await zdazy(kontekst.sync(), koniec - Date.now()))) break;
+    odczyty += 1;
+    zmiany = lista.items;
+    if (naszeZmiany(zmiany, tresc).length > 0) return;
+    if (Date.now() + przerwa >= koniec) break;
+    await pauza(przerwa);
+  }
+
+  const takNie = (w: boolean) => (w ? 'tak' : 'nie');
+  const liczby = new Map<string, number>();
+  for (const { type } of zmiany) liczby.set(type, (liczby.get(type) ?? 0) + 1);
+  const typy = [...liczby].map(([typ, n]) => `${typ}: ${n}`).join(', ');
+  const cel = bezOdstepow(tresc);
+  const wWiekszej = zmiany.some(({ text }) => bezOdstepow(text) !== cel && bezOdstepow(text).includes(cel));
+  throw new BladWorda(
+    'zmiana_niesledzona',
+    'Word wstawił tekst, ale nie jako śledzoną zmianę. Panel usunął ten tekst, próbę można powtórzyć.',
+    `Tryb po włączeniu: ${tryb}. Odczyty listy zmian: ${odczyty}. ` +
+      `Zmiany w ostatnim odczycie: ${zmiany.length}${typy && ` (${typy})`}. ` +
+      `Treść zgodna: ${takNie(kolejneZTrescia(zmiany, tresc).length > 0)}. ` +
+      `Treść wewnątrz większej zmiany: ${takNie(wWiekszej)}.`,
+  );
 }
 
 /**
@@ -217,19 +278,13 @@ export const wordOffice: DokumentWorda = {
             poTekscie === undefined ? kontekst.document.getSelection() : await pierwszyFragment(kontekst, poTekscie);
           kontekst.document.changeTrackingMode = 'TrackAll';
           await kontekst.sync();
+          kontekst.document.load('changeTrackingMode');
+          await kontekst.sync();
+          const tryb = kontekst.document.changeTrackingMode;
           const zapis = miejsce.insertText(tresc, 'After');
           zapis.insertBookmark(zakladka);
           await kontekst.sync();
-          if (!obsluguje('1.6')) return;
-          const zmiany = zapis.getTrackedChanges();
-          zmiany.load('items/type,items/text');
-          await kontekst.sync();
-          if (naszeZmiany(zmiany.items, tresc).length === 0) {
-            throw new BladWorda(
-              'zmiana_niesledzona',
-              'Word wstawił tekst, ale nie jako śledzoną zmianę. Panel usunął ten tekst, próbę można powtórzyć.',
-            );
-          }
+          if (obsluguje('1.6')) await sprawdzSledzenie(kontekst, zapis, tresc, tryb);
         });
       } catch (b) {
         blad = b ?? new Error('nieznany');
@@ -355,13 +410,16 @@ export const wordOffice: DokumentWorda = {
         fragmenty.load('items');
         return { fragmenty, na };
       });
+      const znaTryb = obsluguje('1.4');
+      if (znaTryb) kontekst.document.load('changeTrackingMode');
       await kontekst.sync();
-      let liczba = 0;
       for (const { fragmenty, na } of znalezione) {
         for (const f of fragmenty.items) f.insertText(na, 'Replace');
-        liczba += fragmenty.items.length;
       }
       await kontekst.sync();
-      return liczba;
+      return {
+        znalezione: znalezione.map(({ fragmenty }) => fragmenty.items.length),
+        tryb: znaTryb ? kontekst.document.changeTrackingMode : 'nieznany',
+      };
     }),
 };

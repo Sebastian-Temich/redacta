@@ -46,8 +46,15 @@ export interface DokumentWorda {
   nazwaDokumentu(): Promise<string>;
   /** Otwiera plik .docx jako nowy dokument. */
   otworzKopie(pakiet: Uint8Array): Promise<void>;
-  /** Zamienia teksty w otwartym dokumencie i zwraca liczbę zamian. */
-  zamien(pary: [z: string, na: string][]): Promise<number>;
+  /** Zleca zamianę tekstów w otwartym dokumencie. Word może ją pominąć bez błędu, więc skutek trzeba odczytać. */
+  zamien(pary: [z: string, na: string][]): Promise<Zamiana>;
+}
+
+export interface Zamiana {
+  /** Liczba miejsc znalezionych dla każdej pary, w kolejności par. */
+  znalezione: number[];
+  /** Tryb śledzenia zmian w chwili zamiany; `nieznany`, gdy Word go nie podaje. */
+  tryb: string;
 }
 
 /** Błąd z kodem do tabeli wyników. Komunikat nie zawiera treści dokumentu. */

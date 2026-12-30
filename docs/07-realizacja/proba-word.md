@@ -188,7 +188,37 @@ Wypełnione tabele przekaż orkiestratorowi. On zapisuje je tutaj i uzupełnia A
 
 ## Tabela A: Word online na iMacu
 
-Pierwsze uruchomienie, wyniki przekazane przez właściciela 2026-12-27. Próby 8 i 10–12 do powtórzenia:
+### Wynik z 2026-12-30
+
+Powtórka wszystkich prób, wyniki przekazane przez właściciela 2026-12-30. Działa 9 z 12, także 8, 10 i 12. Dokument nie był
+świeży: miał 8 komentarzy zamiast 6 i 94901 znaków zamiast 94938.
+
+- 5 (wstawienie) i 11 (przywrócenie): przyczyna nie jest ustalona. Po zmianie z #86 panel czeka na listę zmian do 5 s,
+  ponawia zamianę etykiet, a przy błędzie podaje szczegóły bez treści dokumentu.
+- 6 (cofnięcie): skutek próby 5, w dokumencie nie było zapisu do cofnięcia.
+
+Do powtórzenia na świeżo wgranej umowie: 5, 6, 10 (tylko żeby powstała kopia) i 11. Instrukcja:
+[pokaz.md](../wydanie/techniczna/pokaz.md#powtórka-prób-5-6-10-i-11-w-word-online).
+
+| Środowisko | Wersja Worda | System | Próba | Wynik | Kod i szczegóły | Zamiennik |
+|---|---|---|---|---|---|---|
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Połączenie z iMakiem | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Odczyt dokumentu | działa | czas: 0,95 s (tekst 0,05 s, plik 0,90 s); akapity: 388, znaki: 94901, tabele: 12; pominięte: nagłówki (1), stopki (1), przypisy dolne (15), komentarze (8), pola tekstowe (1), śledzone zmiany (1), metadane (autor, tytuł) (2) | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Przejście do miejsca w tekście | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Podkreślenie | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Wstawienie śledzonej zmiany | błąd | zmiana_niesledzona | brak w ADR-005, decyduje właściciel |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Cofnięcie śledzonej zmiany | błąd | brak_zapisu | brak w ADR-005, decyduje właściciel |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Dodanie komentarza | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Cofnięcie komentarza | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Pobranie pliku PDF z panelu | działa | 11 KB | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Kopia dokumentu z etykietami | działa | - | - |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Przywrócenie danych w kopii | błąd | etykiety_pozostaly: Liczba nieprzywróconych etykiet: 1. | brak w ADR-005, decyduje właściciel |
+| Word w przeglądarce | WordApi 1.12 | macOS, Chrome 159 | Sesja po ponownym uruchomieniu | działa | panel pamięta zapis z 2026-12-27T19:19:02.401Z | - |
+
+### Wynik z 2026-12-27
+
+Pierwsze uruchomienie, wyniki przekazane przez właściciela 2026-12-27. Próby 8 i 10–12 powtórzono 2026-12-30 (wyżej).
+Uwagi z tamtego czasu:
 
 - 8 (cofnięcie komentarza): powtórzona 2026-12-30, nadal `komentarz_zmieniony`, ale przyczyna jest ustalona. Word online
   podaje na liście odpowiedzi sam komentarz (ten sam identyfikator i treść), a Redacta uznaje to za cudzą odpowiedź.

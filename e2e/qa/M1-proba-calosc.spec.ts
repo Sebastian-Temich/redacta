@@ -85,6 +85,31 @@ test('O-1: cała lista prób daje komplet wyników w jednej tabeli, a umowa wrac
   for (const wiersz of wiersze) expect(wiersz).toContain('| działa |');
 });
 
+test('#86: spóźniona lista zmian i pominięta zamiana nie psują prób 5, 6 i 11', async ({ page }) => {
+  const akapit = 'Miejsce próby Redacty. [ORGANIZACJA_1], [OSOBA_1], [EMAIL_1].';
+  await otworzWAtrapieWorda(page, {
+    akapity: [akapit],
+    spoznioneZmiany: 2,
+    pominZamiany: { '[OSOBA_1]': 1 },
+    spoznionyTekst: 1,
+  });
+  // Klucz etykiet zapisuje próba 10, tutaj z tego samego okna.
+  await page.goto(`${PANEL}#/proba`);
+  await wykonaj(page, 'Wstawienie śledzonej zmiany');
+  const wstawione = await stanAtrapy(page);
+  expect(wstawione.zmiany).toHaveLength(1);
+  expect(wstawione.akapity.join().split('Zapis próbny Redacty')).toHaveLength(2);
+  await wykonaj(page, 'Cofnięcie śledzonej zmiany');
+  expect((await stanAtrapy(page)).akapity).toEqual([akapit]);
+
+  await wykonaj(page, 'Kopia dokumentu z etykietami');
+  await wykonaj(page, 'Przywrócenie danych w kopii');
+  const [organizacja, osoba, email] = ['[ORGANIZACJA_1]', '[OSOBA_1]', '[EMAIL_1]'].map(
+    (etykieta) => ETYKIETY.find(([, e]) => e === etykieta)![0],
+  );
+  expect((await stanAtrapy(page)).akapity).toEqual([`Miejsce próby Redacty. ${organizacja}, ${osoba}, ${email}.`]);
+});
+
 test('O-1: Word bez podkreśleń (WordApi 1.6) dostaje w tabeli kod błędu i zamiennik, a reszta prób działa', async ({
   page,
 }) => {

@@ -7,7 +7,7 @@ Instrukcja dla osoby, która aktualizuje Redactę na iMacu i prowadzi pokaz. Red
 | Zaktualizować wersję, która już działa na iMacu | [Aktualizacja lokalnej wersji](#aktualizacja-lokalnej-wersji) |
 | Uruchomić Redactę na nowym komputerze | [Pierwsze uruchomienie](#pierwsze-uruchomienie) |
 | Przeprowadzić pokaz | [Scenariusz pokazu](#scenariusz-pokazu) |
-| Dokończyć próby w Wordzie | [Próby 8 i 10–12](#próby-8-i-1012-w-word-online) |
+| Dokończyć próby w Wordzie | [Powtórka prób 5, 6, 10 i 11](#powtórka-prób-5-6-10-i-11-w-word-online) |
 | Sprawdzić, co blokuje publikację w internecie | [Warunki publikacji](#warunki-publikacji) |
 
 Obsługę dla użytkownika opisuje [instrukcja użytkownika](../produktowa/uzytkownik.md).
@@ -157,7 +157,22 @@ shctl db stop --projekt redacta
 shctl db start --projekt redacta
 ```
 
-Później, np. po restarcie iMaca, wystarczy zwykłe `shctl db start --projekt redacta`.
+Sprawdź, czy baza i API naprawdę wstały. Sam koniec komendy startu tego nie potwierdza:
+
+```bash
+docker exec supabase_db_redacta pg_isready -U postgres
+curl --silent --show-error http://127.0.0.1:55621/functions/v1/api/health
+```
+
+| Wynik | Co oznacza |
+|---|---|
+| `accepting connections`, a potem odpowiedź z `"status":"ok"` | dobrze, przejdź do kroku 7 |
+| `No such container`, `is not running`, `Cannot connect to the Docker daemon` albo `Failed to connect` | kontenery nie działają. Sprawdź, czy Docker Desktop jest uruchomiony, i powtórz `shctl db start --projekt redacta` |
+| `no response`, `rejecting connections` albo inna odpowiedź API | baza jeszcze startuje. Odczekaj minutę i powtórz obie komendy |
+
+Gdy po drugim starcie wynik nadal jest zły, zatrzymaj się i przekaż go orkiestratorowi. Bez działającej bazy strony się otworzą, ale logowanie i API zwrócą błąd `api_niedostepne`.
+
+Później, np. po restarcie iMaca, wystarczy zwykłe `shctl db start --projekt redacta` i to samo sprawdzenie.
 
 ### 7. Uruchom aplikacje
 
@@ -398,9 +413,9 @@ Przejdź po kolei wszystkie scenariusze wyżej, korzystając tylko z tej instruk
    security delete-certificate -t -c "Redacta lokalnie (localhost)" ~/Library/Keychains/login.keychain-db
    ```
 
-## Próby 8 i 10–12 w Word online
+## Powtórka prób 5, 6, 10 i 11 w Word online
 
-Cztery próby z [proba-word.md](../../07-realizacja/proba-word.md) nie mają jeszcze potwierdzonego wyniku. Baza nie jest do nich potrzebna.
+30.12.2026 próby 5, 6 i 11 z [proba-word.md](../../07-realizacja/proba-word.md) skończyły się błędem. Po poprawce trzeba je powtórzyć. Próbę 10 powtarzasz tylko po to, żeby powstała kopia do próby 11. Baza nie jest potrzebna.
 
 **Przygotowanie**
 
@@ -413,20 +428,21 @@ Cztery próby z [proba-word.md](../../07-realizacja/proba-word.md) nie mają jes
 
 2. Otwórz w Chrome `https://localhost:3443/panel/#/proba`. Ma być „Próba możliwości Worda”, bez ostrzeżenia o certyfikacie.
 3. Wgraj manifest jeszcze raz według „Przygotowania pokazu”, krok 3. `pnpm proba` zapisał nową wersję, z przyciskiem „Próba”.
-4. Otwórz w Wordzie online umowę `przyklad-umowa-60-stron.docx` i wybierz **Redacta → Próba**.
+4. **Wgraj umowę od nowa.** Usuń z OneDrive poprzednią `przyklad-umowa-60-stron.docx` albo przy wgrywaniu wybierz zachowanie obu plików. Wgraj plik z `docs/07-realizacja/` i otwórz tę nową kopię: poprzednia ma zmiany z wcześniejszych prób.
+5. W nowej umowie wybierz **Redacta → Próba**.
 
 **Próby**
 
 | Próba | Co zrobić | Dobry wynik |
 |---|---|---|
-| 8. Cofnięcie komentarza | Przy „Dodanie komentarza” (próba 7) wybierz „Uruchom” i odpowiedz na pytanie. Nie odpowiadaj na komentarz i nie zmieniaj go. Potem „Uruchom” przy „Cofnięcie komentarza” | Znika tylko „Komentarz próbny Redacty”, pozostałe komentarze zostają. Odpowiedz „Tak” |
-| 10. Kopia dokumentu z etykietami | „Uruchom”. Gdy przeglądarka zapyta o nowe okno, zezwól. Nie zamykaj kopii. Wróć do oryginału | W kopii zamiast nazwisk są etykiety, np. `[OSOBA_1]`, oryginał jest bez zmian. **Odpowiedz „Tak” w panelu oryginału**: ostatnio zabrakło tej odpowiedzi |
-| 11. Przywrócenie danych w kopii | Przejdź do karty **z kopią**, wybierz tam **Redacta → Próba** i „Uruchom” przy tej próbie | W kopii znów są nazwiska. Odpowiedz „Tak”. Błąd `brak_etykiet` oznacza, że próba poszła w oryginale |
-| 12. Sesja po ponownym uruchomieniu | Najpierw wybierz „Kopiuj tabelę” i wklej ją do Notatek. „Uruchom” i odpowiedz „Nie” na pytanie, czy to drugie uruchomienie. Zamknij całą przeglądarkę (Cmd+Q). Otwórz umowę i **Redacta → Próba**, wybierz „Uruchom” jeszcze raz | Pytanie, czy przeglądarka była zamknięta: odpowiedz „Tak”, wynik to „działa”. Gdy panel znów pyta, czy to drugie uruchomienie, odpowiedz „Tak”: zapisze błąd `sesja_utracona` |
+| 5. Wstawienie śledzonej zmiany | „Uruchom” i odczekaj kilka sekund: panel czeka na listę zmian Worda do 5 s | „Zapis próbny Redacty” jest na pierwszej stronie raz, oznaczony jako śledzona zmiana. Odpowiedz „Tak” |
+| 6. Cofnięcie śledzonej zmiany | Tylko gdy próba 5 się udała. „Uruchom” | Zapis znika, a wcześniejsza zmiana „termin wynosi 30 dni” zostaje. Odpowiedz „Tak” |
+| 10. Kopia dokumentu z etykietami | „Uruchom”. Gdy przeglądarka zapyta o nowe okno, zezwól. Nie zamykaj kopii. Wróć do oryginału | W kopii zamiast nazwisk są etykiety, np. `[OSOBA_1]`, oryginał jest bez zmian. Odpowiedz „Tak” w panelu oryginału |
+| 11. Przywrócenie danych w kopii | Przejdź do karty **z kopią**, wybierz tam **Redacta → Próba** i „Uruchom” przy tej próbie. Odczekaj kilka sekund | W kopii znów są nazwiska. Odpowiedz „Tak”. Błąd `brak_etykiet` oznacza, że próba poszła w oryginale |
 
-Błąd też jest wynikiem. Nie powtarzaj próby wiele razy.
+Błąd też jest wynikiem. Nie powtarzaj próby wiele razy. Przy błędzie `zmiana_niesledzona` albo `etykiety_pozostaly` panel podaje dodatkowe szczegóły, bez treści dokumentu: przekaż je w całości, bo wskazują przyczynę.
 
-**Po próbach** wybierz „Kopiuj tabelę” i przekaż tabelę orkiestratorowi. Zatrzymaj serwer i przed pokazem uruchom `pnpm build`, a potem `pnpm podglad`: bez tego zostanie ekran „Próba”.
+**Po próbach** wybierz „Kopiuj tabelę” w panelu oryginału, a gdy wyniku próby 11 w niej nie ma, także w panelu kopii. Przekaż tabele orkiestratorowi. Zatrzymaj serwer i przed pokazem uruchom `pnpm build`, a potem `pnpm podglad`: bez tego zostanie ekran „Próba”.
 
 ## Warunki publikacji
 
@@ -577,7 +593,7 @@ Nie ma stałego monitoringu. Przed pokazem sprawdź `https://localhost:3443/api/
 
 ## Znane ograniczenia
 
-- **Word:** w całości nie jest sprawdzone żadne środowisko. W Wordzie online (Chrome na iMacu) działa 8 z 12 prób, a próby 8 i 10–12 czekają na powtórzenie. Word na Macu i Windowsie, Office 2024 i konta Personal albo Family są niesprawdzone.
+- **Word:** w całości nie jest sprawdzone żadne środowisko. W Wordzie online (Chrome na iMacu) działa 9 z 12 prób, a próby 5, 6 i 11 czekają na powtórzenie po poprawce. Word na Macu i Windowsie, Office 2024 i konta Personal albo Family są niesprawdzone.
 - **Testy automatyczne** używają atrapy Worda. Przechodzą w Chromium i WebKit.
 - Lokalne API jest wolniejsze niż wcześniej, bo każde zapytanie uruchamia nowy proces. To celowe ustawienie, które usuwa błędy zapisu.
 - Redacta działa tylko, gdy iMac, Docker i serwer są włączone.
