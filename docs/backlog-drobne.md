@@ -182,3 +182,4 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-99 | Panel ISKT nie ma usuwania szkicu. Pomyłkowe wczytanie z pliku cofa w całości tylko kopia bazy. | otwarta |
 | 2026-12-30 | QA M8 | Część 1 testów E2E w webkit trwała 9 min przy limicie 11 min, a w chromium 5,3 min. Przed kolejnym kamieniem wyrównaj podział albo dodaj trzecią część. | otwarta |
 | 2026-12-31 | T-108 | Kilkanaście plików E2E po czerwonym teście samo wypisuje 60 ostatnich wierszy logu funkcji, bez znaczników czasu i bez `zaslon`. Po tej zmianie można to usunąć. | otwarta |
+| 2026-12-31 | review PR #110 | Tabela zmiennych środowiskowych w `docs/wydanie/techniczna/pokaz.md` nie ma `REDACTA_POMIAR_API` z #108. Dopisz wiersz: tylko testy E2E, na iMacu zostaje pusta. | otwarta |

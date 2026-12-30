@@ -8,7 +8,7 @@ zadań `scripts/sync-status.sh`.
 2026-12-30T23:15Z, cykl M3-sprawdz-dokument: kamień 8 „Sprawdź dokument” ma zamknięte zadania #93–#99 (T28–T34). QA: `docs/08-qa/raport-M8.md` (PR #107), O-19–O-25 przechodzą w CI, próba W-18/K1 na prywatnych dokumentach 8/8.
 
 - QA zamknięte: #108 (QA-M8-1) scalone z PASS i dwoma kolejnymi zielonymi przebiegami (52857012532, 52858565475). Zawieszenie zapytań się nie powtórzyło, a przyczyna nie jest ustalona.
-- W toku: etap `wydanie` (gałąź `stage/wydanie`). Po review czeka na odbiór właściciela, scalenie dopiero po odbiorze.
+- Etap `wydanie`: PR #110, CI zielone i PASS dla commita 5d1cccd. Czeka na odbiór właściciela, scalenie dopiero po odbiorze.
 - Autoryzacja: wpis właściciela z 2026-12-30 w `decyzje.md` (praca nocna nad „Sprawdź dokument”); tylko lokalnie, bez płatnych usług, produkcji, sekretów i zmian w bazie właściciela.
 - Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT (`docs/wydanie/techniczna/pokaz.md`, „Przegląd ogólny z pliku”).
 - `shctl doctor` z 2026-12-30T18:00Z: 0 błędów. Otwartych eskalacji brak.
