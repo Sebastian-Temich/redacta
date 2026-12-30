@@ -7,8 +7,8 @@ postep_etapy: "1/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap plan"
-ostatnia_synchronizacja: 2026-12-30T01:28:46Z
+nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
+ostatnia_synchronizacja: 2026-12-30T01:29:19Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T01:28:46Z
 - **Etap:** Plan
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 1/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 18)
-- **Co się dzieje:** etap plan w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap plan
+- **Co się dzieje:** etap plan w review
+- **Następny krok:** Review etapu plan, potem Twoja akceptacja
 
 ## Czeka na Ciebie
 
