@@ -34,3 +34,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #68: Lokalne API bez zawieszonych zapytań i testy E2E równolegle (PR #70)
 - #57: Oczekujące i typy klientów w panelu ISKT (PR #72)
 - #74: QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (PR #76)
+- #59: Zapis na listę oczekujących na start (PR #77)

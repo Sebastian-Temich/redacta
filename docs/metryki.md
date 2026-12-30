@@ -34,6 +34,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | M | 1h 52min | 1 | 2 | 0 | PR #70, pytania: 2 |
 | #57 Oczekujące i typy klientów w panelu ISKT | M | 2h 12min | 1 | 1 | 0 | PR #72, pytania: 1 |
 | #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | M | 34min | 1 | 1 | 0 | PR #76 |
+| #59 Zapis na listę oczekujących na start | M | 57min | 1 | 3 | 0 | PR #77 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -76,3 +77,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #72 (#57 Oczekujące i typy klientów w panelu ISKT) | 0 | 2 | 0 | 0 | 0 |
 | QA M5 | 0 | 1 | 1 | 0 | 1 |
 | review PR #76 (#74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu) | 0 | 0 | 1 | 0 | 0 |
+| review PR #77 (#59 Zapis na listę oczekujących na start) | 0 | 3 | 1 | 0 | 0 |

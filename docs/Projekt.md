@@ -4,11 +4,11 @@ tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Realizacja, kamień 7 Zapisy na start i wydanie"
 postep_etapy: "3/5"
-postep_zadania: "12/14"
+postep_zadania: "13/14"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #59"
-ostatnia_synchronizacja: 2026-12-30T07:39:21Z
+nastepny_krok: "Start #60"
+ostatnia_synchronizacja: 2026-12-30T07:48:20Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T07:39:21Z
 
 - **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 12/14 w bieżącym zleceniu (łącznie 32)
-- **Co się dzieje:** #59 Zapis na listę oczekujących na start (worker, iteracja 3, od 48 min)
-- **Następny krok:** Dokończenie #59
-- **Szacowany czas:** ok. 54 min pracy agentów (2 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
+- **Postęp:** Etapy 3/5 · Zadania 13/14 w bieżącym zleceniu (łącznie 32)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #60
+- **Szacowany czas:** ok. 54 min pracy agentów (1 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,22 +30,17 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (1)
+### Gotowe do startu (1)
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | worker | 3 | #77 | pending | 48 min |
-
-### Zaplanowane (1)
-
-| Zadanie | Kamień | Czeka na |
+| Zadanie | Kamień | Zależności |
 |---|---|---|
-| #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #59 |
+| #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #59 ✓ |
 
-### Zrobione w bieżącym zleceniu (12)
+### Zrobione w bieżącym zleceniu (13)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #77 |
 | #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | 5 Nowy wygląd | #76 |
 | #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | #72 |
 | #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | #70 |
@@ -55,9 +50,8 @@ Nic. Agenci pracują sami.
 | #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #69 |
 | #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | #65 |
 | #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | #64 |
-| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | #62 |
 
-Ostatnie 10 z 12. Pełna lista: [Historia](historia.md).
+Ostatnie 10 z 13. Pełna lista: [Historia](historia.md).
 
 ## Eskalacje i pytania
 

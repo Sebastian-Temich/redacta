@@ -33,7 +33,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #56 | Wybór dostępu i demo w serwisie | done | 1 | 6 Typy klientów i demo | #69 merged | pass |
 | #57 | Oczekujące i typy klientów w panelu ISKT | done | 1 | 6 Typy klientów i demo | #72 merged | pass |
 | #58 | Limit demo w panelu Worda | done | 1 | 6 Typy klientów i demo | #71 merged | pass |
-| #59 | Zapis na listę oczekujących na start | in-progress | 3 | 7 Zapisy na start i wydanie | #77 open | pending |
+| #59 | Zapis na listę oczekujących na start | done | 3 | 7 Zapisy na start i wydanie | #77 merged | pass |
 | #60 | Dokumentacja wydania i scenariusz pokazu | todo | 0 | 7 Zapisy na start i wydanie | - | - |
 | #68 | Lokalne API bez zawieszonych zapytań i testy E2E równolegle | done | 2 | 5 Nowy wygląd | #70 merged | pass |
 | #74 | QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | done | 1 | 5 Nowy wygląd | #76 merged | pass |
