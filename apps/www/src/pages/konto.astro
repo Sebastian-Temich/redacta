@@ -43,7 +43,7 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
         <div id="potwierdzenie" class="ostrzezenie" role="group" aria-labelledby="ostrzezenie" tabindex="-1" hidden>
           <p id="ostrzezenie">{T.usunOstrzezenie}</p>
           <div id="zapis-po-usunieciu" class="kolumna" hidden>
-            <p>{Z.poUsunieciu}</p>
+            <p id="zapis-zostaje">{Z.poUsunieciu}</p>
             <div class="wybor">
               <input id="wypisz-tez" type="checkbox" />
               <label for="wypisz-tez">{Z.wypiszTez}</label>
@@ -71,6 +71,7 @@ const adresIskt = process.env.REDACTA_ADRES_ISKT || 'redacta@iskt.example';
           <p id="blad-zapisu" class="blad" role="alert"></p>
           <button type="button" class="przycisk" id="powiadom">{Z.powiadom}</button>
           <button type="button" class="przycisk przycisk--drugi" id="wypisz" hidden>{Z.wypisz}</button>
+          <button type="button" class="przycisk przycisk--drugi" id="ponow-zapis" hidden>{T.ponow}</button>
         </div>
         <a class="odnosnik" href="/instalacja">{T.instalacja}</a>
       </aside>

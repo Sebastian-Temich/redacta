@@ -20,6 +20,7 @@ export async function uruchomZapisNaKoncie({ demo, email, bezSesji }: { demo: bo
     powiadom.hidden = zapisany || !demo;
     wypisz.hidden = !zapisany;
     element('#zapis-po-usunieciu').hidden = !zapisany;
+    element('#zapis-zostaje').hidden = !zapisany;
     if (!zapisany) element<HTMLInputElement>('#wypisz-tez').checked = false;
     blok.hidden = !zapisany && !demo && !opis;
   }
@@ -49,9 +50,34 @@ export async function uruchomZapisNaKoncie({ demo, email, bezSesji }: { demo: bo
   );
   czynnosc(wypisz, T.wypisujemy, wypiszZKonta);
 
-  // Bez odpowiedzi zostaje „Powiadom mnie”: ponowny zapis niczego nie zmienia i nie wysyła drugiej wiadomości.
-  const wynik = await wyslijZSesja<MojZapis>('GET', SCIEZKI_ZAPISOW.moje);
-  pokaz(wynik.ok && wynik.dane.zapisany);
+  const ponow = element<HTMLButtonElement>('#ponow-zapis');
+  async function wczytaj() {
+    const wynik = await wyslijZSesja<MojZapis>('GET', SCIEZKI_ZAPISOW.moje);
+    if (!wynik.ok && wynik.status === 401) {
+      bezSesji();
+      return;
+    }
+    ponow.hidden = wynik.ok;
+    if (wynik.ok) {
+      pokaz(wynik.dane.zapisany);
+      return;
+    }
+    // Nie wiadomo, czy osoba jest na liście, więc przy usuwaniu konta nadal może się z niej wypisać.
+    blok.hidden = false;
+    powiadom.hidden = true;
+    element('#zapis-po-usunieciu').hidden = false;
+    element('#zapis-zostaje').hidden = true;
+    blad.textContent = KOMUNIKATY_ZAPISU.polaczenie;
+  }
+  const ponowienie = jednoNaRaz(async () => {
+    blad.textContent = '';
+    await wczytaj();
+    // Po udanym odczycie kliknięty przycisk zniknął.
+    if (ponow.hidden) element(wypisz.hidden ? '#tresc' : '#stan-zapisu').focus();
+    return false;
+  });
+  ponow.addEventListener('click', () => void ponowienie.uruchom());
+  await wczytaj();
 }
 
 export const wypiszZKonta = () => wyslijZSesja<MojZapis>('DELETE', SCIEZKI_ZAPISOW.moje);

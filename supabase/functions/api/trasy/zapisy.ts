@@ -117,17 +117,27 @@ export function trasyZapisow(z: Zaleznosci) {
     if (!czyNowyMojZapis(p)) throw new BladApi(422, 'niepoprawne_dane');
     const { kto, uzytkownik } = c.get('sesja');
     const podpis = await podpisy(z.kluczHmac);
-    // Wysyłka w tej samej transakcji: bez wiadomości osoba nie miałaby linku „Wypisz się”, więc zapis się wycofuje.
-    await baza.jakoOsoba(kto, async (q) => {
-      const [w] = await q<{ wynik: { id: string; nowy: boolean } }>('select redacta.zapis_moj_dodaj($1, $2) as wynik', [
-        p.strona, WERSJA_ZGODY,
-      ]);
-      const { id, nowy } = w!.wynik;
-      if (!nowy) return;
-      await wyslij(
-        wiadomoscNaLiscie({ email: uzytkownik.email, adresAplikacji: z.adresAplikacji, id, wypisanie: await podpis.token(id) }),
-      );
-    });
+    // Tokenu nikt nie dostaje: jego skrót oznacza tylko wiersz założony w tej próbie.
+    const proba = await skrot(szesnastkowo(crypto.getRandomValues(new Uint8Array(32))));
+    const [w] = await baza.jakoOsoba(kto, (q) =>
+      q<{ wynik: { id: string; nowy: boolean } }>('select redacta.zapis_moj_przygotuj($1, $2, $3) as wynik', [
+        p.strona, WERSJA_ZGODY, proba,
+      ]),
+    );
+    const { id, nowy } = w!.wynik;
+    if (nowy) {
+      // Poza transakcją: wolna poczta nie trzyma połączenia ani blokad w bazie.
+      try {
+        await wyslij(
+          wiadomoscNaLiscie({ email: uzytkownik.email, adresAplikacji: z.adresAplikacji, id, wypisanie: await podpis.token(id) }),
+        );
+      } catch (blad) {
+        // Bez wiadomości osoba nie miałaby linku „Wypisz się”, więc nowy zapis znika, a wcześniejszy zostaje.
+        await baza.jakoOsoba(kto, (q) => q('select redacta.zapis_moj_wycofaj($1)', [proba]));
+        throw blad;
+      }
+      await baza.jakoOsoba(kto, (q) => q('select redacta.zapis_moj_potwierdz($1, $2, $3)', [id, p.strona, WERSJA_ZGODY]));
+    }
     zapiszLog(c, 'zapis.potwierdzony');
     return c.json({ zapisany: true } satisfies MojZapis);
   });

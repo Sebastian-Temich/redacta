@@ -139,12 +139,16 @@ describe('strony z linków', () => {
 describe('konto (K6, K8)', () => {
   const EMAIL = 'maria@zapis.example';
   const bezSesji = vi.fn();
-  const uruchom = async (demo: boolean, zapisany: boolean) => {
+  const uruchom = async (demo: boolean, zapisany: boolean | number) => {
+    bezSesji.mockClear();
     pamiecSesji.zapisz({ token: 'x', token_odnowienia: 'y' });
-    document.body.innerHTML = `<div id="dane-konta"><div id="zapis-po-usunieciu" hidden><input id="wypisz-tez" type="checkbox" /></div></div>
+    document.body.innerHTML = `<main id="tresc" tabindex="-1"><div id="dane-konta"><div id="zapis-po-usunieciu" hidden>
+      <p id="zapis-zostaje">Zostanie</p><input id="wypisz-tez" type="checkbox" /></div></div>
       <aside><div id="lista-oczekujacych" hidden><p id="stan-zapisu" role="status" tabindex="-1"></p><p id="blad-zapisu" role="alert"></p>
-      <button id="powiadom">Powiadom mnie</button><button id="wypisz" hidden>Wypisz mnie</button></div></aside>`;
-    odpowiada(200, { zapisany });
+      <button id="powiadom">Powiadom mnie</button><button id="wypisz" hidden>Wypisz mnie</button>
+      <button id="ponow-zapis" hidden>Spróbuj ponownie</button></div></aside></main>`;
+    if (typeof zapisany === 'number') odpowiada(zapisany, { kod: 'x' });
+    else odpowiada(200, { zapisany });
     await uruchomZapisNaKoncie({ demo, email: EMAIL, bezSesji });
     fetchAtrapa.mockClear();
   };
@@ -178,6 +182,36 @@ describe('konto (K6, K8)', () => {
     expect(widac()).toEqual(ZAPISANA);
     expect(e('#dane-konta').contains(e('#lista-oczekujacych'))).toBe(true);
     await uruchom(false, false);
+    expect(widac().blok).toBe(false);
+  });
+
+  it.each([true, false])('nieudany odczyt (demo: %s) to nie brak zapisu: jest komunikat, ponowienie i wypisanie przy usuwaniu', async (demo) => {
+    await uruchom(demo, 500);
+    expect(widac()).toEqual({ blok: true, powiadom: false, wypisz: false, stan: '', przyUsuwaniu: true });
+    expect(tekst('#blad-zapisu')).toBe('Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.');
+    expect([e('#ponow-zapis').hidden, e('#zapis-zostaje').hidden]).toEqual([false, true]);
+    e('#ponow-zapis').click();
+    await vi.waitFor(() => expect(tekst('#blad-zapisu')).not.toBe(''));
+    expect(e('#ponow-zapis').hidden).toBe(false);
+
+    odpowiada(200, { zapisany: true });
+    e('#ponow-zapis').click();
+    await vi.waitFor(() => expect(widac()).toEqual(ZAPISANA));
+    expect([tekst('#blad-zapisu'), e('#ponow-zapis').hidden, e('#zapis-zostaje').hidden]).toEqual(['', true, false]);
+    expect(document.activeElement).toBe(e('#stan-zapisu'));
+  });
+
+  it('ponowiony odczyt bez zapisu poza demo chowa blok, a fokus nie ginie', async () => {
+    await uruchom(false, 500);
+    odpowiada(200, { zapisany: false });
+    e('#ponow-zapis').click();
+    await vi.waitFor(() => expect(widac()).toEqual({ ...NIEZAPISANA, blok: false, powiadom: false }));
+    expect(document.activeElement).toBe(e('#tresc'));
+  });
+
+  it('koniec sesji przy odczycie prowadzi do logowania', async () => {
+    await uruchom(false, 401);
+    expect(bezSesji).toHaveBeenCalledOnce();
     expect(widac().blok).toBe(false);
   });
 

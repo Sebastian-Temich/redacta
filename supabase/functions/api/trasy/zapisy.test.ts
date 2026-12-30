@@ -283,6 +283,53 @@ describe('„Powiadom mnie” (K6, K8)', () => {
     expect(s.skrzynka).toHaveLength(1);
   });
 
+  it('nieudana wysyłka zostawia wcześniejszy zapis tej osoby bez zmian, a ponowienie go przejmuje', async () => {
+    const k = await osobaZDemo();
+    await zapisz(k.email);
+    const { potwierdzenie, wypisanie } = linki();
+    const przed = await wBazie();
+    s.awaria.poczta = true;
+    expect((await moje('POST', k)).status).toBe(500);
+    expect(await wBazie()).toEqual(przed);
+    s.awaria.poczta = false;
+    expect((await moje('POST', k)).status).toBe(200);
+    expect((await moje('GET', k)).dane).toEqual({ zapisany: true });
+    expect(linki().wypisanie, 'ten sam link wypisania').toEqual(wypisanie);
+    expect((await potwierdz(potwierdzenie)).status, 'stary link').toBe(400);
+
+    const potwierdzony = await wBazie();
+    s.awaria.poczta = true;
+    expect((await moje('POST', k)).status, 'bez wiadomości nie ma czego wysyłać').toBe(200);
+    expect(await wBazie()).toEqual(potwierdzony);
+  });
+
+  it('w czasie wysyłki baza jest wolna, a zapis się jeszcze nie liczy', async () => {
+    const k = await osobaZDemo();
+    const wyslij = s.zaleznosci.poczta.wyslij;
+    let wTrakcie: unknown;
+    vi.spyOn(s.zaleznosci.poczta, 'wyslij').mockImplementation(async (w) => {
+      // Baza testowa ma jedno połączenie, więc otwarta transakcja zatrzymałaby to zapytanie.
+      wTrakcie = (await moje('GET', k)).dane;
+      await wyslij(w);
+    });
+    expect((await moje('POST', k)).status).toBe(200);
+    expect(wTrakcie).toEqual({ zapisany: false });
+    expect((await moje('GET', k)).dane).toEqual({ zapisany: true });
+  });
+
+  it('wypisanie linkiem w czasie wysyłki nie psuje linku z wiadomości', async () => {
+    const k = await osobaZDemo();
+    const wyslij = s.zaleznosci.poczta.wyslij;
+    vi.spyOn(s.zaleznosci.poczta, 'wyslij').mockImplementation(async (w) => {
+      await wyslij(w);
+      await wypisz(linki().wypisanie);
+    });
+    expect((await moje('POST', k)).status).toBe(200);
+    expect(await wBazie()).toHaveLength(1);
+    expect((await wypisz(linki().wypisanie)).status).toBe(200);
+    expect(await wBazie()).toEqual([]);
+  });
+
   it('bez demo, bez sesji i z cudzym adresem w treści nie zapisuje', async () => {
     const k = await osobaZDemo();
     expect(await moje('POST', await s.zalogowany({ jednostka: JEDNOSTKA_A }))).toMatchObject({ status: 403, dane: { kod: 'brak_dostepu' } });

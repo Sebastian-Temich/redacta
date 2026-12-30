@@ -60,7 +60,7 @@ select set_eq(
     'listy_panelu', 'moja_osoba', 'klucz_skrotu', 'sprawdzenie_zapisz', 'sprawdzenia_moje', 'wzor_punktu',
     'decyzja_zapisz', 'konto_panelu', 'demo_wlacz', 'postep_demo', 'sprawdzenie_start', 'prosba_zloz', 'moja_prosba',
     'oczekujace', 'oczekujacy_przypisz', 'oczekujacy_odrzuc', 'zapis_moj', 'zapis_moj_dodaj', 'zapis_moj_usun',
-    'zapisy_lista', 'zapisy_pobierz', 'zapis_usun'
+    'zapis_moj_przygotuj', 'zapis_moj_potwierdz', 'zapis_moj_wycofaj', 'zapisy_lista', 'zapisy_pobierz', 'zapis_usun'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );
