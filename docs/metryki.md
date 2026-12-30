@@ -22,6 +22,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | M | 23min | 1 | 1 | 0 | PR #42 |
 | #40 QA M4: panel ISKT nie gubi niezapisanych zmian | M | 38min | 1 | 1 | 0 | PR #43 |
 | #44 QA M4: cofnięcie komentarza działa w Word online | M | 23min | 1 | 1 | 0 | PR #45 |
+| #49 Wspólny wygląd trzech aplikacji | M | 25min | 1 | 1 | 0 | PR #61 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
