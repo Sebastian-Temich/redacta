@@ -5,8 +5,10 @@ import {
   akapit, plikDocx, poleTekstowe, stopka, ukryte, usuniete, wstawione, ZALACZNIK, zdanie,
 } from '../../odczyt/plikTestowy.ts';
 import {
-  alarm, kliknij, naglowek, otworz, paczkaList, posprzataj, status, udawaneApi, wrocDoPanelu, zalogowany, type UdawaneApi,
+  alarm, idz, kliknij, naglowek, otworz, paczkaList, posprzataj, status, udawaneApi, wDemo, wrocDoPanelu, zalogowany,
+  type UdawaneApi,
 } from '../../testy.tsx';
+import { AtrapaWorda } from '../../word/atrapa.ts';
 import { liczbaPunktow, ostrzezenie } from './teksty.ts';
 
 let api: UdawaneApi;
@@ -86,6 +88,125 @@ describe('wybór listy', () => {
     api.listy = paczkaList('1.0', { od: { [punkt!.id]: '2099-01-01' } });
     await otworzStart();
     await opcja(/11 punktów/);
+  });
+});
+
+describe('#68: „Sprawdź dokument” kliknięte przed końcem wczytywania', () => {
+  const PRZYCISK = 'Sprawdź dokument';
+  const BLAD_LIST = 'Nie udało się wczytać listy. Spróbuj ponownie.';
+  const komunikaty = () => screen.getAllByRole('alert').map((a) => a.textContent).filter(Boolean);
+  const trwa = () => screen.getByRole('button', { name: PRZYCISK }).getAttribute('aria-disabled') === 'true';
+
+  /** Ekran startowy, na którym listy albo dokument przyjdą dopiero na znak testu. */
+  async function otworzWolny({ listy = false, dokument = false }, pakiet = umowa) {
+    let oddajListy: (o: { status: number; tresc?: unknown }) => void = () => {};
+    let oddajDokument: () => void = () => {};
+    if (listy) api.zamiast[LISTY] = new Promise((ok) => (oddajListy = ok));
+    const czytaj = AtrapaWorda.prototype.pobierzPakiet;
+    const odczyty = vi.spyOn(AtrapaWorda.prototype, 'pobierzPakiet');
+    if (dokument) {
+      odczyty.mockImplementationOnce(async function (this: AtrapaWorda) {
+        await new Promise<void>((ok) => (oddajDokument = ok));
+        return czytaj.call(this);
+      });
+    }
+    otworz({ pakiet });
+    await naglowek(START);
+    await waitFor(() => expect(odczyty).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.ile(LISTY)).toBe(1));
+    return {
+      odczyty,
+      oddajListy: (o: { status: number; tresc?: unknown }) => act(async () => oddajListy(o)),
+      oddajDokument: () => act(async () => oddajDokument()),
+    };
+  }
+
+  it('przed listami: czeka z „Czytamy dokument…” i rusza samo, raz mimo dwóch kliknięć', async () => {
+    const { odczyty, oddajListy } = await otworzWolny({ listy: true });
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    kliknij(PRZYCISK);
+    expect(trwa()).toBe(true);
+    expect(komunikaty()).toEqual([]);
+    await oddajListy({ status: 200, tresc: paczkaList('2.5') });
+    await odczytany('2.5');
+    // Odczyt wstępny i jedno sprawdzenie.
+    expect(odczyty).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(api.ile('POST /api/sprawdzenia')).toBe(1));
+  });
+
+  it('przed odczytem wstępnym: czeka na podpowiedź z dokumentu', async () => {
+    const { odczyty, oddajDokument } = await otworzWolny({ dokument: true });
+    await opcja(POWIERZENIE);
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    expect(komunikaty()).toEqual([]);
+    await oddajDokument();
+    await odczytany('1.0');
+    expect(odczyty).toHaveBeenCalledTimes(2);
+  });
+
+  it('„Wybierz listę.” jest dopiero, gdy po wczytaniu nic nie jest wybrane, a wybór i kliknięcie działają', async () => {
+    const { oddajListy } = await otworzWolny({ listy: true }, najem);
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    expect(komunikaty()).toEqual([]);
+    await oddajListy({ status: 200, tresc: paczkaList('1.0') });
+    await alarm('Wybierz listę.');
+    expect(trwa()).toBe(false);
+    act(() => screen.getByRole('radio', { name: POWIERZENIE }).click());
+    await zaznaczona(POWIERZENIE);
+    kliknij(PRZYCISK);
+    await odczytany('1.0');
+  });
+
+  it('błąd list kończy czekanie, także przy trwającym odczycie, a w trakcie ponowienia kliknięcie znów czeka', async () => {
+    const { oddajListy, oddajDokument } = await otworzWolny({ listy: true, dokument: true });
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    await oddajListy({ status: 500, tresc: { kod: 'blad_serwera' } });
+    await alarm(BLAD_LIST);
+    await waitFor(() => expect(trwa()).toBe(false));
+    expect(komunikaty()).toEqual([BLAD_LIST]);
+
+    let oddaj: (o: { status: number; tresc?: unknown }) => void = () => {};
+    api.zamiast[LISTY] = new Promise((ok) => (oddaj = ok));
+    kliknij('Spróbuj ponownie');
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    expect(trwa()).toBe(true);
+    await act(async () => oddaj({ status: 200, tresc: paczkaList('1.0') }));
+    await oddajDokument();
+    await odczytany('1.0');
+  });
+
+  it('osoba, która w trakcie czekania przeszła na inny ekran, zostaje na nim, a sprawdzenie nie rusza', async () => {
+    const { odczyty, oddajListy } = await otworzWolny({ listy: true });
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    await idz('#/proba');
+    await naglowek('Próba możliwości Worda');
+    await oddajListy({ status: 200, tresc: paczkaList('1.0') });
+    expect(window.location.hash).toBe('#/proba');
+    expect(odczyty).toHaveBeenCalledTimes(1);
+    expect(api.ile('POST /api/sprawdzenia')).toBe(0);
+  });
+
+  it('demo: start idzie raz i dopiero po udanym odczycie dokumentu', async () => {
+    api.dostep.tresc = wDemo(0);
+    const { odczyty, oddajListy } = await otworzWolny({ listy: true });
+    let oddajDrugi: (pakiet: Uint8Array) => void = () => {};
+    odczyty.mockImplementationOnce(() => new Promise((ok) => (oddajDrugi = ok)));
+    kliknij(PRZYCISK);
+    kliknij(PRZYCISK);
+    await status('Czytamy dokument…');
+    await oddajListy({ status: 200, tresc: paczkaList('1.0') });
+    await waitFor(() => expect(odczyty).toHaveBeenCalledTimes(2));
+    expect(api.ile('POST /api/sprawdzenia/start')).toBe(0);
+    await act(async () => oddajDrugi(umowa));
+    await odczytany('1.0');
+    expect(api.ile('POST /api/sprawdzenia/start')).toBe(1);
+    expect(api.uzyciaDemo.size).toBe(1);
   });
 });
 

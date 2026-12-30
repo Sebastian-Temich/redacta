@@ -45,6 +45,8 @@ export type Zdarzenie =
   | 'sprawdzenie.limit_demo'
   | 'decyzja.zapis'
   | 'wzor.pobrany'
+  | 'poczta.start'
+  | 'poczta.wyslana'
   | 'poczta.blad';
 
 /**

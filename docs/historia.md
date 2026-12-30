@@ -55,10 +55,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (27)
+## Wszystkie zadania zrobione (28)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | M2-nowy-wyglad | 5 Nowy wygląd | #70 | 2026-12-30 |
 | #58 Limit demo w panelu Worda | M2-nowy-wyglad | 6 Typy klientów i demo | #71 | 2026-12-30 |
 | #54 Panel ISKT w nowym wyglądzie | M2-nowy-wyglad | 5 Nowy wygląd | #66 | 2026-12-30 |
 | #53 Pięć poradników i dane dla wyszukiwarek | M2-nowy-wyglad | 5 Nowy wygląd | #67 | 2026-12-30 |
