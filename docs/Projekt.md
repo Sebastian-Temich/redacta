@@ -7,7 +7,7 @@ postep_zadania: "17/18"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)"
-ostatnia_synchronizacja: 2026-12-30T00:33:10Z
+ostatnia_synchronizacja: 2026-12-30T00:33:36Z
 ---
 
 # redacta
@@ -18,7 +18,7 @@ ostatnia_synchronizacja: 2026-12-30T00:33:10Z
 
 - **Etap:** Realizacja, kamień 4 Decyzje, raport i wydanie
 - **Postęp:** Etapy 4/5 · Zadania 17/18
-- **Co się dzieje:** nic w toku
+- **Co się dzieje:** #44 QA M4: cofnięcie komentarza działa w Word online (worker, od 0 min)
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #37, review PASS)
 - **Szacowany czas:** ok. 50 min pracy agentów (1 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -29,11 +29,11 @@ ostatnia_synchronizacja: 2026-12-30T00:33:10Z
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #44 QA M4: cofnięcie komentarza działa w Word online | 4 Decyzje, raport i wydanie | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #44 QA M4: cofnięcie komentarza działa w Word online | 4 Decyzje, raport i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (17)
 

@@ -22,7 +22,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #38 | QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | done | 1 | 4 Decyzje, raport i wydanie | #39 merged | pass |
 | #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | done | 1 | 4 Decyzje, raport i wydanie | #43 merged | pass |
 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | done | 1 | 4 Decyzje, raport i wydanie | #42 merged | pass |
-| #44 | QA M4: cofnięcie komentarza działa w Word online | todo | 0 | 4 Decyzje, raport i wydanie | - | - |
+| #44 | QA M4: cofnięcie komentarza działa w Word online | in-progress | 0 | 4 Decyzje, raport i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
