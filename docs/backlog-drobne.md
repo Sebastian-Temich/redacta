@@ -124,3 +124,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-68 | Reporter błędów zostawia w logu CI kody kolorów terminala. | otwarta |
 | 2026-12-30 | review PR #70 | Na własnym runnerze z Linuksem (SH_RUNS_ON) krok wymaga sudo bez hasła i nadpisuje całą listę ip_local_reserved_ports maszyny, także po zakończeniu joba. Ogranicz krok do runnerów GitHuba (runner.environment == 'github-hosted') albo dopisz porty do istniejącej listy; to samo w jobie baza (linia 221). (`.github/workflows/ci.yml:139`) | otwarta |
 | 2026-12-30 | review PR #70 | Lista plików spoza zakresu nie obejmuje zmian z iteracji 2: supabase/functions/api/index.ts, log.ts i trasy/konto.test.ts. Powody są w sekcji „Iteracja 2” i w decyzji o logu, więc wystarczy dopisać te pliki do listy. (`docs/07-realizacja/T-68.md:74`) | otwarta |
+| 2026-12-30 | T-57 | `Dziennik.tsx` nie ma polskich nazw zdarzeń `oczekujace.przypisanie`, `oczekujace.odrzucenie`, `demo.wlaczenie` i `demo.koniec`. | otwarta |
+| 2026-12-30 | T-57 | Pusty wynik filtra nadal mówi „Nie ma takiego klienta. Zmień nazwę albo stan licencji.” (treść z karty), choć filtrem jest teraz także typ. | otwarta |
+| 2026-12-30 | T-57 | `apps/iskt/src/strony/listy.test.tsx` („konflikt i awaria odczytu…”) raz padł pod obciążeniem jeszcze przed zmianami, a uruchomiony osobno przeszedł. | otwarta |

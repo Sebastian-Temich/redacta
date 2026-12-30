@@ -32,3 +32,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #54: Panel ISKT w nowym wyglądzie (PR #66)
 - #58: Limit demo w panelu Worda (PR #71)
 - #68: Lokalne API bez zawieszonych zapytań i testy E2E równolegle (PR #70)
+- #57: Oczekujące i typy klientów w panelu ISKT (PR #72)

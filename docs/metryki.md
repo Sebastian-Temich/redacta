@@ -32,6 +32,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #54 Panel ISKT w nowym wyglądzie | M | 1h 10min | 1 | 2 | 0 | PR #66 |
 | #58 Limit demo w panelu Worda | M | 32min | 1 | 1 | 0 | PR #71 |
 | #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | M | 1h 52min | 1 | 2 | 0 | PR #70, pytania: 2 |
+| #57 Oczekujące i typy klientów w panelu ISKT | M | 2h 12min | 1 | 1 | 0 | PR #72, pytania: 1 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -71,3 +72,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #66 (#54 Panel ISKT w nowym wyglądzie) | 0 | 1 | 0 | 0 | 0 |
 | review PR #71 (#58 Limit demo w panelu Worda) | 0 | 3 | 0 | 0 | 0 |
 | review PR #70 (#68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle) | 3 | 4 | 0 | 0 | 0 |
+| review PR #72 (#57 Oczekujące i typy klientów w panelu ISKT) | 0 | 2 | 0 | 0 | 0 |
