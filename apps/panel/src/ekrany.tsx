@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { KoniecDemo } from './ekrany/demo/KoniecDemo.tsx';
 import { Konto } from './ekrany/konto/Konto.tsx';
 import { Raport } from './ekrany/raport/Raport.tsx';
 import { Start } from './ekrany/start/Start.tsx';
@@ -24,6 +25,7 @@ export const ekrany: [Ekran, ...Ekran[]] = [
   { sciezka: '/wyniki', etykieta: 'Wyniki', Widok: Wyniki, bezMenu: true },
   { sciezka: '/szczegol', etykieta: 'Punkt', Widok: Szczegol, bezMenu: true },
   { sciezka: '/raport', etykieta: 'Raport', Widok: Raport, bezMenu: true },
+  { sciezka: '/koniec-demo', etykieta: 'Koniec demo', Widok: KoniecDemo, bezMenu: true },
   { sciezka: '/konto', etykieta: 'Moje konto', Widok: Konto, poWygasnieciu: true },
   // Przy __PROBA__ równym false Vite usuwa ten import, więc ekranu nie ma w zwykłym buildzie.
   ...(__PROBA__

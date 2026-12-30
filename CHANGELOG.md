@@ -30,3 +30,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #56: Wybór dostępu i demo w serwisie (PR #69)
 - #53: Pięć poradników i dane dla wyszukiwarek (PR #67)
 - #54: Panel ISKT w nowym wyglądzie (PR #66)
+- #58: Limit demo w panelu Worda (PR #71)

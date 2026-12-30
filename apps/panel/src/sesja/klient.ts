@@ -24,6 +24,7 @@ export class BladZadania extends Error {
 export function utworzKlienta(pamiec: Pamiec) {
   async function wyslij<W>(
     metoda: string, sciezka: string, tresc?: unknown, token?: string, naglowki: Record<string, string> = {},
+    limitMs = LIMIT_CZASU_MS,
   ): Promise<W> {
     let odpowiedz: Response;
     let dane: unknown;
@@ -37,7 +38,7 @@ export function utworzKlienta(pamiec: Pamiec) {
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
         ...(tresc === undefined ? {} : { body: JSON.stringify(tresc) }),
-        signal: AbortSignal.timeout(LIMIT_CZASU_MS),
+        signal: AbortSignal.timeout(limitMs),
       });
       const tekst = await odpowiedz.text();
       dane = tekst ? JSON.parse(tekst) : undefined;
@@ -76,19 +77,19 @@ export function utworzKlienta(pamiec: Pamiec) {
 
     /** Zapytanie zalogowanej osoby. Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia je raz. */
     async zadanie<W = unknown>(
-      metoda: string, sciezka: string, tresc?: unknown, naglowki?: Record<string, string>,
+      metoda: string, sciezka: string, tresc?: unknown, naglowki?: Record<string, string>, limitMs?: number,
     ): Promise<W> {
       const token = pamiec.tokeny()?.token;
       if (!token) throw new BladZadania(401, 'brak_sesji');
       try {
-        return await wyslij<W>(metoda, sciezka, tresc, token, naglowki);
+        return await wyslij<W>(metoda, sciezka, tresc, token, naglowki, limitMs);
       } catch (blad) {
         if (!(blad instanceof BladZadania) || blad.status !== 401) throw blad;
         // Inne zapytanie mogło już odnowić sesję.
         if (pamiec.tokeny()?.token === token) await odnow();
         const nowy = pamiec.tokeny()?.token;
         if (!nowy) throw blad;
-        return wyslij<W>(metoda, sciezka, tresc, nowy, naglowki);
+        return wyslij<W>(metoda, sciezka, tresc, nowy, naglowki, limitMs);
       }
     },
   };

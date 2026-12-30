@@ -38,6 +38,7 @@ export type Zdarzenie =
   | 'lista.konflikt'
   | 'lista.odmowa'
   | 'sprawdzenie.zapis'
+  | 'sprawdzenie.limit_demo'
   | 'decyzja.zapis'
   | 'wzor.pobrany'
   | 'poczta.blad';

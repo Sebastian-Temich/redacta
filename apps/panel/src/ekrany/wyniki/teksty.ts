@@ -7,6 +7,8 @@ import type { PunktWyniku } from '../../sprawdzenie/wynik.ts';
 export const TEKSTY_WYNIKU = {
   zapisBlad: 'Nie udało się zapisać sprawdzenia. Spróbuj ponownie.',
   listaPozaLicencja: 'Ta lista nie jest dostępna w Twojej licencji.',
+  /** Zapis bez startu, gdy limit już wykorzystano, np. w panelu, który nie wiedział o demo. */
+  limitDemo: 'Limit sprawdzeń w trybie demo jest wykorzystany, więc nie zapisaliśmy tego sprawdzenia.',
   zmieniony: 'tekst zmieniony',
   dokumentZmieniony: 'Dokument zmienił się po sprawdzeniu. Sprawdź go ponownie.',
   brakPunktow: 'Nie ma takich punktów.',
