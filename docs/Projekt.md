@@ -8,7 +8,7 @@ postep_zadania: "11/14"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #59, #74"
-ostatnia_synchronizacja: 2026-12-30T07:17:37Z
+ostatnia_synchronizacja: 2026-12-30T07:30:34Z
 ---
 
 # redacta
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-30T07:17:37Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 11/14 w bieżącym zleceniu (łącznie 32)
-- **Co się dzieje:** #59 Zapis na listę oczekujących na start (worker, iteracja 2, od 26 min); #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (review, od 13 min)
+- **Co się dzieje:** #59 Zapis na listę oczekujących na start (worker, iteracja 3, od 39 min); #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (review, od 26 min)
 - **Następny krok:** Dokończenie #59, #74
 - **Szacowany czas:** ok. 54 min pracy agentów (3 zadań, średnio 54 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,8 +34,8 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | worker | 2 | #77 | pending | 26 min |
-| #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | 5 Nowy wygląd | review | 1 | #76 | fail | 13 min |
+| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | worker | 3 | #77 | pending | 39 min |
+| #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | 5 Nowy wygląd | review | 1 | #76 | pending | 26 min |
 
 ### Zaplanowane (1)
 
