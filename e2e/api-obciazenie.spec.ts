@@ -158,27 +158,7 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   };
   const kolejna = regulacje.find((r) => r.nazwa.startsWith('Kolejna'))!;
   await zapisyIOdczyty(kolejna, KOLEJNE, true);
-  // TYMCZASOWE, do cofnięcia przed review: wstrzymuje bazę na 6 s, żeby zobaczyć w CI czerwony wynik.
-  const wstrzymajBaze = async () => {
-    const czekaj = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-    await czekaj(3_000);
-    console.log(`PRÓBA: baza wstrzymana od ${new Date().toISOString()}`);
-    if (test.info().project.name === 'chromium') {
-      execFileSync('docker', ['pause', 'supabase_db_redacta']);
-      await czekaj(6_000);
-      execFileSync('docker', ['unpause', 'supabase_db_redacta']);
-    } else {
-      await sql.begin(async (t) => {
-        await t`lock table redacta.regulacje in access exclusive mode`;
-        await czekaj(6_000);
-      });
-    }
-    console.log(`PRÓBA: baza zwolniona o ${new Date().toISOString()}`);
-  };
-  await Promise.all([
-    wstrzymajBaze(),
-    ...regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, ROWNOLEGLE, false)),
-  ]);
+  await Promise.all(regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, ROWNOLEGLE, false)));
 
   const czasy = zapytania.map((z) => z.czas);
   const log = logKontenera('supabase_edge_runtime_redacta', poczatek);
