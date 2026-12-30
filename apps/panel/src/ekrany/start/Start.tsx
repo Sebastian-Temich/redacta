@@ -17,7 +17,7 @@ import { Poprzednie } from './Poprzednie.tsx';
 import { bezWersji, liczbaPunktow, ostrzezenie, TEKSTY_STARTU } from './teksty.ts';
 
 const POWIERZENIE = 'umowa_powierzenia';
-const PLANY = { pokazowy: 'Dostęp pokazowy', organizacja: 'Licencja organizacji' } as const;
+const PLANY = { pokazowy: 'Dostęp pokazowy', organizacja: 'Licencja organizacji', demo: 'Tryb demo' } as const;
 /** Podpisy z makiety; nazwy i wersje dostępnych list podaje API. */
 const PODPISY: Record<string, string> = { [POWIERZENIE]: 'Art. 28 RODO' };
 const WKROTCE = [

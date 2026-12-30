@@ -1,0 +1,42 @@
+-- Po `supabase migration up`: dane z dane.psql są takie same. Nowa kolumna może dojść, ale stara wartość nie może się
+-- zmienić, a wiersz zniknąć ani przybyć.
+begin;
+
+do $$
+declare
+  v_tabela text;
+  v_przed bigint;
+  v_po bigint;
+  v_zmienione bigint;
+begin
+  if (select count(*) from przejscie.wiersze where tabela in
+      ('auth.users', 'redacta.organizacje', 'redacta.licencje', 'redacta.osoby', 'redacta.sprawdzenia')) < 50 then
+    raise exception 'brak danych poprzedniej wersji';
+  end if;
+  for v_tabela, v_przed in select tabela, count(*) from przejscie.wiersze group by tabela order by tabela loop
+    execute format('select count(*) from %s', v_tabela) into v_po;
+    -- Klucze, których nie było w starym wierszu, nie liczą się jako zmiana.
+    execute format($sql$
+      select count(*) from (
+        select wiersz from przejscie.wiersze where tabela = %L
+        except all
+        select (select jsonb_object_agg(k.klucz, to_jsonb(t) -> k.klucz) from jsonb_object_keys(
+          (select wiersz from przejscie.wiersze where tabela = %L limit 1)) as k (klucz))
+        from %s t
+      ) r
+    $sql$, v_tabela, v_tabela, v_tabela) into v_zmienione;
+    if v_przed <> v_po or v_zmienione <> 0 then
+      raise exception 'przejście zmieniło %: było % wierszy, jest %, zmienionych %', v_tabela, v_przed, v_po, v_zmienione;
+    end if;
+    raise notice '%: % wierszy bez zmian', v_tabela, v_po;
+  end loop;
+
+  select count(*) into v_zmienione from przejscie.dostepy where przejscie.dostep(id) is distinct from dostep;
+  if v_zmienione <> 0 then
+    raise exception 'przejście zmieniło dostęp % kont', v_zmienione;
+  end if;
+  raise notice 'dostęp % kont bez zmian', (select count(*) from przejscie.dostepy);
+end;
+$$;
+
+rollback;

@@ -1,5 +1,7 @@
 /** Zapis sprawdzenia i wzór zapisu (W-04, W-08, ADR-003, ADR-006). Żadna trasa nie przyjmuje tekstu dokumentu. */
+import { czyPostepDemo, type PostepDemo } from './dostep.ts';
 import { LIMIT_PUNKTOW, type StanPunktu } from './lista.ts';
+import { czyObiekt, czyZPolami, HEX_64, jednaZ, pasuje, UUID } from './straznicy.ts';
 
 /** GET: sprawdzenia zalogowanej osoby w jej jednostce. POST: zapis statusów (`NoweSprawdzenie`). */
 export const SCIEZKA_SPRAWDZEN = '/api/sprawdzenia';
@@ -9,6 +11,19 @@ export const SCIEZKA_KLUCZA = '/api/sprawdzenia/klucz';
 export const SCIEZKA_WZOROW = '/api/wzory';
 export const sciezkaWzoru = (punkt: string, lista: string, wersja: string) =>
   `${SCIEZKA_WZOROW}/${encodeURIComponent(punkt)}?${new URLSearchParams({ lista, wersja }).toString()}`;
+
+/** POST (T24): panel woła przed szukaniem fraz, z tym samym `id`, pod którym potem zapisze wynik (W-22/K4). */
+export const SCIEZKA_STARTU = '/api/sprawdzenia/start';
+
+export interface StartSprawdzenia {
+  id: string;
+  lista: string;
+}
+
+export interface WynikStartu {
+  /** `null`: dostęp organizacji, bez limitu. */
+  demo: PostepDemo | null;
+}
 
 export type ZakresSprawdzenia = 'dokument' | 'zaznaczenie';
 
@@ -94,7 +109,16 @@ export const KONTRAKT_ZAPISU = {
     422: ['niepoprawne_dane'],
   },
 } as const;
-export const KONTRAKT_HISTORII = { sukces: [200], bledy: { ...SESJA, 403: DOSTEP } } as const;
+export const KONTRAKT_STARTU = {
+  sukces: [200],
+  bledy: {
+    ...SESJA,
+    /** `limit_demo`: demo ma już komplet sprawdzeń, a to jest nowe. */
+    403: [...DOSTEP, 'lista_spoza_licencji', 'limit_demo'],
+    422: ['niepoprawne_dane'],
+  },
+} as const;
+export const KONTRAKT_HISTORII ={ sukces: [200], bledy: { ...SESJA, 403: DOSTEP } } as const;
 export const KONTRAKT_DECYZJI = {
   sukces: [200],
   bledy: {
@@ -118,12 +142,9 @@ export const KONTRAKT_WZORU = {
   },
 } as const;
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const SKROT = /^[0-9a-f]{64}$/;
+const LISTA = /^[a-z][a-z0-9_]{1,59}$/;
 const PUNKT = /^[a-z0-9_-]{1,64}$/;
 const POLA = ['id', 'lista', 'wersja', 'zakres', 'skrot', 'wyniki'];
-const czyObiekt = (w: unknown): w is Record<string, unknown> => typeof w === 'object' && w !== null && !Array.isArray(w);
-const pasuje = (w: unknown, wzor: RegExp) => typeof w === 'string' && wzor.test(w);
 
 function czyWyniki(w: unknown): w is Record<string, StanPunktu> {
   if (!czyObiekt(w)) return false;
@@ -135,14 +156,17 @@ function czyWyniki(w: unknown): w is Record<string, StanPunktu> {
 }
 
 const poprawnePola = (d: Record<string, unknown>) =>
-  pasuje(d.id, UUID) && pasuje(d.lista, /^[a-z][a-z0-9_]{1,59}$/) && pasuje(d.wersja, /^[1-9]\d{0,3}\.\d{1,4}$/) &&
-  (d.zakres === 'dokument' || d.zakres === 'zaznaczenie') && pasuje(d.skrot, SKROT) && czyWyniki(d.wyniki);
+  pasuje(d.id, UUID) && pasuje(d.lista, LISTA) && pasuje(d.wersja, /^[1-9]\d{0,3}\.\d{1,4}$/) &&
+  (d.zakres === 'dokument' || d.zakres === 'zaznaczenie') && pasuje(d.skrot, HEX_64) && czyWyniki(d.wyniki);
 
 /** Nieznane pole to błąd, więc tekst ani nazwa pliku nie przejdą nawet przez pomyłkę w panelu (W-08/K3). */
 export const czyNoweSprawdzenie = (dane: unknown): dane is NoweSprawdzenie =>
   czyObiekt(dane) && Object.keys(dane).every((k) => POLA.includes(k)) && poprawnePola(dane);
 
-const jednaZ = (w: unknown, lista: readonly string[]) => typeof w === 'string' && lista.includes(w);
+export const czyStartSprawdzenia = (dane: unknown): dane is StartSprawdzenia =>
+  czyZPolami(dane, ['id', 'lista']) && pasuje(dane.id, UUID) && pasuje(dane.lista, LISTA);
+export const czyWynikStartu = (dane: unknown): dane is WynikStartu =>
+  czyObiekt(dane) && (dane.demo === null || czyPostepDemo(dane.demo));
 
 /** Tu też nieznane pole to błąd. Czy powód jest wymagany, wie dopiero serwer, bo zna wagę punktu. */
 export const czyZapisDecyzji = (d: unknown): d is ZapisDecyzji =>
@@ -150,7 +174,7 @@ export const czyZapisDecyzji = (d: unknown): d is ZapisDecyzji =>
   Number.isInteger(d.numer) && (d.numer as number) > 0 && (d.numer as number) < 2 ** 31 &&
   (d.decyzja === null || jednaZ(d.decyzja, DECYZJE)) &&
   (d.powod === undefined || (d.decyzja === 'pominieto' && jednaZ(d.powod, POWODY))) &&
-  (d.skrot === undefined || pasuje(d.skrot, SKROT));
+  (d.skrot === undefined || pasuje(d.skrot, HEX_64));
 
 const czyDecyzje = (w: unknown, wyniki: Record<string, unknown>) =>
   czyObiekt(w) &&
@@ -170,6 +194,6 @@ export const czyHistoria = (dane: unknown): dane is SprawdzenieZHistorii[] =>
 
 export const czyZapisane = (dane: unknown): dane is ZapisaneSprawdzenie =>
   czyObiekt(dane) && pasuje(dane.id, UUID) && typeof dane.kiedy === 'string';
-export const czyKluczSkrotu = (dane: unknown): dane is KluczSkrotu => czyObiekt(dane) && pasuje(dane.klucz, SKROT);
+export const czyKluczSkrotu = (dane: unknown): dane is KluczSkrotu => czyObiekt(dane) && pasuje(dane.klucz, HEX_64);
 export const czyWzorPunktu = (dane: unknown): dane is WzorPunktu =>
   czyObiekt(dane) && (dane.wzor === null || typeof dane.wzor === 'string');

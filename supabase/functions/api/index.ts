@@ -3,6 +3,7 @@ import { utworzAuth } from './auth.ts';
 import { utworzAuthAdmin } from './auth-admin.ts';
 import { polaczZBaza } from './baza.ts';
 import { ustawieniaPoczty, utworzPoczte } from './poczta.ts';
+import { kluczHmac } from './srodowisko.ts';
 
 // Typy Deno nie są zainstalowane, a z całego API środowiska potrzebne są trzy funkcje.
 declare const Deno: {
@@ -27,5 +28,6 @@ const api = utworzApi({
   adresAplikacji: Deno.env.get('REDACTA_ADRES') || 'https://localhost:3443',
   wTle: (praca) => EdgeRuntime.waitUntil(praca),
   czasRejestracji: 1_500,
+  ...kluczHmac(Deno.env.get('REDACTA_KLUCZ_HMAC')),
 });
 Deno.serve((zadanie) => api.fetch(zadanie));

@@ -1,0 +1,81 @@
+-- Dane poprzedniej wersji (migracje do 20261227093000) i ich zapis przed `supabase migration up`.
+-- Rozszerzenie .psql, bo to nie jest test pgTAP: uruchamia je osobny krok joba „baza”. Tylko dane fikcyjne.
+begin;
+
+insert into redacta.listy (id, nazwa) values ('lista_przejscia', 'Lista przejścia');
+insert into redacta.wersje_list (id, lista_id, numer, stan, obowiazuje_od, tresc) values
+  ('99999999-0000-4000-8000-000000000001', 'lista_przejscia', '1.0', 'opublikowana', now() - interval '1 day',
+   '{"nazwa": "Lista", "punkty": [{"id": "audyt", "wzor": "Wzór"}, {"id": "forma"}]}');
+
+-- Po jednym kliencie w każdym stanie licencji.
+insert into redacta.organizacje (id, nazwa, nip, typ, kontakt_nazwa, kontakt_email) values
+  ('99999999-0000-4000-8000-000000000011', 'Gmina Aktywna', '3333333333', 'samorzad', 'Anna Wzorcowa', 'anna@przejscie.example'),
+  ('99999999-0000-4000-8000-000000000012', 'Firma Pokazowa', '4444444444', 'firma', null, null),
+  ('99999999-0000-4000-8000-000000000013', 'Gmina Szkic', '5555555555', 'samorzad', null, null),
+  ('99999999-0000-4000-8000-000000000014', 'Firma Wygasła', '6666666666', 'firma', null, null),
+  ('99999999-0000-4000-8000-000000000015', 'Firma Zablokowana', '7777777777', 'firma', null, null);
+insert into redacta.jednostki (id, organizacja_id, nazwa, stanowiska)
+  select id, id, 'Jednostka', 4 from redacta.organizacje where id::text like '99999999%';
+insert into redacta.licencje (organizacja_id, rodzaj, wazna_od, wazna_do, umowa_data, pokaz_od, listy) values
+  ('99999999-0000-4000-8000-000000000011', 'aktywna', current_date - 9, current_date + 99, current_date - 9, null, '{lista_przejscia}'),
+  ('99999999-0000-4000-8000-000000000012', 'pokazowa', current_date - 1, current_date + 13, null, current_date - 1, '{lista_przejscia}'),
+  ('99999999-0000-4000-8000-000000000013', 'szkic', null, null, null, null, '{}'),
+  ('99999999-0000-4000-8000-000000000014', 'aktywna', current_date - 99, current_date - 30, current_date - 99, null, '{lista_przejscia}'),
+  ('99999999-0000-4000-8000-000000000015', 'aktywna', current_date - 9, current_date + 99, current_date - 9, null, '{lista_przejscia}');
+insert into redacta.blokady (organizacja_id, powod) values ('99999999-0000-4000-8000-000000000015', 'powód przykładowy');
+
+-- Konto w każdej organizacji, konto cofnięte, konto bez organizacji i administrator ISKT; zaproszony nie ma konta.
+insert into redacta.osoby (organizacja_id, jednostka_id, imie_nazwisko, email, rola, stan)
+  select id, id, 'Osoba Przykładowa', 'osoba-' || right(id::text, 2) || '@przejscie.example', 'iod', 'zaproszona'
+  from redacta.organizacje where id::text like '99999999%';
+insert into redacta.osoby (organizacja_id, jednostka_id, imie_nazwisko, email, rola, stan)
+  select id, id, 'Osoba Przykładowa', stan || '@przejscie.example', 'uzytkownik', stan
+  from redacta.organizacje cross join (values ('zaproszona'), ('cofnieta')) as s (stan)
+  where id = '99999999-0000-4000-8000-000000000011';
+insert into auth.users (id, email, encrypted_password, email_confirmed_at)
+  select gen_random_uuid(), email, 'x', now() from (
+    select email from redacta.osoby where email like 'osoba-%@przejscie.example' or email = 'cofnieta@przejscie.example'
+    union all values ('bez-organizacji@przejscie.example'), ('admin@przejscie.example')
+  ) k (email);
+insert into auth.sessions (id, user_id, created_at, aal)
+  select id, id, now(), 'aal2' from auth.users where email like '%@przejscie.example';
+insert into redacta.konta (user_id, imie_nazwisko) select id, 'Osoba Przykładowa' from auth.users where email like '%@przejscie.example';
+insert into redacta.akceptacje_regulaminu (user_id, wersja) select id, '1' from auth.users where email like '%@przejscie.example';
+insert into redacta.role_iskt (user_id, rola) select id, 'administrator' from auth.users where email = 'admin@przejscie.example';
+insert into redacta.dziennik (kto, zdarzenie, organizacja_id)
+  select null, 'test', id from redacta.organizacje where id::text like '99999999%';
+
+insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot)
+  select o.id, gen_random_uuid(), o.organizacja_id, o.jednostka_id, '99999999-0000-4000-8000-000000000001', 'dokument', repeat('a', 64)
+  from redacta.osoby o cross join generate_series(1, 7) where o.email like 'osoba-%@przejscie.example';
+insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
+  select osoba_id, id, 'audyt', 'brak' from redacta.sprawdzenia;
+insert into redacta.decyzje (osoba_id, sprawdzenie_id, punkt_id, numer, decyzja)
+  select osoba_id, id, 'audyt', 1, 'komentarz' from redacta.sprawdzenia;
+
+-- Stan sprzed przejścia: każdy wiersz każdej tabeli, konta i dostęp każdego konta.
+create schema przejscie;
+create table przejscie.wiersze (tabela text not null, wiersz jsonb not null);
+do $$
+declare
+  v_tabela text;
+begin
+  for v_tabela in
+    select format('%I.%I', schemaname, tablename) from pg_catalog.pg_tables where schemaname = 'redacta'
+    union all values ('auth.users'), ('auth.sessions')
+  loop
+    execute format('insert into przejscie.wiersze select %L, to_jsonb(t) from %s t', v_tabela, v_tabela);
+  end loop;
+end;
+$$;
+create function przejscie.dostep(p_konto uuid) returns jsonb language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', jsonb_build_object(
+    'sub', p_konto, 'session_id', p_konto, 'aal', 'aal2', 'role', 'authenticated')::text, true);
+  return jsonb_build_array(redacta.moj_dostep(), redacta.konto_panelu(), redacta.sprawdzenia_moje());
+end;
+$$;
+create table przejscie.dostepy as
+  select id, przejscie.dostep(id) as dostep from auth.users where email like '%@przejscie.example';
+
+commit;

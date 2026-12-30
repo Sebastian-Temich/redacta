@@ -58,7 +58,9 @@ select set_eq(
     'wersja_obowiazujaca', 'ocena_testow', 'regulacja_zapisz', 'przepis_zapisz', 'lista_dodaj', 'szkic_utworz',
     'szkic_zapisz', 'umowa_testowa_zapisz', 'test_zapisz', 'wersja_opublikuj', 'wersja_wycofaj', 'ustaw_wlasne_szkice',
     'listy_panelu', 'moja_osoba', 'klucz_skrotu', 'sprawdzenie_zapisz', 'sprawdzenia_moje', 'wzor_punktu',
-    'decyzja_zapisz', 'konto_panelu'
+    'decyzja_zapisz', 'konto_panelu', 'demo_wlacz', 'postep_demo', 'sprawdzenie_start', 'prosba_zloz', 'moja_prosba',
+    'oczekujace', 'oczekujacy_przypisz', 'oczekujacy_odrzuc', 'zapis_moj', 'zapis_moj_dodaj', 'zapis_moj_usun',
+    'zapisy_lista', 'zapisy_pobierz', 'zapis_usun'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );
@@ -69,7 +71,7 @@ select set_eq(
   $$,
   array[
     'pierwszy_administrator', 'konto_zarejestruj', 'kod_konta_swiezy', 'zaproszenie_sprawdz', 'proba_rozpocznij',
-    'proba_udana', 'proba_cofnij'
+    'proba_udana', 'proba_cofnij', 'zapis_przyjmij', 'zapis_potwierdz', 'zapis_wypisz'
   ],
   'rola systemowa wykonuje tylko wymienione funkcje'
 );
