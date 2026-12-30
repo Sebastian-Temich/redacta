@@ -29,6 +29,8 @@ interface Kontekst {
   biezace: Biezace | undefined;
   filtr: Filtr;
   ustawFiltr(filtr: Filtr): void;
+  /** Zgłasza sprawdzenie w demo przed `zacznij`. Wyjątek `BladZadania`: sprawdzać nie wolno (W-22). */
+  zglosStart(lista: string): Promise<void>;
   /** Liczy wynik i zapisuje statusy. */
   zacznij(sprawdzenie: Sprawdzenie): void;
   wyczysc(): void;
@@ -55,11 +57,24 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
   const zapis = useSyncExternalStore(kolejka.nasluchuj, kolejka.stan);
   useEffect(() => kolejka.uruchom(), [kolejka]);
 
+  /**
+   * Identyfikator zgłoszonego sprawdzenia, które nie ma jeszcze wyniku. Serwer mógł je policzyć, chociaż odpowiedź
+   * zginęła albo osoba wyszła z ekranu, więc następna próba idzie z tym samym (W-22/K4).
+   */
+  const zgloszone = useRef<string>(undefined);
+  const zglosStart = useCallback(
+    (lista: string) => {
+      zgloszone.current ??= crypto.randomUUID();
+      return sesja.zacznijSprawdzenie({ id: zgloszone.current, lista });
+    },
+    [sesja],
+  );
   const zacznij = useCallback(
     (sprawdzenie: Sprawdzenie) => {
       const punkty = policz(sprawdzenie.punkty, sprawdzenie.odczyt);
       // Po wygaśnięciu zostają same braki na komputerze (W-04 R5).
-      const id = wygasla ? undefined : kolejka.dodaj(sprawdzenie, punkty);
+      const id = wygasla ? undefined : kolejka.dodaj(sprawdzenie, punkty, zgloszone.current);
+      zgloszone.current = undefined;
       ustawBiezace({ sprawdzenie, kiedy: new Date(), punkty, decyzje: {}, ...(id === undefined ? {} : { id }) });
       ustawFiltr('wszystkie');
     },
@@ -96,10 +111,10 @@ export function ZeSprawdzeniem({ children }: { children: ReactNode }) {
 
   const wartosc = useMemo(
     () => ({
-      biezace, filtr, ustawFiltr, zacznij, wyczysc, czynnosci, znajdzPoprzednie: kolejka.poprzednie,
+      biezace, filtr, ustawFiltr, zglosStart, zacznij, wyczysc, czynnosci, znajdzPoprzednie: kolejka.poprzednie,
       zapis: { ...zapis, mozna: kolejka.czeka(), ponow: () => void kolejka.ponow() },
     }),
-    [biezace, filtr, zacznij, wyczysc, czynnosci, zapis, kolejka],
+    [biezace, filtr, zglosStart, zacznij, wyczysc, czynnosci, zapis, kolejka],
   );
   return <KontekstSprawdzenia value={wartosc}>{children}</KontekstSprawdzenia>;
 }

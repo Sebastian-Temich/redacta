@@ -63,6 +63,10 @@ const TRESC_BLEDU: Record<string, string> = {
   sprawdzenie: TEKSTY_WYNIKU.zapisBlad,
   decyzja: BLEDY_DECYZJI.zapis,
 };
+const WEDLUG_KODU: Record<string, string> = {
+  lista_spoza_licencji: TEKSTY_WYNIKU.listaPozaLicencja,
+  limit_demo: TEKSTY_WYNIKU.limitDemo,
+};
 
 function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
   const ile = Object.keys(decyzje).length;
@@ -96,7 +100,7 @@ function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
       )}
       <Alert>
         {zapis.blad && zapis.blad !== 'licencja_wygasla' &&
-          (zapis.blad === 'lista_spoza_licencji' ? TEKSTY_WYNIKU.listaPozaLicencja : TRESC_BLEDU[zapis.czego ?? 'sprawdzenie'])}
+          (WEDLUG_KODU[zapis.blad] ?? TRESC_BLEDU[zapis.czego ?? 'sprawdzenie'])}
       </Alert>
       {zapis.blad && zapis.mozna && (
         <Przycisk trwa={zapis.trwa} onClick={zapis.ponow}>

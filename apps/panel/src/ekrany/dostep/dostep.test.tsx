@@ -149,6 +149,10 @@ describe('odmowa i brak dostępu', () => {
     const prosba = screen.getByRole('link', { name: 'Poproś o dostęp' }).getAttribute('href')!;
     expect(prosba).toMatch(/^mailto:redacta@iskt\.example\?subject=/);
     expect(decodeURIComponent(prosba)).toContain(`dla konta ${EMAIL}.`);
+    // Wybór dostępu jest w serwisie, więc otwiera się w przeglądarce (W-22).
+    expect(screen.getByRole('heading', { level: 2, name: 'Pracujesz samodzielnie?' })).toBeTruthy();
+    const demo = screen.getByRole('link', { name: 'Włącz tryb demo w serwisie' });
+    expect([demo.getAttribute('href'), demo.getAttribute('target'), demo.className]).toEqual(['/dostep', '_blank', 'odnosnik']);
 
     kliknij('Sprawdź ponownie');
     await status('Dostęp nie został jeszcze nadany.');

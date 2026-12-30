@@ -30,6 +30,7 @@ interface Element {
 /** Serwer odrzucił dane, więc ponowienie nic nie da i nie może zatrzymać następnych zapisów. */
 const OSTATECZNE = [
   'operacja_uzyta', 'niepoprawne_dane', 'lista_spoza_licencji', 'licencja_wygasla', 'nie_znaleziono', 'brak_powodu',
+  'limit_demo',
 ];
 
 /**
@@ -115,9 +116,8 @@ export function utworzZapis(sesja: Sesja) {
     /** Czy jest co ponawiać. */
     czeka: () => kolejka.length > 0,
 
-    /** Zwraca identyfikator sprawdzenia, do którego należą późniejsze decyzje. */
-    dodaj({ lista, zakres, odczyt }: Sprawdzenie, punkty: PunktWyniku[]): string {
-      const id = crypto.randomUUID();
+    /** Zwraca identyfikator sprawdzenia, do którego należą późniejsze decyzje. W demo jest to `id` z jego startu. */
+    dodaj({ lista, zakres, odczyt }: Sprawdzenie, punkty: PunktWyniku[], id: string = crypto.randomUUID()): string {
       let gotowe: NoweSprawdzenie | undefined;
       kolejka.push({
         czego: 'sprawdzenie',
