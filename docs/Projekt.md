@@ -4,11 +4,11 @@ tryb: M
 cykl: "M3-sprawdz-dokument"
 etap_opis: "Realizacja, kamień 8 Sprawdź dokument"
 postep_etapy: "3/5"
-postep_zadania: "1/7"
+postep_zadania: "2/7"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #94"
-ostatnia_synchronizacja: 2026-12-30T18:51:01Z
+nastepny_krok: "Start #95, #96, #97"
+ostatnia_synchronizacja: 2026-12-30T19:48:24Z
 ---
 
 # redacta
@@ -19,10 +19,10 @@ ostatnia_synchronizacja: 2026-12-30T18:51:01Z
 
 - **Etap:** Realizacja, kamień 8 Sprawdź dokument
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 1/7 w bieżącym zleceniu (łącznie 43)
+- **Postęp:** Etapy 3/5 · Zadania 2/7 w bieżącym zleceniu (łącznie 43)
 - **Co się dzieje:** nic w toku
-- **Następny krok:** Start #94
-- **Szacowany czas:** ok. 1 h 42 min pracy agentów (6 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
+- **Następny krok:** Start #95, #96, #97
+- **Szacowany czas:** ok. 1 h 42 min pracy agentów (5 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -30,26 +30,26 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### Gotowe do startu (3)
 
 | Zadanie | Kamień | Zależności |
 |---|---|---|
-| #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | 8 Sprawdź dokument | #93 ✓ |
+| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | 8 Sprawdź dokument | #94 ✓ |
+| #96 Wczytanie listy z pliku do działającej bazy | 8 Sprawdź dokument | #94 ✓ |
+| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | #94 ✓ |
 
-### Zaplanowane (5)
+### Zaplanowane (2)
 
 | Zadanie | Kamień | Czeka na |
 |---|---|---|
-| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | 8 Sprawdź dokument | #94 |
-| #96 Wczytanie listy z pliku do działającej bazy | 8 Sprawdź dokument | #94 |
-| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | #94 |
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | 8 Sprawdź dokument | #97 |
 | #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | 8 Sprawdź dokument | #95, #96, #98 |
 
-### Zrobione w bieżącym zleceniu (1)
+### Zrobione w bieżącym zleceniu (2)
 
 | Zadanie | Kamień | PR |
 |---|---|---|
+| #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | 8 Sprawdź dokument | #101 |
 | #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | 8 Sprawdź dokument | #100 |
 
 Wcześniejsze zlecenia (36 zadań): [Historia](historia.md).

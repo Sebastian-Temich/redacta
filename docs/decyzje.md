@@ -450,3 +450,14 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-93 | Czy zmieniać typy odpowiedzi panelu ISKT? | Tylko tyle, że pole opcjonalne nie musi od razu być w kontrakcie trasy (`Ksztalt` w `redakcja.ts`). Nowe pola odpowiedzi dopisze T29 razem z API, które je oddaje. |
 | 2026-12-30 | T-93 | Czy zmiana sposobu szukania zmienia wyniki? | Nie. Nowy i dotychczasowy silnik dały to samo na 175 738 losowych dokumentach ze znakami łączonymi, niewidocznymi i gwiazdkami. Skrypt był jednorazowy, poza repozytorium. |
 | 2026-12-30 | T-93 | Co przeczytano spoza „Wejścia”? | ADR-011, ADR-012, `zasady-przyklad.json`, `zadania.yaml`, trasę i testy `redakcja`, `scripts/dane/dane.ts`, `EdytorSzkicu.tsx`, `roznice.ts`, `odczyt/dokument.ts` i `sprawdzenie/wynik.ts`. |
+| 2026-12-30 | T-94 | Czy licencja może nie mieć list, skoro baza dotąd to odrzucała? | Tak, bo tak mówi W-19/K6. Pusty wybór jest przyjęty tylko wtedy, gdy obowiązuje przegląd ogólny. Bez niego licencja nic by nie dała, więc zostaje odmowa `listy`. |
+| 2026-12-30 | T-94 | Jaki kod ma odmowa zapisu przy zajętej grupie? | Istniejący `operacja_uzyta` (409). Panel już go obsługuje, a karta nie podaje osobnego. |
+| 2026-12-30 | T-94 | Co z ponowieniem zapisu po decyzji, która zmieniła skrót? | Jest przyjęte, gdy w grupie jest decyzja i zgadza się wszystko poza skrótem. Nowszy skrót zostaje. Bez tego zapis z kolejki panelu utknąłby na 409. |
+| 2026-12-30 | T-94 | Co po uzupełnieniu oczekiwanego rodzaju? | Test trzeba powtórzyć (W-19/R5), więc wynik pamięta oczekiwany rodzaj z chwili testu. |
+| 2026-12-30 | T-94 | Co, gdy formularz nie wysyła `oczekiwany_rodzaj`? | Zapisany rodzaj zostaje, a `null` go usuwa. Obecny panel ISKT nie zna tego pola i nie może go skasować. |
+| 2026-12-30 | T-94 | Kiedy ocena testów ma liczniki `bez_rodzaju` i `inny_rodzaj`? | Tylko dla listy z frazami rozpoznania. Pozostałe odpowiedzi mają dotychczasowy kształt. |
+| 2026-12-30 | T-94 | Jak zmienić argumenty funkcji SQL? | Nowe nazwy zamiast przeciążania (ADR-012): `lista_dodaj_z_rodzajem`, `dokument_testowy_zapisz`, `wynik_testu_zapisz`. Stare funkcje wołają nowe. |
+| 2026-12-30 | T-94 | Czy przegląd bez grupy można zapisać dotychczasową funkcją? | Tak, jako osobne sprawdzenie, bo grupa jest opcjonalna. |
+| 2026-12-30 | T-94 | W czyich zapisach szukać zajętego identyfikatora? | W zapisach tej samej osoby. Konto demo ma jedną osobę (ADR-008), a kontrola korzysta wtedy z klucza głównego. |
+| 2026-12-30 | T-94 | Czy zmieniać `ci.yml`? | Nie. Job `baza` sam uruchamia nowe pliki testów i rozszerzone przejście. |
+| 2026-12-30 | T-94 | Typ wyników przeglądu w kontrakcie redakcji? | `WynikiPunktow` zostaje przy `jest`/`brak`, żeby nie zmieniać ekranów w `apps/iskt` poza zakresem. Komentarz mówi o `pokazany`/`ukryty`, a typ rozszerzy T30. |
