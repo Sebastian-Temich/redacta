@@ -2,11 +2,14 @@
  * #68: lokalne API pod obciążeniem. Przy policy = "per_worker" Edge Runtime wymienia proces funkcji, gdy ten zużyje
  * sekundę procesora, a ta seria dochodzi do granicy wiele razy. Żadne zapytanie nie może wtedy zawisnąć, przepaść ani
  * zapisać się podwójnie.
+ *
+ * #84: czerwony wynik wypisuje logi usług z czasu najdłuższego zapytania i obciążenie maszyny w całej serii.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import postgres from 'postgres';
+import { logKontenera, probkujMaszyne, raportObciazenia, zaslon, type Zapytanie } from '../scripts/dev/diagnostyka-obciazenia.ts';
 
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 
@@ -26,13 +29,25 @@ const sql = postgres({
 });
 test.afterAll(() => sql.end());
 
-function logFunkcji(od: Date): string {
-  const { stdout, stderr } = spawnSync('docker', ['logs', '--timestamps', '--since', od.toISOString(), 'supabase_edge_runtime_redacta'], {
-    encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
-  });
-  // Dwa strumienie, więc kolejność przywraca znacznik czasu na początku wiersza.
-  return `${stdout ?? ''}\n${stderr ?? ''}`.split('\n').filter((w) => /Z .*\S/.test(w)).sort().join('\n');
-}
+let zapytania: Zapytanie[] = [];
+/** Wartości, których nie może być w publicznym logu CI. */
+let tajne: string[] = [];
+let poczatekTestu: Date;
+let zakonczProbki: ReturnType<typeof probkujMaszyne>;
+
+test.beforeEach(() => {
+  zapytania = [];
+  tajne = [HASLO];
+  poczatekTestu = new Date();
+  zakonczProbki = probkujMaszyne();
+});
+
+// Hook, a nie koniec testu: działa po każdej nieudanej asercji i po przekroczeniu czasu testu.
+test.afterEach(() => {
+  const probki = zakonczProbki();
+  const { status, expectedStatus } = test.info();
+  if (status !== expectedStatus) console.log(raportObciazenia({ zapytania, probki, od: poczatekTestu, tajne }));
+});
 
 function kluczSystemowy(): string {
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -59,6 +74,7 @@ function kodTotp(sekret: string): string {
 async function zalogujEksperta(request: APIRequestContext) {
   const klucz = kluczSystemowy();
   const email = `e2e-obciazenie-${randomUUID().slice(0, 8)}@iskt.example`;
+  tajne.push(klucz, email);
   const konto = await request.post('http://127.0.0.1:55621/auth/v1/admin/users', {
     headers: { apikey: klucz, authorization: `Bearer ${klucz}` },
     data: { email, password: HASLO, email_confirm: true },
@@ -71,7 +87,9 @@ async function zalogujEksperta(request: APIRequestContext) {
   const wyslij = async (sciezka: string, data: object, token?: string) => {
     const o = await request.post(sciezka, { data, headers: token ? { authorization: `Bearer ${token}` } : {} });
     expect(o.status(), sciezka).toBe(200);
-    return (await o.json()) as { token: string; id: string; sekret: string };
+    const odpowiedz = (await o.json()) as { token: string; id: string; sekret: string };
+    tajne.push(odpowiedz.token, odpowiedz.sekret);
+    return odpowiedz;
   };
   const { token } = await wyslij('/api/sesja/zaloguj', { email, haslo: HASLO });
   const totp = await wyslij('/api/sesja/totp/rozpocznij', {}, token);
@@ -83,19 +101,20 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   expect((await request.get('/api/health', { timeout: 60_000 })).status()).toBe(200);
   const authorization = `Bearer ${await zalogujEksperta(request)}`;
   const poczatek = new Date();
-  const czasy: number[] = [];
   const bledy: string[] = [];
 
   const zapytaj = async (metoda: 'GET' | 'POST' | 'PUT', sciezka: string, oczekiwany: number, data?: object) => {
     const start = Date.now();
+    let blad: string | undefined;
     try {
       const o = await request.fetch(sciezka, { method: metoda, headers: { authorization }, data, timeout: LIMIT });
       const tresc = await o.text();
-      if (o.status() !== oczekiwany) bledy.push(`${new Date(start).toISOString()} ${metoda} ${sciezka}: ${o.status()} ${tresc}`);
-    } catch (blad) {
-      bledy.push(`${new Date(start).toISOString()} ${metoda} ${sciezka}: ${String(blad).split('\n')[0]}`);
+      if (o.status() !== oczekiwany) blad = `${o.status()} ${tresc}`;
+    } catch (wyjatek) {
+      blad = String(wyjatek).split('\n')[0];
     }
-    czasy.push(Date.now() - start);
+    if (blad) bledy.push(zaslon(`${new Date(start).toISOString()} ${metoda} ${sciezka}: ${blad}`, tajne));
+    zapytania.push({ start, czas: Date.now() - start, blad: Boolean(blad) });
   };
 
   const znak = randomUUID().slice(0, 8);
@@ -122,17 +141,19 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   await zapisyIOdczyty(kolejna, KOLEJNE, true);
   await Promise.all(regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, ROWNOLEGLE, false)));
 
-  const log = logFunkcji(poczatek);
+  const czasy = zapytania.map((z) => z.czas);
+  const log = logKontenera('supabase_edge_runtime_redacta', poczatek);
   const wymiany = log.match(/CPU time soft limit reached/g)?.length ?? 0;
   const opis = `${czasy.length} zapytań, najdłuższe ${Math.max(...czasy)} ms, limit procesora osiągnięty ${wymiany} razy`;
   test.info().annotations.push({ type: 'obciążenie', description: opis });
   console.log(`API pod obciążeniem: ${opis}`);
-  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}\nKoniec logu funkcji API:\n${log.slice(-15_000)}`);
+  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}`);
 
   expect(czasy.length).toBeGreaterThanOrEqual(300);
   expect(bledy).toEqual([]);
   expect(Math.max(...czasy)).toBeLessThan(LIMIT);
-  expect(log, 'log funkcji API jest odczytany').toContain('serving the request');
+  // Bez toContain: przy błędzie wypisałby cały log bez zasłaniania.
+  expect(log.includes('serving the request'), 'log funkcji API jest odczytany').toBe(true);
   expect(wymiany, 'żaden proces nie jest wymieniany w trakcie obsługi').toBe(0);
 
   const zapisane = await sql<{ id: string; wersja: number; wpisy: number }[]>`
