@@ -18,7 +18,7 @@ Dostęp daje dziś tylko organizacja z NIP i licencją z datami (ADR-003). Osoba
 - Prośby są w osobnej tabeli, jedna na konto, ze stanami `czeka`, `przypisana`, `odrzucona`.
 - Usunięcie konta z demo zostawia HMAC adresu z kluczem serwera na 12 miesięcy, tylko do odmowy ponownego demo.
 
-Minimalne dowody: pgTAP pozytywne i negatywne dla każdej funkcji i roli, dwa równoczesne starty przy jednym wolnym, migracja na bazie z danymi poprzedniej wersji, RLS nowych tabel.
+Minimalne dowody: pgTAP pozytywne i negatywne dla każdej funkcji i roli, dwa równoczesne starty przy jednym wolnym, krok CI z migracją na danych poprzedniej wersji, RLS nowych tabel.
 
 ## Rozważane opcje
 

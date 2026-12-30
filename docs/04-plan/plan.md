@@ -55,7 +55,7 @@ Bez nowych. Wiadomości trafiają do lokalnej skrzynki.
 | STAGING | Brak; job `qa-staging` pomija testy |
 | PROD | Brak; osobne zlecenie |
 
-Odstępstwa tego projektu od drogi na produkcję z `proces-v1.md`: jak w poprzednim cyklu, odbiór na wersji lokalnej. Workerzy nie uruchamiają lokalnej bazy; migracje i pgTAP sprawdza job CI `baza` na czystej bazie.
+Odstępstwa tego projektu od drogi na produkcję z `proces-v1.md`: jak w poprzednim cyklu, odbiór na wersji lokalnej. Workerzy nie uruchamiają lokalnej bazy; migracje i pgTAP sprawdza job CI `baza`. T21 dodaje do niego drugi krok, test przejścia ze starej wersji: baza na migracjach do `20261227093000`, przykładowe konta, organizacje, licencje, listy i sprawdzenia, potem nowe migracje przez `supabase migration up` i porównanie danych.
 
 ### Decyzje
 
@@ -73,6 +73,8 @@ Odstępstwa tego projektu od drogi na produkcję z `proces-v1.md`: jak w poprzed
 | 7 | Zapisy na start i wydanie | Gość zapisuje się na start, ISKT widzi listę, dokumentacja jest gotowa | W-24 | QA kamienia 6 |
 
 Kamień 5 zaczyna się od pakietu wyglądu; szkielet projektu istnieje. Poza zakresem kamieni: 5 bez nowych funkcji; 6 bez zapisów na start; 7 bez wysyłki do całej listy.
+
+Do T25 nie ma miejsc zależnych od zapisów: w kamieniu 5 strona nie pokazuje sekcji `#zapis`, przycisków i pozycji menu „Zapisz się”, a w kamieniu 6 konto i ekran końca demo nie pokazują „Powiadom mnie”. T25 dodaje je wszystkie.
 
 ### Kolejność prac
 
@@ -96,18 +98,19 @@ Kamień 5 zaczyna się od pakietu wyglądu; szkielet projektu istnieje. Poza zak
 | Zadanie | Przed | Uwagi |
 |---|---|---|
 | Przegląd specyfikacji, planu i listy „Do potwierdzenia” | odbiorem | Prace idą według propozycji |
-| `shctl db migrate` na lokalnej bazie | ręcznym sprawdzeniem kamienia 6 | Bez resetu; orkiestrator poda gotową komendę |
+| Pełna kopia lokalnej bazy | `shctl db migrate` | Właściciel w Terminalu: `pg_dump` w formacie `-Fc` z kontenera `supabase_db_redacta`, razem z kontami, do `/Users/Shared/sh/stan/redacta-dane/kopie/`, plik tylko dla właściciela; potem `pg_restore --list`. Gotowy blok komend i sposób przywrócenia daje T21, orkiestrator podaje go właścicielowi |
+| `shctl db migrate` na lokalnej bazie | ręcznym sprawdzeniem kamienia 6 | Po scaleniu T21 i udanej kopii, bez resetu |
 | Próby 8 i 10–12 w Word online | odbiorem | Po kamieniu 5, w nowym wyglądzie |
 | Akceptacja treści listy i 22 umów, potem import | odbiorem | Treść jest poza repo |
 | Przejście pokazu | odbiorem | Scenariusz z T26 |
 | Dane kontaktowe ISKT, regulamin, sprawdzenie treści poradników | publikacją strony | Nie blokuje budowy |
-| Konta prod i staging, DNS, `STAGING_DB_URL` | zleceniem z chmurą | Teraz nie dotyczą |
+| Konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel | zleceniem z chmurą | Teraz nie dotyczą |
 
 ## Ryzyka
 
 | Ryzyko | Skutek | Działanie (ADR, spike, dowody) | Właściciel |
 |---|---|---|---|
-| Migracja psuje lokalną bazę właściciela | Utrata kont i list | Tylko poszerzanie schematu, test migracji na danych poprzedniej wersji, kopia przed `migrate`, ADR-008 | worker T21 i orkiestrator |
+| Migracja psuje lokalną bazę właściciela | Utrata kont i list | Tylko poszerzanie schematu, krok CI z danymi poprzedniej wersji (T21), pełna kopia przed `migrate` (zadania właściciela), ADR-008 | worker T21 i orkiestrator |
 | Obejście limitu demo | Darmowe użycie | Licznik na serwerze, ADR-008 | worker i reviewer |
 | Ktoś bez roli widzi prośby lub zapisy | Naruszenie danych | RLS i testy odmowy, ADR-009 | worker i reviewer |
 | Nowy wygląd psuje działające funkcje | Regresja | Dotychczasowe testy zachowania zostają | worker i QA |
