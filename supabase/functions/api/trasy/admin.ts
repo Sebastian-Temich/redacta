@@ -44,6 +44,9 @@ function imieNazwisko(p: Pola): string {
 // Listy i obiekty idą do bazy jako tekst JSON: sterownik postgres koduje parametr jsonb drugi raz, a PGlite nie.
 const TABLICA = (nr: number) => `array(select jsonb_array_elements_text($${nr}::text::jsonb))`;
 
+/** Jedyna osoba klienta indywidualnego `o`; jego nazwa w bazie jest techniczna (W-23 R8). */
+const INDYWIDUALNA = "o.typ = 'osoba' and i.organizacja_id = o.id and i.stan <> 'usunieta'";
+
 /**
  * Panel ISKT (W-05). Rolę i drugi składnik sprawdza tu API, a drugi raz każda funkcja SQL i RLS (ADR-003).
  * Zmiany i dziennik zapisuje baza w jednej transakcji.
@@ -78,14 +81,18 @@ export function trasyAdmina(z: Zaleznosci) {
   trasy.get('/organizacje', async (c) => {
     const lista = await wBazie(c, (q) =>
       q<OrganizacjaNaLiscie>(
-        `select o.id, o.nazwa, o.typ, count(j.id)::int as jednostki, coalesce(sum(j.stanowiska), 0)::int as stanowiska,
+        // Po końcu demo zostaje klient indywidualny bez osoby: nie ma nazwiska ani dostępu, więc nie ma go na liście.
+        `select o.id, coalesce(i.imie_nazwisko, o.nazwa) as nazwa, o.typ, count(j.id)::int as jednostki,
+           coalesce(sum(j.stanowiska), 0)::int as stanowiska,
            (select count(*)::int from redacta.osoby s
             where s.organizacja_id = o.id and s.stan in ('zaproszona', 'aktywna')) as osoby,
-           redacta.stan_licencji(o.id) as stan, l.wazna_do::text as wazna_do
+           redacta.stan_licencji(o.id) as stan, l.wazna_do::text as wazna_do, redacta.postep_demo(o.id) as demo
          from redacta.organizacje o
          join redacta.licencje l on l.organizacja_id = o.id
+         left join redacta.osoby i on ${INDYWIDUALNA}
          left join redacta.jednostki j on j.organizacja_id = o.id
-         group by o.id, l.organizacja_id order by lower(o.nazwa), o.id`,
+         where o.typ <> 'osoba' or i.id is not null
+         group by o.id, l.organizacja_id, i.id order by lower(coalesce(i.imie_nazwisko, o.nazwa)), o.id`,
       ),
     );
     return c.json(lista);
@@ -95,8 +102,9 @@ export function trasyAdmina(z: Zaleznosci) {
     const id = idZeSciezki(c);
     const wynik = await wBazie(c, async (q): Promise<OrganizacjaSzczegoly> => {
       const [o] = await q<Omit<OrganizacjaSzczegoly, 'jednostki' | 'licencja' | 'blokada' | 'osoby'>>(
-        `select id, nazwa, nip, typ, kontakt_nazwa, kontakt_email, informatyk_nazwa, informatyk_email, wersja
-         from redacta.organizacje where id = $1`,
+        `select o.id, coalesce(i.imie_nazwisko, o.nazwa) as nazwa, o.nip, o.typ, o.kontakt_nazwa, o.kontakt_email,
+           o.informatyk_nazwa, o.informatyk_email, o.wersja, redacta.postep_demo(o.id) as demo
+         from redacta.organizacje o left join redacta.osoby i on ${INDYWIDUALNA} where o.id = $1`,
         [id],
       );
       const [licencja] = await q<OrganizacjaSzczegoly['licencja']>(

@@ -156,7 +156,8 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await bezBledowDostepnosci(page);
     await page.getByLabel('Kod z aplikacji').fill(kodTotp(sekret));
     await page.getByRole('button', { name: 'Potwierdź' }).click();
-    await expect(menu.getByRole('link')).toHaveText(['Start', 'Klienci', 'Konta ISKT', 'Dziennik']);
+    // Baza jest wspólna dla wszystkich plików, więc liczba oczekujących bywa różna.
+    await expect(menu.getByRole('link')).toHaveText(['Start', 'Klienci', /^Oczekujące/, 'Konta ISKT', 'Dziennik']);
 
     await page.getByRole('button', { name: 'Wyloguj się' }).click();
     await zaloguj();

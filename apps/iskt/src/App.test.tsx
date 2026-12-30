@@ -17,7 +17,7 @@ it('strona dopisana do listy ma pozycję w menu i otwiera się pod swoim adresem
   const nowa = { sciezka: '/nowa', etykieta: 'Nowa strona', Widok: () => <h1>Treść nowej strony</h1> };
   otworz('/nowa', {}, { lista: [...strony, nowa] });
   await naglowek('Treść nowej strony');
-  expect(menu()).toEqual(['Start', 'Klienci', 'Konta ISKT', 'Dziennik', 'Nowa strona']);
+  expect(menu()).toEqual(['Start', 'Klienci', 'Oczekujące', 'Konta ISKT', 'Dziennik', 'Nowa strona']);
 });
 
 it('nieznany adres pokazuje komunikat i menu', async () => {
@@ -80,7 +80,7 @@ it.each<[RolaIskt[], string[]]>([[[], ['Start']], [['ekspert'], REDAKCJA], [['za
     const { wywolania } = otworz('/klienci', lista, { stan: { ...ADMINISTRATOR, role } });
     expect((await screen.findByRole('alert')).textContent).toBe('Nie masz uprawnień do tej części panelu.');
     expect(menu()).toEqual(pozycje);
-    expect(wywolania.map((w) => w.trasa)).not.toContain('GET /api/admin/organizacje');
+    expect(wywolania.map((w) => w.trasa).filter((t) => t.includes('/admin'))).toEqual([]);
   },
 );
 

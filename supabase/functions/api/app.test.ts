@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  czyOdpowiedzZdrowia, SCIEZKA_LISTY_ZAPISOW, SCIEZKA_OCZEKUJACYCH, SCIEZKA_PLIKU_ZAPISOW, SCIEZKA_ZDROWIA, SCIEZKI_ZAPISOW,
- sciezkaOdrzucenia, sciezkaPrzypisania, sciezkaZapisu,
+  czyOdpowiedzZdrowia, SCIEZKA_LISTY_ZAPISOW, SCIEZKA_PLIKU_ZAPISOW, SCIEZKA_ZDROWIA, SCIEZKI_ZAPISOW, sciezkaZapisu,
 } from '../../../packages/kontrakt/src/index.ts';
 import { utworzApi } from './app.ts';
 import type { Zaleznosci } from './srodowisko.ts';
@@ -52,15 +51,12 @@ describe('trasy panelu ISKT', () => {
 
   const id = 'dddddddd-0000-4000-8000-000000000001';
   const trasy = [
-    ['GET', SCIEZKA_OCZEKUJACYCH],
-    ['POST', sciezkaPrzypisania(id)],
-    ['POST', sciezkaOdrzucenia(id)],
     ['GET', SCIEZKA_LISTY_ZAPISOW],
     ['GET', SCIEZKA_PLIKU_ZAPISOW],
     ['DELETE', sciezkaZapisu(id)],
   ] as const;
 
-  it('oczekujące i zapisy dają 501 tylko administratorowi z drugim składnikiem', async () => {
+  it('zapisy dają do czasu T25 501 tylko administratorowi z drugim składnikiem', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const [administrator, ekspert, bezKodu] = [
       await s.kontoIskt(['administrator']), await s.kontoIskt(['ekspert']), await s.kontoIskt(['administrator'], false),

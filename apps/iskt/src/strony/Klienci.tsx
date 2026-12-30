@@ -2,7 +2,7 @@ import type { OrganizacjaNaLiscie } from '@redacta/kontrakt';
 import { useState } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
-import { data, KLIENCI, liczba, STANY_LICENCJI, TYPY } from '../komunikaty.ts';
+import { data, KLIENCI, liczba, postepDemo, STANY_LICENCJI, TYPY_KLIENTOW } from '../komunikaty.ts';
 import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from './filtr.ts';
 
 /**
@@ -28,11 +28,16 @@ function useFiltr() {
   return { filtr, zmien };
 }
 
+/** Działająca licencja osoby indywidualnej to „Demo”; blokada i inne stany nazywają się jak u organizacji. */
+export function StanKlienta({ typ, stan }: Pick<OrganizacjaNaLiscie, 'typ' | 'stan'>) {
+  return typ === 'osoba' && stan === 'probna' ? <span className="stan stan--probna">{KLIENCI.demo}</span> : <Stan stan={stan} />;
+}
+
 function StanNaLiscie({ o }: { o: OrganizacjaNaLiscie }) {
   const koniec = koniecLicencji(o);
   return (
     <>
-      {!(koniec && o.stan === 'aktywna') && <Stan stan={o.stan} />}
+      {!(koniec && o.stan === 'aktywna') && <StanKlienta typ={o.typ} stan={o.stan} />}
       {koniec && <span className="stan stan--konczy_sie">{koniec}</span>}
     </>
   );
@@ -45,7 +50,11 @@ function ListaKlientow({ klienci }: { klienci: OrganizacjaNaLiscie[] }) {
     <>
       <div className="filtry" role="search">
         <Pole etykieta={KLIENCI.szukaj} type="search" value={filtr.nazwa} onChange={(e) => zmien({ nazwa: e.target.value })} />
-        <Wybor etykieta={KLIENCI.stan} value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
+        <Wybor etykieta={KLIENCI.typ} value={filtr.typ} onChange={(e) => zmien({ typ: e.target.value as Filtr['typ'] })}>
+          <option value="">{KLIENCI.wszystkie}</option>
+          {Object.entries(TYPY_KLIENTOW).map(([typ, nazwa]) => <option key={typ} value={typ}>{nazwa}</option>)}
+        </Wybor>
+        <Wybor etykieta={KLIENCI.stan}value={filtr.stan} onChange={(e) => zmien({ stan: e.target.value as Filtr['stan'] })}>
           <option value="">{KLIENCI.wszystkie}</option>
           {Object.entries(STANY_LICENCJI).map(([stan, nazwa]) => <option key={stan} value={stan}>{nazwa}</option>)}
         </Wybor>
@@ -57,12 +66,12 @@ function ListaKlientow({ klienci }: { klienci: OrganizacjaNaLiscie[] }) {
           {pasujacy.map((o) => (
             <tr key={o.id}>
               <th scope="row"><Link to={`/klienci/${o.id}`}>{o.nazwa}</Link></th>
-              <td>{TYPY[o.typ]}</td>
+              <td>{TYPY_KLIENTOW[o.typ]}</td>
               <td>
-                {liczba(o.jednostki, 'jednostka', 'jednostki', 'jednostek')},{' '}
+                {o.typ !== 'osoba' && `${liczba(o.jednostki, 'jednostka', 'jednostki', 'jednostek')}, `}
                 {liczba(o.stanowiska, 'stanowisko', 'stanowiska', 'stanowisk')}
               </td>
-              <td>{data(o.wazna_do)}</td>
+              <td>{o.demo ? postepDemo(o.demo) : data(o.wazna_do)}</td>
               <td><StanNaLiscie o={o} /></td>
               <td>{o.osoby}</td>
             </tr>

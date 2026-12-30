@@ -13,7 +13,7 @@ afterEach(posprzataj);
 const zaDni = (dni: number) =>
   new Date(Date.parse(dzisWWarszawie()) + dni * 86_400_000).toISOString().slice(0, 10);
 const klient = (nazwa: string, stan: StanLicencji, wazna_do: string | null = null): OrganizacjaNaLiscie => ({
-  id: nazwa, nazwa, typ: 'firma', jednostki: 1, stanowiska: 5, osoby: 2, stan, wazna_do,
+  id: nazwa, nazwa, typ: 'firma', jednostki: 1, stanowiska: 5, osoby: 2, stan, wazna_do, demo: null,
 });
 const KLIENCI = [
   klient('Gmina Łąka', 'aktywna', zaDni(200)), klient('Miasto Łąkowe', 'wygasla', zaDni(-60)), klient('Biuro Testowe', 'szkic'),
@@ -24,10 +24,12 @@ const stan = () => screen.getByLabelText('Stan licencji') as HTMLSelectElement;
 const szukaj = () => screen.getByLabelText('Szukaj klienta') as HTMLInputElement;
 
 /** Panel z podglądem adresu, bo filtr ma w nim zostać. */
-function otworzZAdresem(adres: string) {
+function otworzZAdresem(adres: string, klienci = KLIENCI) {
   sessionStorage.setItem('redacta.iskt.sesja', JSON.stringify({ token: 't1', token_odnowienia: 'o1' }));
-  vi.stubGlobal('fetch', async (sciezka: string) =>
-    Response.json(sciezka === '/api/sesja' ? { role: ['administrator'], drugi_skladnik: true, totp: true } : KLIENCI));
+  const odpowiedzi: Record<string, unknown> = {
+    '/api/sesja': { role: ['administrator'], drugi_skladnik: true, totp: true }, '/api/admin/oczekujace': [],
+  };
+  vi.stubGlobal('fetch', async (sciezka: string) => Response.json(odpowiedzi[sciezka] ?? klienci));
   const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [adres] });
   render(<RouterProvider router={router} />);
   return { router, adres: () => Object.fromEntries(new URLSearchParams(router.state.location.search)) };
@@ -35,7 +37,7 @@ function otworzZAdresem(adres: string) {
 
 describe('W-21/K2: szukanie klienta', () => {
   it('filtr łączy część nazwy bez względu na wielkość liter i stan', () => {
-    const wynik = (nazwa: string, s: StanLicencji | '') => filtruj(KLIENCI, { nazwa, stan: s }).map((o) => o.nazwa);
+    const wynik = (nazwa: string, s: StanLicencji | '') => filtruj(KLIENCI, { nazwa, typ: '', stan: s }).map((o) => o.nazwa);
     expect(wynik('', '')).toHaveLength(3);
     expect(wynik(' ŁĄK ', '')).toEqual(['Gmina Łąka', 'Miasto Łąkowe']);
     expect(wynik('łąk', 'wygasla')).toEqual(['Miasto Łąkowe']);
@@ -92,6 +94,64 @@ describe('W-21/K2: szukanie klienta', () => {
     otworz('/klienci?szukaj=nikt', lista(KLIENCI));
     await screen.findByText('Nie ma takiego klienta. Zmień nazwę albo stan licencji.');
     expect(screen.queryByRole('table')).toBeNull();
+  });
+});
+
+describe('W-23/K5: typ klienta', () => {
+  const demo = (nazwa: string, wykorzystane: number): OrganizacjaNaLiscie => ({
+    ...klient(nazwa, 'probna'), typ: 'osoba', stanowiska: 1, osoby: 1, demo: { wykorzystane, limit: 5 },
+  });
+  const TRZY_TYPY = [
+    demo('Jan Testowy', 5), demo('Maria Przykładna', 2),
+    { ...klient('Gmina Łąka', 'aktywna', zaDni(200)), typ: 'samorzad' as const }, klient('Biuro Testowe', 'szkic'),
+  ];
+  const typ = () => screen.getByLabelText('Typ klienta') as HTMLSelectElement;
+  const wybor = () => [szukaj().value, typ().value, stan().value];
+
+  it('„Osoba indywidualna” zostawia same osoby z licencją „1 stanowisko” i postępem demo', async () => {
+    const { adres } = otworzZAdresem('/klienci', TRZY_TYPY);
+    await screen.findByLabelText('Typ klienta');
+    expect([...typ().options].map((o) => o.text)).toEqual(['Wszystkie', 'Samorząd', 'Firma', 'Osoba indywidualna']);
+    expect(nazwy()).toHaveLength(4);
+    wpisz('Typ klienta', 'osoba');
+    const wiersze = screen.getAllByRole('row').slice(1).map((w) => [...(w as HTMLTableRowElement).cells].map((k) => k.textContent));
+    expect(wiersze).toEqual([
+      ['Jan Testowy', 'Osoba indywidualna', '1 stanowisko', '5 z 5 sprawdzeń', 'Demo', '1'],
+      ['Maria Przykładna', 'Osoba indywidualna', '1 stanowisko', '2 z 5 sprawdzeń', 'Demo', '1'],
+    ]);
+    await vi.waitFor(() => expect(adres()).toEqual({ typ: 'osoba' }));
+    wpisz('Typ klienta', 'samorzad');
+    expect(nazwy()).toEqual(['Gmina Łąka']);
+  });
+
+  it('„Wstecz” i „Dalej” na tej samej stronie ustawiają typ, nazwę, stan i listę zgodnie z adresem', async () => {
+    const { adres, router } = otworzZAdresem('/klienci?typ=osoba', TRZY_TYPY);
+    await screen.findByRole('link', { name: 'Maria Przykładna' });
+    expect(wybor()).toEqual(['', 'osoba', '']);
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Główna' })).getByRole('link', { name: 'Klienci' }));
+    await vi.waitFor(() => expect(nazwy()).toHaveLength(4));
+    // Filtr zmieniony już na drugim wpisie historii.
+    wpisz('Typ klienta', 'firma');
+    wpisz('Stan licencji', 'szkic');
+    wpisz('Szukaj klienta', 'biuro');
+    await vi.waitFor(() => expect(adres()).toEqual({ szukaj: 'biuro', typ: 'firma', stan: 'szkic' }));
+
+    const przejdz = async (krok: number, filtr: string[], klienci: string[]) => {
+      await act(() => router.navigate(krok));
+      await vi.waitFor(() => expect(wybor()).toEqual(filtr));
+      expect([adres().szukaj ?? '', adres().typ ?? '', adres().stan ?? '']).toEqual(filtr);
+      expect(nazwy()).toEqual(klienci);
+    };
+    await przejdz(-1, ['', 'osoba', ''], ['Jan Testowy', 'Maria Przykładna']);
+    await przejdz(1, ['biuro', 'firma', 'szkic'], ['Biuro Testowe']);
+    await przejdz(-1, ['', 'osoba', ''], ['Jan Testowy', 'Maria Przykładna']);
+  });
+
+  it('nieznany typ w adresie nie ukrywa klientów', async () => {
+    otworzZAdresem('/klienci?typ=inny', TRZY_TYPY);
+    await screen.findByRole('link', { name: 'Maria Przykładna' });
+    expect(nazwy()).toHaveLength(4);
+    expect(typ().value).toBe('');
   });
 });
 
