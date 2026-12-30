@@ -107,6 +107,15 @@ describe('Uklad.astro', () => {
     expect(naStronie).toHaveLength(PYTANIA.length);
   });
 
+  it('pierwszy odnośnik na stronie głównej, 404 i stronach konta prowadzi do treści', () => {
+    for (const plik of ['index.html', '404.html', 'logowanie.html']) {
+      const d = otworz(bez, plik);
+      const pierwszy = d.querySelector('a, button, input')!;
+      expect([tekst(pierwszy), pierwszy.getAttribute('href')], plik).toEqual(['Przejdź do treści', '#tresc']);
+      expect(d.querySelector('#tresc')?.tagName, plik).toBe('MAIN');
+    }
+  });
+
   it('strona bez opisu i danych nie ma pustych znaczników', () => {
     const d = otworz(bez, 'regulamin.html');
     expect(d.querySelector('meta[name=description], script[type="application/ld+json"]')).toBeNull();

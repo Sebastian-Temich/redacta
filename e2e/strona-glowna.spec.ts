@@ -40,6 +40,25 @@ for (const width of [390, 1440]) {
   });
 }
 
+// Strona główna ma pełny nagłówek, a 404 prosty, ten sam co strony konta.
+for (const adres of ['/', '/nie-ma-takiej-strony']) {
+  test(`${adres}: „Przejdź do treści” omija nagłówek klawiszami Tab i Enter`, async ({ page, browserName }) => {
+    // Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie.
+    const tab = process.platform === 'darwin' && browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.goto(adres);
+    const odnosnik = page.getByRole('link', { name: 'Przejdź do treści', exact: true });
+    await expect(odnosnik).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(odnosnik).toBeFocused();
+    await expect(odnosnik).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(odnosnik).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(page.getByRole('main').locator(':focus')).toHaveCount(1);
+  });
+}
+
 test('W-16/K2: anonimizacja myszą: wersje dokumentu i odznaczenie danych', async ({ page }) => {
   await page.goto('/');
   const p = przyklad(page, 'Przykład anonimizacji');
