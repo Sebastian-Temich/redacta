@@ -49,7 +49,36 @@ function ujednolic(oryginal) {
 	}
 	return wynik;
 }
-// src/szukanie.ts
+// src/wzorce.ts
+/** Szukanie jednej frazy w dokumencie. Wewnętrzne: index.ts eksportuje stąd tylko typ `Polozenie`. */
+/** `ujednolic` zamienia każdy taki znak na spację, więc żadna fraza nie przejdzie przez granicę akapitu. */
+var GRANICA = "\n";
+function polacz(akapity) {
+	const dokument = {
+		tekst: "",
+		poczatki: [],
+		konce: [],
+		slowo: [],
+		akapity: []
+	};
+	const teksty = [];
+	for (const [nr, akapit] of akapity.entries()) {
+		const { tekst, poczatki, konce, slowo } = ujednolic(akapit);
+		teksty.push(tekst);
+		for (let i = 0; i < tekst.length; i++) {
+			dokument.poczatki.push(poczatki[i]);
+			dokument.konce.push(konce[i]);
+			dokument.slowo.push(slowo[i]);
+			dokument.akapity.push(nr);
+		}
+		dokument.poczatki.push(0);
+		dokument.konce.push(0);
+		dokument.slowo.push(false);
+		dokument.akapity.push(nr);
+	}
+	dokument.tekst = teksty.join(GRANICA);
+	return dokument;
+}
 function wzorzec(fraza) {
 	const { tekst, slowo } = ujednolic(fraza.trim());
 	if (!tekst) return void 0;
@@ -67,8 +96,14 @@ function wzorzec(fraza) {
 		doSlowa: slowo[tekst.length - 1] === true
 	};
 }
+/** Wzorce bez powtórzeń: fraza zapisana drugi raz, np. inną wielkością liter, nie liczy się jako różna. */
+function rozneWzorce(frazy) {
+	const wzorce = frazy.map(wzorzec).filter((w) => w !== void 0);
+	return [...new Map(wzorce.map((w) => [w.czesci.join("*"), w])).values()];
+}
 /** Koniec dopasowania, które zaczyna się w `start`, albo -1. Bez nawrotów, więc czas jest liniowy. */
-function dopasuj({ tekst, slowo }, { czesci, doSlowa }, start) {
+function dopasuj({ tekst, slowo }, { czesci, odSlowa, doSlowa }, start) {
+	if (odSlowa && slowo[start - 1]) return -1;
 	let i = start;
 	for (const [nr, czesc] of czesci.entries()) {
 		if (nr > 0) while (slowo[i]) i++;
@@ -77,24 +112,27 @@ function dopasuj({ tekst, slowo }, { czesci, doSlowa }, start) {
 	}
 	return doSlowa && slowo[i] ? -1 : i;
 }
-function znajdz(akapit, nr, szukany) {
+function znajdz(dokument, szukany, najwyzej = 1e400) {
 	const wynik = [];
 	const [pierwsza = ""] = szukany.czesci;
-	let i = akapit.tekst.indexOf(pierwsza);
-	while (i >= 0) {
-		const koniec = szukany.odSlowa && akapit.slowo[i - 1] ? -1 : dopasuj(akapit, szukany, i);
+	let i = dokument.tekst.indexOf(pierwsza);
+	while (i >= 0 && wynik.length < najwyzej) {
+		const koniec = dopasuj(dokument, szukany, i);
 		if (koniec > i) {
-			const start = akapit.poczatki[i];
+			const start = dokument.poczatki[i];
 			wynik.push({
-				akapit: nr,
+				akapit: dokument.akapity[i],
 				start,
-				dlugosc: akapit.konce[koniec - 1] - start
+				dlugosc: dokument.konce[koniec - 1] - start
 			});
 		}
-		i = akapit.tekst.indexOf(pierwsza, koniec > i ? koniec : i + 1);
+		i = dokument.tekst.indexOf(pierwsza, koniec > i ? koniec : i + 1);
 	}
 	return wynik;
 }
+/** Ile z tych wzorców występuje w dokumencie choć raz. */
+var ileWystepuje = (dokument, wzorce) => wzorce.filter((w) => znajdz(dokument, w, 1).length > 0).length;
+// src/szukanie.ts
 /** Kolejność dokumentu, bez miejsc zawartych w innym znalezionym miejscu. */
 function uporzadkuj(polozenia) {
 	polozenia.sort((a, b) => a.akapit - b.akapit || a.start - b.start || b.dlugosc - a.dlugosc);
@@ -113,11 +151,11 @@ function akapityZTekstu(tekst) {
 * Sprawdza, które punkty listy mają zapis w dokumencie (W-08/R7, R8). Każdy element `akapity` to jeden akapit,
 * także gdy zawiera łamanie wiersza. Fraza nie staje się wyrażeniem regularnym, więc nie zawiesi panelu.
 */
-function sprawdzDokument(akapity, punkty) {
-	const ujednolicone = akapity.map(ujednolic);
+var sprawdzDokument = (akapity, punkty) => szukajPunktow(polacz(akapity), punkty);
+/** Jak `sprawdzDokument`, dla tekstu już połączonego. Wewnętrzne: index.ts tego nie eksportuje. */
+function szukajPunktow(dokument, punkty) {
 	return punkty.map(({ id, waga, frazy }) => {
-		const wzorce = frazy.map(wzorzec).filter((w) => w !== void 0);
-		const polozenia = uporzadkuj(ujednolicone.flatMap((a, nr) => wzorce.flatMap((w) => znajdz(a, nr, w))));
+		const polozenia = uporzadkuj(rozneWzorce(frazy).flatMap((w) => znajdz(dokument, w)));
 		return {
 			id,
 			waga,
@@ -125,6 +163,81 @@ function sprawdzDokument(akapity, punkty) {
 			polozenia
 		};
 	});
+}
+// src/rozpoznanie.ts
+/**
+* Rozpoznanie rodzaju dokumentu po frazach z list (W-18, ADR-011). Wynik zostaje na komputerze użytkownika.
+* Komentarze dodane przez Redactę odfiltrowuje kod, który wywołuje silnik, tak jak przy `sprawdzDokument`.
+*/
+/** Progi są stałymi silnika, nie polami listy. */
+var AKAPITY_TYTULU = 10;
+var DLUGOSC_TYTULU = 200;
+var MINIMUM_TRESCI = 3;
+/** Numer („1.”, „§ 2”, „IV.”), odstępy i znaki przestankowe przed tytułem. Tekst jest już małymi literami. */
+var PRZED_TYTULEM = /^(?:[^\p{L}]|[ivxlcdm]+(?=[.)]))*/u;
+function zaczynaSieOd(akapit, wzorzec) {
+	const { length } = PRZED_TYTULEM.exec(akapit.tekst)[0];
+	for (let i = 0; i <= length; i++) if (dopasuj(akapit, wzorzec, i) > i) return true;
+	return false;
+}
+/**
+* `pewna`: fraza z tytułu zaczyna krótki akapit na początku dokumentu; przy kilku listach wygrywa wcześniejszy akapit,
+* a ten sam akapit daje `mozliwa`. `mozliwa`: fraza z tytułu w innym miejscu albo 3 różne frazy z treści.
+*/
+function rozpoznajRodzaj(akapity, listy) {
+	const zFrazami = listy.flatMap(({ id, rozpoznanie }) => rozpoznanie ? [{
+		id,
+		tytul: rozneWzorce(rozpoznanie.tytul),
+		tresc: rozneWzorce(rozpoznanie.tresc)
+	}] : []);
+	let niepuste = 0;
+	for (const oryginal of akapity) {
+		if (niepuste === AKAPITY_TYTULU) break;
+		const akapit = ujednolic(oryginal);
+		const { length } = akapit.tekst.trim();
+		if (length > 0) niepuste += 1;
+		if (length === 0 || length > DLUGOSC_TYTULU) continue;
+		const pasujace = zFrazami.filter((l) => l.tytul.some((w) => zaczynaSieOd(akapit, w))).map((l) => l.id);
+		if (pasujace.length > 0) return {
+			pewnosc: pasujace.length === 1 ? "pewna" : "mozliwa",
+			listy: pasujace
+		};
+	}
+	const dokument = polacz(akapity);
+	const mozliwe = zFrazami.filter((l) => ileWystepuje(dokument, l.tytul) > 0 || ileWystepuje(dokument, l.tresc) >= MINIMUM_TRESCI).map((l) => l.id);
+	return {
+		pewnosc: mozliwe.length > 0 ? "mozliwa" : "brak",
+		listy: mozliwe
+	};
+}
+// src/przeglad.ts
+/** Przegląd ogólny: sygnały i to, które punkty dotyczą dokumentu (W-18, W-19, ADR-011). */
+/** Spełnione sygnały, zawsze z `zawsze` na początku. Liczą się różne frazy, a nie ich wystąpienia. */
+var spelnioneSygnaly = (akapity, sygnaly) => sygnalyDokumentu(polacz(akapity), sygnaly);
+function sygnalyDokumentu(dokument, sygnaly) {
+	return ["zawsze", ...[
+		"dane",
+		"przetwarzanie",
+		"ai"
+	].filter((nazwa) => ileWystepuje(dokument, rozneWzorce(sygnaly[nazwa].frazy)) >= sygnaly[nazwa].minimum)];
+}
+/** Czy punkt, który dotyczy dokumentu, widać na ekranie. */
+var czyPokazany = ({ rodzaj, stan }) => rodzaj === "informacja" ? stan === "brak" : stan === "jest";
+/** `zastapione`: identyfikatory z pola `zastepuje` wybranej listy szczegółowej; nieznany nie ma skutku. */
+function sprawdzOgolnie(akapity, lista, zastapione = []) {
+	const dokument = polacz(akapity);
+	const sygnaly = sygnalyDokumentu(dokument, lista.sygnaly);
+	const punkty = lista.punkty.filter((p) => sygnaly.includes(p.sygnal) && !zastapione.includes(p.id));
+	const dotyczace = szukajPunktow(dokument, punkty).map((w, i) => ({
+		...w,
+		rodzaj: punkty[i].rodzaj
+	}));
+	return {
+		sygnaly,
+		dotyczace,
+		pokazane: dotyczace.filter(czyPokazany),
+		doZapisu: dotyczace.filter((w) => w.rodzaj === "informacja" || w.stan === "jest")
+	};
 }
 // src/skrot.ts
 /**
@@ -141,4 +254,4 @@ async function skrotDokumentu(akapity, klucz) {
 	const skrot = await crypto.subtle.sign("HMAC", kluczHmac, new TextEncoder().encode(tekst));
 	return Array.from(new Uint8Array(skrot), (b) => b.toString(16).padStart(2, "0")).join("");
 }
-export { akapityZTekstu, skrotDokumentu, sprawdzDokument };
+export { akapityZTekstu, czyPokazany, rozpoznajRodzaj, skrotDokumentu, spelnioneSygnaly, sprawdzDokument, sprawdzOgolnie };

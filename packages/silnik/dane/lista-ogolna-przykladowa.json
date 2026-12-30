@@ -1,0 +1,67 @@
+{
+  "nazwa": "Przegląd ogólny (lista przykładowa, treść fikcyjna)",
+  "stan_prawny": "2026-01-01",
+  "sygnaly": {
+    "dane": { "minimum": 1, "frazy": ["kart* zawodnik*", "numer* koszul*"] },
+    "przetwarzanie": { "minimum": 2, "frazy": ["księg* zawodnik*", "spis* drużyn*", "archiwum klubu"] },
+    "ai": { "minimum": 1, "frazy": ["robot* sędziując*"] }
+  },
+  "punkty": [
+    {
+      "id": "przyklad-opiekun",
+      "nazwa": "Opiekun księgi",
+      "pytanie": "Czy dokument mówi, kto prowadzi księgę zawodników?",
+      "podstawa": "Regulamin przykładowy, pkt 1",
+      "waga": "istotny",
+      "rodzaj": "informacja",
+      "sygnal": "przetwarzanie",
+      "frazy": ["opiekun* księgi"],
+      "zalecenie": "Przykładowe zalecenie: dopisz opiekuna księgi.",
+      "warunek": "Przykładowy warunek: dokument podaje opiekuna księgi."
+    },
+    {
+      "id": "przyklad-czas",
+      "nazwa": "Czas trzymania księgi",
+      "pytanie": "Czy dokument mówi, jak długo klub trzyma księgę?",
+      "podstawa": "Regulamin przykładowy, pkt 2",
+      "waga": "zalecany",
+      "rodzaj": "informacja",
+      "sygnal": "przetwarzanie",
+      "frazy": ["do końca sezonu", "przez dwa sezon*"],
+      "warunek": "Przykładowy warunek: dokument podaje liczbę sezonów."
+    },
+    {
+      "id": "przyklad-koszulka",
+      "nazwa": "Numer koszulki",
+      "pytanie": "Czy numer koszulki jest w tym dokumencie potrzebny?",
+      "podstawa": "Regulamin przykładowy, pkt 3",
+      "waga": "istotny",
+      "rodzaj": "sygnal",
+      "sygnal": "dane",
+      "frazy": ["numer* koszul*"],
+      "warunek": "Przykładowy warunek: numer koszulki jest potrzebny."
+    },
+    {
+      "id": "przyklad-robot",
+      "nazwa": "Informacja o robocie",
+      "pytanie": "Czy dokument mówi, że mecz sędziuje robot?",
+      "podstawa": "Regulamin przykładowy, pkt 4",
+      "waga": "zalecany",
+      "rodzaj": "informacja",
+      "sygnal": "ai",
+      "frazy": ["uprzedzamy o robocie"],
+      "warunek": "Przykładowy warunek: dokument uprzedza o robocie."
+    },
+    {
+      "id": "przyklad-brudnopis",
+      "nazwa": "Znacznik brudnopisu",
+      "pytanie": "Czy w dokumencie został znacznik brudnopisu?",
+      "podstawa": "Regulamin przykładowy, pkt 5",
+      "waga": "zalecany",
+      "rodzaj": "sygnal",
+      "sygnal": "zawsze",
+      "frazy": ["brudnopis"],
+      "warunek": "Przykładowy warunek: znacznik został usunięty."
+    }
+  ]
+}

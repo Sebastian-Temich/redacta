@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
-  czyHistoria, czyKluczSkrotu, czyNoweSprawdzenie, czyWzorPunktu, czyZapisane, czyZapisDecyzji, sciezkaDecyzji, sciezkaWzoru,
+  czyHistoria, czyHistoriaWersji2, czyKluczSkrotu, czyNoweSprawdzenie, czyNoweSprawdzenieWersji2, czyWzorPunktu, czyZapisane,
+  czyZapisDecyzji, sciezkaDecyzji, sciezkaWzoru,
 } from './sprawdzenia.ts';
 
 const nowe = {
@@ -40,6 +41,21 @@ it('odpowiedzi serwera mają sprawdzony kształt', () => {
   expect(czyKluczSkrotu({ klucz: 'b'.repeat(64) })).toBe(true);
   expect(czyKluczSkrotu({ klucz: '' })).toBe(false);
   expect([{ wzor: null }, { wzor: 'Zapis' }, {}, null].map(czyWzorPunktu)).toEqual([true, true, false, false]);
+});
+
+it('ADR-012: grupa jest opcjonalna w wersji 2, a w dotychczasowym zapisie i historii to nieznane pole', () => {
+  const grupa = '00000000-0000-4000-8000-0000000000a1';
+  expect([nowe, { ...nowe, grupa }].map(czyNoweSprawdzenieWersji2)).toEqual([true, true]);
+  expect(czyNoweSprawdzenie({ ...nowe, grupa })).toBe(false);
+  for (const zmiana of [{ grupa: 'abc' }, { grupa: null }, { grupa, tekst: 'x' }, { grupa, rozpoznanie: 'pewna' }]) {
+    expect(czyNoweSprawdzenieWersji2({ ...nowe, ...zmiana }), JSON.stringify(zmiana)).toBe(false);
+  }
+  const zHistorii = { ...nowe, kiedy: '2026-12-27T10:00:00.000Z', decyzje: {} };
+  expect(czyHistoriaWersji2([zHistorii, { ...zHistorii, grupa }, { ...zHistorii, grupa: null }])).toBe(true);
+  expect(czyHistoria([{ ...zHistorii, grupa }])).toBe(false);
+  for (const zmiana of [{ grupa: 'abc' }, { grupa, cytat: 'x' }, { cytat: 'x' }, { decyzje: undefined }]) {
+    expect(czyHistoriaWersji2([{ ...zHistorii, ...zmiana }]), JSON.stringify(zmiana)).toBe(false);
+  }
 });
 
 it('W-11: zapis decyzji ma tylko numer, decyzję, powód z listy i skrót', () => {
