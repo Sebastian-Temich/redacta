@@ -63,6 +63,7 @@ zadań `scripts/sync-status.sh`.
 ### Cykl M3-sprawdz-dokument
 
 - 2026-12-30 cykl `M3-sprawdz-dokument`: start (zlecenie_od 2026-12-30T17:33:29Z), cykl M2-nowy-wyglad w docs/cykle/M2-nowy-wyglad/
+- 2026-12-30 `00-intake`: in-progress
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

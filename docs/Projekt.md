@@ -7,8 +7,8 @@ postep_etapy: "0/5"
 postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start etapu specyfikacja"
-ostatnia_synchronizacja: 2026-12-30T17:33:42Z
+nastepny_krok: "Agent przygotowuje etap specyfikacja"
+ostatnia_synchronizacja: 2026-12-30T17:38:36Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T17:33:42Z
 - **Etap:** Specyfikacja
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
 - **Postęp:** Etapy 0/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 36)
-- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
-- **Następny krok:** Start etapu specyfikacja
+- **Co się dzieje:** etap specyfikacja w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap specyfikacja
 
 ## Czeka na Ciebie
 
