@@ -3,12 +3,12 @@ projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
 etap_opis: "Odbiór i wydanie"
-postep_etapy: "3/5"
+postep_etapy: "4/5"
 postep_zadania: "17/17"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-30T09:44:35Z
+ostatnia_synchronizacja: 2026-12-30T09:44:59Z
 ---
 
 # redacta
@@ -19,7 +19,7 @@ ostatnia_synchronizacja: 2026-12-30T09:44:35Z
 
 - **Etap:** Odbiór i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 3/5 · Zadania 17/17 w bieżącym zleceniu (łącznie 35)
+- **Postęp:** Etapy 4/5 · Zadania 17/17 w bieżącym zleceniu (łącznie 35)
 - **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
 - **Następny krok:** Agent przygotowuje etap odbiór i wydanie
 

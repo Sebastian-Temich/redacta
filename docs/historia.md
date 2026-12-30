@@ -55,6 +55,8 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: done
 - 2026-12-30 `08-qa`: in-progress
 - 2026-12-30 `wydanie`: in-progress
+- 2026-12-30 `08-qa`: review
+- 2026-12-30 `08-qa`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
