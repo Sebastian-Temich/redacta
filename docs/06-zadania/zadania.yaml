@@ -1,7 +1,9 @@
-# Plan: docs/04-plan/plan.md, rozpisano 2026-12-30 (UTC)
+# Plan: docs/04-plan/plan.md w rewizji 09c9cc4, rozpisano 2026-12-30 (UTC)
 # Ścieżki designu są względem docs/00-intake/zrodla/wyglad-v10/. Gdy plansza różni się od karty, wygrywa karta.
 # Nikt nie uruchamia lokalnej bazy (shctl db): ma dane właściciela. Migracje, pgTAP i E2E sprawdza CI.
 # Nazwy przycisków, pól i nagłówków zostają, chyba że karta mówi inaczej, bo używają ich testy innych zadań.
+# Nowe funkcje mają własne pliki i testy. Wspólny punkt wejścia (menu, układ, ekran konta) zmienia najpierw zadanie
+# wyglądu, a potem zadanie funkcji, które od niego zależy; nigdy dwa naraz. Wyjątki są wypisane w PR etapu.
 zadania:
   - id: T15
     tytul: Wspólny wygląd trzech aplikacji
@@ -12,15 +14,15 @@ zadania:
     kryteria:
       - "Pakiet packages/wyglad daje zmienne CSS, klasy przycisku, pola, odnośnika, tabeli i komunikatu oraz te same wartości w TypeScript; używają go apps/www, apps/iskt i motyw Fluent UI w apps/panel, a dawne odcienie zieleni znikają (test jednostkowy)"
       - "Czcionki Wix Madefor Display i Text z polskimi znakami są serwowane z Redacty razem z plikiem licencji OFL (test jednostkowy)"
-      - "W-25/K1: Given każda strona i ekran, when działa automatyczna kontrola dostępności, then nie ma błędów A i AA, a pary kolorów tekstu mają kontrast co najmniej 4,5 do 1, obramowanie pól (#163B1D) i fokus co najmniej 3 do 1 (test jednostkowy kolorów i e2e dostepnosc.spec.ts)"
+      - "W-25/K1: Given każda strona i ekran, when działa automatyczna kontrola dostępności, then nie ma błędów A i AA, a pary kolorów tekstu mają kontrast co najmniej 4,5 do 1, obramowanie pól (#163B1D) i fokus co najmniej 3 do 1, a ADR-007 podaje kolor obramowania pól (test jednostkowy kolorów i e2e dostepnosc.spec.ts)"
       - "W-25/K2: Given 390 px w serwisie oraz 320 i 380 px w panelu, when użytkownik otwiera ekran, then nic nie wychodzi poza ekran w poziomie (e2e; wspólna funkcja w e2e/pomoc/wyglad.ts dla kolejnych zadań)"
       - "W-25/K3: Given dowolna strona, when się ładuje, then nie łączy się z cudzym serwerem poza Office.js w panelu (e2e, ta sama wspólna funkcja)"
       - "Wszystkie dotychczasowe testy przechodzą"
     pliki:
       - packages/wyglad/
+      - docs/04-plan/adr/ADR-007-wspolny-wyglad.md
       - apps/www/package.json
       - apps/www/src/styles/
-      - apps/www/src/layouts/
       - apps/iskt/package.json
       - apps/iskt/src/style.css
       - apps/iskt/src/main.tsx
@@ -45,13 +47,14 @@ zadania:
       Gość widzi nową stronę główną (W-16). Karta: docs/00-intake/funkcje/W-16.md, kryteria W-16/K2, K3, K5.
       Design: www-Main.png, www-Telefon.png, www-Telefon2.png, www-Telefon3.png, konto-NieMaStrony.png, teksty
       w zrodla/Main.dc.html. Sekcji zapisu, przycisków i pozycji menu Zapisz się nie pokazuj: dodaje je T25.
-      Poza zakresem: poradniki (T17), konto (T18), formularz zapisu (T25).
+      Układ strony, menu, .env.example i astro.config.mjs dla całego serwisu należą do tego zadania. Poza zakresem: poradniki (T17), konto (T18), formularz zapisu (T25).
     kryteria:
       - "Strona / ma sekcje, menu i stopkę z planszy poza zapisem, także przy 390 px, a menu prowadzi do sekcji i do /logowanie (e2e strona-glowna.spec.ts wchodzi z /)"
       - "W-16/K2: Given przykład anonimizacji i przykład sprawdzania, when gość zmienia wersję dokumentu, odznacza dane, wstawia zapis i cofa go myszą albo klawiaturą, then przykład zmienia się zgodnie z projektem; bez skryptów widać pierwszy widok i całą treść (e2e)"
       - "W-16/K3: Given pusta konfiguracja danych ISKT, when strona się buduje, then nie ma nawiasów [...] ani zmyślonych danych; po ustawieniu wartości są w stopce (test jednostkowy; nazwy zmiennych w .env.example)"
       - "W-16/K5: Given nieistniejący adres, when gość go otwiera, then widzi stronę Nie ma takiej strony w nowym wyglądzie i odpowiedź 404 (e2e)"
-      - "Kontrola z e2e/pomoc/wyglad.ts przechodzi dla / i strony 404"
+      - "Kontrola z e2e/pomoc/wyglad.ts przechodzi dla / i strony 404; Uklad.astro przyjmuje tytuł, opis i dane strukturalne strony, a menu, stopka i odnośniki na stronie głównej biorą poradniki z apps/www/src/poradniki/ i pokazują tylko te, które istnieją (test jednostkowy)"
+      - "W-25/K5: Given brak adresu publicznego, when strona się buduje, then ma noindex i nie ma mapy strony; z adresem ma adres kanoniczny i mapę (test jednostkowy)"
     pliki:
       - apps/www/src/pages/index.astro
       - apps/www/src/pages/404.astro
@@ -61,6 +64,7 @@ zadania:
       - apps/www/src/strona/
       - apps/www/src/styles/strona.css
       - apps/www/public/
+      - apps/www/astro.config.mjs
       - .env.example
       - e2e/strona-glowna.spec.ts
       - e2e/szkielet.spec.ts
@@ -76,14 +80,13 @@ zadania:
     tytul: Pięć poradników i dane dla wyszukiwarek
     cel: >-
       Gość czyta poradniki o dokumentach, BIP, umowie powierzenia, klauzuli i polityce AI (W-16, W-25). Karta:
-      docs/00-intake/funkcje/W-16.md, kryteria W-16/K1, K4; W-25/K4, K5 ze specyfikacji. Design: www-Dokument.png,
+      docs/00-intake/funkcje/W-16.md, kryteria W-16/K1, K4; W-25/K4 ze specyfikacji. Design: www-Dokument.png,
       www-Anonimizacja.png, www-Umowa.png, www-Klauzula.png, www-Polityka.png, www-SEO.png i teksty w zrodla/.
-      Treść prawną przenieś bez zmian; potwierdza ją właściciel. Poza zakresem: formularz zapisu (T25), publikacja.
+      Menu i stopka biorą odnośniki z apps/www/src/poradniki/, więc układu i strony głównej nie zmieniaj. Treść prawną przenieś bez zmian; potwierdza ją właściciel. Poza zakresem: formularz zapisu (T25), publikacja.
     kryteria:
       - "W-16/K1: Given strona główna, when gość używa menu i stopki, then dochodzi do pięciu poradników i /logowanie, a żaden odnośnik wewnętrzny nie prowadzi do 404 (e2e poradniki.spec.ts wchodzi z /)"
       - "W-16/K4: Given każda z sześciu stron, when się buduje, then ma jeden h1, własny tytuł i opis z planszy SEO, a dane strukturalne zgadzają się z treścią (test zbudowanych stron)"
       - "W-25/K4: Given strona bez działających skryptów, when czyta ją wyszukiwarka, then treść, tytuł, opis i dane strukturalne są w kodzie (test zbudowanych stron)"
-      - "W-25/K5: Given brak adresu publicznego, when strona się buduje, then ma noindex i nie ma mapy strony; z adresem ma adres kanoniczny i mapę (test jednostkowy)"
       - "Kontrola z e2e/pomoc/wyglad.ts przechodzi dla pięciu poradników"
     pliki:
       - apps/www/src/pages/sprawdzenie-dokumentu-rodo-ai-act.astro
@@ -93,11 +96,7 @@ zadania:
       - apps/www/src/pages/polityka-korzystania-z-ai.astro
       - apps/www/src/components/poradnik/
       - apps/www/src/seo/
-      - apps/www/src/layouts/Uklad.astro
-      - apps/www/src/nawigacja.ts
-      - apps/www/src/pages/index.astro
-      - apps/www/astro.config.mjs
-      - .env.example
+      - apps/www/src/poradniki/
       - e2e/poradniki.spec.ts
     testy: pnpm lint && pnpm typecheck && pnpm test apps/www && pnpm build
     zaleznosci: [T16]
@@ -290,22 +289,34 @@ zadania:
     cel: >-
       Administrator widzi czekające osoby i daje im dostęp (W-23). Karta: docs/00-intake/funkcje/W-23.md, kryteria
       W-23/K1–K6, K8. Design: iskt-PanelISKT.png, iskt-IsktNowa.png; lista Oczekujące w układzie tabeli klientów, brak
-      własnej planszy. Nie uruchamiaj shctl db. Poza zakresem: strony serwisu (T22), zapisy na start (T25).
+      własnej planszy. Wiadomości składa zlozWiadomosc z poczta.ts, którego nie zmieniaj. Nie uruchamiaj shctl db. Poza zakresem: strony serwisu (T22), zapisy na start (T25).
     kryteria:
       - "W-23/K1: Given dwa potwierdzone konta bez dostępu, when administrator otwiera panel, then menu pokazuje Oczekujące z liczbą 2, a lista ich dane i czas oczekiwania; W-23/K8: osoba z prośbą, która włączyła demo, zostaje na liście z napisem Ma demo, po przypisaniu ma dostęp organizacji, a po odrzuceniu zachowuje demo (e2e iskt-oczekujace.spec.ts od /iskt/ i test API)"
-      - "W-23/K2: Given prośba osoby, when administrator przypisuje ją do nowej organizacji, then powstają organizacja, jednostka, demo na 14 dni, osoba i wpis w dzienniku, a osoba od razu ma dostęp w Wordzie (e2e i test API)"
+      - "W-23/K2: Given prośba osoby, when administrator przypisuje ją do nowej organizacji, then powstają organizacja, jednostka, demo na 14 dni, osoba i wpis w dzienniku, a osoba od razu ma dostęp w Wordzie; gdy wiadomość nie wyjdzie, odpowiedź ma wyslano: false, administrator widzi Osoba ma dostęp, ale wiadomość nie została wysłana. i Wyślij ponownie, a ponowienie wysyła samą wiadomość i nie zmienia nadanego dostępu (e2e i test API)"
       - "W-23/K3: Given organizacja bez wolnego stanowiska, when administrator przypisuje osobę, then dostaje komunikat z karty, a osoba zostaje na liście (test API i jednostkowy)"
       - "W-23/K4: Given prośba, when administrator ją odrzuca, then znika z listy, a osoba widzi odmowę i może wybrać demo albo poprosić ponownie (e2e)"
       - "W-23/K5: Given klienci trzech typów, when administrator wybiera typ Osoba indywidualna, then widzi tylko osoby z licencją 1 stanowisko i postępem N z 5 sprawdzeń (test jednostkowy i e2e)"
       - "W-23/K6: Given ekspert bez roli administratora albo użytkownik, when odpytuje API o oczekujących, then dostaje odmowę i żadnych danych (test API)"
     pliki:
-      - apps/iskt/src/
+      - apps/iskt/src/strony/oczekujace/
+      - apps/iskt/src/strony.tsx
+      - apps/iskt/src/App.tsx
+      - apps/iskt/src/App.test.tsx
+      - apps/iskt/src/api.ts
+      - apps/iskt/src/komunikaty.ts
+      - apps/iskt/src/strony/Klienci.tsx
+      - apps/iskt/src/strony/Klient.tsx
+      - apps/iskt/src/strony/Licencja.tsx
+      - apps/iskt/src/strony/FormularzOrganizacji.tsx
+      - apps/iskt/src/strony/NowaOrganizacja.tsx
+      - apps/iskt/src/strony/strony.test.tsx
+      - apps/iskt/src/strony/formularze.test.tsx
       - supabase/functions/api/trasy/oczekujace.ts
       - supabase/functions/api/trasy/oczekujace.test.ts
       - supabase/functions/api/trasy/admin.ts
       - supabase/functions/api/trasy/admin.test.ts
-      - supabase/functions/api/poczta.ts
-      - supabase/functions/api/poczta.test.ts
+      - supabase/functions/api/wiadomosci/oczekujace.ts
+      - supabase/functions/api/wiadomosci/oczekujace.test.ts
       - e2e/iskt-oczekujace.spec.ts
       - e2e/iskt-klienci.spec.ts
     testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt supabase/functions && pnpm build
@@ -347,7 +358,7 @@ zadania:
     cel: >-
       Gość zostawia e-mail, a ISKT widzi listę zapisanych (W-24, ADR-009). Karta: docs/00-intake/funkcje/W-24.md,
       kryteria W-24/K1–K4, K6–K8. Design: formularz na www-Main.png, konto-KontoWDemo.png, word-PanelKoniecDemo.png,
-      strony potwierdzenia jak konto-KontoKod.png, widok ISKT jak iskt-PanelISKT.png. Nie uruchamiaj shctl db.
+      strony potwierdzenia jak konto-KontoKod.png, widok ISKT jak iskt-PanelISKT.png. Wiadomości składa zlozWiadomosc z poczta.ts, którego nie zmieniaj. Nie uruchamiaj shctl db.
       Poza zakresem: wysyłka do całej listy i prawdziwa poczta.
     kryteria:
       - "W-24/K1: Given formularz na każdej z sześciu stron, when gość zapisuje się i potwierdza link, then administrator widzi go w menu Zapisy na start ze stroną, z której przyszedł; przyciski i pozycja menu Zapisz się prowadzą do formularza, a dane kontaktowe ISKT są przy nim tylko po ustawieniu (e2e zapisy.spec.ts od /)"
@@ -357,14 +368,25 @@ zadania:
       - "W-24/K6: Given osoba w demo, when wybiera Powiadom mnie w koncie albo w Wordzie, then jest zapisana, a przycisk zmienia się w Napiszemy na i jej adres (test jednostkowy i API)"
       - "W-24/K7: Given administrator, when pobiera plik, then ma polskie znaki, bezpieczne komórki i wpis w dzienniku bez adresów; inne role dostają odmowę (test API)"
     pliki:
-      - apps/www/src/
-      - apps/iskt/src/
+      - apps/www/src/components/zapis/
+      - apps/www/src/zapis/
+      - apps/www/src/pages/zapis/
+      - apps/www/src/layouts/Uklad.astro
+      - apps/www/src/nawigacja.ts
+      - apps/www/src/pages/index.astro
+      - apps/www/src/components/poradnik/
+      - apps/www/src/pages/konto.astro
+      - apps/www/src/pages/informacja-o-danych.astro
+      - apps/iskt/src/strony/zapisy/
+      - apps/iskt/src/strony.tsx
+      - apps/iskt/src/api.ts
+      - apps/iskt/src/komunikaty.ts
       - apps/panel/src/ekrany/
       - apps/panel/src/teksty.ts
       - supabase/functions/api/trasy/zapisy.ts
       - supabase/functions/api/trasy/zapisy.test.ts
-      - supabase/functions/api/poczta.ts
-      - supabase/functions/api/poczta.test.ts
+      - supabase/functions/api/wiadomosci/zapisy.ts
+      - supabase/functions/api/wiadomosci/zapisy.test.ts
       - e2e/zapisy.spec.ts
     testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
     zaleznosci: [T23, T24]
@@ -382,7 +404,7 @@ zadania:
     kryteria:
       - "docs/wydanie/produktowa/uzytkownik.md opisuje rejestrację, demo, dostęp przez organizację, Oczekujące i zapisy na start językiem użytkownika"
       - "docs/wydanie/techniczna/pokaz.md ma scenariusz O-11–O-18 krok po kroku, próby 8 i 10–12 w Word online listę warunków publikacji z ADR-010 oraz aktualizację lokalnej bazy przez shctl db migrate z kopią przed zmianą i bez resetu"
-      - "README.md i AGENTS.md opisują nowe trasy, zmienne i packages/wyglad, a wszystkie odnośniki w README.md prowadzą do istniejących plików (sprawdzone poleceniem w raporcie)"
+      - "README.md i AGENTS.md opisują nowe trasy, zmienne i packages/wyglad, a wszystkie odnośniki w README.md prowadzą do istniejących plików (sprawdzone poleceniem w raporcie); AGENTS.md w wierszach Testy, Dozwolone i w tabeli shctl mówi, że worker nie uruchamia shctl db, a reset i test nie działają na bazie właściciela (pgTAP tylko w CI)"
       - "bash scripts/check-dod.sh i node scripts/dev/dane-w-repo.ts przechodzą"
     pliki:
       - docs/wydanie/produktowa/

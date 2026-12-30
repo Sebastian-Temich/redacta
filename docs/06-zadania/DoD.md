@@ -10,6 +10,7 @@ akceptacja_wlasciciela: false
 ## Dokumentacja
 
 - [ ] `zadania.yaml` jest kompletny, a `index.md` zsynchronizowany z issue
+  Robi to orkiestrator po scaleniu PR przez `shctl task create` i wtedy zaznacza pole.
 
 ## Funkcjonalność
 
@@ -18,6 +19,7 @@ akceptacja_wlasciciela: false
 - [x] Zadania są grube: jedna funkcja albo strona to jedno zadanie
 - [x] Zadania z UI wskazują konkretne pliki designu
 - [ ] Kamienie milowe są założone jako GitHub Milestones
+  Robi to orkiestrator po scaleniu PR przez `shctl task create` i wtedy zaznacza pole.
 
 ## Checklisty jakości
 
