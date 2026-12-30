@@ -40,7 +40,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | done | 1 | 6 Typy klientów i demo | #80 merged | pass |
 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | done | 2 | 7 Zapisy na start i wydanie | #85 merged | pass |
-| #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | in-progress | 0 | 7 Zapisy na start i wydanie | - | - |
+| #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | done | 1 | 7 Zapisy na start i wydanie | #87 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu

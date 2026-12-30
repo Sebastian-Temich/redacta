@@ -144,3 +144,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | QA M7 | (przyczyna: design) Po udanym potwierdzeniu zapisu albo wypisaniu obok wyniku zostaje instrukcja sprzed kliknięcia. Do rozważenia: ukryć ją po udanej akcji. | otwarta |
 | 2026-12-30 | T-84 | `scripts/check-dod.sh` skończył się raz w CI kodem 141 bez komunikatu (przebieg 52717615563, próba 1), a po ponowieniu przeszedł. Prawdopodobna przyczyna: `czesc_karty` (wiersz 191), gdzie `awk` kończy przed końcem danych, a przy `pipefail` poprzednie polecenie dostaje SIGPIPE. | otwarta |
 | 2026-12-30 | T-84 | W tym samym przebiegu job e2e (webkit, część 2) padł przed testami, bo pobieranie pakietów z apt było za wolne w 3 próbach. | otwarta |
+| 2026-12-30 | T-86 | `docs/04-plan/plan.md` i `docs/00-intake/specyfikacja.md` nadal mówią o próbach 8 i 10–12. To zapis planu, poza zakresem. | otwarta |
+| 2026-12-30 | T-86 | Gdy sprzątanie nie znajdzie zakładki, `wstawZapis` uznaje, że tekstu nie ma. Gdyby Word wstawił tekst bez zakładki, zostałby w dokumencie. Tak było przed tym zadaniem. | otwarta |

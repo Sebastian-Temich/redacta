@@ -57,14 +57,16 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `wydanie`: in-progress
 - 2026-12-30 `08-qa`: review
 - 2026-12-30 `08-qa`: done
+- 2026-12-30 `wydanie`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (35)
+## Wszystkie zadania zrobione (36)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #87 | 2026-12-30 |
 | #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #85 | 2026-12-30 |
 | #78 QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | M2-nowy-wyglad | 6 Typy klientów i demo | #80 | 2026-12-30 |
 | #60 Dokumentacja wydania i scenariusz pokazu | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #82 | 2026-12-30 |
