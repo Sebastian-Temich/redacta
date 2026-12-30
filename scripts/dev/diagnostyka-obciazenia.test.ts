@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   oknaZapytan,
   opiszProbki,
+  probkujBaze,
   probkujMaszyne,
   raportObciazenia,
   stanZProc,
@@ -19,6 +20,7 @@ describe('#84: wiersze logu z czasu najdłuższego zapytania', () => {
     '2026-12-30T08:16:28.441104442Z odpowiedź',
     '2026-12-30T08:16:35.000000000Z za późno',
     'wiersz bez znacznika czasu',
+    '2026-12-30T08:16:24.400000000Z ',
     '2026-12-30T08:16:22.500000000Z drugi strumień, wcześniejszy',
     '',
   ].join('\n');
@@ -92,11 +94,36 @@ describe('#84: próbki obciążenia maszyny', () => {
   });
 });
 
+describe('#84: próbki sesji bazy', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('podaje czas odpowiedzi i sesje, nie pyta drugi raz bez odpowiedzi i pokazuje pytanie, które wisi', async () => {
+    vi.useFakeTimers({ now: ms('24.000') });
+    const sesje = vi.fn()
+      .mockResolvedValueOnce([])
+      .mockImplementationOnce(() => new Promise((ok) => setTimeout(() => ok(['postgres active Lock/relation\n 3500 ms']), 3_200)))
+      .mockRejectedValueOnce(new Error('połączenie zerwane'))
+      .mockReturnValue(new Promise(() => {}));
+    const stop = probkujBaze(sesje);
+    await vi.advanceTimersByTimeAsync(7_000);
+
+    expect(stop()).toEqual([
+      '2026-12-30T08:16:24.500Z odpowiedź po 0 ms, aktywne sesje: brak',
+      '2026-12-30T08:16:25.000Z odpowiedź po 3200 ms, aktywne sesje: postgres active Lock/relation 3500 ms',
+      '2026-12-30T08:16:28.500Z odpowiedź po 0 ms, błąd: Error: połączenie zerwane',
+      '2026-12-30T08:16:29.000Z bez odpowiedzi od 2000 ms',
+    ]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(sesje).toHaveBeenCalledTimes(4);
+  });
+});
+
 describe('#84: raport czerwonego wyniku', () => {
   const stan = (czas: number): StanMaszyny => ({ czas, praca: czas, wolne: 0, pamiec: 2, pamiecWolna: 1 });
   const dane = {
     zapytania: [{ start: ms('24.000'), czas: 4_100 }],
     probki: [stan(ms('10.000')), stan(ms('10.500')), stan(ms('40.000'))],
+    baza: ['2026-12-30T08:16:25.000Z sesja: Lock/relation ewa@iskt.example', '2026-12-30T08:16:50.000Z sesja poza oknem'],
     od: new Date(ms('09.000')),
     tajne: ['KRUGS4Z'],
   };
@@ -107,6 +134,7 @@ describe('#84: raport czerwonego wyniku', () => {
     for (const k of ['supabase_db_redacta', 'supabase_auth_redacta', 'supabase_edge_runtime_redacta']) {
       expect(raport).toContain(`2026-12-30T08:16:25.000Z ${k} [zasłonięte] [zasłonięte]`);
     }
+    expect(raport).toContain('sesja: Lock/relation [zasłonięte]');
     expect(raport).not.toContain('poza oknem');
     expect(raport).toContain('2026-12-30T08:16:10.500Z procesor');
     expect(raport).toContain('2026-12-30T08:16:40.000Z procesor');

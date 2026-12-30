@@ -40,7 +40,7 @@ export function wybierzWiersze(log: string, okna: Okno[]): string[] {
   return log
     .split('\n')
     .filter((w) => {
-      const czas = Date.parse(/^\S+Z(?= )/.exec(w)?.[0] ?? '');
+      const czas = Date.parse(/^\S+Z(?= +\S)/.exec(w)?.[0] ?? '');
       return okna.some((o) => czas >= o.od && czas <= o.do);
     })
     .sort();
@@ -132,6 +132,31 @@ export function opiszProbki(probki: StanMaszyny[]): string[] {
   });
 }
 
+/**
+ * Baza nie zapisuje w logu blokad ani długich zapytań, więc co pół sekundy pytamy ją o aktywne sesje. Następne pytanie
+ * czeka na odpowiedź na poprzednie. Zwrócona funkcja kończy i oddaje wiersze, także o pytaniu bez odpowiedzi.
+ */
+export function probkujBaze(sesje: () => Promise<string[]>): () => string[] {
+  const wiersze: string[] = [];
+  let trwaOd: number | undefined;
+  const zapytaj = async () => {
+    if (trwaOd !== undefined) return;
+    const start = (trwaOd = Date.now());
+    const wynik = await sesje().then(
+      (s) => `aktywne sesje: ${s.map((w) => w.replace(/\s+/g, ' ')).join(' | ') || 'brak'}`,
+      (blad: unknown) => `błąd: ${String(blad).split('\n')[0]}`,
+    );
+    wiersze.push(`${new Date(start).toISOString()} odpowiedź po ${Date.now() - start} ms, ${wynik}`);
+    trwaOd = undefined;
+  };
+  const zegar = setInterval(() => void zapytaj(), 500);
+  return () => {
+    clearInterval(zegar);
+    const bezOdpowiedzi = trwaOd === undefined ? [] : [`${new Date(trwaOd).toISOString()} bez odpowiedzi od ${Date.now() - trwaOd} ms`];
+    return [...wiersze, ...bezOdpowiedzi];
+  };
+}
+
 /** Cały log kontenera od podanej chwili, z dwóch strumieni. */
 export function logKontenera(kontener: string, od: Date): string {
   const { stdout, stderr, error } = spawnSync('docker', ['logs', '--timestamps', '--since', od.toISOString(), kontener], {
@@ -145,7 +170,7 @@ const KONTENERY = { bazy: 'supabase_db_redacta', logowania: 'supabase_auth_redac
 
 /** Całość dla czerwonego wyniku. Bez zapytań (błąd przed serią) pokazuje logi od początku testu. */
 export function raportObciazenia(
-  { zapytania, probki, od, tajne }: { zapytania: Zapytanie[]; probki: StanMaszyny[]; od: Date; tajne: string[] },
+  { zapytania, probki, baza, od, tajne }: { zapytania: Zapytanie[]; probki: StanMaszyny[]; baza: string[]; od: Date; tajne: string[] },
   czytajLog = logKontenera,
 ): string {
   const okna = zapytania.length ? oknaZapytan(zapytania) : [{ od: od.getTime(), do: Date.now() }];
@@ -158,6 +183,7 @@ export function raportObciazenia(
     if (!wiersze.length) wiersze.push(`brak wierszy z tego czasu. ${log.trim().split('\n').at(-1)!.slice(0, 300)}`);
     czesci.push(`Log ${nazwa} (${kontener}):`, ...wiersze.map((w) => zaslon(w, tajne)));
   }
+  czesci.push('Sesje bazy (pg_stat_activity):', ...wybierzWiersze(baza.join('\n'), okna).map((w) => zaslon(w, tajne)));
   czesci.push('Obciążenie maszyny w całej serii:', ...opiszProbki(probki));
   return czesci.join('\n');
 }

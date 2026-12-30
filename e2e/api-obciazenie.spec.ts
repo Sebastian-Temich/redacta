@@ -9,7 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import postgres from 'postgres';
-import { logKontenera, probkujMaszyne, raportObciazenia, zaslon, type Zapytanie } from '../scripts/dev/diagnostyka-obciazenia.ts';
+import {
+  logKontenera, probkujBaze, probkujMaszyne, raportObciazenia, zaslon, type Zapytanie,
+} from '../scripts/dev/diagnostyka-obciazenia.ts';
 
 test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 
@@ -23,30 +25,47 @@ const ROWNOLEGLE = 15;
 /** Zwykłe zapytanie zużywa około 2 ms procesora. Duża treść, odrzucana z kodem 422, szybko dochodzi do sekundy. */
 const DUZA_TRESC = { nazwa: 'x'.repeat(1_001), wersja: 1, dane: Array.from({ length: 1_000_000 }, () => []) };
 
-const sql = postgres({
+const polacz = () => postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
   onnotice: () => {},
 });
-test.afterAll(() => sql.end());
+const sql = polacz();
+/** Osobne połączenie: podgląd sesji nie może czekać na zapytania testu. */
+const podglad = polacz();
+test.afterAll(() => Promise.all([sql.end(), podglad.end({ timeout: 5 })]));
+
+/** Kto w bazie pracuje albo czeka, na co i jak długo. */
+async function sesjeBazy(): Promise<string[]> {
+  const wiersze = await podglad<{ opis: string }[]>`
+    select concat_ws(' ', usename, state, coalesce(wait_event_type || '/' || wait_event, 'bez czekania'),
+      round(extract(epoch from clock_timestamp() - query_start) * 1000) || ' ms:', left(query, 100)) as opis
+    from pg_stat_activity
+    where backend_type = 'client backend' and state <> 'idle' and pid <> pg_backend_pid()
+    order by query_start`;
+  return wiersze.map((w) => w.opis);
+}
 
 let zapytania: Zapytanie[] = [];
 /** Wartości, których nie może być w publicznym logu CI. */
 let tajne: string[] = [];
 let poczatekTestu: Date;
 let zakonczProbki: ReturnType<typeof probkujMaszyne>;
+let zakonczPodglad: ReturnType<typeof probkujBaze>;
 
 test.beforeEach(() => {
   zapytania = [];
   tajne = [HASLO];
   poczatekTestu = new Date();
   zakonczProbki = probkujMaszyne();
+  zakonczPodglad = probkujBaze(sesjeBazy);
 });
 
 // Hook, a nie koniec testu: działa po każdej nieudanej asercji i po przekroczeniu czasu testu.
 test.afterEach(() => {
   const probki = zakonczProbki();
+  const baza = zakonczPodglad();
   const { status, expectedStatus } = test.info();
-  if (status !== expectedStatus) console.log(raportObciazenia({ zapytania, probki, od: poczatekTestu, tajne }));
+  if (status !== expectedStatus) console.log(raportObciazenia({ zapytania, probki, baza, od: poczatekTestu, tajne }));
 });
 
 function kluczSystemowy(): string {
