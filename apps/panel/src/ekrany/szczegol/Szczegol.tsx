@@ -3,7 +3,7 @@ import { Button } from '@fluentui/react-components';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useDwuklikJakKlikniecie } from '../../decyzje/dwuklik.ts';
 import { PanelDecyzji } from '../../decyzje/PanelDecyzji.tsx';
-import { Alert, Naglowek, Przycisk, useCzynnosc } from '../../komponenty.tsx';
+import { Alert, Naglowek, Powrot, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import type { Odczyt } from '../../odczyt/dokument.ts';
 import { BladZadania } from '../../sesja/klient.ts';
 import { useSesja } from '../../sesja/kontekst.ts';
@@ -121,6 +121,8 @@ function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty
   const word = useWord();
   const wzor = useWzor(punkt.id, lista);
   const decyzja = decyzje[punkt.id];
+  /** Pytanie o powód pominięcia zajmuje cały ekran (W-20). */
+  const [powod, ustawPowod] = useState(false);
 
   // Word od razu pokazuje znaleziony zapis (W-11, przebieg). Nieudane przejście wyjaśnia dopiero przycisk.
   useEffect(() => {
@@ -128,34 +130,40 @@ function Punkt({ punkt, sprawdzenie, zmienione, decyzje }: Omit<Biezace, 'punkty
     if (szukany !== undefined) word.przejdzDo(szukany).catch(() => {});
   }, [word, odczyt, punkt.miejsca]);
 
+  const stan = decyzja ? 'gotowe' : punkt.stan;
   return (
     <div className="ekran">
-      <a className="powrot" href="#/wyniki">Wszystkie wyniki</a>
-      <Naglowek>{punkt.nazwa}</Naglowek>
-      <p className="meta">
-        <Ikona stan={decyzja ? 'gotowe' : punkt.stan} />
-        <span>
-          {STANY[punkt.stan]}
-          {zmienione?.has(punkt.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}. {WAGA[punkt.waga]}
-        </span>
-      </p>
-      <DokumentZmieniony {...(zmienione ? { zmienione } : {})} />
-      <section aria-labelledby="w-dokumencie">
-        <h2 id="w-dokumencie">W dokumencie</h2>
-        {punkt.miejsca.length > 0 ? <Miejsca odczyt={odczyt} miejsca={punkt.miejsca} /> : <p>{TEKSTY_WYNIKU.nieZnaleziono}</p>}
-      </section>
-      <section aria-labelledby="podstawa">
-        <h2 id="podstawa">Podstawa</h2>
-        <p>{punkt.podstawa}</p>
-      </section>
-      {punkt.zalecenie && (
-        <section aria-labelledby="co-zrobic">
-          <h2 id="co-zrobic">Co zrobić</h2>
-          <p>{punkt.zalecenie}</p>
-        </section>
+      <Powrot href="#/wyniki" cel="Wszystkie wyniki" />
+      {/* Podany powód od razu jest decyzją, więc punkt wraca w tej samej chwili co jej komunikat i fokus zostaje na nim. */}
+      {!(powod && !decyzja) && (
+        <>
+          <Naglowek>{punkt.nazwa}</Naglowek>
+          <p className="meta">
+            <Ikona stan={stan} />
+            <span className={`stan ${stan}`}>
+              {STANY[punkt.stan]}
+              {zmienione?.has(punkt.id) && `, ${TEKSTY_WYNIKU.zmieniony}`}. {WAGA[punkt.waga]}
+            </span>
+          </p>
+          <DokumentZmieniony {...(zmienione ? { zmienione } : {})} />
+          <section aria-labelledby="w-dokumencie">
+            <h2 id="w-dokumencie">W dokumencie</h2>
+            {punkt.miejsca.length > 0 ? <Miejsca odczyt={odczyt} miejsca={punkt.miejsca} /> : <p>{TEKSTY_WYNIKU.nieZnaleziono}</p>}
+          </section>
+          <section aria-labelledby="podstawa">
+            <h2 id="podstawa">Podstawa</h2>
+            <p>{punkt.podstawa}</p>
+          </section>
+          {punkt.zalecenie && (
+            <section aria-labelledby="co-zrobic">
+              <h2 id="co-zrobic">Co zrobić</h2>
+              <p>{punkt.zalecenie}</p>
+            </section>
+          )}
+          <Wzor {...wzor} />
+        </>
       )}
-      <Wzor {...wzor} />
-      <PanelDecyzji punkt={punkt} wzor={wzor.tresc} />
+      <PanelDecyzji punkt={punkt} wzor={wzor.tresc} powod={powod} ustawPowod={ustawPowod} />
     </div>
   );
 }

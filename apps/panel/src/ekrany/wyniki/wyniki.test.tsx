@@ -77,6 +77,25 @@ describe('wynik', () => {
     expect(wiersze()).toHaveLength(10);
   });
 
+  it('W-20/K4: stan każdego punktu jest napisany pod nazwą i w szczególe, także po decyzji', async () => {
+    await otworzWynik();
+    const stany = () => [...document.querySelectorAll('.punkty a')].map((a) => {
+      const [nazwa, stan] = [a.querySelector('.nazwa')!.textContent, a.querySelector('.stan')!.textContent];
+      expect(a.textContent).toBe(`${nazwa} ${stan}`);
+      return stan;
+    });
+    const oczekiwane = lista.punkty.map((p) =>
+      ['naruszenia', 'audyt'].includes(p.id) ? 'Brakuje zapisu' : 'Zapis jest, sprawdź treść');
+    expect(stany().toSorted()).toEqual(oczekiwane.toSorted());
+    await otworzPunkt('Prawo do audytu');
+    expect(document.querySelector('.stan')!.textContent).toBe('Brakuje zapisu. Wynik istotny.');
+    kliknij('Pomiń');
+    await screen.findByText('Wynik pominięty. Zapiszemy to w raporcie.');
+    await act(async () => void (window.location.hash = '#/wyniki'));
+    await naglowek(DWA_BRAKI);
+    expect(stany().filter((s) => s === 'Pominięto')).toHaveLength(1);
+  });
+
   it('R4: stopka ma wersję listy, stan prawny i zastrzeżenie, a ostrzeżenie mówi, czego nie sprawdzono', async () => {
     await otworzWynik(plikDocx(akapity.map(zdanie).join('') + wstawione('Prawo do audytu')));
     await naglowek(DWA_BRAKI);

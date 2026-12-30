@@ -6,8 +6,8 @@ import umowaDwaBraki from '../../../../packages/silnik/dane/umowa-przykladowa-2-
 import lista from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import { plikDocx, zdanie } from '../odczyt/plikTestowy.ts';
 import {
-  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, udawaneApi, uprawnienia, wrocDoPanelu,
-  zalogowany, type UdawaneApi,
+  alarm, gotowy, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, przejdzDoTresci, udawaneApi,
+  uprawnienia, wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../testy.tsx';
 import type { AtrapaWorda } from '../word/atrapa.ts';
 import { BladWorda } from '../word/interfejs.ts';
@@ -309,11 +309,16 @@ describe('pominięcie i zapis', () => {
     expect(wiersz(KRYTYCZNY)).toContain('Pominięto: Strony uzgodniły inaczej');
   });
 
-  it('„Anuluj” wraca do przycisków', async () => {
+  it('W-20: powód pominięcia ma własny widok z nazwą punktu, a „Anuluj” wraca do punktu i przycisków', async () => {
     await otworzWynik();
     await otworzPunkt(KRYTYCZNY);
     kliknij('Pomiń');
+    await naglowek('Dlaczego pomijasz krytyczny wynik?');
+    expect(screen.getByText(new RegExp(`^„${KRYTYCZNY}” to punkt krytyczny\\.`))).toBeTruthy();
+    expect(screen.queryByText('Podstawa')).toBeNull();
     kliknij('Anuluj');
+    await naglowek(KRYTYCZNY);
+    expect(screen.getByText('Podstawa')).toBeTruthy();
     await waitFor(() => expect(document.activeElement).toBe(przycisk('Pomiń')));
   });
 
@@ -339,6 +344,29 @@ describe('pominięcie i zapis', () => {
     await idz('#/szczegol?punkt=audyt');
     await komunikat('Zapis wstawiony jako śledzona zmiana.');
     expect(ileRazy(word, wzor('audyt'))).toBe(1);
+  });
+
+  it('„Przejdź do treści” nie gubi wybranego powodu ani decyzji, która czeka na zapis', async () => {
+    await otworzWynik();
+    await waitFor(() => expect(api.historia).toHaveLength(1));
+    await otworzPunkt(KRYTYCZNY);
+    kliknij('Pomiń');
+    await naglowek('Dlaczego pomijasz krytyczny wynik?');
+    fireEvent.change(powod(), { target: { value: 'uzgodnienie' } });
+    await przejdzDoTresci();
+    expect(powod().value).toBe('uzgodnienie');
+    expect(decyzje()).toEqual([]);
+
+    api.polaczenie = false;
+    kliknij('Pomiń wynik');
+    const czeka = 'Wynik pominięty. Zapiszemy to w raporcie. Decyzję zapiszemy, gdy wróci połączenie.';
+    await komunikat(czeka);
+    await przejdzDoTresci();
+    await naglowek(KRYTYCZNY);
+    expect(screen.getByText(czeka)).toBeTruthy();
+    api.polaczenie = true;
+    await kliknijGotowy('Spróbuj ponownie');
+    await waitFor(() => expect(api.historia[0]!.decyzje).toEqual({ 'rodzaj-danych': { decyzja: 'pominieto', powod: 'uzgodnienie' } }));
   });
 
   it('decyzja podjęta przed zapisaniem sprawdzenia trafia na serwer po nim', async () => {

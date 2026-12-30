@@ -4,7 +4,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, stopka, ukryte, wstawione, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { tekstStron } from '../apps/panel/src/raport/tekstPdf.ts';
@@ -95,7 +95,8 @@ interface Umowa {
 
 /** Osoba z listy, zalogowana w panelu z otwartą umową. Bez `znanyKomputer` panel prosi o kod z wiadomości. */
 async function zaloguj(
-  page: Page, request: APIRequestContext, { waznaDo = 30, znanyKomputer = true, umowa = {} as Umowa } = {},
+  page: Page, request: APIRequestContext,
+  { waznaDo = 30, znanyKomputer = true, umowa = {} as Umowa, przedLogowaniem = async () => {} } = {},
 ) {
   const wersja = await wydaj();
   const znak = randomUUID().slice(0, 8);
@@ -136,6 +137,7 @@ async function zaloguj(
     await page.addInitScript((z) => localStorage.setItem('partycja-redacta-urzadzenie', JSON.stringify(z)), urzadzenie);
   }
   await page.goto('/panel/');
+  await przedLogowaniem();
   await page.getByLabel('E-mail służbowy').fill(email);
   await page.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(page, 'Zaloguj się').click();
@@ -200,6 +202,116 @@ async function sprawdzEkran(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
+
+/** W-20/K1: nagłówek z logo i „Moje konto”, główny przycisk w pasku na dole okna i nic poza panelem, przy 320 i 380 px. */
+async function sprawdzUklad(page: Page, ekran: string, glowny: Locator) {
+  const menu = page.getByRole('navigation', { name: 'Główna' });
+  const logo = menu.getByRole('link', { name: /^Redacta/ });
+  await expect(logo, ekran).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => logo.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth), { message: `logo: ${ekran}` }).toBeGreaterThan(0);
+  await expect(menu.getByRole('link', { name: 'Moje konto' }), ekran).toBeInViewport({ ratio: 1 });
+  for (const width of [320, 380]) {
+    await page.setViewportSize({ width, height: 800 });
+    const usterki = () =>
+      glowny.evaluate((przycisk, szerokosc) => {
+        if (innerWidth !== szerokosc) return [`okno ma jeszcze ${innerWidth} px`];
+        const pasek = przycisk.closest('.akcje')?.getBoundingClientRect();
+        const { top, bottom } = przycisk.getBoundingClientRect();
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const uciete = [...document.querySelectorAll<HTMLElement>('main :is(button, a)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0);
+        return [
+          !pasek && 'przycisk poza paskiem',
+          pasek && Math.abs(pasek.bottom - innerHeight) > 1 && `pasek kończy się na ${pasek.bottom} px`,
+          (top < 0 || bottom > innerHeight) && `przycisk: ${top}–${bottom} px`,
+          scrollWidth > clientWidth && `strona ma ${scrollWidth} px`,
+          ...uciete.map((e) => `ucięty napis: ${e.textContent}`),
+        ].filter(Boolean);
+      }, width);
+    await expect.poll(usterki, { message: `${ekran}, ${width} px` }).toEqual([]);
+  }
+  // Następny ekran ma się otworzyć od góry także wtedy, gdy ten był przewinięty do końca niskiego okna.
+  await page.setViewportSize({ width: 320, height: 620 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+}
+
+test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje konto” i główny przycisk na dole', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const uklad = (ekran: string, nazwa: string) => sprawdzUklad(page, ekran, przycisk(page, nazwa));
+  const odnosnik = (name: string) => page.getByRole('main').getByRole('link', { name });
+  await zaloguj(page, request, { przedLogowaniem: () => uklad('logowanie', 'Zaloguj się') });
+  await expect(naglowek(page, START)).toBeVisible();
+  await uklad('start', 'Sprawdź dokument');
+  await sprawdzDokument(page);
+  await sprawdzUklad(page, 'wyniki', odnosnik('Utwórz raport'));
+
+  await punkt(page, KRYTYCZNY).click();
+  await uklad('szczegół', 'Wstaw zapis');
+  await przycisk(page, 'Pomiń').click();
+  await expect(naglowek(page, 'Dlaczego pomijasz krytyczny wynik?')).toBeVisible();
+  await uklad('powód pominięcia', 'Pomiń wynik');
+  await przycisk(page, 'Anuluj').click();
+  await expect(przycisk(page, 'Pomiń')).toBeFocused();
+  await uklad('szczegół po „Anuluj”', 'Wstaw zapis');
+  await przycisk(page, 'Pomiń').click();
+  await page.getByLabel('Dlaczego pomijasz krytyczny wynik?').selectOption('Strony uzgodniły inaczej');
+  await przycisk(page, 'Pomiń wynik').click();
+  await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeFocused();
+  await sprawdzUklad(page, 'szczegół po decyzji', odnosnik('Następny wynik'));
+  await odnosnik('Następny wynik').click();
+  await expect(naglowek(page, KRYTYCZNY)).toHaveCount(0);
+  await uklad('następny punkt', 'Wstaw zapis');
+
+  await odnosnik('Wróć').click();
+  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+  await sprawdzUklad(page, 'powrót do wyników', odnosnik('Utwórz raport'));
+  await otworzRaport(page);
+  await uklad('raport', 'Zapisz PDF');
+  await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Moje konto' }).click();
+  await expect(naglowek(page, 'Moje konto')).toBeVisible();
+  await sprawdzUklad(page, 'konto', odnosnik('Napisz do ISKT'));
+  await odnosnik('Wróć').click();
+  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+});
+
+test('„Przejdź do treści” z klawiatury przenosi fokus do treści, a adres, historia i niezapisany powód zostają', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  // Safari na Macu pomija odnośniki przy samym Tab; w CI (Linux) nie.
+  const alt = process.platform === 'darwin' && test.info().project.name === 'webkit' ? 'Alt+' : '';
+  const doTresci = page.getByRole('link', { name: 'Przejdź do treści' });
+  const stan = () => page.evaluate(() => [location.href, history.length]);
+  const maFokus = (cel: Locator) => cel.evaluate((e) => e === document.activeElement);
+  const przejdz = async () => {
+    await expect(doTresci).toBeFocused();
+    await expect(doTresci).toBeInViewport({ ratio: 1 });
+    expect((await doTresci.boundingBox())!.width, 'odnośnik z fokusem widać').toBeGreaterThan(80);
+    const przed = await stan();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    expect(await stan()).toEqual(przed);
+  };
+  await zaloguj(page, request, {
+    przedLogowaniem: async () => {
+      await expect(naglowek(page, 'Zaloguj się do Redacty')).toBeVisible();
+      await page.keyboard.press(`${alt}Tab`);
+      await przejdz();
+      await page.keyboard.press(`${alt}Tab`);
+      await expect(page.getByLabel('E-mail służbowy')).toBeFocused();
+    },
+  });
+  await expect(naglowek(page, START)).toBeVisible();
+  await sprawdzDokument(page);
+  await punkt(page, KRYTYCZNY).click();
+  await przycisk(page, 'Pomiń').click();
+  const powod = page.getByLabel('Dlaczego pomijasz krytyczny wynik?');
+  await expect(powod).toBeFocused();
+  await powod.selectOption('Strony uzgodniły inaczej');
+  for (let i = 0; i < 10 && !(await maFokus(doTresci)); i += 1) await page.keyboard.press(`${alt}Shift+Tab`);
+  await przejdz();
+  await expect(naglowek(page, 'Dlaczego pomijasz krytyczny wynik?')).toBeVisible();
+  await expect(powod.locator('option:checked')).toHaveText('Strony uzgodniły inaczej');
+  await page.keyboard.press(`${alt}Tab`);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Wróć' })).toBeFocused();
+});
 
 /** Tabele, w których jakikolwiek wiersz zawiera tekst. */
 async function tabeleZ(tekst: string): Promise<string[]> {

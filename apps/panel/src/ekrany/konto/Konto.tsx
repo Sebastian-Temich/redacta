@@ -1,8 +1,9 @@
 import { Button } from '@fluentui/react-components';
 import { useRef } from 'react';
-import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Powrot, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 import type { Etap } from '../../sesja/sesja.ts';
+import { useSprawdzenie } from '../../sprawdzenie/kontekst.tsx';
 import { data } from '../../teksty.ts';
 import { Napisz } from '../dostep/Ekrany.tsx';
 import { daneZ, sprawdzeniaW, STATUSY, TEKSTY_KONTA, wiadomosc, zmianaListy } from './teksty.ts';
@@ -16,6 +17,7 @@ export function Konto() {
 
 function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dostep' }>) {
   const { sesja } = useSesja();
+  const { biezace } = useSprawdzenie();
   const { dane, blad, pobierz } = useKonto(uprawnienia);
   const ponowienie = useCzynnosc();
   const wylogowanie = useCzynnosc();
@@ -47,6 +49,7 @@ function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dost
 
   return (
     <div className="ekran" ref={ekran}>
+      {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_KONTA.tytul}</Naglowek>
       <p>
         Zalogowano jako <strong>{email}</strong>
@@ -80,17 +83,22 @@ function MojeKonto({ email, uprawnienia, zPamieci }: Extract<Etap, { etap: 'dost
         <h2 id="zmiana-licencji">{TEKSTY_KONTA.licencja}</h2>
         <p>{TEKSTY_KONTA.licencjaOpis}</p>
       </section>
-      <Napisz {...wiadomosc(organizacja, jednostka, email)}>{TEKSTY_KONTA.napisz}</Napisz>
-      <p id="haslo-opis">{TEKSTY_KONTA.hasloOpis}</p>
-      <Alert>{wylogowanie.blad === undefined ? null : trescBledu(wylogowanie.blad)}</Alert>
-      <div className="para">
-        <Button as="a" href="/haslo" target="_blank" rel="noopener noreferrer" aria-describedby="haslo-opis">
-          {TEKSTY_KONTA.haslo}
-        </Button>
-        <Przycisk trwa={wylogowanie.trwa} wTrakcie={TEKSTY_KONTA.wylogowujemy} onClick={wyloguj}>
-          {TEKSTY_KONTA.wyloguj}
-        </Przycisk>
-      </div>
+      <p id="haslo-opis" className="podpis">{TEKSTY_KONTA.hasloOpis}</p>
+      <Akcje>
+        <Alert>{wylogowanie.blad === undefined ? null : trescBledu(wylogowanie.blad)}</Alert>
+        <Napisz {...wiadomosc(organizacja, jednostka, email)}>{TEKSTY_KONTA.napisz}</Napisz>
+        <div className="rzad">
+          <Button as="a" href="/haslo" target="_blank" rel="noopener noreferrer" aria-describedby="haslo-opis">
+            {TEKSTY_KONTA.haslo}
+          </Button>
+          <Przycisk
+            appearance="subtle" className="tekstowy"
+            trwa={wylogowanie.trwa} wTrakcie={TEKSTY_KONTA.wylogowujemy} onClick={wyloguj}
+          >
+            {TEKSTY_KONTA.wyloguj}
+          </Przycisk>
+        </div>
+      </Akcje>
     </div>
   );
 }

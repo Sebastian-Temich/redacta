@@ -1,6 +1,7 @@
 import { SCIEZKI_KONTA, type DaneKonta } from '@redacta/kontrakt';
+import { Button } from '@fluentui/react-components';
 import { useState } from 'react';
-import { Alert, Naglowek, Przycisk, useCzynnosc } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Powrot, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import { utworzDocx } from '../../raport/docx.ts';
 import { pobierzPlik } from '../../raport/pobierz.ts';
 import { czasSprawdzenia, liczby, nazwaPliku, utworzRaport } from '../../raport/raport.ts';
@@ -75,24 +76,26 @@ function Gotowy({ biezace }: { biezace: Biezace }) {
       </dl>
       {id === undefined && <p className="uwaga">{TRESC_RAPORTU.wygasla}</p>}
       {id !== undefined && punkty.some((p) => !decyzje[p.id]) && <p className="uwaga">{TEKSTY_RAPORTU.bezDecyzji}</p>}
-      <p>{TEKSTY_RAPORTU.chron}</p>
-      <Przycisk appearance="primary" trwa={trwa} onClick={() => zacznij('pdf')}
-        {...(sposob === 'pdf' ? { wTrakcie: TEKSTY_RAPORTU.wTrakcie } : {})}>
-        Zapisz PDF
-      </Przycisk>
-      <p role="status" className="sukces">
-        {sposob && !nieudane && (trwa ? TEKSTY_RAPORTU.wTrakcie : SUKCES[sposob])}
-      </p>
-      <Alert>{sposob && nieudane && BLAD[sposob]}</Alert>
-      {sposob && (
-        <>
-          {sposob === 'pdf' && !trwa && !nieudane && <p>{TEKSTY_RAPORTU.nieMaPliku}</p>}
-          <Przycisk trwa={trwa} onClick={() => zacznij('word')}
-            {...(sposob === 'word' ? { wTrakcie: TEKSTY_RAPORTU.wTrakcie } : {})}>
-            Otwórz jako dokument Worda
-          </Przycisk>
-        </>
-      )}
+      <p className="podpis">{TEKSTY_RAPORTU.chron}</p>
+      <Akcje>
+        <p role="status" className="sukces">
+          {sposob && !nieudane && (trwa ? TEKSTY_RAPORTU.wTrakcie : SUKCES[sposob])}
+        </p>
+        <Alert>{sposob && nieudane && BLAD[sposob]}</Alert>
+        <Przycisk appearance="primary" trwa={trwa} onClick={() => zacznij('pdf')}
+          {...(sposob === 'pdf' ? { wTrakcie: TEKSTY_RAPORTU.wTrakcie } : {})}>
+          Zapisz PDF
+        </Przycisk>
+        {sposob && (
+          <>
+            {sposob === 'pdf' && !trwa && !nieudane && <p className="podpis">{TEKSTY_RAPORTU.nieMaPliku}</p>}
+            <Przycisk trwa={trwa} onClick={() => zacznij('word')}
+              {...(sposob === 'word' ? { wTrakcie: TEKSTY_RAPORTU.wTrakcie } : {})}>
+              Otwórz jako dokument Worda
+            </Przycisk>
+          </>
+        )}
+      </Akcje>
     </>
   );
 }
@@ -102,9 +105,16 @@ export function Raport() {
   const { biezace } = useSprawdzenie();
   return (
     <div className="ekran">
-      <a className="powrot" href={biezace ? '#/wyniki' : '#/'}>{biezace ? 'Wróć do wyników' : 'Wybór listy'}</a>
+      {biezace ? <Powrot href="#/wyniki" cel="Wszystkie wyniki" /> : <Powrot href="#/" cel="Start" />}
       <Naglowek>{TEKSTY_RAPORTU.tytul}</Naglowek>
-      {biezace ? <Gotowy biezace={biezace} /> : <p>{TEKSTY_RAPORTU.pusty}</p>}
+      {biezace ? <Gotowy biezace={biezace} /> : (
+        <>
+          <p>{TEKSTY_RAPORTU.pusty}</p>
+          <Akcje>
+            <Button as="a" appearance="primary" href="#/">Wybór listy</Button>
+          </Akcje>
+        </>
+      )}
     </div>
   );
 }
