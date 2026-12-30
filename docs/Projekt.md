@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Odbiór i wydanie"
+etap_opis: "Realizacja, kamień 7 Zapisy na start i wydanie"
 postep_etapy: "4/5"
-postep_zadania: "17/17"
+postep_zadania: "17/18"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Agent przygotowuje etap odbiór i wydanie"
-ostatnia_synchronizacja: 2026-12-30T09:44:59Z
+nastepny_krok: "Dokończenie #86"
+ostatnia_synchronizacja: 2026-12-30T16:35:38Z
 ---
 
 # redacta
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T09:44:59Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
+- **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 4/5 · Zadania 17/17 w bieżącym zleceniu (łącznie 35)
-- **Co się dzieje:** etap odbiór i wydanie w przygotowaniu
-- **Następny krok:** Agent przygotowuje etap odbiór i wydanie
+- **Postęp:** Etapy 4/5 · Zadania 17/18 w bieżącym zleceniu (łącznie 36)
+- **Co się dzieje:** #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online (worker, od 0 min)
+- **Następny krok:** Dokończenie #86
+- **Szacowany czas:** ok. 52 min pracy agentów (1 zadań, średnio 52 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### W realizacji (1)
+
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #86 QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | 7 Zapisy na start i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (17)
 

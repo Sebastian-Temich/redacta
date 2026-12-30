@@ -40,6 +40,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | done | 1 | 6 Typy klientów i demo | #80 merged | pass |
 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | done | 2 | 7 Zapisy na start i wydanie | #85 merged | pass |
+| #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | in-progress | 0 | 7 Zapisy na start i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -84,4 +85,5 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | QA-M6-1 | #78 | QA M6: okna panelu ISKT otwierają się w rogu, a dane osoby są bez układu | - |
 | QA-M6-2 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | - |
 | QA-M7-1 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | - |
+| QA-M7-2 | #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | - |
 <!-- shctl:mapa:end -->
