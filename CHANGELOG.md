@@ -36,3 +36,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #74: QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (PR #76)
 - #59: Zapis na listę oczekujących na start (PR #77)
 - #79: QA M6: instalacja przeglądarki w CI nie zawiesza testów (PR #81)
+- #60: Dokumentacja wydania i scenariusz pokazu (PR #82)

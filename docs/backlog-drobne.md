@@ -135,3 +135,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | QA M6 | (przyczyna: wymaganie) Po wysłaniu prośby strona konta nadal ma główny przycisk „Poproś o dostęp” i krok „Wyślij prośbę do ISKT”. Osoba może pomyśleć, że pierwsza prośba nie dotarła. Do rozważenia: „Zmień prośbę” jako przycisk drugorzędny. | otwarta |
 | 2026-12-30 | QA M6 | (przyczyna: test) `zaznaczZgody` w `e2e/dostep-demo.spec.ts` liczy pola zgód przed ich zaznaczeniem; lepiej zaznaczać zgody po nazwie. | otwarta |
 | 2026-12-30 | T-79 | Job `qa-staging` instaluje przeglądarki tym samym poleceniem `timeout 8m`, więc może zawisnąć tak samo. Inne joby były poza zakresem. | otwarta |
+| 2026-12-30 | T-60 | Profil workera (`.claude/roles/worker/settings.json`) nadal przepuszcza `shctl db`. AGENTS.md tego zabrania, ale technicznej blokady nie ma. | otwarta |
+| 2026-12-30 | T-60 | Wiersz „Baza” w części AGENTS.md wspólnej dla wszystkich projektów nadal wymienia `reset` i `test`. To kontrakt szablonu, więc go nie zmieniałem; wyjątek opisuje wiersz „Lokalna baza”. | otwarta |

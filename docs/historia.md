@@ -56,10 +56,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (32)
+## Wszystkie zadania zrobione (33)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #60 Dokumentacja wydania i scenariusz pokazu | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #82 | 2026-12-30 |
 | #79 QA M6: instalacja przeglądarki w CI nie zawiesza testów | M2-nowy-wyglad | 6 Typy klientów i demo | #81 | 2026-12-30 |
 | #59 Zapis na listę oczekujących na start | M2-nowy-wyglad | 7 Zapisy na start i wydanie | #77 | 2026-12-30 |
 | #74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu | M2-nowy-wyglad | 5 Nowy wygląd | #76 | 2026-12-30 |
