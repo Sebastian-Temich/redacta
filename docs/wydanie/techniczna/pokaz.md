@@ -87,7 +87,9 @@ Pierwsza komenda ma wypisać 5 wersji: `20261230100000`, `20261230100100`, `2026
 
 Bez klucza `REDACTA_KLUCZ_HMAC` **nie działa włączanie demo ani zapis na listę oczekujących**. Reszta Redacty działa bez niego.
 
-Wklej cały blok naraz. Tworzy losową wartość i dopisuje ją do `.env.local`, bez pokazywania na ekranie. Gdy klucz już jest, niczego nie zmienia, więc blok można bezpiecznie powtórzyć.
+Są dwa bloki. Wklej każdy w całości, po kolei. Żaden nie pokazuje klucza na ekranie i oba można bezpiecznie powtórzyć.
+
+**Pierwszy blok** tworzy losową wartość i dopisuje ją do `.env.local` w katalogu projektu. Gdy klucz już jest, niczego nie zmienia.
 
 <!-- klucz:start -->
 ```bash
@@ -111,6 +113,38 @@ Wklej cały blok naraz. Tworzy losową wartość i dopisuje ją do `.env.local`,
 
 Wynik: `Klucz dopisany` albo `Klucz już jest, nic nie zmieniam`.
 
+**Drugi blok** przekazuje ten sam klucz bazie. `shctl` uruchamia bazę z osobnego katalogu `/Users/Shared/sh/stan/db/redacta` i nie kopiuje tam `.env.local` z projektu, więc bez tego pliku API nie dostanie klucza.
+
+<!-- klucz-bazy:start -->
+```bash
+(
+  umask 077
+  PLIK=.env.local
+  KATALOG=/Users/Shared/sh/stan/db/redacta
+  CEL="$KATALOG/.env.local"
+  odczytaj() { sed -n 's/^REDACTA_KLUCZ_HMAC="\{0,1\}\([0-9a-f]\{64\}\)"\{0,1\}$/\1/p' "$1"; }
+  if [ ! -f "$PLIK" ]; then
+    echo "STOP: w tym katalogu nie ma pliku .env.local"
+    exit
+  fi
+  KLUCZ="$(odczytaj "$PLIK")"
+  if [ "${#KLUCZ}" -ne 64 ]; then
+    echo "STOP: w .env.local nie ma jednego poprawnego klucza, wróć do pierwszego bloku"
+  elif [ -f "$CEL" ] && grep -Eqv '^(REDACTA_KLUCZ_HMAC=.*)?$' "$CEL"; then
+    echo "STOP: plik w katalogu bazy ma inne wpisy, nic nie zmieniam"
+  elif mkdir -p "$KATALOG" && printf 'REDACTA_KLUCZ_HMAC=%s\n' "$KLUCZ" > "$CEL.nowy" && chmod 600 "$CEL.nowy" && mv -f "$CEL.nowy" "$CEL" && [ "$(odczytaj "$CEL")" = "$KLUCZ" ]; then
+    echo "Klucz jest w obu plikach i jest ten sam"
+  else
+    echo "BŁĄD: klucz nie trafił do katalogu bazy"
+  fi
+)
+```
+<!-- klucz-bazy:koniec -->
+
+Wynik: `Klucz jest w obu plikach i jest ten sam`. Przy innym komunikacie nie przechodź dalej.
+
+- W pliku w katalogu bazy trzymaj **tylko ten klucz**, bez innych zmiennych. Czyta go tylko Twoje konto na Macu, a katalog jest poza repo, więc plik do niego nie trafi.
+- Plik zostaje po zatrzymaniu bazy. Drugi blok powtórz tylko wtedy, gdy zmieni się klucz albo ktoś usunie katalog bazy.
 - **Wartości klucza nikomu nie wysyłaj**, także orkiestratorowi. Nie wklejaj jej do rozmowy, zgłoszenia ani dokumentu.
 - Nie zmieniaj klucza później. Po zmianie przestaną działać odnośniki „Wypisz się” z wysłanych wiadomości, a Redacta nie rozpozna osób, które już wykorzystały demo.
 
@@ -119,13 +153,11 @@ Wynik: `Klucz dopisany` albo `Klucz już jest, nic nie zmieniam`.
 Baza czyta klucz i nowe ustawienie API (`policy = "oneshot"`) tylko przy starcie. Zatrzymanie nie usuwa danych.
 
 ```bash
-export REDACTA_KLUCZ_HMAC="$(grep '^REDACTA_KLUCZ_HMAC=' .env.local | cut -d= -f2- | tr -d '"')"
 shctl db stop --projekt redacta
 shctl db start --projekt redacta
-unset REDACTA_KLUCZ_HMAC
 ```
 
-Pierwsza komenda przekazuje klucz do startu bazy, a ostatnia usuwa go z okna Terminala. Żadna go nie wypisuje. **Tak samo uruchamiaj bazę po każdym zatrzymaniu**, np. po restarcie iMaca.
+Później, np. po restarcie iMaca, wystarczy zwykłe `shctl db start --projekt redacta`.
 
 ### 7. Uruchom aplikacje
 
@@ -149,7 +181,7 @@ Pierwsza odpowiedź ma zawierać `"status":"ok"`. Druga to próba ze zmyślonym 
 | Odpowiedź drugiej komendy | Co oznacza |
 |---|---|
 | `{"kod":"zly_token"}` | dobrze: API ma klucz |
-| `"kod":"blad_serwera"` | API nie dostało klucza albo nie działa baza; powtórz krok 6, a gdy to nie pomoże, zgłoś orkiestratorowi |
+| `"kod":"blad_serwera"` | API nie dostało klucza albo nie działa baza; powtórz drugi blok z kroku 5 i krok 6, a gdy to nie pomoże, zgłoś orkiestratorowi |
 | `{"kod":"za_duzo_prob"}` | komenda była użyta kilka razy; odczekaj 15 minut |
 
 Potem zaloguj się na `https://localhost:3443/iskt/`. W menu mają być nowe pozycje „Oczekujące” i „Zapisy na start”, a w „Klienci” Twoi dotychczasowi klienci. Aktualizacja jest gotowa.
@@ -169,13 +201,11 @@ Tylko na komputerze, na którym Redacta jeszcze nie działała. Potrzebne: Node 
    ```
 
    Gdy Terminal odpowie `command not found: pnpm`, uruchom `npm install --global pnpm@12.16.1` i powtórz.
-2. Dodaj klucz według [kroku 5 aktualizacji](#5-dodaj-klucz-demo-i-zapisów).
+2. Dodaj klucz: wklej **oba bloki** z [kroku 5 aktualizacji](#5-dodaj-klucz-demo-i-zapisów).
 3. Uruchom bazę:
 
    ```bash
-   export REDACTA_KLUCZ_HMAC="$(grep '^REDACTA_KLUCZ_HMAC=' .env.local | cut -d= -f2- | tr -d '"')"
    shctl db start --projekt redacta
-   unset REDACTA_KLUCZ_HMAC
    shctl db status --projekt redacta
    open -e .env.local
    ```
@@ -443,7 +473,7 @@ Polecenia `pnpm` czytają `.env.local` z katalogu projektu. Puste wartości ozna
 
 | Zmienna | Do czego |
 |---|---|
-| `REDACTA_KLUCZ_HMAC` | klucz demo i odnośników „Wypisz się”; pusty wyłącza demo i zapisy |
+| `REDACTA_KLUCZ_HMAC` | klucz demo i odnośników „Wypisz się”; pusty wyłącza demo i zapisy; ta sama wartość musi być w `/Users/Shared/sh/stan/db/redacta/.env.local`, bo stamtąd czyta ją baza (krok 5 aktualizacji) |
 | `REDACTA_ISKT_SIEDZIBA`, `REDACTA_ISKT_NIP`, `REDACTA_ISKT_EMAIL`, `REDACTA_ISKT_TELEFON` | dane ISKT w stopce serwisu; pustych strona nie pokazuje; działają po `pnpm build` |
 | `REDACTA_ADRES_PUBLICZNY` | adres strony w internecie; zostaw pusty do publikacji |
 | `SUPABASE_URL` | adres lokalnego Supabase; pusty to `http://127.0.0.1:55621` |
@@ -523,7 +553,7 @@ pnpm build
 pnpm podglad
 ```
 
-Ponowny start bazy jest potrzebny, bo API też wraca do starszej wersji. Powrót do nowej: `git switch main`, `pnpm install --frozen-lockfile` i kroki 6–8 aktualizacji.
+Ponowny start bazy jest potrzebny, bo API też wraca do starszej wersji. Powrót do nowej: `git switch main`, `pnpm install --frozen-lockfile` i kroki 6–8 aktualizacji. Klucza nie usuwaj ani nie zmieniaj: starsza wersja go nie używa, a nowa potrzebuje tego samego.
 
 **Baza.** Zostaje bez zmian. Nie cofamy migracji i nie kasujemy tabel.
 
@@ -535,7 +565,7 @@ Nie ma stałego monitoringu. Przed pokazem sprawdź `https://localhost:3443/api/
 
 | Objaw | Co zrobić |
 |---|---|
-| Demo albo zapis kończy się komunikatem o błędzie, reszta działa | API nie ma klucza: kroki 5, 6 i 8 aktualizacji |
+| Demo albo zapis kończy się komunikatem o błędzie, reszta działa | API nie ma klucza: oba bloki z kroku 5 aktualizacji, potem kroki 6 i 8 |
 | `command not found: pnpm` | `npm install --global pnpm@12.16.1` |
 | API nie odpowiada | sprawdź Docker Desktop i `shctl db status --projekt redacta` |
 | Przeglądarka ostrzega o certyfikacie | „Pierwsze uruchomienie”, krok 6, i ponowne uruchomienie przeglądarki |

@@ -108,7 +108,7 @@ Najważniejsze zmienne w `.env.local` (wszystkie nazwy: `.env.example`):
 
 | Zmienna | Do czego |
 |---|---|
-| `REDACTA_KLUCZ_HMAC` | klucz demo i odnośników „Wypisz się”; dodaj go [jednym poleceniem](docs/wydanie/techniczna/pokaz.md#5-dodaj-klucz-demo-i-zapisów), a bazę uruchamiaj [razem z kluczem](docs/wydanie/techniczna/pokaz.md#6-uruchom-bazę-ponownie-raz) |
+| `REDACTA_KLUCZ_HMAC` | klucz demo i odnośników „Wypisz się”; dodaj go [dwoma blokami poleceń](docs/wydanie/techniczna/pokaz.md#5-dodaj-klucz-demo-i-zapisów): jeden zapisuje go w `.env.local`, drugi w katalogu, z którego `shctl` uruchamia bazę. Potem raz uruchom bazę ponownie |
 | `REDACTA_ISKT_SIEDZIBA`, `REDACTA_ISKT_NIP`, `REDACTA_ISKT_EMAIL`, `REDACTA_ISKT_TELEFON` | dane ISKT w stopce serwisu; pustych strona nie pokazuje |
 | `REDACTA_ADRES_PUBLICZNY` | adres strony w internecie; pusty do czasu publikacji ([ADR-010](docs/04-plan/adr/ADR-010-warunki-publikacji.md)) |
 | `REDACTA_PORT` | port serwera, domyślnie 3443 |
