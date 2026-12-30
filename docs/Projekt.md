@@ -7,8 +7,8 @@ postep_etapy: "3/5"
 postep_zadania: "8/13"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Dokończenie #58, #68, potem #57"
-ostatnia_synchronizacja: 2026-12-30T04:37:24Z
+nastepny_krok: "Dokończenie #57, #58, #68"
+ostatnia_synchronizacja: 2026-12-30T04:56:12Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T04:37:24Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 8/13 w bieżącym zleceniu (łącznie 31)
-- **Co się dzieje:** #58 Limit demo w panelu Worda (worker, od 5 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 13 min)
-- **Następny krok:** Dokończenie #58, #68, potem #57
+- **Co się dzieje:** #57 Oczekujące i typy klientów w panelu ISKT (worker, od 18 min); #58 Limit demo w panelu Worda (worker, od 24 min); #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle (worker, od 31 min)
+- **Następny krok:** Dokończenie #57, #58, #68
 - **Szacowany czas:** ok. 1 h 40 min pracy agentów (5 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,18 +30,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (3)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #58 Limit demo w panelu Worda | 6 Typy klientów i demo | worker | 1 | - | - | 5 min |
-| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | fail | 13 min |
-
-### Gotowe do startu (1)
-
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | #54 ✓, #56 ✓ |
+| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | worker | 1 | #72 | pending | 18 min |
+| #58 Limit demo w panelu Worda | 6 Typy klientów i demo | worker | 1 | #71 | pending | 24 min |
+| #68 Lokalne API bez zawieszonych zapytań i testy E2E równolegle | 5 Nowy wygląd | worker | 1 | #70 | pending | 31 min |
 
 ### Zaplanowane (2)
 
@@ -69,7 +64,7 @@ Wcześniejsze zlecenia (18 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (4): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md).
+Zamknięte (5): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md), [E-005](07-realizacja/escalations/E-005.md).
 
 ## Dokumenty
 
