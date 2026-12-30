@@ -1,0 +1,14 @@
+---
+/** Dana w przykładowym dokumencie: oryginał, etykieta albo miejsce po usunięciu. */
+import { widokDanej, type KluczDanej, type StanAnonimizacji } from '../../strona/przyklady.ts';
+
+interface Props {
+  klucz: KluczDanej;
+  stan: StanAnonimizacji;
+}
+
+const { klucz, stan } = Astro.props;
+const { tekst, postac } = widokDanej(klucz, stan);
+---
+
+<span class="st-dana" data-dana={klucz} data-postac={postac}>{tekst}</span>

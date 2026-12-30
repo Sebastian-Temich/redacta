@@ -1,0 +1,152 @@
+---
+import { licznikDecyzji, widokWyniku, WYNIKI } from '../../strona/przyklady.ts';
+import Kroki from './Kroki.astro';
+import ZapisUmowy from './ZapisUmowy.astro';
+
+const karty = ['Plik', 'Narzędzia główne', 'Wstawianie', 'Układ', 'Odwołania', 'Recenzja', 'Widok'];
+const grupy = [
+  { tytul: 'Umowa powierzenia', wyniki: WYNIKI.filter((w) => w.grupa === 'umowa') },
+  { tytul: 'Przegląd RODO i AI Act', wyniki: WYNIKI.filter((w) => w.grupa === 'przeglad') },
+];
+const kroki = [
+  { tytul: 'Otwórz dokument', opis: 'Na karcie Redacta w Wordzie wybierz „Sprawdź dokument”.' },
+  { tytul: 'Potwierdź zakres', opis: 'Redacta rozpoznaje rodzaj dokumentu. Listę możesz zmienić.' },
+  { tytul: 'Przejrzyj wynik', opis: 'Braki i uwagi widzisz w jednym miejscu, bez wysyłania tekstu.' },
+  { tytul: 'Popraw dokument', opis: 'Wstawiasz zapis, dodajesz komentarz albo pomijasz punkt.' },
+  { tytul: 'Zapisz raport', opis: 'Masz PDF z przepisami i decyzjami, gotowy do przekazania.' },
+];
+---
+
+<section id="dokumenty-przeglad" class="st-sekcja st-sekcja--bez-dolu">
+  <div class="st-srodek st-kolumna">
+    <div class="st-wstep">
+      <h2 class="st-h2">Sprawdzanie dokumentów pod kątem RODO i AI Act</h2>
+      <p>
+        Otwierasz dowolny dokument i wybierasz „Sprawdź dokument”. Redacta pokazuje, czego nie znalazła i na co zwrócić
+        uwagę, podaje przepis i podpowiada, co zrobić. Ty decydujesz, co zmienić.
+      </p>
+      <p>
+        Gdy rozpozna umowę powierzenia, sama dokłada listę zapisów wymaganych przez art. 28 RODO. Do brakującego zapisu
+        dostajesz gotową propozycję i przepis, na który możesz się powołać.
+      </p>
+    </div>
+    <div class="st-przyklad" role="group" aria-label="Przykład sprawdzania umowy" data-przyklad="sprawdzanie">
+      <div class="st-okno">
+        <div class="st-word__tytul">
+          <span>Word</span>
+          <span>Umowa powierzenia.docx</span>
+          <span class="st-szeroki">Jan Testowy</span>
+        </div>
+        <div class="st-word__wstazka">
+          <div class="st-word__karty" aria-hidden="true">
+            {karty.map((k, i) => <span class:list={[i > 1 && 'st-szeroki']}>{k}</span>)}
+            <span class="st-word__karta">Redacta</span>
+          </div>
+          <div class="st-word__polecenia">
+            <span class="st-word__polecenie st-word__polecenie--wybrane">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                <path d="M14 3H6v18h12V7z"></path>
+                <path d="M14 3v4h4M9 14l2 2 4-4"></path>
+              </svg>
+              Sprawdź dokument
+            </span>
+            <a class="st-word__polecenie" href="#anonimizacja">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                <path d="M14 3H6v18h12V7z"></path>
+                <path d="M14 3v4h4"></path>
+                <path d="M9 12.5h6M9 16h3" stroke-width="2.6"></path>
+              </svg>
+              Anonimizuj
+            </a>
+          </div>
+        </div>
+        <div class="st-okno__praca">
+          <div class="st-okno__biurko">
+            <div class="st-kartka">
+              <p class="st-dokument st-dokument--tytul">Umowa powierzenia przetwarzania danych osobowych</p>
+              <p class="st-dokument">
+                zawarta między Gminą Przykładową, reprezentowaną przez: <span class="st-razem">Jan Testowy</span>,
+                zwaną „Administratorem”, a Przykładowymi Systemami sp. z o.o., NIP
+                <span class="st-razem">123-456-32-18</span>, reprezentowanymi przez:
+                <span class="st-razem">Anna Wzorcowa</span>, zwanymi „Podmiotem przetwarzającym”.
+              </p>
+              <p class="st-dokument st-dokument--paragraf">§ 2. Obowiązki Podmiotu przetwarzającego</p>
+              <p class="st-dokument">
+                1. Podmiot przetwarzający przetwarza dane wyłącznie na udokumentowane polecenie Administratora.
+              </p>
+              <ZapisUmowy id="podwykonawcy">2.{' '}</ZapisUmowy>
+              <ZapisUmowy id="naruszenia">3.{' '}</ZapisUmowy>
+              <ZapisUmowy id="eog">4.{' '}</ZapisUmowy>
+              <p class="st-dokument st-dokument--paragraf">§ 3. Postanowienia końcowe</p>
+              <ZapisUmowy id="usun" />
+              <p class="st-dokument">
+                Kontakt w sprawach ochrony danych: <span class="st-razem">iod@gmina.example</span>, tel.
+                <span class="st-razem">32 000 00 00</span>.
+              </p>
+            </div>
+          </div>
+          <div class="st-panel st-panel--waski">
+            <div class="st-panel__pasek">
+              <img src="/ikona.svg" width="32" height="32" alt="" />
+              <span class="st-nazwa">Redacta</span>
+              <span class="st-stan" data-stan aria-live="polite">{licznikDecyzji(WYNIKI.length)}</span>
+            </div>
+            {
+              grupy.map(({ tytul, wyniki }) => (
+                <div>
+                  <h3 class="st-panel__grupa">{tytul}</h3>
+                  {wyniki.map((w) => {
+                    const otwarty = w === WYNIKI[0];
+                    const { stan, kolor } = widokWyniku(w);
+                    return (
+                      <div class="st-wynik" id={`wynik-${w.id}`}>
+                        <button
+                          type="button"
+                          class="st-wynik__naglowek"
+                          aria-expanded={otwarty ? 'true' : 'false'}
+                          aria-controls={`szczegoly-${w.id}`}
+                        >
+                          <span>{w.tytul}</span>
+                          <span class="st-wynik__stan" data-stan-wyniku={kolor}>
+                            {stan}
+                          </span>
+                        </button>
+                        <div class="st-wynik__szczegoly" id={`szczegoly-${w.id}`} data-szczegoly hidden={!otwarty}>
+                          <p>{w.dlaczego}</p>
+                          <p class="st-wynik__podstawa">{w.podstawa}</p>
+                          <div class="st-wynik__decyzja" data-do-decyzji>
+                            <p class={w.grupa === 'umowa' ? 'st-propozycja' : 'st-porada'}>{w.propozycja}</p>
+                            <div class="st-wybor">
+                              <button type="button" class="przycisk" data-decyzja="przyjmij">
+                                {w.grupa === 'umowa' ? 'Wstaw zapis' : 'Treść wystarcza'}
+                              </button>
+                              <button type="button" class="przycisk przycisk--drugi" data-decyzja="komentarz">
+                                Dodaj komentarz
+                              </button>
+                            </div>
+                          </div>
+                          <div data-po-decyzji hidden>
+                            <button type="button" class="przycisk przycisk--drugi" data-cofnij>
+                              Cofnij
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <p class="st-podpis">
+        Działający przykład na zmyślonej umowie. Kliknij wynik w panelu, a potem „Wstaw zapis” albo „Dodaj komentarz”.
+      </p>
+    </div>
+    <div class="st-wstep">
+      <h3 class="st-h3 st-h3--sredni">Jak sprawdzić dokument w pięciu krokach?</h3>
+      <Kroki kroki={kroki} />
+    </div>
+  </div>
+</section>

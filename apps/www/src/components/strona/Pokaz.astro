@@ -1,0 +1,63 @@
+---
+/** Pokaz dwóch funkcji obok nagłówka strony. Zmienia go `uruchom.ts`. */
+import { OPISY_POKAZU, widokWyniku, wynik, type StanAnonimizacji } from '../../strona/przyklady.ts';
+import Dana from './Dana.astro';
+
+const stan: StanAnonimizacji = { wersja: 'oryginal', zostaja: new Set() };
+const { widoczne } = OPISY_POKAZU;
+const zapisy = [
+  { numer: 2, ...wynik('podwykonawcy') },
+  { numer: 3, ...wynik('naruszenia') },
+];
+---
+
+<div class="st-pokaz" role="group" aria-label="Pokaz dwóch funkcji Redacty" data-przyklad="pokaz">
+  <div class="st-pokaz__pasek">
+    <img src="/ikona.svg" width="30" height="30" alt="" />
+    <span class="st-nazwa">Redacta w Wordzie</span>
+    <span class="st-stan" data-stan aria-live="polite">{widoczne.stan}</span>
+  </div>
+  <div class="st-pokaz__tresc">
+    <div class="st-wybor" role="group" aria-label="Wybierz funkcję">
+      <button type="button" class="st-przelacznik" data-karta="anonimizacja" aria-pressed="true">Anonimizacja</button>
+      <button type="button" class="st-przelacznik" data-karta="sprawdzanie" aria-pressed="false">
+        Sprawdzanie dokumentów
+      </button>
+    </div>
+    <div class="st-pokaz__panel" data-panel="anonimizacja">
+      <p class="st-dokument">
+        Umowa zawarta z firmą <Dana klucz="firma" stan={stan} />, NIP <Dana klucz="nip" stan={stan} />, którą
+        reprezentuje <Dana klucz="osoba" stan={stan} />, tel. <Dana klucz="telefon" stan={stan} />.
+      </p>
+      <p class="st-dokument">Wynagrodzenie płatne na rachunek <Dana klucz="konto" stan={stan} />.</p>
+      <div class="st-pokaz__czynnosc">
+        <p data-opis>{widoczne.tekst}</p>
+        <button type="button" class="przycisk" data-ukryj>{widoczne.przycisk}</button>
+      </div>
+    </div>
+    <div class="st-pokaz__panel" data-panel="sprawdzanie" hidden>
+      {
+        zapisy.map((z) => (
+          <p class="st-dokument" data-zapis={z.id}>
+            {z.numer}. <span data-tresc={widokWyniku(z).zapis}>{z.zapis}</span> <ins hidden>{z.propozycja}</ins>
+          </p>
+        ))
+      }
+      <ul class="st-pokaz__lista">
+        {
+          zapisy.map((z) => (
+            <li>
+              <div>
+                <strong>{z.tytul}</strong>
+                <span>{z.podstawa}</span>
+              </div>
+              <button type="button" class="przycisk" data-wstaw={z.id} aria-label={`Wstaw zapis: ${z.tytul}`}>
+                Wstaw zapis
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</div>

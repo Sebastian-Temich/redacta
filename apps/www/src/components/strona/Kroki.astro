@@ -1,0 +1,21 @@
+---
+interface Props {
+  kroki: { tytul: string; opis: string }[];
+}
+
+const { kroki } = Astro.props;
+---
+
+<ol class:list={['st-siatka', `st-siatka--${kroki.length}`, 'st-kroki']}>
+  {
+    kroki.map(({ tytul, opis }, i) => (
+      <li>
+        <span class="st-kroki__numer" aria-hidden="true">
+          {i + 1}
+        </span>
+        <h4 class="st-h4">{tytul}</h4>
+        <p>{opis}</p>
+      </li>
+    ))
+  }
+</ol>

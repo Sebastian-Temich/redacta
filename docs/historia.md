@@ -55,10 +55,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (19)
+## Wszystkie zadania zrobione (20)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #50 Strona główna z menu i stopką | M2-nowy-wyglad | 5 Nowy wygląd | #63 | 2026-12-30 |
 | #49 Wspólny wygląd trzech aplikacji | M2-nowy-wyglad | 5 Nowy wygląd | #61 | 2026-12-30 |
 | #44 QA M4: cofnięcie komentarza działa w Word online | M1 | 4 Decyzje, raport i wydanie | #45 | 2026-12-30 |
 | #40 QA M4: panel ISKT nie gubi niezapisanych zmian | M1 | 4 Decyzje, raport i wydanie | #43 | 2026-12-29 |

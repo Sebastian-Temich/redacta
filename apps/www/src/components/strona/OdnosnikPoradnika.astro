@@ -1,0 +1,13 @@
+---
+/** Odnośnik do poradnika w treści strony. Bez poradnika nie ma też odnośnika. */
+import { istniejacePoradniki, type NazwaPoradnika } from '../../strona/poradniki.ts';
+
+interface Props {
+  nazwa: NazwaPoradnika;
+}
+
+const { nazwa } = Astro.props;
+const poradnik = istniejacePoradniki.find((p) => p.nazwa === nazwa);
+---
+
+{poradnik && <a class="st-odnosnik" href={poradnik.adres}>{poradnik.tresc}</a>}

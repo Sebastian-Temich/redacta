@@ -88,3 +88,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-49 | `supabase/templates/haslo.html` i `zaproszenie.html` mają nadal dawną zieleń `#0b4f4a`. Wiadomości nie było w zakresie. | otwarta |
 | 2026-12-30 | T-49 | Klasa `.link` w panelu ISKT to alias `.odnosnik`. Można ją usunąć przy zmianie ekranów ISKT. | otwarta |
 | 2026-12-30 | T-49 | Raport PDF (`apps/panel/src/raport/pdf.ts`) ma własne kolory i czcionkę. | otwarta |
+| 2026-12-30 | T-50 | `serwis.css` ma nadal style `header`, `nav` i `header img` dawnego nagłówka. Nadpisuje je `strona.css`; można je usunąć w T18. | otwarta |
+| 2026-12-30 | T-50 | Test W-11/K6 w `apps/panel/src/decyzje/decyzje.test.tsx` jest na granicy limitu 5 s i na wolnym komputerze bywa czerwony. | otwarta |

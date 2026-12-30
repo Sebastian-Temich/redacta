@@ -1,0 +1,59 @@
+---
+const funkcje = [
+  {
+    tytul: 'Anonimizacja dokumentów',
+    opis: 'Ukryj w dokumencie dane osób i firm, zanim przekażesz go dalej.',
+    fakty: [
+      ['Kiedy', 'Chcesz użyć AI albo opublikować dokument w BIP lub na stronie'],
+      ['Dokumenty', 'Dowolny tekst otwarty w Wordzie: decyzja, pismo, umowa, protokół'],
+      ['Dostajesz', 'Kopię dokumentu bez wskazanych danych. Oryginał się nie zmienia'],
+    ],
+    adres: '#anonimizacja',
+    odnosnik: 'Zobacz anonimizację',
+  },
+  {
+    tytul: 'Sprawdzanie dokumentów',
+    opis: 'Zobacz, czego brakuje w dokumencie pod kątem RODO i AI Act.',
+    fakty: [
+      ['Kiedy', 'Przygotowujesz dokument albo dostajesz go do podpisu'],
+      ['Dokumenty', 'Dowolny tekst w Wordzie, a przy umowie powierzenia także dokładna lista wymagań'],
+      ['Dostajesz', 'Listę braków i miejsc wymagających uwagi z przepisem, propozycje poprawek i raport PDF'],
+    ],
+    adres: '#dokumenty-przeglad',
+    odnosnik: 'Zobacz sprawdzanie dokumentów',
+  },
+];
+---
+
+<section id="funkcje" class="st-sekcja">
+  <div class="st-srodek st-kolumna">
+    <div class="st-wstep">
+      <h2 class="st-h2">Co to jest Redacta?</h2>
+      <p class="st-wstep__glowny">
+        Redacta to wtyczka desktopowa do programu Microsoft Word. Ma dwie niezależne funkcje: anonimizuje dokumenty i
+        przegląda je pod kątem RODO i AI Act. Używasz jednej albo obu.
+      </p>
+    </div>
+    <div class="st-siatka st-siatka--2">
+      {
+        funkcje.map(({ tytul, opis, fakty, adres, odnosnik }) => (
+          <div class="st-karta st-karta--gruba">
+            <h3 class="st-h3 st-h3--duzy">{tytul}</h3>
+            <p class="st-karta__glowny">{opis}</p>
+            <dl class="st-fakty">
+              {fakty.map(([nazwa, tresc]) => (
+                <div>
+                  <dt>{nazwa}</dt>
+                  <dd>{tresc}</dd>
+                </div>
+              ))}
+            </dl>
+            <a class="st-odnosnik" href={adres}>
+              {odnosnik}
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

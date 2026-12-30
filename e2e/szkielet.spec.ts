@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 const strony = [
-  { sciezka: '/', naglowek: 'Redacta', start: '/' },
-  { sciezka: '/iskt/', naglowek: 'Panel ISKT', start: '/iskt/' },
-  { sciezka: '/panel/', naglowek: 'Zaloguj się do Redacty', start: '/panel/#/' },
+  { sciezka: '/', naglowek: 'Anonimizuj i sprawdzaj dokumenty w Wordzie', pozycja: 'Redacta, strona główna', start: '/' },
+  { sciezka: '/iskt/', naglowek: 'Panel ISKT', pozycja: 'Start', start: '/iskt/' },
+  { sciezka: '/panel/', naglowek: 'Zaloguj się do Redacty', pozycja: 'Start', start: '/panel/#/' },
 ];
 
 const serwery = [
@@ -14,13 +14,13 @@ const serwery = [
 ];
 
 for (const { nazwa, adres } of serwery) {
-  for (const { sciezka, naglowek, start } of strony) {
+  for (const { sciezka, naglowek, pozycja: nazwaPozycji, start } of strony) {
     test(`${nazwa}: ${sciezka} ma treść i nawigację`, async ({ page, baseURL }) => {
       const cel = new URL(sciezka, adres || baseURL).href;
       expect((await page.goto(cel))?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1, name: naglowek, exact: true })).toBeVisible();
 
-      const pozycja = page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Start' });
+      const pozycja = page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: nazwaPozycji });
       await expect(pozycja).toHaveAttribute('aria-current', 'page');
       await pozycja.click();
       await expect(page).toHaveURL((url) => {
