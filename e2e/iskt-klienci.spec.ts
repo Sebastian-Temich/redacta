@@ -406,6 +406,13 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
 
   await test.step('#74: przy 1440 px data w dzienniku jest w jednym wierszu, a długa nazwa i adres mieszczą się w tabelach', async () => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    // Dopiero długi wpis ścieśnia kolumnę z datą.
+    const uzasadnienie = `Uzasadnienie ${znak} `.repeat(20).trim();
+    const organizacja = new URL(page.url()).searchParams.get('organizacja')!;
+    await sql`insert into redacta.dziennik (zdarzenie, organizacja_id, po)
+              values ('lista.publikacja', ${organizacja}, ${sql.json({ uzasadnienie })})`;
+    await page.reload();
+    await expect(wiersz(uzasadnienie)).toBeVisible();
     const wierszeTekstu = await page.getByRole('rowheader').evaluateAll((komorki) =>
       komorki.map((k) => {
         const zakres = document.createRange();
