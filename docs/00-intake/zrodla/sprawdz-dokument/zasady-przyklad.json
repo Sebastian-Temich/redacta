@@ -1,0 +1,57 @@
+{
+  "sygnaly": {
+    "zawsze": {
+      "minimum": 0,
+      "frazy": []
+    },
+    "dane": {
+      "minimum": 1,
+      "frazy": [
+        "przykładowa fraza A"
+      ]
+    },
+    "przetwarzanie": {
+      "minimum": 2,
+      "frazy": [
+        "przykładowa fraza B",
+        "przykładowa fraza C"
+      ]
+    },
+    "ai": {
+      "minimum": 1,
+      "frazy": [
+        "przykładowa fraza D"
+      ]
+    }
+  },
+  "punkty": {
+    "przyklad-informacja": {
+      "rodzaj": "informacja",
+      "sygnal": "przetwarzanie"
+    },
+    "przyklad-uwaga": {
+      "rodzaj": "sygnal",
+      "sygnal": "zawsze"
+    }
+  },
+  "rozpoznanie": {
+    "akapity_tytulu": 10,
+    "dlugosc_tytulu": 200,
+    "minimum_tresci": 3,
+    "listy": {
+      "przykladowa_lista": {
+        "tytul": [
+          "przykładowy tytuł"
+        ],
+        "tresc": [
+          "przykładowa fraza E"
+        ]
+      }
+    }
+  },
+  "zastepuje": {
+    "przykladowa_lista": [
+      "przyklad-informacja"
+    ]
+  }
+}
