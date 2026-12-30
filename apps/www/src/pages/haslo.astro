@@ -1,21 +1,25 @@
 ---
+import BezSkryptu from '../components/konto/BezSkryptu.astro';
+import Plansza from '../components/konto/Plansza.astro';
 import Pole from '../components/Pole.astro';
 import Konto from '../layouts/Konto.astro';
 ---
 
 <Konto tytul="Ustaw nowe hasło">
-  <form method="post" novalidate hidden>
-    <p>Podaj e-mail, którym się logujesz. Wyślemy link do ustawienia nowego hasła.</p>
-    <Pole nazwa="email" etykieta="E-mail służbowy" typ="email" autocomplete="username" />
-    <p id="blad" class="blad" role="alert"></p>
-    <p id="status" class="sukces" role="status"></p>
-    <button type="submit" class="przycisk">Wyślij link</button>
-    <div class="odnosniki"><a class="odnosnik" href="/logowanie">Wróć do logowania</a></div>
-  </form>
-  <aside class="ramka" slot="ramka">
-    <h2>Co stanie się po zmianie</h2>
-    <p>Wylogujemy Cię z Redacty na wszystkich komputerach. W Wordzie zaloguj się nowym hasłem.</p>
-  </aside>
+  <Plansza tytul="Ustaw nowe hasło">
+    <Fragment slot="opis">
+      <p class="lead">Podaj e-mail, którym się logujesz. Wyślemy na niego link.</p>
+      <p>Po zmianie hasła wylogujemy Cię z Redacty na wszystkich komputerach. W Wordzie zaloguj się nowym hasłem.</p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <Pole nazwa="email" etykieta="E-mail służbowy" typ="email" autocomplete="username" />
+      <p id="blad" class="blad" role="alert"></p>
+      <p id="status" class="sukces" role="status"></p>
+      <button type="submit" class="przycisk">Wyślij link</button>
+      <div class="odnosniki"><a class="odnosnik" href="/logowanie">Wróć do logowania</a></div>
+    </form>
+  </Plansza>
 </Konto>
 
 <script>

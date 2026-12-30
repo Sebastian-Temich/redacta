@@ -1,15 +1,28 @@
 ---
-import Uklad from '../layouts/Uklad.astro';
+import Dokument from '../components/konto/Dokument.astro';
+
+const odPrawnika = 'Treść przygotuje prawnik.';
 ---
 
-<Uklad tytul="Informacja o przetwarzaniu danych – Redacta">
-  <div class="tekst">
-    <h1>Informacja o przetwarzaniu danych</h1>
-    <p class="robocza">Wersja robocza</p>
-    <p>
-      Administratorem danych konta jest ISKT. Konto zawiera imię i nazwisko oraz e-mail. Hasła nie znamy, bo
-      przechowujemy tylko jego skrót.
-    </p>
-    <p>Pełna informacja jest w przygotowaniu.</p>
-  </div>
-</Uklad>
+<Dokument
+  tytul="Informacja o przetwarzaniu danych"
+  wstep="Co dzieje się z danymi Twojego konta. Tekst do sprawdzenia przez prawnika."
+  punkty={[
+    { id: 'administrator', tytul: 'Administrator', tresc: 'Administratorem danych konta jest ISKT.' },
+    {
+      id: 'dane',
+      tytul: 'Jakie dane konta przetwarzamy',
+      tresc:
+        'Imię i nazwisko, e-mail, przypisanie do organizacji oraz to, kto i kiedy sprawdzał dokument, według której listy i z jakim wynikiem. Hasła nie znamy, bo przechowujemy tylko jego skrót.',
+    },
+    { id: 'czego-nie', tytul: 'Czego nie zapisujemy', tresc: 'Treści dokumentów i nazw plików.' },
+    { id: 'cel', tytul: 'Cel i podstawa prawna', tresc: odPrawnika },
+    { id: 'odbiorcy', tytul: 'Odbiorcy i czas przechowywania', tresc: odPrawnika },
+    {
+      id: 'prawa',
+      tytul: 'Twoje prawa',
+      tresc:
+        'Dostęp do danych, sprostowanie, usunięcie, ograniczenie przetwarzania i skarga do Prezesa UODO. Pełną treść przygotuje prawnik.',
+    },
+  ]}
+/>

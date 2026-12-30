@@ -1,0 +1,20 @@
+---
+/** Zielona plansza: opis po lewej (slot „opis”), biała karta po prawej. Na telefonie karta jest pod opisem. */
+interface Props {
+  tytul: string;
+}
+
+const { tytul } = Astro.props;
+---
+
+<div class="plansza-ramka">
+  <div class="plansza">
+    <div class="opis">
+      <h1>{tytul}</h1>
+      <slot name="opis" />
+    </div>
+    <div class="karta">
+      <slot />
+    </div>
+  </div>
+</div>

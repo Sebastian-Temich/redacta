@@ -38,6 +38,8 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
   const przycisk = element<HTMLButtonElement>('form button[type="submit"]');
   const alert = element('#blad');
   const napis = przycisk.textContent;
+  /** Przed tym elementem stoi komunikat, który nie dotyczy konkretnego pola. */
+  const zaKomunikatem = alert.nextElementSibling ?? przycisk;
 
   const pole = (nazwa: string) => formularz.querySelector<HTMLInputElement>(`input[name="${nazwa}"]`);
 
@@ -51,6 +53,9 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
   }
 
   function pokaz({ komunikat, pola }: BladFormularza) {
+    const ostatnie = pola.length ? pole(pola.at(-1)!) : null;
+    if (ostatnie) (ostatnie.closest('.pole, .wybor') ?? ostatnie).after(alert);
+    else zaKomunikatem.before(alert);
     alert.textContent = komunikat;
     for (const nazwa of pola) {
       const p = pole(nazwa);
