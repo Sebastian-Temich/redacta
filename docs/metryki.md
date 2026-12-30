@@ -78,3 +78,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M5 | 0 | 1 | 1 | 0 | 1 |
 | review PR #76 (#74 QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu) | 0 | 0 | 1 | 0 | 0 |
 | review PR #77 (#59 Zapis na listę oczekujących na start) | 0 | 3 | 1 | 0 | 0 |
+| QA M6 | 1 | 1 | 2 | 0 | 0 |

@@ -132,3 +132,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-74 | Dziennik pokazuje godzinę z sekundami, a `iskt-IsktDziennik.png` bez sekund. | otwarta |
 | 2026-12-30 | review PR #76 | Tabela „Konta ISKT” jest sprawdzana zwykłym adresem administratora (ok. 32 znaki), więc test słabo potwierdza, że długie adresy się mieszczą; dodaj konto z wyraźnie dłuższym adresem. Waga drobna, bo reguła dla innych tabel się nie zmieniła, a długą nazwę sprawdza tabela „Klienci”. (`e2e/iskt-klienci.spec.ts:430`) | otwarta |
 | 2026-12-30 | T-59 | Pomocnicze funkcje e2e (`zalozKonto`, `kodTotp`, `kluczSystemowy`) są skopiowane w kilku plikach i mogłyby trafić do `e2e/pomoc/`. | otwarta |
+| 2026-12-30 | QA M6 | (przyczyna: wymaganie) Po wysłaniu prośby strona konta nadal ma główny przycisk „Poproś o dostęp” i krok „Wyślij prośbę do ISKT”. Osoba może pomyśleć, że pierwsza prośba nie dotarła. Do rozważenia: „Zmień prośbę” jako przycisk drugorzędny. | otwarta |
+| 2026-12-30 | QA M6 | (przyczyna: test) `zaznaczZgody` w `e2e/dostep-demo.spec.ts` liczy pola zgód przed ich zaznaczeniem; lepiej zaznaczać zgody po nazwie. | otwarta |
