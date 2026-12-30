@@ -142,31 +142,5 @@ select unalike(
   '%Seq Scan%', 'czyszczenie używa indeksów: ' || tabela
 ) from (values ('prosby_o_dostep'), ('zapisy_na_start'), ('slady_demo')) as t (tabela);
 
--- JEDNORAZOWO (#59, iteracja 3): plany do raportu T-59, do usunięcia przed końcowym commitem.
-insert into redacta.zapisy_na_start (id, email, miejsce, strona, zgoda_wersja, token_skrot, wysylki)
-select md5('plan-' || nr)::uuid, 'plan-' || nr || '@zapis.example', 'samodzielnie', 'konto', '1.0',
-  encode(sha256(('plan-' || nr)::bytea), 'hex'), array['proba'] from generate_series(1, 3) as nr;
-analyze redacta.zapisy_na_start;
-select diag('T-59: ' || (select count(*) from redacta.zapisy_na_start) || ' zapisów, ' || version());
-select diag(pg_temp.plan('T-59 ' || nazwa, tresc)) from (values
-  (1, 'przygotuj, nowy adres', $q$insert into redacta.zapisy_na_start as z (email, miejsce, strona, zgoda_wersja, token_skrot, wysylki)
-    values ('plan-0@zapis.example', 'samodzielnie', 'konto', '1.0', encode(sha256('plan-0'), 'hex'), array['proba'])
-    on conflict (email) do update set wysylki = array_append(z.wysylki, 'proba')
-    where z.potwierdzono is null and z.strona in ('konto', 'word') returning z.id$q$),
-  (2, 'przygotuj, równoczesna próba', $q$insert into redacta.zapisy_na_start as z (email, miejsce, strona, zgoda_wersja, token_skrot, wysylki)
-    values ('plan-1@zapis.example', 'samodzielnie', 'konto', '1.0', encode(sha256('plan-x'), 'hex'), array['druga'])
-    on conflict (email) do update set wysylki = array_append(z.wysylki, 'druga')
-    where z.potwierdzono is null and z.strona in ('konto', 'word') returning z.id$q$),
-  (3, 'potwierdz, update', $q$update redacta.zapisy_na_start set
-    organizacja = null, miejsce = 'samodzielnie', prezentacja = false, strona = 'konto', zgoda_wersja = '1.0', zgoda_kiedy = now(),
-    token_skrot = null, potwierdzono = now(), wysylki = '{}' where id = md5('plan-2')::uuid and potwierdzono is null$q$),
-  (4, 'potwierdz, odczyt stanu', $q$select exists (select 1 from redacta.zapisy_na_start
-    where email = lower('plan-2@zapis.example') and potwierdzono is not null)$q$),
-  (5, 'wycofaj, update', $q$update redacta.zapisy_na_start set wysylki = array_remove(wysylki, 'proba')
-    where id = md5('plan-3')::uuid and potwierdzono is null and 'proba' = any (wysylki)$q$),
-  (6, 'wycofaj, delete', $q$delete from redacta.zapisy_na_start
-    where id = md5('plan-3')::uuid and wysylki = '{}' and strona in ('konto', 'word')$q$)
-) as t (nr, nazwa, tresc) order by nr;
-
 select * from finish();
 rollback;
