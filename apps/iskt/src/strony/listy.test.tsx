@@ -265,7 +265,8 @@ describe('#40: niezapisane zmiany w szkicu', () => {
     expect(ostrzega()).toBe(true);
     kliknij('Zapisz szkic');
     await status('Szkic jest zapisany.');
-    expect(ostrzega()).toBe(false);
+    // Nasłuch znika w useEffect, czyli chwilę po napisie o zapisie.
+    await waitFor(() => expect(ostrzega()).toBe(false));
     fireEvent.click(screen.getByRole('link', { name: 'Przepisy' }));
     await naglowek('Przepisy');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -288,7 +289,7 @@ describe('#40: niezapisane zmiany w szkicu', () => {
     expect(screen.getByRole('alert').textContent).toContain('Nie udało się pobrać danych. Spróbuj ponownie.');
     expect(pytanie()).toBe('Czy to pytanie zostanie?');
     expect(screen.getByLabelText('Pytanie kontrolne').closest('fieldset')!.disabled).toBe(true);
-    expect(ostrzega()).toBe(false);
+    await waitFor(() => expect(ostrzega()).toBe(false));
     dziala = true;
     kliknij('Spróbuj ponownie');
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
