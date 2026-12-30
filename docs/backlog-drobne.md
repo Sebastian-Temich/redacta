@@ -146,3 +146,6 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-84 | W tym samym przebiegu job e2e (webkit, część 2) padł przed testami, bo pobieranie pakietów z apt było za wolne w 3 próbach. | otwarta |
 | 2026-12-30 | T-86 | `docs/04-plan/plan.md` i `docs/00-intake/specyfikacja.md` nadal mówią o próbach 8 i 10–12. To zapis planu, poza zakresem. | otwarta |
 | 2026-12-30 | T-86 | Gdy sprzątanie nie znajdzie zakładki, `wstawZapis` uznaje, że tekstu nie ma. Gdyby Word wstawił tekst bez zakładki, zostałby w dokumencie. Tak było przed tym zadaniem. | otwarta |
+| 2026-12-30 | review PR #88 | Instrukcja użytkownika i `README.md` podają 8 z 12 prób w Word online zamiast 9 z 12. (`docs/wydanie/produktowa/uzytkownik.md:146`, `README.md:60`) | otwarta |
+| 2026-12-30 | review PR #88 | „Wstaw zapis” jest opisany bez zastrzeżenia, że poprawka #86 nie jest sprawdzona w prawdziwym Wordzie. (`docs/wydanie/produktowa/uzytkownik.md:108`) | otwarta |
+| 2026-12-30 | review PR #88 | Scenariusz O-12 nie mówi, co pokazać, gdy „Wstaw zapis” zwróci błąd. (`docs/wydanie/techniczna/pokaz.md:327`) | otwarta |

@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
@@ -39,9 +39,11 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel odebrał projekt
-  Do odbioru: scenariusze O-11–O-18, treść listy i umów oraz w Word online próby 5, 6, 10 i 11 i „Wstaw zapis”.
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
+  PASS w PR #88, commit 8a95a0e.
+- [x] Właściciel odebrał projekt
+  Odebrane 2026-12-30 (`docs/decyzje.md`). Poniższe sprawdzenia właściciel robi później.
+  Do sprawdzenia: scenariusze O-11–O-18 oraz w Word online próby 5, 6, 10 i 11 i „Wstaw zapis”.
   Próby 5, 6 i 11 były 2026-12-30 nieudane. Poprawka #86 działa na atrapie, w prawdziwym Wordzie nie jest sprawdzona,
   a przyczyna błędów nie jest potwierdzona.
 <!-- tylko-tryb:L -->
