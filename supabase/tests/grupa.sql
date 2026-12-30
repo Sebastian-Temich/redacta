@@ -20,6 +20,9 @@ returns timestamptz language sql as $$
   select redacta.sprawdzenie_zapisz_w_grupie(
     pg_temp.id(p_id), pg_temp.id(p_grupa), p_lista, '1.0', 'dokument', repeat(p_skrot, 64), p_wyniki);
 $$;
+create function pg_temp.zapisz_bez_grupy(p_id text) returns timestamptz language sql as $$
+  select redacta.sprawdzenie_zapisz(pg_temp.id(p_id), 'lista_grupy', '1.0', 'dokument', repeat('a', 64), '{"audyt": "brak"}');
+$$;
 create function pg_temp.sprawdzenia() returns integer language sql as $$
   select (redacta.konto_panelu() ->> 'sprawdzenia')::integer;
 $$;
@@ -63,7 +66,7 @@ select lives_ok(
 );
 select is(pg_temp.sprawdzenia(), 3, 'każdy zapis bez grupy liczy się osobno');
 select set_eq(
-  $$select x ->> 'id', x ->> 'grupa', x ->> 'lista' from jsonb_array_elements(redacta.sprawdzenia_moje_wersji_2()) as x$$,
+  $$select x ->> 'id' as id, x ->> 'grupa' as grupa, x ->> 'lista' as lista from jsonb_array_elements(redacta.sprawdzenia_moje_wersji_2()) as x$$,
   $$values (pg_temp.id('11')::text, pg_temp.id('10')::text, 'przeglad_grupy'), (pg_temp.id('12')::text, pg_temp.id('10')::text, 'lista_grupy'),
     (pg_temp.id('13')::text, null, 'lista_grupy'), (pg_temp.id('14')::text, null, 'lista_grupy')$$,
   'historia wersji 2 ma grupę i przegląd'
@@ -81,6 +84,9 @@ select throws_ok(sql, 'RD409', 'operacja_uzyta', opis) from (values
   ($$select pg_temp.zapisz('15', '10', 'przeglad_grupy')$$, 'drugi przegląd w grupie'),
   ($$select pg_temp.zapisz('12', '20', 'lista_grupy')$$, 'to samo id w innej grupie'),
   ($$select pg_temp.zapisz('13', '20', 'lista_grupy')$$, 'id zapisane bez grupy'),
+  ($$select pg_temp.zapisz('15', '13', 'lista_grupy')$$, 'grupa o id zapisu bez grupy'),
+  ($$select pg_temp.zapisz_bez_grupy('10')$$, 'zapis bez grupy o id grupy'),
+  ($$select pg_temp.zapisz_bez_grupy('12')$$, 'zapis bez grupy o id zapisu z grupą'),
   ($$select pg_temp.zapisz('12', '10', 'lista_grupy', 'b')$$, 'inny skrót bez żadnej decyzji'),
   ($$select pg_temp.zapisz('12', '10', 'lista_grupy', 'a', '{"audyt": "jest"}')$$, 'inne wyniki')
 ) as t (sql, opis);
@@ -140,6 +146,7 @@ reset role;
 update redacta.osoby set jednostka_id = pg_temp.id('3') where email = 'a@grupa.example';
 select pg_temp.jako('a@grupa.example');
 select throws_ok($$select pg_temp.zapisz('41', '10', 'lista_grupy')$$, 'RD409', 'operacja_uzyta', 'grupa z poprzedniej jednostki');
+select throws_ok($$select pg_temp.zapisz('12', '10', 'lista_grupy')$$, 'RD409', 'operacja_uzyta', 'ponowienie zapisu z poprzedniej jednostki');
 select is(redacta.sprawdzenia_moje_wersji_2(), '[]'::jsonb, 'historia zostaje w poprzedniej jednostce');
 select is(pg_temp.sprawdzenia(), 0, 'nowa jednostka ma własną liczbę');
 reset role;
@@ -172,9 +179,16 @@ select lives_ok($$select pg_temp.zapisz('51', '50', 'przeglad_grupy'), pg_temp.z
 select is(redacta.moj_dostep() #>> '{demo,wykorzystane}', '1', 'zapisy grupy nie dodają użyć');
 select lives_ok(
   $$select pg_temp.zapisz(n || '1', n || '0', 'przeglad_grupy'), pg_temp.zapisz(n || '2', n || '0', 'lista_grupy')
-    from generate_series(6, 9) as n$$, 'zapisy bez startu'
+    from generate_series(7, 9) as n$$, 'zapisy bez startu'
 );
-select is(redacta.moj_dostep() #>> '{demo,wykorzystane}', '5', 'każda grupa bez startu to jedno użycie');
+select is(redacta.moj_dostep() #>> '{demo,wykorzystane}', '4', 'każda grupa bez startu to jedno użycie');
+select lives_ok($$select pg_temp.zapisz_bez_grupy('60')$$, 'zapis bez grupy to piąte użycie');
+select throws_ok(sql, 'RD409', 'operacja_uzyta', opis) from (values
+  ($$select pg_temp.zapisz('61', '60', 'lista_grupy')$$, 'demo: zużyte id zapisu nie wraca jako grupa'),
+  ($$select pg_temp.zapisz_bez_grupy('90')$$, 'demo: zużyta grupa nie wraca jako id zapisu')
+) as t (sql, opis);
+select is(redacta.moj_dostep() #>> '{demo,wykorzystane}', '5', 'odmowy nie zmieniają liczby użyć');
+select is(pg_temp.sprawdzenia(), 5, 'na koncie jest tyle sprawdzeń, ile użyć demo');
 select throws_ok($$select pg_temp.zapisz('101', '100', 'przeglad_grupy')$$, 'RD403', 'limit_demo', 'szósta grupa dostaje limit');
 select lives_ok($$select pg_temp.zapisz('92', '90', 'lista_grupy')$$, 'ponowienie po limicie przechodzi');
 reset role;

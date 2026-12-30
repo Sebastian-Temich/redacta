@@ -154,6 +154,27 @@ select is(
   $$), 'b', 'obie części mają skrót po decyzji'
 );
 
+-- Zapis bez grupy i grupa z tym samym identyfikatorem naraz, w obu kolejnościach --------------------------------------------------
+create function pg_temp.zapis_bez_grupy(p_id integer) returns text language sql as $$
+  select format($sql$
+    select 'zapisane' from redacta.sprawdzenie_zapisz('edededed-0000-4000-8000-%s', 'lista_grup_rownoczesna',
+      '1.0', 'dokument', repeat('a', 64), '{"audyt": "brak"}')
+  $sql$, lpad(p_id::text, 12, '0'));
+$$;
+select pg_temp.zacznij('a'), pg_temp.zacznij('b');
+select is(pg_temp.wykonaj_a(pg_temp.zapis_bez_grupy(40)), 'zapisane', 'zapis bez grupy');
+select is(extensions.dblink_send_query('b', pg_temp.zapis(41, 40, 'przeglad_rownoczesny')), 1, 'grupa o tym samym id wysłana');
+select pg_sleep(1);
+select extensions.dblink_exec('a', 'commit');
+select is(pg_temp.wynik_b(), 'RD409 operacja_uzyta', 'grupa o id zapisu bez grupy odrzucona');
+select pg_temp.zacznij('a'), pg_temp.zacznij('b');
+select is(pg_temp.wykonaj_a(pg_temp.zapis(51, 50, 'przeglad_rownoczesny')), 'zapisane', 'zapis w grupie');
+select is(extensions.dblink_send_query('b', pg_temp.zapis_bez_grupy(50)), 1, 'zapis bez grupy o id grupy wysłany');
+select pg_sleep(1);
+select extensions.dblink_exec('a', 'commit');
+select is(pg_temp.wynik_b(), 'RD409 operacja_uzyta', 'zapis bez grupy o id grupy odrzucony');
+select is(pg_temp.liczniki(), '5 5', 'tyle sprawdzeń na koncie, ile użyć demo');
+
 select extensions.dblink_disconnect('b');
 select extensions.dblink_exec('a', sql) from sprzatanie;
 select is(

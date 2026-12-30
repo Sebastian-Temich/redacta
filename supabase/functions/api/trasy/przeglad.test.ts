@@ -368,6 +368,23 @@ describe('jedno sprawdzenie z dwiema listami (ADR-012)', () => {
     expect((await konto(k)).dostep.listy, 'przegląd nie jest listą dostępu').toEqual([LISTA]);
   });
 
+  it('demo: id zapisu bez grupy nie wraca jako grupa, a grupa jako id zapisu, także po wyczerpaniu limitu', async () => {
+    const k = await zDemo();
+    const [bezGrupy, grupa] = [zapisSzczegolowy(), randomUUID()];
+    expect((await zapisz(k, bezGrupy)).status).toBe(200);
+    expect((await zapisz(k, zapisOgolny(grupa))).status).toBe(200);
+    const sprawdz = async (uzycia: number) => {
+      expect(await zapisz(k, zapisOgolny(bezGrupy.id)), 'zapis bez grupy, potem grupa').toMatchObject(uzyta);
+      expect(await zapisz(k, zapisSzczegolowy(undefined, { id: grupa })), 'grupa, potem zapis bez grupy').toMatchObject(uzyta);
+      const { dostep, sprawdzenia } = await konto(k);
+      expect([dostep.demo!.wykorzystane, sprawdzenia]).toEqual([uzycia, uzycia]);
+    };
+    await sprawdz(2);
+    for (let i = 0; i < 3; i += 1) expect((await zapisz(k, zapisSzczegolowy())).status).toBe(200);
+    await sprawdz(5);
+    expect((await zapisz(k, bezGrupy)).status, 'zwykłe ponowienie').toBe(200);
+  });
+
   it('cudza grupa, druga lista tego samego rodzaju, inna jednostka i inna treść dostają odmowę', async () => {
     const k = await s.zalogowany();
     const grupa = randomUUID();
@@ -382,6 +399,7 @@ describe('jedno sprawdzenie z dwiema listami (ADR-012)', () => {
     await s.sql('update redacta.jednostki set stanowiska = 1000 where id = $1', [JEDNOSTKA_A2]);
     await s.sql('update redacta.osoby set jednostka_id = $2 where user_id = $1', [k.id, JEDNOSTKA_A2]);
     expect(await zapisz(k, zapisSzczegolowy(grupa)), 'inna jednostka').toMatchObject(uzyta);
+    expect(await zapisz(k, pierwszy), 'ponowienie z innej jednostki').toMatchObject(uzyta);
     expect(await s.sql('select jednostka_id from redacta.sprawdzenia')).toEqual([{ jednostka_id: JEDNOSTKA_A }]);
   });
 

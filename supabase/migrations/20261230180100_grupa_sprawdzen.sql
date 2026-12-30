@@ -1,5 +1,5 @@
 -- Jedno sprawdzenie z dwiema listami (W-18/R9, ADR-012): zapisy przeglądu ogólnego i listy szczegółowej mają wspólną grupę.
--- Nowa kolumna jest opcjonalna, a dane sprzed zmiany nie mają grupy i liczą się jak dotąd. sprawdzenie_zapisz się nie zmienia.
+-- Nowa kolumna jest opcjonalna, a dane sprzed zmiany nie mają grupy i liczą się jak dotąd.
 
 alter table redacta.sprawdzenia add column grupa_id uuid;
 create index sprawdzenia_grupa_idx on redacta.sprawdzenia (grupa_id) where grupa_id is not null;
@@ -40,7 +40,8 @@ begin
 
   select * into v_zapis from redacta.sprawdzenia where osoba_id = v_osoba.id and id = p_id;
   if found then
-    if (v_zapis.wersja_id, v_zapis.zakres, v_zapis.grupa_id) is distinct from (v_wersja.id, p_zakres, p_grupa)
+    if (v_zapis.wersja_id, v_zapis.zakres, v_zapis.grupa_id, v_zapis.organizacja_id, v_zapis.jednostka_id)
+        is distinct from (v_wersja.id, p_zakres, p_grupa, v_osoba.organizacja_id, v_osoba.jednostka_id)
       or p_wyniki is distinct from (
         select jsonb_object_agg(punkt_id, stan) from redacta.wyniki_sprawdzen
         where osoba_id = v_osoba.id and sprawdzenie_id = p_id
@@ -65,7 +66,10 @@ begin
       (s.osoba_id, s.organizacja_id, s.jednostka_id) is distinct from (v_osoba.id, v_osoba.organizacja_id, v_osoba.jednostka_id)
       or l.rodzaj = (select rodzaj from redacta.listy where id = p_lista)
     )
-  ) then
+  )
+    -- Id zapisu bez grupy zużyło już sprawdzenie demo, a uzyj_demo nie policzyłoby go drugi raz. Demo ma jedną osobę.
+    or exists (select 1 from redacta.sprawdzenia where osoba_id = v_osoba.id and id = p_grupa and grupa_id is null)
+  then
     perform redacta.odmow('RD409', 'operacja_uzyta');
   end if;
   perform redacta.uzyj_demo(p_grupa);
@@ -85,6 +89,62 @@ exception
   -- To samo id zapisane równocześnie w innej grupie albo bez grupy.
   when unique_violation then
     perform redacta.odmow('RD409', 'operacja_uzyta');
+end;
+$$;
+
+-- Jak dotąd, a id grupy albo zapisu z grupą nie może wrócić jako zapis bez grupy: w demo byłby bez użycia.
+create or replace function redacta.sprawdzenie_zapisz(
+  p_id uuid, p_lista text, p_wersja text, p_zakres text, p_skrot text, p_wyniki jsonb
+) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_osoba constant uuid := redacta.moja_osoba();
+  v_wersja redacta.wersje_list;
+  v_zapis redacta.sprawdzenia;
+begin
+  perform redacta.wymagaj_listy(p_lista);
+  select * into v_wersja from redacta.wersje_list
+  where lista_id = p_lista and numer = p_wersja and stan <> 'szkic' and obowiazuje_od <= now();
+  -- Identyfikatory tylko z tej wersji, więc pod nazwą punktu nie da się zapisać tekstu.
+  if v_wersja.id is null or p_id is null or jsonb_typeof(p_wyniki) is distinct from 'object' or p_wyniki = '{}'
+    or exists (
+      select 1 from jsonb_object_keys(p_wyniki) as w (punkt)
+      where not v_wersja.tresc -> 'punkty' @> jsonb_build_array(jsonb_build_object('id', w.punkt))
+    )
+  then
+    perform redacta.odmow('RD422', 'niepoprawne_dane');
+  end if;
+  -- Ta sama blokada co w grupie, więc równoczesne zapisy obu rodzajów też się widzą.
+  perform redacta.zablokuj_grupe(p_id);
+  if exists (select 1 from redacta.sprawdzenia where grupa_id = p_id and osoba_id = v_osoba)
+    or exists (select 1 from redacta.sprawdzenia where osoba_id = v_osoba and id = p_id and grupa_id is not null)
+  then
+    perform redacta.odmow('RD409', 'operacja_uzyta');
+  end if;
+  perform redacta.uzyj_demo(p_id);
+
+  insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot)
+  select o.id, p_id, o.organizacja_id, o.jednostka_id, v_wersja.id, p_zakres, p_skrot
+  from redacta.osoby o where o.id = v_osoba
+  on conflict (osoba_id, id) do nothing returning * into v_zapis;
+  if not found then
+    select * into v_zapis from redacta.sprawdzenia where osoba_id = v_osoba and id = p_id;
+    if (v_zapis.wersja_id, v_zapis.zakres, v_zapis.dokument_skrot) is distinct from (v_wersja.id, p_zakres, p_skrot)
+      or p_wyniki is distinct from (
+        select jsonb_object_agg(punkt_id, stan) from redacta.wyniki_sprawdzen
+        where osoba_id = v_osoba and sprawdzenie_id = p_id
+      )
+    then
+      perform redacta.odmow('RD409', 'operacja_uzyta');
+    end if;
+    return v_zapis.kiedy;
+  end if;
+  insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
+  select v_osoba, p_id, w.punkt, w.stan from jsonb_each_text(p_wyniki) as w (punkt, stan);
+  return v_zapis.kiedy;
+exception
+  when check_violation or not_null_violation then
+    perform redacta.odmow('RD422', 'niepoprawne_dane');
 end;
 $$;
 

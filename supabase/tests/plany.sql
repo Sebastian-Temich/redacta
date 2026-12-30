@@ -87,6 +87,20 @@ select matches(
   'sprawdzenia_grupa_idx', 'odczyt grupy używa jej indeksu'
 ) from (select grupa_id from redacta.sprawdzenia where grupa_id is not null limit 1) s;
 select doesnt_match(
+  pg_temp.plan('sprawdzenie_zapisz_w_grupie, kontrola grupy', 'select ' || replace(replace(replace(replace(replace(
+    substring(pg_temp.tresc('sprawdzenie_zapisz_w_grupie') from 'if (exists \(.*grupa_id is null\))'),
+    'v_osoba.organizacja_id', quote_literal(s.organizacja_id) || '::uuid'),
+    'v_osoba.jednostka_id', quote_literal(s.jednostka_id) || '::uuid'), 'v_osoba.id', quote_literal(s.osoba_id) || '::uuid'),
+    'p_grupa', quote_literal(s.grupa_id) || '::uuid'), 'p_lista', '''lista''')),
+  'Seq Scan on sprawdzenia', 'kontrola grupy przed zapisem używa indeksów'
+) from (select * from redacta.sprawdzenia where grupa_id is not null limit 1) s;
+select doesnt_match(
+  pg_temp.plan('sprawdzenie_zapisz, kontrola id', 'select ' || replace(replace(
+    substring(pg_temp.tresc('sprawdzenie_zapisz') from 'if (exists \(.*grupa_id is not null\))'),
+    'v_osoba', quote_literal(s.osoba_id) || '::uuid'), 'p_id', quote_literal(s.id) || '::uuid')),
+  'Seq Scan on sprawdzenia', 'kontrola id przed zapisem bez grupy używa indeksów'
+) from (select osoba_id, id from redacta.sprawdzenia where grupa_id is null limit 1) s;
+select doesnt_match(
   pg_temp.plan('decyzja_zapisz, skrót grupy', replace(replace(replace(replace(
     substring(pg_temp.tresc('decyzja_zapisz') from 'update redacta\.sprawdzenia[^;]*'),
     'p_skrot', 'repeat(''b'', 64)'), 'v_osoba', quote_literal(s.osoba_id) || '::uuid'),
@@ -100,6 +114,21 @@ select doesnt_match(
     'v_osoba', quote_literal(s.osoba_id) || '::uuid'), 'p_sprawdzenie', quote_literal(s.id) || '::uuid')),
   'Seq Scan on (sprawdzenia|wyniki_sprawdzen)', 'zapis decyzji używa indeksów'
 ) from (select osoba_id, id from redacta.sprawdzenia limit 1) s;
+-- JEDNORAZOWO do raportu T-94: skrót przy decyzji sprzed zmiany i operacje na grupie bez nowego indeksu.
+do $do$ begin
+  perform pg_temp.plan('PRZED decyzja_zapisz, skrót', format(
+    'update redacta.sprawdzenia set dokument_skrot = repeat(''b'', 64) where osoba_id = %L and id = %L', s.osoba_id, s.id
+  )) from (select osoba_id, id from redacta.sprawdzenia where grupa_id is not null limit 1) s;
+end $do$;
+savepoint bez_indeksu;
+drop index redacta.sprawdzenia_grupa_idx;
+do $do$ begin
+  perform pg_temp.plan('PRZED odczyt grupy bez indeksu', format(
+    'select dokument_skrot from redacta.sprawdzenia where grupa_id = %L limit 1', s.grupa_id
+  )) from (select grupa_id from redacta.sprawdzenia where grupa_id is not null order by kiedy limit 1) s;
+end $do$;
+rollback to savepoint bez_indeksu;
+
 -- „Moje konto” liczy sprawdzenia i porównuje listy tylko przy licencji, więc osoba dostaje aktywną, sprawdzenie z dziś
 -- i nową wersję listy z 40 punktami, w której 2 są zmienione.
 update redacta.wersje_list set stan = 'opublikowana', obowiazuje_od = now() - interval '1 hour', tresc = (
@@ -128,6 +157,12 @@ select matches(
   plan, 'sprawdzenia_jednostka_idx on sprawdzenia s +\(cost=[^)]*\) \(actual', '„Moje konto” liczy sprawdzenia jednostki z jej indeksu'
 ) from plan_konta;
 select doesnt_match(plan, 'never executed', 'pomiar „Mojego konta” wykonuje wszystkie gałęzie') from plan_konta;
+-- JEDNORAZOWO do raportu T-94: historia osoby z licencją, treść sprzed zmiany i po niej na tych samych danych.
+do $do$ begin
+  perform pg_temp.plan('PRZED historia z licencją', regexp_replace(pg_temp.tresc('sprawdzenia_moje'), 'and wersja_id <> all [^\n]*', ''));
+  perform pg_temp.plan('PO historia z licencją', pg_temp.tresc('sprawdzenia_moje'));
+  perform pg_temp.plan('PO historia wersji 2 z licencją', pg_temp.tresc('sprawdzenia_moje_wersji_2'));
+end $do$;
 -- Jedyny pełny odczyt: schemat auth należy do Supabase, a konto usuwa się raz.
 select isnt(
   pg_temp.plan(
