@@ -7,8 +7,8 @@ postep_etapy: "3/5"
 postep_zadania: "7/8"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #108"
-ostatnia_synchronizacja: 2026-12-30T22:25:57Z
+nastepny_krok: "Dokończenie #108"
+ostatnia_synchronizacja: 2026-12-30T22:33:48Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T22:25:57Z
 - **Etap:** Realizacja, kamień 8 Sprawdź dokument
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 7/8 w bieżącym zleceniu (łącznie 44)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #108
+- **Co się dzieje:** #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E (worker, od 7 min)
+- **Następny krok:** Dokończenie #108
 - **Szacowany czas:** ok. 50 min pracy agentów (1 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,11 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | 8 Sprawdź dokument | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | 8 Sprawdź dokument | worker | 1 | #109 | pending | 7 min |
 
 ### Zrobione w bieżącym zleceniu (7)
 
@@ -54,7 +54,7 @@ Wcześniejsze zlecenia (36 zadań): [Historia](historia.md).
 
 Otwartych brak.
 
-Zamknięte (7): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md), [E-005](07-realizacja/escalations/E-005.md), [E-006](07-realizacja/escalations/E-006.md), [E-007](07-realizacja/escalations/E-007.md).
+Zamknięte (8): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizacja/escalations/E-002.md), [E-003](07-realizacja/escalations/E-003.md), [E-004](07-realizacja/escalations/E-004.md), [E-005](07-realizacja/escalations/E-005.md), [E-006](07-realizacja/escalations/E-006.md), [E-007](07-realizacja/escalations/E-007.md), [E-008](07-realizacja/escalations/E-008.md).
 
 ## Dokumenty
 

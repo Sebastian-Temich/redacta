@@ -5,14 +5,16 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30T18:00Z, cykl M3-sprawdz-dokument: specyfikacja, plan i zadania są na `main` (PR #90, #91, #92), kamień 8 „Sprawdź dokument”, zadania #93–#99 (T28–T34).
+2026-12-30T22:30Z, cykl M3-sprawdz-dokument: kamień 8 „Sprawdź dokument” ma zamknięte zadania #93–#99 (T28–T34). QA: `docs/08-qa/raport-M8.md` (PR #107), O-19–O-25 przechodzą w CI, próba W-18/K1 na prywatnych dokumentach 8/8.
 
-- Kolejność: #93 → #94 → #95, #96 i #97 równolegle → #98 → #99, potem QA kamienia 8 i etap `wydanie`. Odbiór robi właściciel.
+- W toku: #108 (QA-M8-1), pojedyncze zapytania do lokalnego API stoją ponad 5 s. Potem zamknięcie `08-qa` i etap `wydanie`. Odbiór robi właściciel.
 - Autoryzacja: wpis właściciela z 2026-12-30 w `decyzje.md` (praca nocna nad „Sprawdź dokument”); tylko lokalnie, bez płatnych usług, produkcji, sekretów i zmian w bazie właściciela.
-- Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT.
-- `shctl doctor` z 2026-12-30T18:00Z: 0 błędów, wolne 37 GB. Otwartych eskalacji brak.
-- Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11, „Wstaw zapis” oraz scenariusze O-11–O-18 z poprzedniego zlecenia.
-- Lokalna baza ma dane właściciela: nie resetować i nie zatrzymywać. Nowe migracje dodaje właściciel po pełnej kopii (`docs/wydanie/techniczna/pokaz.md`).
+- Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT (`docs/wydanie/techniczna/pokaz.md`, „Przegląd ogólny z pliku”).
+- `shctl doctor` z 2026-12-30T18:00Z: 0 błędów. Otwartych eskalacji brak.
+- Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11, „Wstaw zapis” oraz scenariusze O-11–O-25.
+- Czeka na decyzję właściciela: nazwa przycisku na wstążce Worda.
+- Lokalna baza ma dane właściciela: nie resetować i nie zatrzymywać. Nowe migracje dodaje właściciel po pełnej kopii.
+- Następne zlecenie: anonimizacja i niedokończone miejsca (W-09, W-16, W-17), osobny cykl po odbiorze.
 
 ## Dziennik etapów
 
