@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { sciezkaZAdresu } from './App.tsx';
 import { ekrany, type Ekran } from './ekrany.tsx';
-import { kliknij, naglowek, otworz, posprzataj, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
+import { naglowek, otworz, posprzataj, udawaneApi, uprawnienia, zalogowany } from './testy.tsx';
 
 afterEach(posprzataj);
 
@@ -82,7 +82,6 @@ it('W-20/K3: żaden tekst panelu nie zapowiada anonimizacji, przywracania danych
     const panel = otworz();
     await naglowek(tytul);
     expect(document.body.textContent).not.toMatch(NIEGOTOWE);
-    if (stan === 'wygasla') kliknij('Pokaż same braki');
     panel.zamknij();
   }
 });

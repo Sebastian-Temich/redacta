@@ -4,7 +4,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { plikDocx, stopka, ukryte, wstawione, zdanie } from '../apps/panel/src/odczyt/plikTestowy.ts';
 import { tekstStron } from '../apps/panel/src/raport/tekstPdf.ts';
@@ -95,7 +95,8 @@ interface Umowa {
 
 /** Osoba z listy, zalogowana w panelu z otwartą umową. Bez `znanyKomputer` panel prosi o kod z wiadomości. */
 async function zaloguj(
-  page: Page, request: APIRequestContext, { waznaDo = 30, znanyKomputer = true, umowa = {} as Umowa } = {},
+  page: Page, request: APIRequestContext,
+  { waznaDo = 30, znanyKomputer = true, umowa = {} as Umowa, przedLogowaniem = async () => {} } = {},
 ) {
   const wersja = await wydaj();
   const znak = randomUUID().slice(0, 8);
@@ -136,6 +137,7 @@ async function zaloguj(
     await page.addInitScript((z) => localStorage.setItem('partycja-redacta-urzadzenie', JSON.stringify(z)), urzadzenie);
   }
   await page.goto('/panel/');
+  await przedLogowaniem();
   await page.getByLabel('E-mail służbowy').fill(email);
   await page.getByLabel('Hasło', { exact: true }).fill(HASLO);
   await przycisk(page, 'Zaloguj się').click();
@@ -200,6 +202,66 @@ async function sprawdzEkran(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
+
+/** W-20/K1: nagłówek z logo i „Moje konto”, główny przycisk w pasku na dole okna i nic poza panelem, przy 320 i 380 px. */
+async function sprawdzUklad(page: Page, ekran: string, glowny: Locator) {
+  const menu = page.getByRole('navigation', { name: 'Główna' });
+  const logo = menu.getByRole('link', { name: /^Redacta/ });
+  await expect(logo, ekran).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => logo.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth), { message: `logo: ${ekran}` }).toBeGreaterThan(0);
+  await expect(menu.getByRole('link', { name: 'Moje konto' }), ekran).toBeInViewport({ ratio: 1 });
+  const rozmiar = page.viewportSize()!;
+  for (const width of [320, 380]) {
+    await page.setViewportSize({ width, height: 800 });
+    const usterki = () =>
+      glowny.evaluate((przycisk, szerokosc) => {
+        if (innerWidth !== szerokosc) return [`okno ma jeszcze ${innerWidth} px`];
+        const pasek = przycisk.closest('.akcje')?.getBoundingClientRect();
+        const { top, bottom } = przycisk.getBoundingClientRect();
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const uciete = [...document.querySelectorAll<HTMLElement>('main :is(button, a)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0);
+        return [
+          !pasek && 'przycisk poza paskiem',
+          pasek && Math.abs(pasek.bottom - innerHeight) > 1 && `pasek kończy się na ${pasek.bottom} px`,
+          (top < 0 || bottom > innerHeight) && `przycisk: ${top}–${bottom} px`,
+          scrollWidth > clientWidth && `strona ma ${scrollWidth} px`,
+          ...uciete.map((e) => `ucięty napis: ${e.textContent}`),
+        ].filter(Boolean);
+      }, width);
+    await expect.poll(usterki, { message: `${ekran}, ${width} px` }).toEqual([]);
+  }
+  await page.setViewportSize(rozmiar);
+}
+
+test('W-20/K1: od logowania do raportu i konta każdy ekran ma logo, „Moje konto” i główny przycisk na dole', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const uklad = (ekran: string, nazwa: string) => sprawdzUklad(page, ekran, przycisk(page, nazwa));
+  const odnosnik = (name: string) => page.getByRole('main').getByRole('link', { name });
+  await zaloguj(page, request, { przedLogowaniem: () => uklad('logowanie', 'Zaloguj się') });
+  await expect(naglowek(page, START)).toBeVisible();
+  await uklad('start', 'Sprawdź dokument');
+  await sprawdzDokument(page);
+  await sprawdzUklad(page, 'wyniki', odnosnik('Utwórz raport'));
+
+  await punkt(page, KRYTYCZNY).click();
+  await uklad('szczegół', 'Wstaw zapis');
+  await przycisk(page, 'Pomiń').click();
+  await expect(naglowek(page, 'Dlaczego pomijasz krytyczny wynik?')).toBeVisible();
+  await uklad('powód pominięcia', 'Pomiń wynik');
+  await page.getByLabel('Dlaczego pomijasz krytyczny wynik?').selectOption('Strony uzgodniły inaczej');
+  await przycisk(page, 'Pomiń wynik').click();
+  await expect(page.getByText('Wynik pominięty. Zapiszemy to w raporcie.')).toBeFocused();
+  await sprawdzUklad(page, 'szczegół po decyzji', odnosnik('Następny wynik'));
+
+  await odnosnik('Wróć').click();
+  await otworzRaport(page);
+  await uklad('raport', 'Zapisz PDF');
+  await page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Moje konto' }).click();
+  await expect(naglowek(page, 'Moje konto')).toBeVisible();
+  await sprawdzUklad(page, 'konto', odnosnik('Napisz do ISKT'));
+  await odnosnik('Wróć').click();
+  await expect(naglowek(page, DWA_BRAKI)).toBeVisible();
+});
 
 /** Tabele, w których jakikolwiek wiersz zawiera tekst. */
 async function tabeleZ(tekst: string): Promise<string[]> {
