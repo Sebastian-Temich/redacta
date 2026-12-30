@@ -1,9 +1,9 @@
-import type { Uprawnienia } from '@redacta/kontrakt';
+import type { PostepDemo, Uprawnienia } from '@redacta/kontrakt';
 import { Button } from '@fluentui/react-components';
 import { useState, type ReactNode } from 'react';
 import { Akcje, Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
-import { data, TEKSTY, wiadomoscDoIskt } from '../../teksty.ts';
+import { data, TEKSTY, TEKSTY_CZEKA, wiadomoscDoIskt, wykorzystano } from '../../teksty.ts';
 
 export const Sprawdzanie = () => <p role="status">{TEKSTY.sprawdzanie}</p>;
 
@@ -19,7 +19,7 @@ export function Napisz({ temat, tresc, children }: { temat: string; tresc: strin
   const [otwarto, ustawOtwarto] = useState(false);
   return (
     <>
-      <p role="status">{otwarto && 'Otworzyliśmy nową wiadomość w Twojej poczcie.'}</p>
+      <p role="status">{otwarto && TEKSTY.poczta}</p>
       <Button
         as="a"
         appearance="primary"
@@ -58,7 +58,7 @@ function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: React
           });
         }}
       >
-        Sprawdź ponownie
+        {TEKSTY.sprawdzPonownie}
       </Przycisk>
       <Przycisk
         appearance="subtle"
@@ -69,7 +69,7 @@ function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: React
           void wykonaj(sesja.wyloguj);
         }}
       >
-        Wyloguj
+        {TEKSTY.wyloguj}
       </Przycisk>
     </Akcje>
   );
@@ -78,18 +78,20 @@ function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: React
 export function Czeka({ email, zPamieci }: { email: string; zPamieci: boolean }) {
   return (
     <div className="ekran">
-      <Naglowek>Konto czeka na dostęp</Naglowek>
-      <p>Konto {email} działa, ale nie jest jeszcze przypisane do licencji organizacji.</p>
+      <Naglowek>{TEKSTY_CZEKA.tytul}</Naglowek>
+      <p>{TEKSTY_CZEKA.opis(email)}</p>
       <section className="ramka" aria-labelledby="co-zrobic">
-        <h2 id="co-zrobic">Co zrobić</h2>
-        <p>
-          Wyślij prośbę do ISKT. Dostęp nadamy po potwierdzeniu z osobą, która w Twojej organizacji odpowiada za
-          Redactę. Potem wybierz „Sprawdź ponownie”.
-        </p>
+        <h2 id="co-zrobic">{TEKSTY_CZEKA.coZrobic}</h2>
+        <p>{TEKSTY_CZEKA.prosba}</p>
       </section>
-      <Czynnosci bezZmian={zPamieci ? TEKSTY.polaczenie : 'Dostęp nie został jeszcze nadany.'}>
-        <Napisz temat="Prośba o dostęp do Redacty" tresc={`Proszę o dostęp do Redacty dla konta ${email}.`}>
-          Poproś o dostęp
+      {/* Wybór dostępu i zgody są w serwisie, w przeglądarce (W-22). */}
+      <section aria-labelledby="samodzielnie">
+        <h2 id="samodzielnie">{TEKSTY_CZEKA.samodzielnie}</h2>
+        <a className="odnosnik" href="/dostep" target="_blank" rel="noopener noreferrer">{TEKSTY_CZEKA.wlaczDemo}</a>
+      </section>
+      <Czynnosci bezZmian={zPamieci ? TEKSTY.polaczenie : TEKSTY_CZEKA.bezZmian}>
+        <Napisz temat={TEKSTY_CZEKA.temat} tresc={TEKSTY_CZEKA.wiadomosc(email)}>
+          {TEKSTY_CZEKA.popros}
         </Napisz>
       </Czynnosci>
     </div>
@@ -156,19 +158,23 @@ export const AwariaWorda = ({ ponow }: { ponow: () => Promise<void> }) => (
   />
 );
 
-/** Paski widoczne na każdym ekranie za logowaniem (W-04). */
-export function Paski({ uprawnienia, zPamieci }: { uprawnienia: Uprawnienia; zPamieci: boolean }) {
+/**
+ * Paski widoczne na każdym ekranie za logowaniem (W-04). Licznik demo jest tutaj, a nie na ekranie startowym: zmienia
+ * się tuż przed przejściem do wyniku, a obszar, który zostaje na stronie, czytnik zdąży przeczytać (W-22).
+ */
+export function Paski({ uprawnienia, demo, zPamieci }: { uprawnienia: Uprawnienia; demo: PostepDemo | undefined; zPamieci: boolean }) {
   const { sesja } = useSesja();
   const { trwa, wykonaj } = useCzynnosc();
   const { stan, pelny_dostep_do } = uprawnienia;
   return (
     <>
-      <div role="status" className="paski">
-        {stan === 'probna' && <p className="pasek">{TEKSTY.pokaz}</p>}
+      <div role="status" aria-live="polite" className="paski">
+        {demo && <p className="pasek">{TEKSTY.demo} <strong>{wykorzystano(demo)}</strong></p>}
+        {stan === 'probna' && !demo && <p className="pasek">{TEKSTY.pokaz}</p>}
         {stan === 'zalegla_platnosc' && pelny_dostep_do && (
           <p className="pasek">Minął termin płatności. Pełny dostęp działa do {data(pelny_dostep_do)}.</p>
         )}
-        {zPamieci && <p className="pasek">{TEKSTY.bezPolaczenia}</p>}
+        {zPamieci && <p className="pasek">{demo ? TEKSTY.bezPolaczeniaDemo : TEKSTY.bezPolaczenia}</p>}
       </div>
       {zPamieci && (
         <Przycisk size="small" className="ponow" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(sesja.sprawdz)}>

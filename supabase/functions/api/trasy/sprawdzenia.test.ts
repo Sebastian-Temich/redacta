@@ -2,10 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import listaPrzykladowa from '../../../../packages/silnik/dane/lista-przykladowa.json';
 import {
-  czyHistoria, czyKluczSkrotu, czyWzorPunktu, czyZapisane, KONTRAKT_DECYZJI, KONTRAKT_HISTORII, KONTRAKT_KLUCZA,
-  KONTRAKT_WZORU, KONTRAKT_ZAPISU, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, sciezkaDecyzji, sciezkaWzoru, type NoweSprawdzenie,
-  type SprawdzenieZHistorii, type TrescListy, type ZapisDecyzji,
+  czyHistoria, czyKluczSkrotu, czyWynikStartu, czyWzorPunktu, czyZapisane, KONTRAKT_DECYZJI, KONTRAKT_HISTORII,
+  KONTRAKT_KLUCZA, KONTRAKT_STARTU, KONTRAKT_WZORU, KONTRAKT_ZAPISU, SCIEZKA_KLUCZA, SCIEZKA_SPRAWDZEN, SCIEZKA_STARTU,
+  sciezkaDecyzji, sciezkaWzoru, SCIEZKI_DOSTEPU, ZGODY_DEMO, type NoweSprawdzenie, type SprawdzenieZHistorii, type TrescListy,
+  type ZapisDecyzji,
 } from '../../../../packages/kontrakt/src/index.ts';
+import { utworzApi } from '../app.ts';
 import {
   CZAS_STARTU, JEDNOSTKA_A, JEDNOSTKA_B, ORGANIZACJA_A, ORGANIZACJA_B, utworzStanowisko, type Stanowisko,
 } from '../testy/stanowisko.ts';
@@ -19,6 +21,7 @@ const wyniki = Object.fromEntries(TRESC.punkty.map((p) => [p.id, p.id === 'audyt
 
 /** Trasy tego pliku: kontrakt, sprawdzenie kształtu i odpowiedzi, które wystąpiły („status kod”). */
 const TRASY = {
+  start: { kontrakt: KONTRAKT_STARTU, ksztalt: czyWynikStartu as (d: unknown) => boolean, byly: new Set<string>() },
   zapis: { kontrakt: KONTRAKT_ZAPISU, ksztalt: czyZapisane as (d: unknown) => boolean, byly: new Set<string>() },
   historia: { kontrakt: KONTRAKT_HISTORII, ksztalt: czyHistoria as (d: unknown) => boolean, byly: new Set<string>() },
   decyzja: { kontrakt: KONTRAKT_DECYZJI, ksztalt: czyZapisane as (d: unknown) => boolean, byly: new Set<string>() },
@@ -78,7 +81,9 @@ async function wyslij(trasa: Trasa, metoda: string, sciezka: string, kto: Osoba,
   }
   return { status: o.status, dane: dane as unknown, ...(o.status === 200 ? {} : { kod: dane.kod, powod: dane.powod }) };
 }
-const zapisz = (kto: Osoba, tresc: unknown = nowe()) => wyslij('zapis', 'POST', SCIEZKA_SPRAWDZEN, kto, tresc);
+const zacznij = (kto: Osoba, id: string = randomUUID(), lista = LISTA) =>
+  wyslij('start', 'POST', SCIEZKA_STARTU, kto, { id, lista });
+const zapisz = (kto: Osoba, tresc: unknown = nowe()) =>wyslij('zapis', 'POST', SCIEZKA_SPRAWDZEN, kto, tresc);
 const historia = (kto: Osoba) => wyslij('historia', 'GET', SCIEZKA_SPRAWDZEN, kto);
 const klucz = (kto: Osoba) => wyslij('klucz', 'GET', SCIEZKA_KLUCZA, kto);
 const wzor = (kto: Osoba, punkt = 'audyt', wersja = '1.0', lista = LISTA) =>
@@ -95,8 +100,24 @@ async function zeSprawdzeniem(kto: Osoba, zmiany: Partial<NoweSprawdzenie> = {})
     decyzje: async () => ((await historia(kto)).dane as SprawdzenieZHistorii[]).find((h) => h.id === dane.id)!.decyzje,
   };
 }
+/** Osoba bez organizacji z demem włączonym tą samą trasą, której używa serwis. */
+async function zDemo() {
+  const k = await s.zalogowany({ jednostka: null });
+  await s.sql("insert into redacta.konta (user_id, imie_nazwisko) values ($1, 'Maria Przykładna')", [k.id]);
+  const o = await utworzApi({ ...s.zaleznosci, kluczHmac: 'a1'.repeat(32) }).request(SCIEZKI_DOSTEPU.demo, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${k.token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ zgody: ZGODY_DEMO }),
+  });
+  expect(o.status).toBe(200);
+  log.length = 0;
+  return k;
+}
+const demo = (wykorzystane: number) => ({ status: 200, dane: { demo: { wykorzystane, limit: 5 } } });
+const LIMIT = { status: 403, dane: { kod: 'limit_demo' } };
+
 const wszystkie = [
-  zapisz, historia, klucz, (k: Osoba) => wzor(k),
+  (k: Osoba) => zacznij(k), zapisz, historia, klucz, (k: Osoba) => wzor(k),
   (k: Osoba) => zdecyduj(k, randomUUID(), 'audyt', { numer: 1, decyzja: 'wstawiono' }),
 ];
 /** Dzień po terminie: 1 oznacza licencję, która skończyła się wczoraj. */
@@ -179,6 +200,56 @@ it('lista spoza licencji daje odmowę dla wzoru i zapisu', async () => {
   expect(await wzor(k, 'audyt', '1.0', 'lista_obca')).toMatchObject({ status: 403, kod: 'lista_spoza_licencji' });
   expect(await zapisz(k, nowe({ lista: 'lista_obca' }))).toMatchObject({ status: 403, kod: 'lista_spoza_licencji' });
   expect(log.join()).toContain('"powod":"lista_spoza_licencji"');
+});
+
+it('W-22/K4: ponowiony start i zapis z tym samym id liczą się raz, także równocześnie', async () => {
+  const k = await zDemo();
+  const dane = nowe();
+  expect(await Promise.all([zacznij(k, dane.id), zacznij(k, dane.id)])).toEqual([demo(1), demo(1)]);
+  expect(await zacznij(k, dane.id)).toEqual(demo(1));
+  expect((await zapisz(k, dane)).status).toBe(200);
+  expect((await zapisz(k, dane)).status).toBe(200);
+  expect(await zacznij(k)).toEqual(demo(2));
+});
+
+it('W-22/K3, K5: szóste sprawdzenie dostaje limit_demo i log, a piąte da się dokończyć: zapis, decyzja, wzór', async () => {
+  const k = await zDemo();
+  for (const n of [1, 2, 3, 4]) expect(await zacznij(k)).toEqual(demo(n));
+  // Dwa równoczesne starty przy jednym wolnym.
+  const id = [randomUUID(), randomUUID()];
+  const dwa = await Promise.all(id.map((i) => zacznij(k, i)));
+  expect(dwa.map((o) => o.status).sort()).toEqual([200, 403]);
+  const piate = id[dwa.findIndex((o) => o.status === 200)]!;
+  expect(dwa.find((o) => o.status === 403)).toMatchObject(LIMIT);
+
+  log.length = 0;
+  expect(await zacznij(k)).toMatchObject(LIMIT);
+  expect(log.join()).toMatch(/"zdarzenie":"sprawdzenie.limit_demo"/);
+  log.length = 0;
+  // Starszy panel nie woła startu, więc limitu pilnuje też zapis.
+  expect(await zapisz(k)).toMatchObject(LIMIT);
+  expect(log.join()).toMatch(/"zdarzenie":"sprawdzenie.limit_demo"/);
+  expect(log.join()).not.toContain(k.email);
+  expect(await ileSprawdzen()).toBe(0);
+
+  expect(await zacznij(k, piate)).toEqual(demo(5));
+  const spr = await zeSprawdzeniem(k, { id: piate });
+  expect((await spr.zdecyduj('audyt', { numer: 1, decyzja: 'wstawiono' })).status).toBe(200);
+  expect(await wzor(k)).toMatchObject({ status: 200, dane: { wzor: wzorPunktu('audyt') } });
+});
+
+it('start w organizacji nie ma limitu, a błędne dane i lista spoza dostępu niczego nie zużywają', async () => {
+  const org = await s.zalogowany();
+  for (let n = 0; n < 7; n += 1) expect(await zacznij(org)).toEqual({ status: 200, dane: { demo: null } });
+
+  const k = await zDemo();
+  const zdanie = 'Zdanie kontrolne z umowy';
+  for (const tresc of [{ id: randomUUID(), lista: LISTA, tekst: zdanie }, { id: zdanie, lista: LISTA }, { id: randomUUID() }, []]) {
+    expect(await wyslij('start', 'POST', SCIEZKA_STARTU, k, tresc)).toMatchObject({ status: 422, kod: 'niepoprawne_dane' });
+  }
+  expect(await zacznij(k, randomUUID(), 'lista_nieznana')).toMatchObject({ status: 403, kod: 'lista_spoza_licencji' });
+  expect(log.join()).not.toContain(zdanie);
+  expect(await zacznij(k)).toEqual(demo(1));
 });
 
 it('zapis trafia do historii osoby, a log ma tylko listę i wersję', async () => {
