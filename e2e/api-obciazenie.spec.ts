@@ -12,10 +12,11 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const HASLO = 'przykladowe-haslo-1';
 /** Kryterium z #68: tyle najwyżej czeka każde zapytanie. */
 const LIMIT = 5_000;
-const KOLEJNE = 100;
+const KOLEJNE = 200;
 const TORY = 8;
-/** Jedno zapytanie zużywa kilka milisekund procesora, więc dopiero długa seria dochodzi do limitu wiele razy. */
-const RUNDY = 150;
+const ROWNOLEGLE = 15;
+/** Zwykłe zapytanie zużywa około 2 ms procesora. Duża treść, odrzucana z kodem 422, przyspiesza wymianę procesu. */
+const DUZA_TRESC = { nazwa: 'x'.repeat(1_001), wersja: 1, dane: Array.from({ length: 200_000 }, (_, i) => i) };
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -107,25 +108,25 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
   expect(regulacje, bledy.join('\n')).toHaveLength(nazwy.length);
 
   /** Zapis z numerem wersji i odczyt, na zmianę. Wykonany drugi raz zapis dostałby 409. */
-  const zapisyIOdczyty = async (r: { id: string; nazwa: string }, rundy: number) => {
+  const zapisyIOdczyty = async (r: { id: string; nazwa: string }, rundy: number, duzaTresc: boolean) => {
     // Po kilku błędach wynik jest znany, a dalsze czekanie zabrałoby tylko czas zestawu.
     for (let wersja = 1; wersja <= rundy && bledy.length < 5; wersja++) {
       await zapytaj('PUT', `/api/redakcja/regulacje/${r.id}`, 200, { ...pola(r.nazwa, wersja), wersja });
+      if (duzaTresc) await zapytaj('PUT', `/api/redakcja/regulacje/${r.id}`, 422, DUZA_TRESC);
       await zapytaj('GET', wersja % 2 ? '/api/sesja' : '/api/redakcja/listy', 200);
     }
   };
+  // Najpierw po jednym: zapytanie do świeżego procesu zawisało właśnie wtedy, gdy nie szło za nim następne.
   const kolejna = regulacje.find((r) => r.nazwa.startsWith('Kolejna'))!;
-  await zapisyIOdczyty(kolejna, KOLEJNE / 2);
-  await Promise.all(regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, RUNDY)));
+  await zapisyIOdczyty(kolejna, KOLEJNE, true);
+  await Promise.all(regulacje.filter((r) => r !== kolejna).map((r) => zapisyIOdczyty(r, ROWNOLEGLE, false)));
 
   const log = logFunkcji(poczatek);
   const wymiany = log.match(/CPU time soft limit reached/g)?.length ?? 0;
   const opis = `${czasy.length} zapytań, najdłuższe ${Math.max(...czasy)} ms, limit procesora osiągnięty ${wymiany} razy`;
   test.info().annotations.push({ type: 'obciążenie', description: opis });
   console.log(`API pod obciążeniem: ${opis}`);
-  const przebieg = log.split('\n').filter((w) => !w.includes('serving the request'));
-  console.log(`Log funkcji API (${log.split('\n').length} wierszy, bez „serving”):\n${przebieg.slice(-150).join('\n')}`);
-  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}`);
+  if (bledy.length) console.log(`Zapytania bez dobrej odpowiedzi:\n${bledy.join('\n')}\nKoniec logu funkcji API:\n${log.slice(-15_000)}`);
 
   expect(czasy.length).toBeGreaterThanOrEqual(300);
   expect(bledy).toEqual([]);
@@ -136,7 +137,7 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
     select r.id, r.wersja, (select count(*)::int from redacta.dziennik d where d.obiekt_id = r.id) as wpisy
     from redacta.regulacje r where r.id in ${sql(regulacje.map((r) => r.id))}`;
   for (const { id, wersja, wpisy } of zapisane) {
-    const zapisow = (id === kolejna.id ? KOLEJNE / 2 : RUNDY) + 1;
+    const zapisow = (id === kolejna.id ? KOLEJNE : ROWNOLEGLE) + 1;
     expect({ wersja, wpisy }, 'każdy zapis wykonany raz').toEqual({ wersja: zapisow, wpisy: zapisow });
   }
 });
