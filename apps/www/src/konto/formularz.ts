@@ -41,11 +41,12 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
   /** Przed tym elementem stoi komunikat, który nie dotyczy konkretnego pola. */
   const zaKomunikatem = alert.nextElementSibling ?? przycisk;
 
-  const pole = (nazwa: string) => formularz.querySelector<HTMLInputElement>(`input[name="${nazwa}"]`);
+  const wszystkie = () => formularz.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+  const pole = (nazwa: string) => [...wszystkie()].find((p) => p.name === nazwa);
 
   function wyczysc() {
     alert.textContent = '';
-    for (const p of formularz.querySelectorAll('input')) {
+    for (const p of wszystkie()) {
       p.removeAttribute('aria-invalid');
       if (p.dataset.opis) p.setAttribute('aria-describedby', p.dataset.opis);
       else p.removeAttribute('aria-describedby');
@@ -67,7 +68,7 @@ export function uruchomFormularz({ wTrakcie, sprawdz, wyslij }: Opcje) {
 
   /** Pola też, bo tekst zmieniony w trakcie zapisu zginąłby bez śladu. */
   function zajety(tak: boolean) {
-    for (const p of formularz.querySelectorAll('input')) p.disabled = tak;
+    for (const p of wszystkie()) p.disabled = tak;
     przycisk.disabled = tak;
     przycisk.textContent = tak ? wTrakcie : napis;
   }

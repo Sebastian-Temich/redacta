@@ -1,0 +1,63 @@
+---
+import { ZGODY_DEMO } from '@redacta/kontrakt';
+import BezSkryptu from '../../components/konto/BezSkryptu.astro';
+import Plansza from '../../components/konto/Plansza.astro';
+import Konto from '../../layouts/Konto.astro';
+import { TEKSTY_DOSTEPU } from '../../konto/komunikaty.ts';
+
+const { demo } = TEKSTY_DOSTEPU;
+---
+
+<Konto tytul={demo.tytul} naglowek="wyloguj">
+  <Plansza tytul={demo.tytul}>
+    <Fragment slot="opis">
+      <p class="lead">{demo.wstep}</p>
+      <p>{demo.opis}</p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      {
+        ZGODY_DEMO.map((zgoda) => (
+          <div class="wybor">
+            <input id={zgoda} name={zgoda} type="checkbox" required />
+            <span>
+              <label for={zgoda}>{demo.zgody[zgoda]}</label>
+              {zgoda === 'regulamin_demo' && (
+                <Fragment>
+                  {' '}
+                  (<a href="/regulamin#demo" target="_blank" rel="noopener">{demo.regulamin}</a>)
+                </Fragment>
+              )}
+            </span>
+          </div>
+        ))
+      }
+      <p id="blad" class="blad" role="alert"></p>
+      <button type="submit" class="przycisk">{demo.wyslij}</button>
+      <a class="odnosnik" href="/instalacja">{demo.instalacja}</a>
+    </form>
+    <p id="blad-wylogowania" class="blad" role="alert"></p>
+  </Plansza>
+</Konto>
+
+<script>
+  import { SCIEZKI_DOSTEPU, ZGODY_DEMO, type WlaczenieDemo } from '@redacta/kontrakt';
+  import { pamiecSesji } from '../../konto/api.ts';
+  import { wyslijWybor } from '../../konto/dostep.ts';
+  import { uruchomFormularz } from '../../konto/formularz.ts';
+  import { KOMUNIKATY_DOSTEPU } from '../../konto/komunikaty.ts';
+  import { bladZgod } from '../../konto/walidacja.ts';
+  import { uruchomWylogowanie } from '../../konto/wylogowanie.ts';
+
+  if (pamiecSesji.czytaj()) {
+    const zgody = (pola: FormData) => ZGODY_DEMO.filter((z) => pola.has(z));
+    uruchomFormularz({
+      wTrakcie: KOMUNIKATY_DOSTEPU.wlaczanie,
+      sprawdz: (pola) => bladZgod(zgody(pola)),
+      wyslij: (pola) => wyslijWybor(SCIEZKI_DOSTEPU.demo, { zgody: zgody(pola) } satisfies WlaczenieDemo),
+    });
+    uruchomWylogowanie();
+  } else {
+    location.replace('/logowanie');
+  }
+</script>

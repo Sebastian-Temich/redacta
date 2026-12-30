@@ -33,7 +33,7 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/wzory', trasyWzorow(z));
   api.route('/konto', trasyKonta(z));
   api.route('/urzadzenia', trasyUrzadzen(z));
-  api.route('/dostep', trasyDostepu());
+  api.route('/dostep', trasyDostepu(z));
   api.route('/zapisy', trasyZapisow());
   api.route('/admin', trasyAdmina(z));
   // Po trasyAdmina: jej kontrola roli i drugiego składnika obejmuje wszystko pod /admin.

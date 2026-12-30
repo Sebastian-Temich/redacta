@@ -13,7 +13,7 @@ import type { Kontekst, Srodowisko, Zaleznosci } from '../srodowisko.ts';
 import { adresEmail, odpowiedzSesji, polaZadania, tekst } from './sesja.ts';
 
 /** Zapisywana przy akceptacji. Zmienić razem z treścią strony /regulamin. */
-const WERSJA_REGULAMINU = 'robocza';
+const WERSJA_REGULAMINU = 'robocza-2';
 
 /** Limity z packages/kontrakt (sprawdzHaslo); test pilnuje, że są takie same. */
 function noweHaslo(wartosc: unknown): string {
@@ -242,12 +242,13 @@ export function trasyKonta(z: Zaleznosci) {
     const { kto, uzytkownik } = c.get('sesja');
     const [w] = await baza.jakoOsoba(kto, (q) =>
       q<Omit<DaneKonta, 'email'>>(
-        `select redacta.moj_dostep() as dostep,
+        `select redacta.moj_dostep() as dostep, redacta.moja_prosba() as prosba,
+           not exists (select 1 from redacta.osoby where user_id = auth.uid()) as wybor_dostepu,
            (select imie_nazwisko from redacta.konta where user_id = auth.uid()) as imie_nazwisko`,
       ),
     );
     if (!w) throw new Error('brak wyniku moj_dostep');
-    return c.json({ imie_nazwisko: w.imie_nazwisko, email: uzytkownik.email, dostep: w.dostep } satisfies DaneKonta);
+    return c.json({ ...w, email: uzytkownik.email } satisfies DaneKonta);
   });
 
   // Liczby jednostki i zmiany list nie są danymi samego konta, więc tu nowy komputer wymaga kodu.

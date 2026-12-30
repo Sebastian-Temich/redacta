@@ -1,0 +1,77 @@
+---
+import BezSkryptu from '../../components/konto/BezSkryptu.astro';
+import Plansza from '../../components/konto/Plansza.astro';
+import Pole from '../../components/Pole.astro';
+import Konto from '../../layouts/Konto.astro';
+import { TEKSTY_DOSTEPU } from '../../konto/komunikaty.ts';
+
+const { organizacja } = TEKSTY_DOSTEPU;
+---
+
+<Konto tytul={organizacja.tytul} naglowek="wyloguj">
+  <Plansza tytul={organizacja.tytul}>
+    <Fragment slot="opis">
+      <p class="lead">{organizacja.wstep}</p>
+      <p>{organizacja.opis}</p>
+    </Fragment>
+    <BezSkryptu />
+    <form method="post" novalidate hidden>
+      <Pole nazwa="organizacja" etykieta={organizacja.nazwa} autocomplete="organization" />
+      <div class="pole">
+        <label for="rodzaj">{organizacja.rodzaj}</label>
+        <select id="rodzaj" name="rodzaj" required>
+          <option value="">{organizacja.wybierz}</option>
+          {Object.entries(organizacja.rodzaje).map(([wartosc, nazwa]) => <option value={wartosc}>{nazwa}</option>)}
+        </select>
+      </div>
+      <div class="pole">
+        <label for="nip">{organizacja.nip}</label>
+        <input
+          id="nip"
+          name="nip"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-describedby="nip-opis"
+          data-opis="nip-opis"
+        />
+        <span id="nip-opis" class="podpowiedz">{organizacja.nipOpis}</span>
+      </div>
+      <p id="blad" class="blad" role="alert"></p>
+      <button type="submit" class="przycisk">{organizacja.wyslij}</button>
+      <a class="odnosnik" href="/dostep/demo">{organizacja.demo}</a>
+    </form>
+    <p id="blad-wylogowania" class="blad" role="alert"></p>
+  </Plansza>
+</Konto>
+
+<script>
+  import { SCIEZKI_DOSTEPU, type ProsbaODostep, type RodzajOrganizacji } from '@redacta/kontrakt';
+  import { pamiecSesji } from '../../konto/api.ts';
+  import { wyslijWybor } from '../../konto/dostep.ts';
+  import { tekstPola, uruchomFormularz } from '../../konto/formularz.ts';
+  import { KOMUNIKATY_DOSTEPU } from '../../konto/komunikaty.ts';
+  import { bladProsby, oczyscNip } from '../../konto/walidacja.ts';
+  import { uruchomWylogowanie } from '../../konto/wylogowanie.ts';
+
+  if (pamiecSesji.czytaj()) {
+    uruchomFormularz({
+      wTrakcie: KOMUNIKATY_DOSTEPU.wysylanie,
+      sprawdz: (pola) =>
+        bladProsby({
+          organizacja: tekstPola(pola, 'organizacja'),
+          rodzaj: tekstPola(pola, 'rodzaj'),
+          nip: tekstPola(pola, 'nip'),
+        }),
+      wyslij: (pola) =>
+        wyslijWybor(SCIEZKI_DOSTEPU.prosba, {
+          organizacja: tekstPola(pola, 'organizacja').trim(),
+          rodzaj: tekstPola(pola, 'rodzaj') as RodzajOrganizacji,
+          nip: oczyscNip(tekstPola(pola, 'nip')) || null,
+        } satisfies ProsbaODostep),
+    });
+    uruchomWylogowanie();
+  } else {
+    location.replace('/logowanie');
+  }
+</script>

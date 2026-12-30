@@ -1,0 +1,77 @@
+---
+import BezSkryptu from '../components/konto/BezSkryptu.astro';
+import Plansza from '../components/konto/Plansza.astro';
+import Konto from '../layouts/Konto.astro';
+import { KONTO_BEZ_WYBORU } from '../konto/dostep.ts';
+import { TEKSTY_DOSTEPU } from '../konto/komunikaty.ts';
+
+const { wybor } = TEKSTY_DOSTEPU;
+const opcje = [
+  { adres: '/dostep/organizacja', ...wybor.organizacja },
+  { adres: '/dostep/demo', ...wybor.demo },
+];
+---
+
+<Konto tytul={wybor.tytul} naglowek="wyloguj">
+  <Plansza tytul={wybor.tytul}>
+    <Fragment slot="opis">
+      <p class="lead">{wybor.wstep}</p>
+      <p>{wybor.opis}</p>
+    </Fragment>
+    <BezSkryptu />
+    {
+      opcje.map((o) => (
+        <a class="opcja" href={o.adres}>
+          <strong>{o.tytul}</strong>
+          <span>{o.opis}</span>
+        </a>
+      ))
+    }
+    <a class="odnosnik" href={KONTO_BEZ_WYBORU}>{wybor.konto}</a>
+    <p id="blad-wylogowania" class="blad" role="alert"></p>
+  </Plansza>
+</Konto>
+
+<style>
+  .opcja {
+    border: 2px solid var(--kolor-zielen);
+    border-radius: var(--promien-przycisk);
+    color: var(--kolor-tekst);
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    gap: 4px;
+    padding: 22px 24px;
+    text-decoration: none;
+  }
+
+  .opcja:hover {
+    background: var(--kolor-tlo-jasne);
+    border-color: var(--kolor-akcent);
+    color: var(--kolor-tekst);
+  }
+
+  .opcja strong {
+    color: var(--kolor-akcent);
+    font: 700 22px/1.3 var(--pismo-naglowek);
+  }
+</style>
+
+<script>
+  import { SCIEZKI_KONTA, type DaneKonta } from '@redacta/kontrakt';
+  import { wyslijZSesja } from '../konto/api.ts';
+  import { uruchomWylogowanie } from '../konto/wylogowanie.ts';
+
+  async function sprawdzKonto() {
+    const wynik = await wyslijZSesja<DaneKonta>('GET', SCIEZKI_KONTA.konto);
+    // Kto ma już dostęp, nie wybiera. Przy awarii wybór zostaje: następny krok i tak sprawdza serwer.
+    if (wynik.ok && wynik.dane.wybor_dostepu === false) location.replace('/konto');
+    else if (!wynik.ok && wynik.status === 401) location.replace('/logowanie');
+    else uruchomWylogowanie();
+  }
+  // Po „Wstecz” z pamięci przeglądarki dostęp może być już inny.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+  void sprawdzKonto();
+</script>

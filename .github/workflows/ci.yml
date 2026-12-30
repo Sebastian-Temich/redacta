@@ -160,6 +160,10 @@ jobs:
       - name: Lokalny Supabase (baza, auth, REST, funkcje, skrzynka)
         timeout-minutes: 10
         run: |
+          # Jednorazowy klucz śladu demo (ADR-008): bez niego API nie włącza demo.
+          REDACTA_KLUCZ_HMAC="$(openssl rand -hex 32)"
+          echo "::add-mask::$REDACTA_KLUCZ_HMAC"
+          export REDACTA_KLUCZ_HMAC
           supabase start -x studio,imgproxy,logflare,vector,supavisor,realtime,storage-api,postgres-meta
           # Klucz lokalnej bazy z CI, jednorazowy; w logach i tak go ukrywamy.
           klucz="$(supabase status -o env | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"

@@ -78,7 +78,7 @@ describe('rejestracja i kod', () => {
     });
     expect(
       await s.sql('select wersja from redacta.akceptacje_regulaminu a join auth.users u on u.id = a.user_id where email = $1', [email]),
-    ).toEqual([{ wersja: 'robocza' }]);
+    ).toEqual([{ wersja: 'robocza-2' }]);
     expect((await zaloguj(email)).status).toBe(200);
   });
 
@@ -86,7 +86,9 @@ describe('rejestracja i kod', () => {
     const email = nowyAdres();
     await zarejestruj(email);
     const token = (await potwierdz(email)).tresc!.token as string;
-    expect((await konto(token)).tresc).toMatchObject({ dostep: { stan: 'czeka', organizacja: null, listy: [] } });
+    expect((await konto(token)).tresc).toMatchObject({
+      dostep: { stan: 'czeka', organizacja: null, listy: [] }, wybor_dostepu: true, prosba: null,
+    });
     // Trasy list i wzorów powstaną w kolejnych zadaniach (dziś 404); ten test pilnuje, że nigdy nie dadzą 2xx.
     for (const sciezka of [SCIEZKA_UPRAWNIEN, '/api/listy', '/api/wzory/1']) {
       expect((await s.wyslij('GET', sciezka, { token })).status, sciezka).toBeGreaterThanOrEqual(400);
