@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M2-nowy-wyglad"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "2/5"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień 5 Nowy wygląd"
+postep_etapy: "3/5"
+postep_zadania: "0/12"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-30T01:41:32Z
+nastepny_krok: "Start #49"
+ostatnia_synchronizacja: 2026-12-30T01:44:19Z
 ---
 
 # redacta
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T01:41:32Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
-- **Postęp:** Etapy 2/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 18)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 3/5 · Zadania 0/12 w bieżącym zleceniu (łącznie 30)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #49
+- **Szacowany czas:** ok. 3 h 12 min pracy agentów (12 zadań, średnio 48 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,27 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #49 Wspólny wygląd trzech aplikacji | 5 Nowy wygląd | brak |
+
+### Zaplanowane (11)
+
+| Zadanie | Kamień | Czeka na |
+|---|---|---|
+| #50 Strona główna z menu i stopką | 5 Nowy wygląd | #49 |
+| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | #49 |
+| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | #49 |
+| #53 Pięć poradników i dane dla wyszukiwarek | 5 Nowy wygląd | #50 |
+| #54 Panel ISKT w nowym wyglądzie | 5 Nowy wygląd | #49, #51 |
+| #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | #53 |
+| #56 Wybór dostępu i demo w serwisie | 6 Typy klientów i demo | #51, #55 |
+| #57 Oczekujące i typy klientów w panelu ISKT | 6 Typy klientów i demo | #54, #56 |
+| #58 Limit demo w panelu Worda | 6 Typy klientów i demo | #52, #56 |
+| #59 Zapis na listę oczekujących na start | 7 Zapisy na start i wydanie | #57, #58 |
+| #60 Dokumentacja wydania i scenariusz pokazu | 7 Zapisy na start i wydanie | #59 |
 
 ### Zrobione w bieżącym zleceniu (0)
 

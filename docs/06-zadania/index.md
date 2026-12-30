@@ -23,6 +23,18 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | done | 1 | 4 Decyzje, raport i wydanie | #43 merged | pass |
 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | done | 1 | 4 Decyzje, raport i wydanie | #42 merged | pass |
 | #44 | QA M4: cofnięcie komentarza działa w Word online | done | 1 | 4 Decyzje, raport i wydanie | #45 merged | pass |
+| #49 | Wspólny wygląd trzech aplikacji | todo | 0 | 5 Nowy wygląd | - | - |
+| #50 | Strona główna z menu i stopką | todo | 0 | 5 Nowy wygląd | - | - |
+| #51 | Konto w serwisie w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
+| #52 | Panel w Wordzie w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
+| #53 | Pięć poradników i dane dla wyszukiwarek | todo | 0 | 5 Nowy wygląd | - | - |
+| #54 | Panel ISKT w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
+| #55 | Baza typów klientów, demo, próśb i zapisów | todo | 0 | 6 Typy klientów i demo | - | - |
+| #56 | Wybór dostępu i demo w serwisie | todo | 0 | 6 Typy klientów i demo | - | - |
+| #57 | Oczekujące i typy klientów w panelu ISKT | todo | 0 | 6 Typy klientów i demo | - | - |
+| #58 | Limit demo w panelu Worda | todo | 0 | 6 Typy klientów i demo | - | - |
+| #59 | Zapis na listę oczekujących na start | todo | 0 | 7 Zapisy na start i wydanie | - | - |
+| #60 | Dokumentacja wydania i scenariusz pokazu | todo | 0 | 7 Zapisy na start i wydanie | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -50,4 +62,16 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | QA-M4-2 | #40 | QA M4: panel ISKT nie gubi niezapisanych zmian | - |
 | QA-M4-3 | #41 | QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | - |
 | QA-M4-4 | #44 | QA M4: cofnięcie komentarza działa w Word online | - |
+| T15 | #49 | Wspólny wygląd trzech aplikacji | - |
+| T16 | #50 | Strona główna z menu i stopką | #49 |
+| T18 | #51 | Konto w serwisie w nowym wyglądzie | #49 |
+| T19 | #52 | Panel w Wordzie w nowym wyglądzie | #49 |
+| T17 | #53 | Pięć poradników i dane dla wyszukiwarek | #50 |
+| T20 | #54 | Panel ISKT w nowym wyglądzie | #49, #51 |
+| T21 | #55 | Baza typów klientów, demo, próśb i zapisów | #53 |
+| T22 | #56 | Wybór dostępu i demo w serwisie | #51, #55 |
+| T23 | #57 | Oczekujące i typy klientów w panelu ISKT | #54, #56 |
+| T24 | #58 | Limit demo w panelu Worda | #52, #56 |
+| T25 | #59 | Zapis na listę oczekujących na start | #57, #58 |
+| T26 | #60 | Dokumentacja wydania i scenariusz pokazu | #59 |
 <!-- shctl:mapa:end -->

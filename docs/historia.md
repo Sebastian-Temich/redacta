@@ -5,12 +5,13 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30T01:05Z: cykl M1 zamknięty decyzją właściciela (wariant A), PR #37 scalony. Zadań w toku, eskalacji i wstrzymań brak.
+2026-12-30T01:44Z: cykl M2, etapy 00-intake, 04-plan i 06-zadania zamknięte (PR #46, #47, #48). Realizacja startuje od #49 (T15), sam; potem #50, #51 i #52.
 
-- Bieżące zlecenie: cykl M2, nowy wygląd, typy klientów, demo i lista oczekujących. Zakres i autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; bez czekania na checkpointy, przegląd rano.
+- Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
+- `shctl doctor`: 0 błędów, wolne 41 GB; uwagi: kopia redacta w Obsidian różni się od origin, repo `sh-test-adopt` do usunięcia.
+- Eskalacji i wstrzymań brak.
 - Niepotwierdzone w prawdziwym Wordzie: próby 8 i 10–12, drugi Mac, przejście całego pokazu, akceptacja treści listy i umów.
-- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać.
-- Następny krok: `00-intake` cyklu M2.
+- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Nowe migracje dopiero po pełnej kopii (zadania właściciela w planie).
 
 ## Dziennik etapów
 
@@ -49,6 +50,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: in-progress
 - 2026-12-30 `06-zadania`: review
 - 2026-12-30 `06-zadania`: iteracja 2 (FAIL review PR #48)
+- 2026-12-30 `06-zadania`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
