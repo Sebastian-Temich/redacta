@@ -14,6 +14,8 @@ zadań `scripts/sync-status.sh`.
 
 ## Dziennik etapów
 
+### Cykl M1
+
 - 2026-12-26 `00-intake`: in-progress
 - 2026-12-26 `00-intake`: review
 - 2026-12-26 `00-intake`: iteracja 2 (FAIL review PR #2)
@@ -33,29 +35,33 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-27 `wydanie`: review
 - 2026-12-30 `wydanie`: done
 
+### Cykl M2-nowy-wyglad
+
+- 2026-12-30 cykl `M2-nowy-wyglad`: start (zlecenie_od 2026-12-30T01:03:16Z), cykl M1 w docs/cykle/M1/
+
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
 ## Wszystkie zadania zrobione (18)
 
-| Zadanie | Kamień | PR | Zamknięte |
-|---|---|---|---|
-| #44 QA M4: cofnięcie komentarza działa w Word online | 4 Decyzje, raport i wydanie | #45 | 2026-12-30 |
-| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | #43 | 2026-12-29 |
-| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | #42 | 2026-12-29 |
-| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 | 2026-12-27 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 | 2026-12-27 |
-| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 | 2026-12-27 |
-| #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 | 2026-12-27 |
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 | 2026-12-27 |
-| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 | 2026-12-27 |
-| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 | 2026-12-27 |
-| #12 Panel ISKT, przepisy, listy, testy i publikacja | 3 Sprawdzenie umowy | #28 | 2026-12-27 |
-| #11 Silnik szukania zapisów i lista przykładowa | 3 Sprawdzenie umowy | #27 | 2026-12-27 |
-| #10 Logowanie w Wordzie i ekrany dostępu | 2 Konto i dostęp | #25 | 2026-12-27 |
-| #9 Konto w serwisie Redacty | 2 Konto i dostęp | #23 | 2026-12-27 |
-| #8 Panel ISKT, klienci, osoby i licencje | 2 Konto i dostęp | #24 | 2026-12-27 |
-| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | 2 Konto i dostęp | #21 | 2026-12-26 |
-| #6 Próba możliwości Worda | 1 Szkielet i próba w Wordzie | #20 | 2026-12-26 |
-| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | 1 Szkielet i próba w Wordzie | #19 | 2026-12-26 |
+| Zadanie | Cykl | Kamień | PR | Zamknięte |
+|---|---|---|---|---|
+| #44 QA M4: cofnięcie komentarza działa w Word online | M1 | 4 Decyzje, raport i wydanie | #45 | 2026-12-30 |
+| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | M1 | 4 Decyzje, raport i wydanie | #43 | 2026-12-29 |
+| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | M1 | 4 Decyzje, raport i wydanie | #42 | 2026-12-29 |
+| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | M1 | 4 Decyzje, raport i wydanie | #39 | 2026-12-27 |
+| #18 Dokumentacja wydania pokazowego | M1 | 4 Decyzje, raport i wydanie | #35 | 2026-12-27 |
+| #17 Moje konto w panelu i dostępność całości | M1 | 4 Decyzje, raport i wydanie | #34 | 2026-12-27 |
+| #16 Raport PDF | M1 | 4 Decyzje, raport i wydanie | #33 | 2026-12-27 |
+| #15 Decyzje przy wynikach | M1 | 4 Decyzje, raport i wydanie | #32 | 2026-12-27 |
+| #14 Wynik sprawdzenia i wzór zapisu | M1 | 3 Sprawdzenie umowy | #30 | 2026-12-27 |
+| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | M1 | 3 Sprawdzenie umowy | #29 | 2026-12-27 |
+| #12 Panel ISKT, przepisy, listy, testy i publikacja | M1 | 3 Sprawdzenie umowy | #28 | 2026-12-27 |
+| #11 Silnik szukania zapisów i lista przykładowa | M1 | 3 Sprawdzenie umowy | #27 | 2026-12-27 |
+| #10 Logowanie w Wordzie i ekrany dostępu | M1 | 2 Konto i dostęp | #25 | 2026-12-27 |
+| #9 Konto w serwisie Redacty | M1 | 2 Konto i dostęp | #23 | 2026-12-27 |
+| #8 Panel ISKT, klienci, osoby i licencje | M1 | 2 Konto i dostęp | #24 | 2026-12-27 |
+| #7 Baza klientów, ról i licencji oraz kontrola dostępu w API | M1 | 2 Konto i dostęp | #21 | 2026-12-26 |
+| #6 Próba możliwości Worda | M1 | 1 Szkielet i próba w Wordzie | #20 | 2026-12-26 |
+| #5 Szkielet repo z lokalnym HTTPS, bazą, testami i CI | M1 | 1 Szkielet i próba w Wordzie | #19 | 2026-12-26 |
 <!-- historia:end -->

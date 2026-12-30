@@ -1,13 +1,14 @@
 ---
 projekt: redacta
 tryb: M
-etap_opis: "Zakończony"
-postep_etapy: "5/5"
-postep_zadania: "18/18"
+cykl: "M2-nowy-wyglad"
+etap_opis: "Specyfikacja"
+postep_etapy: "0/5"
+postep_zadania: "0/0"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Brak, zlecenie zakończone"
-ostatnia_synchronizacja: 2026-12-30T01:02:50Z
+nastepny_krok: "Start etapu specyfikacja"
+ostatnia_synchronizacja: 2026-12-30T01:03:24Z
 ---
 
 # redacta
@@ -16,35 +17,25 @@ ostatnia_synchronizacja: 2026-12-30T01:02:50Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Zakończony
-- **Postęp:** Etapy 5/5 · Zadania 18/18
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Brak, zlecenie zakończone
+- **Etap:** Specyfikacja
+- **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
+- **Postęp:** Etapy 0/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 18)
+- **Co się dzieje:** etap specyfikacja jeszcze nie rozpoczęty
+- **Następny krok:** Start etapu specyfikacja
 
 ## Czeka na Ciebie
 
-Nic. Projekt zakończony.
+Nic. Agenci pracują sami.
 
 ## Zadania
 
 Nic w toku.
 
-### Zrobione w bieżącym zleceniu (18)
+### Zrobione w bieżącym zleceniu (0)
 
-| Zadanie | Kamień | PR |
-|---|---|---|
-| #44 QA M4: cofnięcie komentarza działa w Word online | 4 Decyzje, raport i wydanie | #45 |
-| #40 QA M4: panel ISKT nie gubi niezapisanych zmian | 4 Decyzje, raport i wydanie | #43 |
-| #41 QA M4: panel w Wordzie wychodzi z błędu odczytu środowiska | 4 Decyzje, raport i wydanie | #42 |
-| #38 QA M4: dane do ustalenia, dlaczego Word online odmawia cofnięcia komentarza | 4 Decyzje, raport i wydanie | #39 |
-| #18 Dokumentacja wydania pokazowego | 4 Decyzje, raport i wydanie | #35 |
-| #17 Moje konto w panelu i dostępność całości | 4 Decyzje, raport i wydanie | #34 |
-| #16 Raport PDF | 4 Decyzje, raport i wydanie | #33 |
-| #15 Decyzje przy wynikach | 4 Decyzje, raport i wydanie | #32 |
-| #14 Wynik sprawdzenia i wzór zapisu | 3 Sprawdzenie umowy | #30 |
-| #13 Wybór listy i odczyt dokumentu z ostrzeżeniami | 3 Sprawdzenie umowy | #29 |
+Jeszcze nic.
 
-Ostatnie 10 z 18. Pełna lista: [Historia](historia.md).
+Wcześniejsze zlecenia (18 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
@@ -54,13 +45,6 @@ Zamknięte (3): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 
 ## Dokumenty
 
-- [Specyfikacja](00-intake/specyfikacja.md)
-- [Lista startowa](00-intake/lista-startowa.md)
-- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
-- [Raport QA M1](08-qa/raport-M1.md)
-- [Raport QA M2](08-qa/raport-M2.md)
-- [Raport QA M3](08-qa/raport-M3.md)
-- [Raport QA M4](08-qa/raport-M4.md)
-- Karty funkcji: [W-02](00-intake/funkcje/W-02.md), [W-03](00-intake/funkcje/W-03.md), [W-04](00-intake/funkcje/W-04.md), [W-05](00-intake/funkcje/W-05.md), [W-06](00-intake/funkcje/W-06.md), [W-07](00-intake/funkcje/W-07.md), [W-08](00-intake/funkcje/W-08.md), [W-11](00-intake/funkcje/W-11.md), [W-12](00-intake/funkcje/W-12.md), [W-13](00-intake/funkcje/W-13.md)
+- Poprzednie cykle: [M1](cykle/M1/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
