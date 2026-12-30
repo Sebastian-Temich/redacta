@@ -7,8 +7,8 @@ postep_etapy: "3/5"
 postep_zadania: "16/17"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #84"
-ostatnia_synchronizacja: 2026-12-30T08:56:35Z
+nastepny_krok: "Dokończenie #84"
+ostatnia_synchronizacja: 2026-12-30T08:57:19Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2026-12-30T08:56:35Z
 - **Etap:** Realizacja, kamień 7 Zapisy na start i wydanie
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 16/17 w bieżącym zleceniu (łącznie 35)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #84
+- **Co się dzieje:** #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API (worker, od 0 min)
+- **Następny krok:** Dokończenie #84
 - **Szacowany czas:** ok. 52 min pracy agentów (1 zadań, średnio 52 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,11 +30,11 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (1)
+### W realizacji (1)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | 7 Zapisy na start i wydanie | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #84 QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | 7 Zapisy na start i wydanie | worker | 0 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (16)
 
