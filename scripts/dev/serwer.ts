@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:https';
 import path from 'node:path';
 import type { Duplex } from 'node:stream';
 import type { Certyfikat } from './certyfikat.ts';
+import { rozpocznijPomiar, type Pomiar, type PomiarZapytania } from './pomiar-api.ts';
 
 /** Zbudowana aplikacja z katalogu albo serwer deweloperski na 127.0.0.1. */
 export type Zrodlo = { katalog: string; spa: boolean } | { port: number };
@@ -17,6 +18,8 @@ export interface OpcjeSerwera {
   adresApi: string;
   /** Kolejność ma znaczenie: wygrywa pierwszy pasujący prefiks. */
   aplikacje: { prefiks: string; zrodlo: Zrodlo }[];
+  /** Dostaje zapytania do API wolne albo bez odpowiedzi (#108). Bez tej opcji serwer nie mierzy. */
+  zapiszPomiar?: (p: PomiarZapytania) => void;
 }
 
 // Ścieżki bramki Supabase i Studio. Serwer i tak przekazuje tylko /api/, a jawna odmowa chroni przed
@@ -111,7 +114,7 @@ function bezNaglowkowPolaczenia(naglowki: IncomingHttpHeaders): IncomingHttpHead
   return wynik;
 }
 
-function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, kodBledu: string) {
+function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, kodBledu: string, pomiar?: Pomiar) {
   const dalej = request(
     cel,
     {
@@ -125,6 +128,7 @@ function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, 
       },
     },
     (wynik) => {
+      pomiar?.pierwszyBajt(wynik.statusCode ?? 502);
       odpowiedz.writeHead(wynik.statusCode ?? 502, bezNaglowkowPolaczenia(wynik.headers));
       wynik.pipe(odpowiedz);
       wynik.on('error', () => odpowiedz.destroy());
@@ -132,7 +136,17 @@ function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, 
   );
   dalej.setTimeout(60_000, () => dalej.destroy(new Error('limit czasu')));
   dalej.on('error', () => odpowiedzBledem(odpowiedz, 502, kodBledu));
-  odpowiedz.on('close', () => dalej.destroy());
+  if (pomiar) {
+    dalej.on('socket', (gniazdo) => {
+      if (gniazdo.connecting) gniazdo.once('connect', () => pomiar.polaczenie(false));
+      else pomiar.polaczenie(true);
+    });
+    dalej.on('finish', () => pomiar.wyslane());
+  }
+  odpowiedz.on('close', () => {
+    pomiar?.koniec(odpowiedz.writableFinished);
+    dalej.destroy();
+  });
   zadanie.pipe(dalej);
 }
 
@@ -229,7 +243,10 @@ export function utworzSerwer(opcje: OpcjeSerwera): Server {
           odpowiedz.writeHead(308, { location: trasa.adres }).end();
           return;
         case 'api':
-          przekaz(zadanie, odpowiedz, new URL(trasa.sciezka, opcje.adresApi), 'api_niedostepne');
+          przekaz(
+            zadanie, odpowiedz, new URL(trasa.sciezka, opcje.adresApi), 'api_niedostepne',
+            opcje.zapiszPomiar && rozpocznijPomiar(zadanie.method ?? '', trasa.sciezka.replace('/functions/v1', ''), opcje.zapiszPomiar),
+          );
           return;
         case 'aplikacja':
           if ('port' in trasa.zrodlo) {

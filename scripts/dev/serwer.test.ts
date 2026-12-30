@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { zapewnijCertyfikat, type Certyfikat } from './certyfikat.ts';
+import type { PomiarZapytania } from './pomiar-api.ts';
 import { adresNasluchu, utworzSerwer } from './serwer.ts';
 
 let katalog: string;
@@ -239,6 +240,59 @@ describe('przekazywanie do Supabase', () => {
       const o = await pobierz('/api/health');
       expect(o.kod).toBe(502);
       expect(JSON.parse(o.tresc)).toEqual({ kod: 'api_niedostepne' });
+    } finally {
+      port = poprzedni;
+      drugi.close();
+    }
+  });
+});
+
+describe('#108: pomiar zapytań do API', () => {
+  it('zapytanie, na które bramka nie odpowiada, ma w pomiarze połączenie i wysłanie, bez pierwszego bajtu', async () => {
+    const pomiary: PomiarZapytania[] = [];
+    const milczy = createServer((z) => z.resume());
+    const drugi = utworzSerwer({
+      certyfikat,
+      nazwy: ['localhost'],
+      adresApi: `http://127.0.0.1:${await nasluchuj(milczy)}`,
+      aplikacje: [],
+      zapiszPomiar: (p) => pomiary.push(p),
+    });
+    const portDrugiego = await nasluchuj(drugi);
+    try {
+      const z = request({
+        host: '127.0.0.1', port: portDrugiego, path: '/api/zapisy?token=123456', method: 'POST', servername: 'localhost',
+        ca: certyfikat.ca, headers: { host: 'localhost' },
+      });
+      z.on('error', () => {});
+      milczy.once('request', (doBramki) => doBramki.on('end', () => z.destroy()));
+      z.end('dane');
+      await expect.poll(() => pomiary).toHaveLength(1);
+      expect(pomiary[0]).toMatchObject({ metoda: 'POST', sciezka: '/api/zapisy', ponowne: false, stan: 'przerwane' });
+      expect(pomiary[0]!.polaczenie).toBeTypeOf('number');
+      expect(pomiary[0]!.wyslane).toBeTypeOf('number');
+      expect(pomiary[0]!.pierwszyBajt).toBeUndefined();
+      expect(JSON.stringify(pomiary)).not.toMatch(/123456|dane/);
+    } finally {
+      drugi.close();
+      milczy.close();
+    }
+  });
+
+  it('niedziałająca bramka: pomiar bez połączenia', async () => {
+    const pomiary: PomiarZapytania[] = [];
+    const zajety = createServer();
+    const wolny = await nasluchuj(zajety);
+    await new Promise((ok) => zajety.close(ok));
+    const drugi = utworzSerwer({
+      certyfikat, nazwy: ['localhost'], adresApi: `http://127.0.0.1:${wolny}`, aplikacje: [], zapiszPomiar: (p) => pomiary.push(p),
+    });
+    const poprzedni = port;
+    port = await nasluchuj(drugi);
+    try {
+      expect((await pobierz('/api/health')).kod).toBe(502);
+      await expect.poll(() => pomiary).toHaveLength(1);
+      expect(pomiary[0]!.polaczenie).toBeUndefined();
     } finally {
       port = poprzedni;
       drugi.close();
