@@ -152,7 +152,7 @@ Paczka `redacta-wyglad-v10`, wybrane widoki w `docs/00-intake/zrodla/wyglad-v10/
 | Migracje | tak | Lokalna baza ma dane właściciela. ADR w 04-plan: typy klientów i licencja demo (zmiany zgodne wstecz, bez resetu) |
 | Nadużycie demo | tak | Limit liczy serwer. ADR w 04-plan: typy klientów i licencja demo (równoczesne użycie, ponowna rejestracja) |
 | Zgodność wyglądu trzech aplikacji | tak | ADR w 04-plan: wspólny wygląd i czcionki |
-| Treść strony wyprzedza produkt | tak | Strona opisuje anonimizację i AI, których jeszcze nie ma. Do publikacji w internecie potrzebna osobna decyzja właściciela |
+| Treść strony wyprzedza produkt | tak | Strona opisuje anonimizację i AI, których jeszcze nie ma. ADR w 04-plan: warunki publikacji strony. Wiadomo: teraz strona działa tylko lokalnie i bez dopisku (decyzja właściciela). Plan rozstrzyga, jak technicznie zablokować przypadkową publikację i co musi być spełnione przed nią: zgodność treści z działającymi funkcjami, dane ISKT, regulamin, sprawdzenie treści prawnej, decyzja właściciela |
 | Płatności, AI przetwarzające dane, upload | nie | Poza zakresem |
 
 ## Szacunek poglądowy
