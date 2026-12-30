@@ -43,9 +43,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | done | 1 | 7 Zapisy na start i wydanie | #87 merged | pass |
 | #93 | Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | done | 2 | 8 Sprawdź dokument | #100 merged | pass |
 | #94 | Przegląd ogólny w bazie i API oraz zapis z dwiema listami | done | 2 | 8 Sprawdź dokument | #101 merged | pass |
-| #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | todo | 0 | 8 Sprawdź dokument | - | - |
-| #96 | Wczytanie listy z pliku do działającej bazy | todo | 0 | 8 Sprawdź dokument | - | - |
-| #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | todo | 0 | 8 Sprawdź dokument | - | - |
+| #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | done | 1 | 8 Sprawdź dokument | #102 merged | pass |
+| #96 | Wczytanie listy z pliku do działającej bazy | review | 1 | 8 Sprawdź dokument | #103 open | pending |
+| #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | review | 1 | 8 Sprawdź dokument | #104 open | pending |
 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | todo | 0 | 8 Sprawdź dokument | - | - |
 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | todo | 0 | 8 Sprawdź dokument | - | - |
 <!-- sync-status:end -->
