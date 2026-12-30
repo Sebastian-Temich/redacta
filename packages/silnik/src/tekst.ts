@@ -29,6 +29,12 @@ function zamien(znak: string): string {
 }
 
 /**
+ * Dwie frazy z tym samym kluczem to dla silnika jedna fraza. Schemat list w packages/kontrakt importuje tę funkcję
+ * wprost z tego pliku, żeby powtórzenia liczył tak samo, dlatego plik nie może mieć zależności.
+ */
+export const kluczFrazy = (fraza: string) => ujednolic(fraza.trim()).tekst;
+
+/**
  * Jednakowa wielkość liter, pojedyncze spacje, jeden rodzaj myślnika i cudzysłowu, bez znaków niewidocznych.
  * Litera i jej osobno zapisany znak diakrytyczny („z” + kropka) to jeden znak.
  */

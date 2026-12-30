@@ -172,8 +172,11 @@ export type TrasaRedakcji = keyof OperacjeRedakcji;
 
 type RodzajPola = 'string' | 'number' | 'boolean' | 'object' | 'array';
 type Element<T> = T extends readonly (infer E)[] ? E : T;
-/** Każde pole typu musi mieć tu rodzaj, a `?` oznacza, że może być `null`. */
-export type Ksztalt<T> = { readonly [K in keyof T]-?: RodzajPola | `${RodzajPola}?` };
+/**
+ * Każde wymagane pole typu musi mieć tu rodzaj, a `?` oznacza, że może być `null`. Pole opcjonalne dostaje rodzaj
+ * dopiero wtedy, gdy API zaczyna je oddawać.
+ */
+export type Ksztalt<T> = { readonly [K in keyof T]: RodzajPola | `${RodzajPola}?` };
 
 export interface OpisTrasy<Wejscie, Wyjscie> {
   /** Wystarczy jedna z ról. */

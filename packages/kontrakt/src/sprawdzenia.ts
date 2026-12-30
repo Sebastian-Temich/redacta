@@ -5,6 +5,8 @@ import { czyObiekt, czyZPolami, HEX_64, jednaZ, pasuje, UUID } from './straznicy
 
 /** GET: sprawdzenia zalogowanej osoby w jej jednostce. POST: zapis statusów (`NoweSprawdzenie`). */
 export const SCIEZKA_SPRAWDZEN = '/api/sprawdzenia';
+/** GET: jak wyżej, z grupą i zapisami przeglądu ogólnego (`SprawdzenieZHistoriiWersji2`, ADR-012). */
+export const SCIEZKA_SPRAWDZEN_WERSJI_2 = `${SCIEZKA_SPRAWDZEN}?wersja=2`;
 /** GET: klucz organizacji do skrótu dokumentu. */
 export const SCIEZKA_KLUCZA = '/api/sprawdzenia/klucz';
 /** GET: wzór zapisu jednego punktu w wersji listy, na której zrobiono sprawdzenie. */
@@ -37,6 +39,12 @@ export interface NoweSprawdzenie {
   skrot: string;
   /** Stan według identyfikatora punktu. */
   wyniki: Record<string, StanPunktu>;
+}
+
+/** Zapis jednej z list użytych przy jednym „Sprawdź” (ADR-012). */
+export interface NoweSprawdzenieWersji2 extends NoweSprawdzenie {
+  /** UUID nadany przez panel, wspólny dla zapisów jednego sprawdzenia. Bez niego zapis jest osobnym sprawdzeniem. */
+  grupa?: string;
 }
 
 export interface ZapisaneSprawdzenie {
@@ -78,6 +86,11 @@ export interface ZapisDecyzji {
 export interface SprawdzenieZHistorii extends NoweSprawdzenie, ZapisaneSprawdzenie {
   /** Według identyfikatora punktu; punktu bez decyzji tu nie ma. */
   decyzje: Record<string, DecyzjaPunktu>;
+}
+
+export interface SprawdzenieZHistoriiWersji2 extends SprawdzenieZHistorii {
+  /** Brak albo `null`: zapis sprzed zmiany lub ze starszego panelu. */
+  grupa?: string | null;
 }
 
 export interface KluczSkrotu {
@@ -162,7 +175,10 @@ const poprawnePola = (d: Record<string, unknown>) =>
 
 /** Nieznane pole to błąd, więc tekst ani nazwa pliku nie przejdą nawet przez pomyłkę w panelu (W-08/K3). */
 export const czyNoweSprawdzenie = (dane: unknown): dane is NoweSprawdzenie =>
-  czyObiekt(dane) && Object.keys(dane).every((k) => POLA.includes(k)) && poprawnePola(dane);
+  czyZPolami(dane, POLA) && poprawnePola(dane);
+/** Jedyne nowe pole to grupa, więc rozpoznany rodzaj i sygnały też nie przejdą (ADR-011). */
+export const czyNoweSprawdzenieWersji2 = (dane: unknown): dane is NoweSprawdzenieWersji2 =>
+  czyZPolami(dane, [...POLA, 'grupa']) && poprawnePola(dane) && (dane.grupa === undefined || pasuje(dane.grupa, UUID));
 
 export const czyStartSprawdzenia = (dane: unknown): dane is StartSprawdzenia =>
   czyZPolami(dane, ['id', 'lista']) && pasuje(dane.id, UUID) && pasuje(dane.lista, LISTA);
@@ -185,13 +201,16 @@ const czyDecyzje = (w: unknown, wyniki: Record<string, unknown>) =>
       (d.powod === null || jednaZ(d.powod, POWODY)),
   );
 
+const POLA_HISTORII = [...POLA, 'kiedy', 'decyzje'];
+const czyWpisHistorii = (d: unknown, pola: readonly string[]): d is Record<string, unknown> =>
+  czyZPolami(d, pola) && poprawnePola(d) && typeof d.kiedy === 'string' &&
+  czyDecyzje(d.decyzje, d.wyniki as Record<string, unknown>);
+
 export const czyHistoria = (dane: unknown): dane is SprawdzenieZHistorii[] =>
+  Array.isArray(dane) && dane.every((d) => czyWpisHistorii(d, POLA_HISTORII));
+export const czyHistoriaWersji2 = (dane: unknown): dane is SprawdzenieZHistoriiWersji2[] =>
   Array.isArray(dane) &&
-  dane.every(
-    (d) =>
-      czyObiekt(d) && poprawnePola(d) && typeof d.kiedy === 'string' && Object.keys(d).length === POLA.length + 2 &&
-      czyDecyzje(d.decyzje, d.wyniki as Record<string, unknown>),
-  );
+  dane.every((d) => czyWpisHistorii(d, [...POLA_HISTORII, 'grupa']) && (d.grupa == null || pasuje(d.grupa, UUID)));
 
 export const czyZapisane = (dane: unknown): dane is ZapisaneSprawdzenie =>
   czyObiekt(dane) && pasuje(dane.id, UUID) && typeof dane.kiedy === 'string';
