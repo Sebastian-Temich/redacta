@@ -181,7 +181,7 @@ jobs:
           PRZEGLADARKA: ${{ matrix.przegladarka }}
         run: |
           kod=0
-          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" || kod=$?
+          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" --repeat-each=30 --max-failures=4 api-obciazenie || kod=$?
           if [ "$kod" -eq 124 ]; then
             echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
           fi

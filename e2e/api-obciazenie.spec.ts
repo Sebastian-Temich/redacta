@@ -12,11 +12,11 @@ test.skip(Boolean(process.env.BASE_URL), 'wymaga lokalnego Supabase');
 const HASLO = 'przykladowe-haslo-1';
 /** Kryterium z #68: tyle najwyżej czeka każde zapytanie. */
 const LIMIT = 5_000;
-const KOLEJNE = 200;
+const KOLEJNE = 100;
 const TORY = 8;
 const ROWNOLEGLE = 15;
 /** Zwykłe zapytanie zużywa około 2 ms procesora. Duża treść, odrzucana z kodem 422, przyspiesza wymianę procesu. */
-const DUZA_TRESC = { nazwa: 'x'.repeat(1_001), wersja: 1, dane: Array.from({ length: 200_000 }, (_, i) => i) };
+const DUZA_TRESC = { nazwa: 'x'.repeat(1_001), wersja: 1, dane: Array.from({ length: 1_000_000 }, () => []) };
 
 const sql = postgres({
   host: '127.0.0.1', port: 55622, database: 'postgres', username: 'postgres', password: 'postgres', max: 1,
@@ -86,6 +86,16 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
 
   const zapytaj = async (metoda: 'GET' | 'POST' | 'PUT', sciezka: string, oczekiwany: number, data?: object) => {
     const start = Date.now();
+    // EKSPERYMENT #68: co wisi i czy budzi to osobne zapytanie.
+    const zegar = setTimeout(() => {
+      void (async () => {
+        const sesje = await sql`select state, wait_event_type, wait_event, now() - state_change as od, left(query, 80) as q
+          from pg_stat_activity where datname = 'postgres' and client_addr is not null`;
+        const przed = Date.now() - start;
+        const zdrowie = await request.get('/api/health', { timeout: LIMIT }).then((o) => o.status(), (b) => String(b).split('\n')[0]);
+        console.log(`EKSPERYMENT ${new Date(start).toISOString()} ${metoda} ${sciezka}: pobudka po ${przed} ms, health ${zdrowie} do ${Date.now() - start} ms; baza ${JSON.stringify(sesje)}`);
+      })().catch((b) => console.log(`EKSPERYMENT błąd ${String(b)}`));
+    }, 2_500);
     try {
       const o = await request.fetch(sciezka, { method: metoda, headers: { authorization }, data, timeout: LIMIT });
       const tresc = await o.text();
@@ -93,7 +103,9 @@ test('#68: seria kolejnych i równoległych zapytań: każde ma odpowiedź w 5 s
     } catch (blad) {
       bledy.push(`${new Date(start).toISOString()} ${metoda} ${sciezka}: ${String(blad).split('\n')[0]}`);
     }
+    clearTimeout(zegar);
     czasy.push(Date.now() - start);
+    if (Date.now() - start > 2_000) bledy.push(`EKSPERYMENT ${new Date(start).toISOString()} ${metoda} ${sciezka}: koniec po ${Date.now() - start} ms`);
   };
 
   const znak = randomUUID().slice(0, 8);
