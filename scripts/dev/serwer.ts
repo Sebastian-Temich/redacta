@@ -114,6 +114,7 @@ function bezNaglowkowPolaczenia(naglowki: IncomingHttpHeaders): IncomingHttpHead
   return wynik;
 }
 
+let licznikProby = 0;
 function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, kodBledu: string, pomiar?: Pomiar) {
   const dalej = request(
     cel,
@@ -147,6 +148,11 @@ function przekaz(zadanie: IncomingMessage, odpowiedz: ServerResponse, cel: URL, 
     pomiar?.koniec(odpowiedz.writableFinished);
     dalej.destroy();
   });
+  // PRÓBA #108, do cofnięcia: co 40. zapytanie do API stoi 14,5 s.
+  if (pomiar && process.env.REDACTA_PROBA_OPOZNIENIE && ++licznikProby % 40 === 20) {
+    setTimeout(() => zadanie.pipe(dalej), 14_500);
+    return;
+  }
   zadanie.pipe(dalej);
 }
 
