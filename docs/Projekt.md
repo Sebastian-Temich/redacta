@@ -5,10 +5,10 @@ cykl: "M2-nowy-wyglad"
 etap_opis: "Odbiór i wydanie"
 postep_etapy: "4/5"
 postep_zadania: "18/18"
-czeka_na_ciebie: 0
+czeka_na_ciebie: 1
 eskalacje: 0
-nastepny_krok: "Review etapu odbiór i wydanie, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-30T17:06:47Z
+nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #88, review PASS)"
+ostatnia_synchronizacja: 2026-12-30T17:08:21Z
 ---
 
 # redacta
@@ -21,11 +21,12 @@ ostatnia_synchronizacja: 2026-12-30T17:06:47Z
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 4/5 · Zadania 18/18 w bieżącym zleceniu (łącznie 36)
 - **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Review etapu odbiór i wydanie, potem Twoja akceptacja
+- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #88, review PASS)
 
 ## Czeka na Ciebie
 
-Nic. Agenci pracują sami.
+1. Akceptacja: Odbiór i wydanie (PR #88, review PASS) (czeka 0 min)  
+   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #88`
 
 ## Zadania
 
