@@ -142,38 +142,5 @@ select unalike(
   '%Seq Scan%', 'czyszczenie używa indeksów: ' || tabela
 ) from (values ('prosby_o_dostep'), ('zapisy_na_start'), ('slady_demo')) as t (tabela);
 
--- JEDNORAZOWO (#59, iteracja 2): plany do raportu T-59, do usunięcia przed końcowym commitem.
-create temporary table plany_zapisu (nr integer, nazwa text, tresc text);
-insert into plany_zapisu
-select w.nr * 10 + a.nr, w.nazwa || ', ' || a.nazwa, replace(w.tresc, '$EMAIL', quote_literal('plan-' || w.nr || '-' || a.nr || '@zapis.example'))
-from (values
-  (1, 'PRZED zapis_moj_dodaj', $q$insert into redacta.zapisy_na_start as z (email, miejsce, strona, zgoda_wersja, potwierdzono)
-    values ($EMAIL, 'samodzielnie', 'konto', '1.0', now()) on conflict (email) do update set
-    strona = excluded.strona, zgoda_wersja = excluded.zgoda_wersja, zgoda_kiedy = now(), token_skrot = null, potwierdzono = now()
-    where z.potwierdzono is null returning z.id$q$),
-  (2, 'PO zapis_moj_dodaj', $q$insert into redacta.zapisy_na_start as z (email, miejsce, strona, zgoda_wersja, potwierdzono)
-    values ($EMAIL, 'samodzielnie', 'konto', '1.0', now()) on conflict (email) do update set
-    organizacja = null, miejsce = 'samodzielnie', prezentacja = false,
-    strona = excluded.strona, zgoda_wersja = excluded.zgoda_wersja, zgoda_kiedy = now(), token_skrot = null, potwierdzono = now()
-    where z.potwierdzono is null returning z.id$q$),
-  (3, 'zapis_moj_przygotuj', $q$insert into redacta.zapisy_na_start (email, miejsce, strona, zgoda_wersja, token_skrot)
-    values ($EMAIL, 'samodzielnie', 'konto', '1.0', encode(sha256($EMAIL::bytea), 'hex')) on conflict (email) do nothing returning id$q$),
-  (4, 'zapis_moj_potwierdz', $q$insert into redacta.zapisy_na_start as z (id, email, miejsce, strona, zgoda_wersja, potwierdzono)
-    values (gen_random_uuid(), $EMAIL, 'samodzielnie', 'konto', '1.0', now()) on conflict (email) do update set
-    organizacja = null, miejsce = 'samodzielnie', prezentacja = false,
-    strona = excluded.strona, zgoda_wersja = excluded.zgoda_wersja, zgoda_kiedy = now(), token_skrot = null, potwierdzono = now()
-    where z.potwierdzono is null$q$),
-  (5, 'zapis_moj_wycofaj', $q$delete from redacta.zapisy_na_start
-    where email = $EMAIL and token_skrot = encode(sha256($EMAIL::bytea), 'hex') and potwierdzono is null$q$)
-) as w (nr, nazwa, tresc)
-cross join (values (1, 'nowy adres'), (2, 'adres niepotwierdzony'), (3, 'adres potwierdzony')) as a (nr, nazwa);
-insert into redacta.zapisy_na_start (email, organizacja, miejsce, strona, zgoda_wersja, token_skrot, potwierdzono)
-select 'plan-' || w || '-' || a || '@zapis.example', 'Gmina', 'firma', '/', '1.0',
-  encode(sha256(('plan-' || w || '-' || a || '@zapis.example')::bytea), 'hex'), case when a = 3 then now() end
-from generate_series(1, 5) as w cross join generate_series(2, 3) as a;
-analyze redacta.zapisy_na_start;
-select diag('T-59: ' || (select count(*) from redacta.zapisy_na_start) || ' zapisów, ' || version());
-select diag(pg_temp.plan('T-59 ' || nazwa, tresc)) from plany_zapisu order by nr;
-
 select * from finish();
 rollback;
