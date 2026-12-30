@@ -33,3 +33,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #58: Limit demo w panelu Worda (PR #71)
 - #68: Lokalne API bez zawieszonych zapytań i testy E2E równolegle (PR #70)
 - #57: Oczekujące i typy klientów w panelu ISKT (PR #72)
+- #74: QA M5: w Wordzie nagłówek „Proponowany zapis” nachodzi na treść zapisu (PR #76)

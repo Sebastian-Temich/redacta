@@ -129,3 +129,5 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-30 | T-57 | `apps/iskt/src/strony/listy.test.tsx` („konflikt i awaria odczytu…”) raz padł pod obciążeniem jeszcze przed zmianami, a uruchomiony osobno przeszedł. | otwarta |
 | 2026-12-30 | QA M5 | (przyczyna: test) Automatyczna kontrola wyglądu nie wykrywa tekstów, które nachodzą na siebie. Rozszerzenie kontroli jest kryterium #74. | otwarta |
 | 2026-12-30 | QA M5 | (bez przyczyny) Na zrzutach z CI (Linux) małe nagłówki mają bardzo wąskie odstępy między słowami, a kreska w „Ź” i „Ś” jest przesunięta. Przyczyna niesprawdzona; obejrzeć na Macu `/regulamin` i dół dowolnego poradnika. | otwarta |
+| 2026-12-30 | T-74 | Dziennik pokazuje godzinę z sekundami, a `iskt-IsktDziennik.png` bez sekund. | otwarta |
+| 2026-12-30 | review PR #76 | Tabela „Konta ISKT” jest sprawdzana zwykłym adresem administratora (ok. 32 znaki), więc test słabo potwierdza, że długie adresy się mieszczą; dodaj konto z wyraźnie dłuższym adresem. Waga drobna, bo reguła dla innych tabel się nie zmieniła, a długą nazwę sprawdza tabela „Klienci”. (`e2e/iskt-klienci.spec.ts:430`) | otwarta |
