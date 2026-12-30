@@ -73,7 +73,21 @@ export const tytulKonta = (konto: Konto): string =>
 export const najpierwWybor = ({ wybor_dostepu, prosba }: Konto, hash: string): boolean =>
   wybor_dostepu === true && prosba === null && ![BEZ_WYBORU, DEMO_WYKORZYSTANE].includes(hash);
 
+/**
+ * Drogi do dostępu na ekranie bez dostępu. Osoba z listy organizacji, np. po cofnięciu dostępu, nie wyśle prośby
+ * z serwisu, więc pisze do ISKT. `prosba` to wtedy adres nowej wiadomości, a bez niej zostaje formularz.
+ */
+export function drogiDoDostepu(konto: Konto & Pick<DaneKonta, 'email'>, hash: string, adresIskt: string) {
+  if (konto.wybor_dostepu === false) {
+    const { dostep, tresc } = TEKSTY_KONTA.wiadomosc;
+    return { prosba: wiadomoscDoIskt(adresIskt, dostep, tresc(konto.email)), demo: false };
+  }
+  return { prosba: undefined, demo: hash !== DEMO_WYKORZYSTANE };
+}
+
 const POLA: Record<string, { komunikat: string; pola: string[] }> = {
+  // Formularze dostępu nie mają tego pola, więc komunikat nie wskazuje żadnego.
+  imie_nazwisko: { komunikat: KOMUNIKATY_DOSTEPU.imieNazwisko, pola: [] },
   zgody: { komunikat: KOMUNIKATY_DOSTEPU.zgody, pola: ['praca_zawodowa'] },
   organizacja: { komunikat: KOMUNIKATY_DOSTEPU.organizacja, pola: ['organizacja'] },
   rodzaj: { komunikat: KOMUNIKATY_DOSTEPU.rodzaj, pola: ['rodzaj'] },

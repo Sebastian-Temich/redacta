@@ -1,0 +1,82 @@
+/* Zapis na listę oczekujących na zielonej planszy. Plansza: styles/strona.css, pola: packages/wyglad. */
+.za-zapis {
+  color: var(--kolor-tekst);
+  margin-block: 42px;
+}
+
+.za-zapis .st-plansza__tlo {
+  align-items: flex-start;
+}
+
+.za-opis {
+  display: flex;
+  flex: 1 1 min(320px, 100%);
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.za-opis p {
+  font-weight: 500;
+  line-height: 1.55;
+  max-width: 46ch;
+}
+
+.za-kontakt {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.za-kontakt a {
+  font-weight: 600;
+  padding: 4px 0;
+}
+
+.za-formularz {
+  flex: 1.5 1 min(440px, 100%);
+  min-width: 0;
+}
+
+.za-formularz form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.za-rzad {
+  display: grid;
+  gap: 18px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.za-zapis .wybor {
+  font-weight: 500;
+}
+
+.za-zgoda {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Czerwony tekst na zieleni jest nieczytelny, więc komunikat ma własne tło. */
+.za-zapis .blad:not(:empty) {
+  background: var(--kolor-tlo-bledu);
+  border-radius: var(--promien-pole);
+  margin-top: 0;
+  padding: 10px 14px;
+}
+
+.za-zapis .blad:empty {
+  margin-top: -18px;
+}
+
+.za-komunikat:not(:empty) {
+  background: var(--kolor-tlo);
+  border-radius: var(--promien-przycisk);
+  color: var(--kolor-akcent);
+  font-size: 19px;
+  font-weight: 600;
+  padding: 20px 24px;
+}

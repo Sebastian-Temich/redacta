@@ -46,7 +46,10 @@ export function nasluchuj(f: (z: Zdarzenie) => void) {
 }
 const powiadom = (z: Zdarzenie) => sluchacze.forEach((f) => f(z));
 
-async function wyslij<W>(metoda: string, sciezka: string, tresc: unknown, token: string | undefined): Promise<W> {
+/** `plik`: treść udanej odpowiedzi to `Blob`, a nie JSON. */
+async function wyslij<W>(
+  metoda: string, sciezka: string, tresc: unknown, token: string | undefined, plik = false,
+): Promise<W> {
   let odpowiedz: Response;
   let dane: unknown;
   try {
@@ -59,6 +62,7 @@ async function wyslij<W>(metoda: string, sciezka: string, tresc: unknown, token:
       ...(tresc === undefined ? {} : { body: JSON.stringify(tresc) }),
       signal: AbortSignal.timeout(LIMIT_CZASU_MS),
     });
+    if (plik && odpowiedz.ok) return (await odpowiedz.blob()) as W;
     const tekst = await odpowiedz.text();
     dane = tekst ? JSON.parse(tekst) : undefined;
   } catch {
@@ -80,10 +84,10 @@ function odnow(): Promise<void> {
 }
 
 /** Zapytanie do API. Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia je raz. */
-export async function zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown): Promise<W> {
+export async function zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown, plik = false): Promise<W> {
   const token = tokeny()?.token;
   try {
-    return await wyslij<W>(metoda, sciezka, tresc, token);
+    return await wyslij<W>(metoda, sciezka, tresc, token, plik);
   } catch (blad) {
     if (!(blad instanceof BladZadania) || !token) throw blad;
     if (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli') powiadom('uprawnienia');
@@ -91,7 +95,7 @@ export async function zadanie<W = unknown>(metoda: string, sciezka: string, tres
     try {
       // Inne zapytanie mogło już odnowić sesję.
       if (tokeny()?.token === token) await odnow();
-      return await wyslij<W>(metoda, sciezka, tresc, tokeny()?.token);
+      return await wyslij<W>(metoda, sciezka, tresc, tokeny()?.token, plik);
     } catch (drugi) {
       if (drugi instanceof BladZadania && drugi.status === 401) {
         zapomnij();
@@ -100,4 +104,15 @@ export async function zadanie<W = unknown>(metoda: string, sciezka: string, tres
       throw drugi;
     }
   }
+}
+
+/** Pobiera plik z tą samą sesją co zapytania i zapisuje go w folderze pobranych. Zwykły odnośnik nie miałby tokenu. */
+export async function pobierzPlik(sciezka: string, nazwa: string): Promise<void> {
+  const adres = URL.createObjectURL(await zadanie<Blob>('GET', sciezka, undefined, true));
+  const odnosnik = document.createElement('a');
+  odnosnik.href = adres;
+  odnosnik.download = nazwa;
+  odnosnik.click();
+  // Safari zaczyna zapis dopiero po kliknięciu, więc adres musi chwilę działać.
+  setTimeout(() => URL.revokeObjectURL(adres), 10_000);
 }

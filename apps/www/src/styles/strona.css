@@ -126,7 +126,18 @@
 }
 
 .st-menu__akcja {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   margin-left: auto;
+}
+
+/* `nav a` z serwis.css zmienia odstępy i wagę odnośników w menu. */
+.st-menu .st-menu__akcja .przycisk {
+  align-self: auto;
+  font-size: 16px;
+  padding: 8px 18px;
 }
 
 .st-menu .st-logowanie {

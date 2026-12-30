@@ -125,8 +125,11 @@ select is(redacta.zapis_moj(), false, 'niepotwierdzony zapis się nie liczy');
 select is(redacta.zapis_moj_dodaj('konto', '1.0') ->> 'nowy', 'true', 'konto potwierdza swój adres');
 select lives_ok('select redacta.konto_usun()', 'usunięcie konta');
 reset role;
-select results_eq($$select organizacja, token_skrot from redacta.zapisy_na_start where email = 'demo@osoba.example'$$,
-  $$values ('Moja Firma', null::text)$$, 'usunięcie konta nie usuwa zapisu');
+select results_eq(
+  $$select organizacja, miejsce, prezentacja, strona, token_skrot from redacta.zapisy_na_start where email = 'demo@osoba.example'$$,
+  $$values (null::text, 'samodzielnie', false, 'konto', null::text)$$,
+  'usunięcie konta nie usuwa zapisu, a dane z cudzego formularza w nim nie zostają'
+);
 
 -- Panel ISKT ----------------------------------------------------------------------------------------------------------------
 set local role service_role;

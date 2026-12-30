@@ -34,7 +34,8 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL('/informacja-o-danych');
 
     await page.goto('/');
-    await expect(page.getByText(/zapisz się/i)).toHaveCount(0);
+    await stopka.getByRole('link', { name: 'Lista oczekujących', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Zapisz się na listę oczekujących', exact: true })).toBeInViewport();
     await menu(page).getByRole('link', { name: 'Zaloguj się', exact: true }).click();
     await expect(page).toHaveURL('/logowanie');
   });

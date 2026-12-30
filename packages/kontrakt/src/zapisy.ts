@@ -8,7 +8,7 @@ export const SCIEZKI_ZAPISOW = {
   potwierdz: '/api/zapisy/potwierdz',
   /** POST bez logowania: `WypisanieZapisu`. */
   wypisz: '/api/zapisy/wypisz',
-  /** POST i DELETE osoby zalogowanej. Adres pochodzi wyłącznie z sesji. */
+  /** GET, POST (`NowyMojZapis`) i DELETE osoby zalogowanej; odpowiedź: `MojZapis`. Adres pochodzi wyłącznie z sesji. */
   moje: '/api/zapisy/moje',
 } as const;
 /** Panel ISKT. GET: `ZapisNaStart[]`. */
@@ -41,6 +41,11 @@ export interface WypisanieZapisu {
   token: string;
 }
 
+/** „Powiadom mnie”: na koncie w serwisie albo w panelu Worda. */
+export interface NowyMojZapis {
+  strona: 'konto' | 'word';
+}
+
 export interface MojZapis {
   zapisany: boolean;
 }
@@ -63,7 +68,11 @@ export const KONTRAKT_ZAPISU_NA_START = {
 } as const;
 /** Potwierdzenie i wypisanie. */
 export const KONTRAKT_TOKENU_ZAPISU = { sukces: [200], bledy: { ...AWARIA, 400: ['zly_token'], 429: ['za_duzo_prob'] } } as const;
-export const KONTRAKT_MOJEGO_ZAPISU = { sukces: [200], bledy: { ...SESJA, 403: ['brak_dostepu'] } } as const;
+/** 403 i 422 tylko przy dodaniu: zapisać się z konta może osoba w demo. */
+export const KONTRAKT_MOJEGO_ZAPISU = {
+  sukces: [200],
+  bledy: { ...SESJA, 403: ['brak_dostepu'], 422: ['niepoprawne_dane'] },
+} as const;
 export const KONTRAKT_LISTY_ZAPISOW = { sukces: [200], bledy: ADMIN } as const;
 export const KONTRAKT_USUNIECIA_ZAPISU = { sukces: [204], bledy: { ...ADMIN, 404: ['nie_znaleziono'] } } as const;
 
@@ -77,6 +86,7 @@ export const czyPotwierdzenieZapisu = (d: unknown): d is PotwierdzenieZapisu =>
   czyZPolami(d, ['token']) && pasuje(d.token, HEX_64);
 export const czyWypisanieZapisu = (d: unknown): d is WypisanieZapisu =>
   czyZPolami(d, ['id', 'token']) && pasuje(d.id, UUID) && pasuje(d.token, HEX_64);
+export const czyNowyMojZapis = (d: unknown): d is NowyMojZapis => czyZPolami(d, ['strona']) && jednaZ(d.strona, ['konto', 'word']);
 export const czyMojZapis = (d: unknown): d is MojZapis => czyObiekt(d) && typeof d.zapisany === 'boolean';
 export const czyListaZapisow = (dane: unknown): dane is ZapisNaStart[] =>
   Array.isArray(dane) &&

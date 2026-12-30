@@ -34,11 +34,11 @@ export function utworzApi(z: Zaleznosci) {
   api.route('/konto', trasyKonta(z));
   api.route('/urzadzenia', trasyUrzadzen(z));
   api.route('/dostep', trasyDostepu(z));
-  api.route('/zapisy', trasyZapisow());
+  api.route('/zapisy', trasyZapisow(z));
   api.route('/admin', trasyAdmina(z));
   // Po trasyAdmina: jej kontrola roli i drugiego składnika obejmuje wszystko pod /admin.
   api.route('/admin/oczekujace', trasyOczekujacych(z));
-  api.route('/admin', trasyListyZapisow());
+  api.route('/admin', trasyListyZapisow(z));
   api.route('/redakcja', trasyRedakcji(z));
 
   api.notFound((c) => c.json({ kod: 'nie_znaleziono' }, 404));

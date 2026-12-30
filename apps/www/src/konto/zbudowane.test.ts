@@ -5,7 +5,10 @@ import path from 'node:path';
 import { build } from 'astro';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const FORMULARZE = ['rejestracja', 'potwierdz', 'logowanie', 'haslo', 'haslo/nowe', 'dostep/demo', 'dostep/organizacja'];
+const FORMULARZE = [
+  'rejestracja', 'potwierdz', 'logowanie', 'haslo', 'haslo/nowe', 'dostep/demo', 'dostep/organizacja', 'zapis/potwierdz',
+  'zapis/wypisz',
+];
 const STRONY = [...FORMULARZE, 'dostep', 'konto', 'instalacja', 'regulamin', 'informacja-o-danych'];
 /** Tryb demo dla osoby wprowadza W-22; pozostałe strony nadal o nim nie mówią. */
 const Z_DEMO = ['dostep', 'dostep/demo', 'dostep/organizacja', 'konto', 'regulamin', 'informacja-o-danych'];
@@ -38,7 +41,7 @@ describe.each(STRONY)('/%s', (strona) => {
   });
 
   it('W-17/K4: nie wspomina o anonimizacji, ocenie AI ani sklepie, a o demo tylko tam, gdzie wprowadza je W-22', () => {
-    expect(tresc(strona)).not.toMatch(/anonimiz|\bAI\b|sztuczn\w+ inteligencj|marketplace|appsource|sklep|powiadom mnie/i);
+    expect(tresc(strona)).not.toMatch(/anonimiz|\bAI\b|sztuczn\w+ inteligencj|marketplace|appsource|sklep/i);
     if (!Z_DEMO.includes(strona)) expect(tresc(strona)).not.toMatch(/\bdemo\b/i);
   });
 });

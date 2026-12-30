@@ -4,7 +4,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { plikDocx, zdanie } from '../../odczyt/plikTestowy.ts';
 import {
-  alarm, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, przejdzDoTresci, status, udawaneApi,
+  alarm, EMAIL, idz, kliknij, kliknijGotowy, naglowek, otworz, paczkaList, posprzataj, przejdzDoTresci, status, udawaneApi,
   uprawnienia, wDemo, wrocDoPanelu, zalogowany, type UdawaneApi,
 } from '../../testy.tsx';
 
@@ -153,7 +153,7 @@ describe('W-22/K5: koniec demo', () => {
     expect(przewin).toHaveBeenCalledWith(0, 0);
     expect(screen.getByText('To był ostatni dokument w trybie demo. Zapisane raporty zostają u Ciebie.')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Co dalej?' })).toBeTruthy();
-    expect(screen.queryByText(/Powiadom mnie/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Powiadom mnie' })).toBeTruthy();
     await przejdzDoTresci();
     expect(api.historia).toHaveLength(1);
 
@@ -191,6 +191,42 @@ describe('W-22/K5: koniec demo', () => {
       await naglowek(START);
       panel.zamknij();
     }
+  });
+});
+
+describe('W-24/K6: „Powiadom mnie” na ekranie końca', () => {
+  const TRASA = 'POST /api/zapisy/moje';
+  const NAPISZEMY = `Napiszemy na ${EMAIL}`;
+  async function otworzKoniec() {
+    api.dostep.tresc = wDemo(5);
+    window.location.hash = '#/koniec-demo';
+    const panel = otworz({ pakiet: umowa });
+    await naglowek(KONIEC);
+    return panel;
+  }
+
+  it('zapisuje raz, zmienia przycisk w „Napiszemy na” i adres, a po ponownym otwarciu to pamięta', async () => {
+    const panel = await otworzKoniec();
+    kliknij('Powiadom mnie');
+    kliknij('Zapisujemy…');
+    await status(NAPISZEMY);
+    expect(screen.queryByRole('button', { name: 'Powiadom mnie' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText(NAPISZEMY));
+    expect(api.zapytania.filter((z) => z.trasa === TRASA).map((z) => z.tresc)).toEqual([{ strona: 'word' }]);
+    panel.zamknij();
+    await otworzKoniec();
+    await status(NAPISZEMY);
+    expect(api.ile(TRASA)).toBe(1);
+  });
+
+  it('po awarii zostaje przycisk, którym można spróbować ponownie', async () => {
+    await otworzKoniec();
+    api.zamiast[TRASA] = { status: 500, tresc: { kod: 'blad_serwera' } };
+    kliknij('Powiadom mnie');
+    await alarm('Nie możemy połączyć się z Redactą. Sprawdź internet i spróbuj ponownie.');
+    delete api.zamiast[TRASA];
+    await kliknijGotowy('Powiadom mnie');
+    await status(NAPISZEMY);
   });
 });
 

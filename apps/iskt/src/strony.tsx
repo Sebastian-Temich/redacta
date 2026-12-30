@@ -1,6 +1,6 @@
 import type { RolaIskt } from '@redacta/kontrakt';
 import type { ComponentType } from 'react';
-import { BEZ_DOKUMENTOW, OCZEKUJACE } from './komunikaty.ts';
+import { BEZ_DOKUMENTOW, OCZEKUJACE, ZAPISY } from './komunikaty.ts';
 import { DokumentyTestowe } from './strony/DokumentyTestowe.tsx';
 import { Dziennik } from './strony/Dziennik.tsx';
 import { Klient } from './strony/Klient.tsx';
@@ -11,6 +11,7 @@ import { NowaOrganizacja } from './strony/NowaOrganizacja.tsx';
 import { Oczekujace } from './strony/oczekujace/Oczekujace.tsx';
 import { Przepisy } from './strony/Przepisy.tsx';
 import { Wersja } from './strony/Wersja.tsx';
+import { Zapisy } from './strony/zapisy/Zapisy.tsx';
 
 export interface Strona {
   /** Adres względem /iskt, np. /klienci. */
@@ -44,6 +45,7 @@ export const strony: Strona[] = [
   { sciezka: '/klienci/nowa', role: ADMINISTRATOR, Widok: NowaOrganizacja },
   { sciezka: '/klienci/:id', role: ADMINISTRATOR, Widok: Klient },
   { sciezka: '/oczekujace', etykieta: OCZEKUJACE.tytul, role: ADMINISTRATOR, licznik: true, Widok: Oczekujace },
+  { sciezka: '/zapisy', etykieta: ZAPISY.tytul, role: ADMINISTRATOR, Widok: Zapisy },
   { sciezka: '/przepisy', etykieta: 'Przepisy', role: REDAKCJA, Widok: Przepisy },
   { sciezka: '/listy', etykieta: 'Listy', role: REDAKCJA, Widok: Listy },
   { sciezka: '/listy/:id/wersje/:wersja', role: REDAKCJA, Widok: Wersja },

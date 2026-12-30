@@ -1,0 +1,68 @@
+---
+/** Formularz zapisu na listę oczekujących (W-24), ten sam na stronie głównej i w poradnikach (www-Main.png). */
+import { MIEJSCA_UZYCIA } from '@redacta/kontrakt';
+import { daneIskt } from '../../strona/ustawienia.ts';
+import { TEKSTY_ZAPISU as T, ZDANIA } from '../../zapis/teksty.ts';
+import { twardeSpacje as t } from '../poradnik/spacje.ts';
+import './zapis.css';
+
+const strona = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+const { email, telefon } = daneIskt();
+---
+
+<section id="zapis" class="st-plansza za-zapis" aria-labelledby="zapis-tytul">
+  <div class="st-plansza__tlo">
+    <div class="za-opis">
+      <h2 id="zapis-tytul" class="st-h2">{t(T.tytul)}</h2>
+      <p>{t(ZDANIA[strona]!)}</p>
+      {
+        (email || telefon) && (
+          <div class="za-kontakt">
+            <p>{T.pytanie}</p>
+            {email && <a href={`mailto:${email}`}>{email}</a>}
+            {telefon && <a href={`tel:${telefon.replace(/[^\d+]/g, '')}`}>{telefon}</a>}
+          </div>
+        )
+      }
+    </div>
+    <div class="za-formularz">
+      <noscript><p class="za-komunikat">{T.bezSkryptu}</p></noscript>
+      <form method="post" novalidate hidden data-strona={strona}>
+        <div class="pole">
+          <label for="email">{T.email}</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="za-rzad">
+          <div class="pole">
+            <label for="organizacja">{T.organizacja}</label>
+            <input id="organizacja" name="organizacja" type="text" autocomplete="organization" />
+          </div>
+          <div class="pole">
+            <label for="miejsce">{T.miejsce}</label>
+            <select id="miejsce" name="miejsce" required>
+              <option value="">{T.wybierz}</option>
+              {MIEJSCA_UZYCIA.map((m) => <option value={m}>{T.miejsca[m]}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="wybor">
+          <input id="prezentacja" name="prezentacja" type="checkbox" />
+          <label for="prezentacja">{T.prezentacja}</label>
+        </div>
+        <p class="za-zgoda">
+          {T.zgoda}{' '}
+          <a href="/informacja-o-danych">{T.informacja}</a>
+        </p>
+        <p id="blad" class="blad" role="alert"></p>
+        <button type="submit" class="przycisk">{T.wyslij}</button>
+      </form>
+      <p id="wynik" class="za-komunikat" role="status" tabindex="-1"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { uruchomZapis } from '../../zapis/formularz.ts';
+
+  uruchomZapis();
+</script>

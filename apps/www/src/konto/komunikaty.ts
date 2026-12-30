@@ -36,6 +36,7 @@ export const KOMUNIKATY_DOSTEPU = {
   organizacja: 'Wpisz nazwę organizacji.',
   rodzaj: 'Wybierz rodzaj organizacji.',
   nip: 'NIP ma 10 cyfr. Sprawdź numer.',
+  imieNazwisko: 'Na koncie brakuje imienia i nazwiska. Napisz do ISKT.',
   awaria: 'Nie udało się połączyć z serwisem. Spróbuj ponownie za chwilę.',
   wlaczanie: 'Włączamy demo…',
   wysylanie: 'Wysyłamy prośbę…',
@@ -135,7 +136,10 @@ export const TEKSTY_KONTA = {
     brakRedacty: 'Twoja organizacja nie ma jeszcze Redacty?',
     prezentacja: 'Umów prezentację',
   },
-  poDemo: { tytul: 'Co po zakończeniu demo?', opis: 'Dostęp dla osób pracujących samodzielnie jest w przygotowaniu.' },
+  poDemo: {
+    tytul: 'Co po zakończeniu demo?',
+    opis: 'Dostęp dla osób pracujących samodzielnie jest w przygotowaniu. Możemy dać Ci znać, gdy będzie gotowy.',
+  },
   wiadomosc: {
     dostep: 'Prośba o dostęp do Redacty',
     tresc: (email: string) => `Proszę o dostęp do Redacty dla konta ${email}.`,
@@ -169,14 +173,20 @@ export const REGULAMIN = {
 
 export const INFORMACJA_O_DANYCH = {
   tytul: 'Informacja o przetwarzaniu danych',
-  wstep: 'Co dzieje się z danymi Twojego konta. Tekst do sprawdzenia przez prawnika.',
+  wstep: 'Co dzieje się z danymi Twojego konta i zapisu na listę oczekujących. Tekst do sprawdzenia przez prawnika.',
   punkty: [
-    { id: 'administrator', tytul: 'Administrator', tresc: 'Administratorem danych konta jest ISKT.' },
+    { id: 'administrator', tytul: 'Administrator', tresc: 'Administratorem danych konta i listy oczekujących jest ISKT.' },
     {
       id: 'dane',
       tytul: 'Jakie dane konta przetwarzamy',
       tresc:
         'Imię i nazwisko, e-mail, przypisanie do organizacji oraz to, kto i kiedy sprawdzał dokument, według której listy i z jakim wynikiem. W prośbie o dostęp także nazwa, rodzaj i NIP organizacji, a przy włączeniu demo Twoje zgody. Hasła nie znamy, bo przechowujemy tylko jego skrót.',
+    },
+    {
+      id: 'lista-oczekujacych',
+      tytul: 'Lista oczekujących',
+      tresc:
+        'E-mail, organizacja (jeśli ją podasz), miejsce, w którym użyjesz Redacty, prośba o prezentację, strona zapisu oraz wersja i czas zgody. Używamy ich tylko do wiadomości o starcie Redacty i prezentacji. Zapis bez potwierdzenia usuwamy po 7 dniach, potwierdzony po 12 miesiącach, a gdy się wypiszesz, od razu. Usunięcie konta nie usuwa zapisu: wypisz się na koncie albo linkiem z wiadomości.',
     },
     { id: 'czego-nie', tytul: 'Czego nie zapisujemy', tresc: 'Treści dokumentów i nazw plików.' },
     { id: 'cel', tytul: 'Cel i podstawa prawna', tresc: OD_PRAWNIKA },
