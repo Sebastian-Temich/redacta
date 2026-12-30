@@ -844,6 +844,7 @@ Nie ma stałego monitoringu. Przed pokazem sprawdź `https://localhost:3443/api/
 - Panel ISKT nie ma usuwania szkicu.
 - **Testy automatyczne** używają atrapy Worda. Przechodzą w Chromium i WebKit.
 - Lokalne API jest wolniejsze niż wcześniej, bo każde zapytanie uruchamia nowy proces. To celowe ustawienie, które usuwa błędy zapisu.
+- W testach w CI pojedyncze zapytania do lokalnego API czasem czekały kilka sekund. W ostatniej próbie (około 3000 zapytań) to się nie powtórzyło, ale przyczyna nie jest znana, więc może wrócić. Gdy ekran długo czeka albo pokaże błąd połączenia, spróbuj ponownie i zanotuj godzinę.
 - Redacta działa tylko, gdy iMac, Docker i serwer są włączone.
 - Szczegółowo da się sprawdzić tylko umowę powierzenia. Inne dokumenty mają sam przegląd ogólny.
 - Kopia bazy nie robi się sama.
