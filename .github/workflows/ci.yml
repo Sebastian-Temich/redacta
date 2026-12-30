@@ -130,7 +130,7 @@ jobs:
         czesc: [1, 2]
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
-    timeout-minutes: 35
+    timeout-minutes: 38
     steps:
       # Porty projektu leżą w zakresie efemerycznym Linuksa: bez rezerwacji może je zająć dowolne połączenie
       # wychodzące i supabase start pada z „address already in use”. Pierwszy krok, przed pobieraniem czegokolwiek.
@@ -155,18 +155,16 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.wersja }}-${{ matrix.przegladarka }}
       - name: Przeglądarka Playwright
+        # Drugie zabezpieczenie: skrypt sam kończy się przed upływem 10 minut, z komunikatem ::error.
+        timeout-minutes: 11
         env:
           PRZEGLADARKA: ${{ matrix.przegladarka }}
           TRAFIENIE: ${{ steps.pw-cache.outputs.cache-hit }}
         run: |
           # Z cache tylko zależności systemowe (apt), bez cache także pobranie przeglądarek.
           if [ "$TRAFIENIE" = true ]; then set -- install-deps; else set -- install --with-deps; fi
-          kod=0
-          timeout 8m pnpm exec playwright "$@" "$PRZEGLADARKA" || kod=$?
-          if [ "$kod" -ne 0 ]; then
-            echo "::error title=Instalacja przeglądarek Playwright::playwright $1 przerwany po 8 min albo nieudany (kod $kod; sieć, CDN, apt). To nie jest błąd kodu PR: ponów job poleceniem gh run rerun ${{ github.run_id }} --failed."
-            exit 1
-          fi
+          # 3 próby z twardym limitem czasu; exec, żeby anulowanie kroku trafiło do skryptu.
+          exec node scripts/dev/instalacja-przegladarki.ts "$@" "$PRZEGLADARKA"
       - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
         with:
           version: 2.121.0
