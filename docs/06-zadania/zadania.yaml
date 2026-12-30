@@ -1,0 +1,188 @@
+# Plan: docs/04-plan/plan.md w rewizji 14a5ef8, rozpisano 2026-12-30 (UTC)
+# Ścieżki designu są względem docs/00-intake/zrodla/sprawdz-dokument/. Gdy plansza różni się od karty, wygrywa karta.
+# Nikt nie uruchamia lokalnej bazy (shctl db): ma dane właściciela. Migracje, pgTAP i E2E sprawdza CI.
+# Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Nie szukaj jej ani nie odtwarzaj: kod, testy i raporty
+# używają wyłącznie zmyślonych punktów i fraz, jak w zasady-przyklad.json.
+zadania:
+  - id: T28
+    tytul: Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku
+    cel: >-
+      Trzy aplikacje i API mają jeden opis przeglądu ogólnego i jedno miejsce, które rozpoznaje dokument (W-18, W-19,
+      ADR-011, ADR-012). Karty: docs/00-intake/funkcje/W-18.md i W-19.md („Pola i walidacja”), kryterium W-18/K11.
+      Design: brak, bez ekranów. Nowe pola typów i odpowiedzi są opcjonalne tam, gdzie API jeszcze ich nie oddaje.
+      Poza zakresem: baza, trasy API (T29) i ekrany (T30, T32).
+    kryteria:
+      - "Schemat listy zna rodzaj ogolna i szczegolowa oraz wszystkie pola i limity z tabeli W-19, a pola jednego rodzaju w drugim, waga krytyczna w ogólnej i zła liczba fraz sygnału są błędem; dotychczasowe listy bez nowych pól są poprawne, a dokument testowy może mieć oczekiwany rodzaj (test jednostkowy, przykładowa lista ogólna ze zmyślonymi punktami w packages/silnik/dane)"
+      - "Reguły dla panelu w wersji 2 mają rodzaj listy i punktu, sygnały, rozpoznanie i zastąpione punkty, a nie mają warunków spełnienia, wzorów ani przepisów; bez wersji zostaje dotychczasowy kształt; schematy zapisu i historii w wersji 2 mają opcjonalną grupę, a w dotychczasowych jest ona nieznanym polem (test jednostkowy)"
+      - "Czyste funkcje silnika zwracają rozpoznany rodzaj z pewnością, spełnione sygnały (liczą się różne frazy), punkty dotyczące dokumentu, punkty pokazane i punkty do zapisu, według ADR-011; są testy: tytuł, tytuł po numerze i wielkimi literami, tytuł w tabeli i z łamaniem wiersza, aneks, wzmianka w treści, załącznik w środku, dwie listy z tym samym tytułem, brak list, dokument z samym sygnałem danych"
+      - "W-18/K11: Given 180 000 znaków i dwie listy po 100 punktów, when działa silnik razem z rozpoznaniem i sygnałami, then wynik jest do 2 sekund (test jednostkowy; próba w Wordzie zostaje właścicielowi)"
+      - "Kopia silnika dla API w supabase/functions/_shared jest odświeżona, a wszystkie dotychczasowe testy API, panelu i ISKT przechodzą bez zmiany zachowania"
+    pliki:
+      - packages/kontrakt/src/
+      - packages/silnik/
+      - supabase/functions/_shared/
+    testy: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+    zaleznosci: []
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: backend
+    stack: [supabase]
+    db_migracja: false
+
+  - id: T29
+    tytul: Przegląd ogólny w bazie i API oraz zapis z dwiema listami
+    cel: >-
+      Każda osoba z dostępem dostaje przegląd ogólny, a sprawdzenie z dwiema listami liczy się raz (W-18, W-19, ADR-011,
+      ADR-012). Karty: docs/00-intake/funkcje/W-18.md i W-19.md; kryteria W-19/K1, K2, K5, K6, K7, K10, K11 od strony
+      serwera. Design: brak, bez ekranów. Nie uruchamiaj shctl db. Poza zakresem: ekrany (T30, T32), wczytanie z pliku (T31).
+    kryteria:
+      - "W-19/K7: Given istniejące listy, licencje, sprawdzenia i dokumenty testowe, when działa migracja, then ich treść, wersje i liczniki się nie zmieniają, a stare funkcje i odpowiedzi bez wersji=2 działają jak dotąd i nie pokazują przeglądu ogólnego (pgTAP i przejście ze starych danych w jobie baza, test API)"
+      - "W-19/K1 i W-19/K2: Given szkic przeglądu ogólnego, when ktoś zapisuje punkt krytyczny przez API albo wprost w bazie lub zakłada drugi przegląd, then dostaje odmowę z karty W-19 (pgTAP i test API)"
+      - "W-19/K5 i W-19/K6: Given nowa licencja bez list, when osoba pobiera /api/listy?wersja=2, then dostaje przegląd ogólny bez warunków spełnienia i wzorów; przeglądu nie ma w /api/admin/listy i nie da się go dodać do licencji; po wygaśnięciu działa jak lista szczegółowa, a osoba bez dostępu nic nie dostaje (pgTAP i test API)"
+      - "W-19/K10 i W-19/K11 po stronie serwera: testy listy z frazami rozpoznania zapisują rozpoznany rodzaj, publikacja jest odrzucona przy pustym albo innym rodzaju i po każdej zmianie fraz do czasu nowych testów, a testy przeglądu ogólnego porównują pokazany i ukryty (pgTAP i test API)"
+      - "Dwa zapisy z tą samą grupą to jedno sprawdzenie na koncie, w historii (limit 50) i w demo, także przy dwóch równoczesnych zapisach i ponowieniu; decyzja zmieniająca tekst aktualizuje skrót w całej grupie; cudza grupa, druga lista tego samego rodzaju i inna jednostka dostają odmowę, a dane sprzed zmiany liczą się jak dotąd (pgTAP, test równoczesny, test API)"
+      - "Zmiana przeglądu ogólnego pojawia się w zmianach list na koncie, a każda nowa lub zmieniona funkcja bazy ma test pozytywny i odmowy dla innych ról (pgTAP)"
+    pliki:
+      - supabase/migrations/
+      - supabase/tests/
+      - supabase/functions/api/
+      - packages/kontrakt/src/
+      - .github/workflows/ci.yml
+    testy: pnpm lint && pnpm typecheck && pnpm test packages/kontrakt supabase/functions
+    zaleznosci: [T28]
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: baza
+    stack: [supabase]
+    db_migracja: true
+
+  - id: T30
+    tytul: Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT
+    cel: >-
+      Ekspert prowadzi przegląd ogólny i uczy Redactę nowych rodzajów dokumentów bez programisty (W-19). Karta:
+      docs/00-intake/funkcje/W-19.md; kryteria W-19/K1, K3, K4, K10, K11 od strony ekranu. Design: iskt-IsktListy.png,
+      pozostałe układy opisuje karta. Poza zakresem: serwer (T29), wczytanie z pliku (T31), Word (T32).
+    kryteria:
+      - "Z menu Listy ekspert zakłada przegląd ogólny, który jest pierwszy z podpisem „w każdym dokumencie”; gdy już istnieje, widzi komunikat z karty (e2e iskt-listy.spec.ts wchodzi z /iskt/listy)"
+      - "W-19/K1 po stronie formularza: Given punkt przeglądu, when ekspert go edytuje, then wybiera rodzaj i kiedy pokazywać, nie widzi wagi krytycznej, a frazy i liczby sygnałów mają walidację i komunikaty z tabeli W-19 (test komponentu)"
+      - "W-19/K3: Given lista szczegółowa, when ekspert wpisuje frazy z tytułu, frazy z treści i zastąpione punkty i ją publikuje, then /api/listy?wersja=2 je oddaje, a błędny punkt daje komunikat z karty (e2e)"
+      - "W-19/K4: Given dokument testowy z oczekiwanym rodzajem Nierozpoznany, when lista go rozpoznaje, then testy nie przechodzą, a tabela pokazuje rozpoznany i oczekiwany rodzaj słowem (e2e)"
+      - "W-19/K10 i W-19/K11: Given brakujący oczekiwany rodzaj albo zły wynik pokazany/ukryty, when ekspert ogląda szkic, then widzi liczbę dokumentów do uzupełnienia albo różnicę i zablokowaną publikację, a po poprawie i testach może ją zrobić (e2e)"
+      - "Porównanie wersji pokazuje zmiany nowych pól, wybór list w licencji nie ma przeglądu ogólnego, a kontrola axe i układ przy 390 px przechodzą (e2e w iskt-listy.spec.ts i test komponentu; iskt-klienci.spec.ts zmienia T32)"
+    pliki:
+      - apps/iskt/src/
+      - e2e/iskt-listy.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/iskt && pnpm build
+    zaleznosci: [T29]
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite]
+    db_migracja: false
+
+  - id: T31
+    tytul: Wczytanie listy z pliku do działającej bazy
+    cel: >-
+      Właściciel dodaje gotową listę jednym poleceniem na iMacu, bez przepisywania i bez kasowania danych (W-19, ADR-011).
+      Karta: docs/00-intake/funkcje/W-19.md; kryteria W-19/K8, K9. Design: brak, polecenie. Wejście: pnpm dane:dodaj
+      --plik ŚCIEŻKA. Poza zakresem: testy i publikacja listy, które zostają w panelu ISKT.
+    kryteria:
+      - "W-19/K9: Given działająca baza z danymi i plik, when właściciel uruchamia polecenie, then w jednej transakcji powstaje szkic nowej listy albo nowej wersji istniejącej, z brakującymi regulacjami i przepisami oraz dokumentami testowymi, a reszta danych się nie zmienia; ponowienie niczego nie dubluje, a błąd w pliku niczego nie zapisuje (test w jobie CI baza na prawdziwej bazie i test jednostkowy; zmiana w scripts/dane/ uruchamia job baza przez WZORCE_BAZA w ci.yml, a job ma Node i pnpm)"
+      - "Plik może też tylko uzupełnić istniejącą listę: frazy rozpoznania, zastąpione punkty, nowe dokumenty testowe i oczekiwany rodzaj w istniejących dokumentach, które go nie mają; treść punktów kopiuje z obowiązującej wersji, a istniejący szkic daje odmowę z wyjaśnieniem, bez nadpisania (test w jobie baza)"
+      - "Polecenie ma --sprawdz, które waliduje plik i pokazuje liczby zmian bez zapisu, odmawia pliku z katalogu repozytorium i bazy spoza lokalnego adresu, a komunikaty podają miejsce i kod błędu bez treści pliku (test jednostkowy)"
+      - "W-19/K8: Given eksport i import danych, when odtworzymy bazę, then rodzaj listy, sygnały, frazy rozpoznania, zastąpione punkty i oczekiwany rodzaj są takie same, a starszy plik eksportu nadal się wczytuje (test jednostkowy i job baza)"
+      - "scripts/dane/README.md opisuje kształt pliku na zmyślonym przykładzie, polecenie, sprawdzenie i cofnięcie, czyli usunięcie albo pozostawienie szkicu w panelu ISKT"
+    pliki:
+      - scripts/dane/
+      - package.json
+      - .github/workflows/ci.yml
+    testy: pnpm lint && pnpm typecheck && pnpm test scripts/dane
+    zaleznosci: [T29]
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: baza
+    stack: [supabase]
+    db_migracja: false
+
+  - id: T32
+    tytul: Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie
+    cel: >-
+      Użytkownik sprawdza dowolny dokument i widzi jeden wynik (W-18). Karta: docs/00-intake/funkcje/W-18.md; kryteria
+      W-18/K2–K7, K10, K12–K15. Design: word-PanelStart.png, word-PanelLista.png, word-PanelNiepewny.png,
+      word-PanelInny.png, word-PanelBezUwag.png; układ wyniku i punktów opisuje karta. Panel prosi API o wersja=2.
+      Poza zakresem: raport w dwóch częściach (T33; do tego czasu raport obejmuje listę szczegółową albo sam przegląd), anonimizacja, ocena AI.
+    kryteria:
+      - "Ekran startowy ma przycisk Sprawdź dokument, który otwiera wybór „Jak sprawdzić ten dokument?”. W-18/K2: Given umowa serwisowa ze wzmianką o powierzeniu, when otwiera się wybór, then zaznaczone jest Ogólnie; W-18/K13: Szczegółowo bez rodzaju daje komunikat z karty i nie zaczyna sprawdzenia; W-18/K14: druga lista w licencji pojawia się bez zmiany kodu, a z kodu znika stała umowa_powierzenia; testy innych części, które wchodzą na dawny ekran startowy (dostep-demo, iskt-oczekujace, iskt-klienci), przechodzą przez nowy wybór (e2e panel-start.spec.ts wchodzi z /panel/ i test komponentu)"
+      - "W-18/K3 i W-18/K5: Given umowa powierzenia, when użytkownik wybiera Sprawdź, then wynik ma dwie części bez zastąpionych punktów, a po zmianie na Ogólnie ma tylko przegląd z tymi punktami (e2e panel-wyniki.spec.ts)"
+      - "W-18/K12 i stany z karty: przegląd działa bez zaznaczonych list w licencji, lista poza licencją i brak przeglądu mają swoje komunikaty, a grupy pokazują najpierw 5 punktów i Pokaż wszystkie z aria-expanded (test komponentu i e2e)"
+      - "W-18/K6, W-18/K4 i W-18/K15: Given sprawdzenie z dwiema listami, when użytkownik otwiera Moje konto i wraca do dokumentu, then licznik rośnie o jeden, także w demo, i widać obie części, również po wstawieniu zapisu; gdy nie ma punktów do zapisania (żaden nie dotyczy dokumentu albo tylko nieznalezione Zwróć uwagę), zapis nie idzie, a dokument ze wszystkimi informacjami jest zapisany (e2e i test komponentu)"
+      - "W-18/K7: Given punkt Zwróć uwagę, when użytkownik go otwiera, then widzi fragment, przechodzi do niego w dokumencie i może dodać komentarz, wybrać Treść wystarcza albo Pomiń bez powodu; komentarz Redacty nie włącza sygnałów ani rozpoznania (e2e i test jednostkowy)"
+      - "W-18/K10: Given dokument ze zdaniem kontrolnym w tytule, when przechodzi pełny przebieg, then w ruchu sieciowym i logach nie ma zdania ani rozpoznanego rodzaju poza identyfikatorem użytej listy; kontrola axe i układ przy 320 i 380 px przechodzą (e2e)"
+    pliki:
+      - apps/panel/src/
+      - e2e/panel-start.spec.ts
+      - e2e/panel-wyniki.spec.ts
+      - e2e/panel-demo.spec.ts
+      - e2e/panel-konto.spec.ts
+      - e2e/panel-decyzje.spec.ts
+      - e2e/panel-raport.spec.ts
+      - e2e/panel-logowanie.spec.ts
+      - e2e/dostepnosc.spec.ts
+      - e2e/dostep-demo.spec.ts
+      - e2e/iskt-oczekujace.spec.ts
+      - e2e/iskt-klienci.spec.ts
+      - e2e/atrapy/
+      - e2e/qa/
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: [T29]
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite]
+    db_migracja: false
+
+  - id: T33
+    tytul: Jeden raport z listy szczegółowej i przeglądu ogólnego
+    cel: >-
+      Użytkownik oddaje jeden raport z całego sprawdzenia (W-18). Karta: docs/00-intake/funkcje/W-18.md; kryteria
+      W-18/K8, K9. Design: word-PanelRaport.png. Wejście: wynik → Utwórz raport. Poza zakresem: nowe formaty raportu.
+    kryteria:
+      - "W-18/K9: Given sprawdzenie z dwiema listami, when powstaje raport PDF i Word, then ma dwie części w kolejności z ekranu, wersję i stan prawny każdej listy oraz liczbę punktów pominiętych, bo nie dotyczą dokumentu (test jednostkowy treści obu formatów i e2e panel-raport.spec.ts wchodzi z wyniku)"
+      - "Raport tylko z przeglądu ogólnego ma jedną część, a raport z samej listy szczegółowej wygląda jak dotąd; decyzje i fragmenty „Zwróć uwagę” są w swojej części (test jednostkowy)"
+      - "W-18/K8: Given wszystkie teksty panelu i raport z przykładowych dokumentów, when test je przeszukuje, then nie ma stwierdzenia zgodności ani niezgodności z prawem; dozwolone jest tylko zdanie z karty, że brak uwag nie oznacza zgodności (test jednostkowy)"
+      - "Raport nazywa stany „Nie znaleźliśmy informacji” i „Zwróć uwagę”, a kontrola axe ekranu raportu przechodzi (e2e)"
+    pliki:
+      - apps/panel/src/raport/
+      - apps/panel/src/ekrany/raport/
+      - apps/panel/src/teksty.test.ts
+      - e2e/panel-raport.spec.ts
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: [T32]
+    milestone: 8 Sprawdź dokument
+    typ: feature
+    kategoria: frontend
+    stack: [react, vite]
+    db_migracja: false
+
+  - id: T34
+    tytul: Dokumentacja „Sprawdź dokument” i scenariusz pokazu
+    cel: >-
+      Właściciel aktualizuje lokalną wersję, publikuje przegląd ogólny i przechodzi pokaz bez pomocy (W-18, W-19). Karta:
+      brak, dokumentacja. Design: brak. Poza zakresem: kod aplikacji, teksty strony i treść prawdziwych punktów.
+    kryteria:
+      - "docs/wydanie/techniczna/pokaz.md ma aktualizację krok po kroku (kopia, pobranie, instalacja, migracje bez resetu, start), wczytanie pliku przez pnpm dane:dodaj ze sprawdzeniem i ponowieniem, testy i publikację w panelu ISKT oraz scenariusze O-19–O-25; ścieżka pliku jest parametrem, bez treści punktów"
+      - "docs/wydanie/produktowa/uzytkownik.md opisuje wybór Ogólnie i Szczegółowo, dwie części wyniku, Zwróć uwagę, raport i granice przeglądu, a dla eksperta ISKT przegląd ogólny i frazy rozpoznania; nie pisze o zgodności dokumentu z prawem"
+      - "Trzy uwagi z docs/backlog-drobne.md do PR 88 są poprawione: liczba prób w uzytkownik.md i README.md, zastrzeżenie o Wstaw zapis w uzytkownik.md i krok „gdy błąd” przy O-12 w pokaz.md"
+      - "README.md i AGENTS.md opisują nowe polecenie i odpowiedzi API z wersja=2, a wszystkie odnośniki w README.md prowadzą do istniejących plików (sprawdzone poleceniem w raporcie); bash scripts/check-dod.sh i node scripts/dev/dane-w-repo.ts przechodzą"
+    pliki:
+      - docs/wydanie/produktowa/
+      - docs/wydanie/techniczna/
+      - README.md
+      - AGENTS.md
+    testy: bash scripts/check-dod.sh && node scripts/dev/dane-w-repo.ts
+    zaleznosci: [T30, T31, T33]
+    milestone: 8 Sprawdź dokument
+    typ: docs
+    kategoria: frontend
+    stack: [astro, react, supabase]
+    db_migracja: false
