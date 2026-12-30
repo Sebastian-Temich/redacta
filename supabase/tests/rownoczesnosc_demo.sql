@@ -15,7 +15,10 @@ select pg_temp.polacz('a');
 select pg_temp.polacz('b');
 
 create temporary table sprzatanie (sql text);
+-- Wydanej wersji nie usunie nawet właściciel tabeli, więc na czas sprzątania wyzwalacz jest wyłączony.
 insert into sprzatanie values ($$
+  begin;
+  alter table redacta.wersje_list disable trigger wersje_list_niezmienne;
   do $do$
   declare
     v_klienci uuid[] := array(select organizacja_id from redacta.osoby where email like '%@demo-rownoczesnie.example');
@@ -31,6 +34,8 @@ insert into sprzatanie values ($$
     delete from redacta.wersje_list where lista_id = 'lista_rownoczesna';
     delete from redacta.listy where id = 'lista_rownoczesna';
   end $do$;
+  alter table redacta.wersje_list enable trigger wersje_list_niezmienne;
+  commit;
 $$);
 -- Najpierw resztki po przerwanym przebiegu.
 select extensions.dblink_exec('a', sql) from sprzatanie;
@@ -128,6 +133,20 @@ select is(pg_temp.wynik_b(), 'RD409 juz_rozpatrzona', 'W-23/K3: druga decyzja wi
 
 select extensions.dblink_disconnect('b');
 select extensions.dblink_exec('a', sql) from sprzatanie;
+-- Zatwierdzone resztki psułyby następne pliki testów, np. listę oczekujących w zapisy.sql.
+select is(zostalo, '', 'po teście nic nie zostaje, a ochrona wersji działa') from extensions.dblink('a', $$
+  select concat_ws(', ',
+    case when exists (select 1 from auth.users where email like '%@demo-rownoczesnie.example') then 'konta' end,
+    case when exists (select 1 from redacta.osoby where email like '%@demo-rownoczesnie.example') then 'osoby' end,
+    case when exists (select 1 from redacta.organizacje g where g.typ = 'osoba'
+      and not exists (select 1 from redacta.osoby o where o.organizacja_id = g.id)) then 'klienci' end,
+    case when exists (select 1 from redacta.prosby_o_dostep where user_id::text like 'cccccccc-0000-4000-8000-%') then 'prośby' end,
+    case when exists (select 1 from redacta.slady_demo where adres_hmac in (repeat('c', 64), repeat('d', 64))) then 'ślady demo' end,
+    case when exists (select 1 from redacta.dziennik where kto::text like 'cccccccc-0000-4000-8000-%') then 'dziennik' end,
+    case when exists (select 1 from redacta.listy where id = 'lista_rownoczesna') then 'lista' end,
+    case when exists (select 1 from pg_catalog.pg_trigger where tgname = 'wersje_list_niezmienne' and tgenabled <> 'O') then 'wyłączony wyzwalacz' end
+  )
+$$) as t (zostalo text);
 select extensions.dblink_disconnect('a');
 
 select * from finish();

@@ -224,7 +224,7 @@ begin
     select id into v_jednostka from redacta.jednostki where organizacja_id = v_organizacja;
   end if;
   -- Kończy demo i oznacza prośbę. Konto jest potwierdzone, więc token zaproszenia nie jest potrzebny.
-  v_osoba := redacta.osoba_dodaj(v_jednostka, v_imie, v_email, p_rola, null) ->> 'osoba_id';
+  v_osoba := (redacta.osoba_dodaj(v_jednostka, v_imie, v_email, p_rola, null) ->> 'osoba_id')::uuid;
   select organizacja_id into v_organizacja from redacta.osoby where id = v_osoba;
   perform redacta.dopisz_dziennik(
     'oczekujace.przypisanie', v_organizacja, v_osoba, null,

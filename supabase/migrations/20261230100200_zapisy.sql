@@ -153,8 +153,11 @@ $$;
 -- Działa dla każdej sesji, bo zapis z demo zostaje po przejściu do organizacji.
 create function redacta.zapis_moj_usun() returns boolean
 language plpgsql security definer set search_path = '' as $$
+declare
+  -- Nie w warunku: planista wykonałby tam moj_adres() już przy planowaniu, więc odmowę bez sesji zgłaszałby też lint.
+  v_email constant text := redacta.moj_adres();
 begin
-  delete from redacta.zapisy_na_start where email = redacta.moj_adres();
+  delete from redacta.zapisy_na_start where email = v_email;
   return found;
 end;
 $$;
