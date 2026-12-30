@@ -35,7 +35,7 @@ Bez nowych.
 ### Bezpieczeństwo
 
 - Tekst dokumentu, tytuł i rozpoznany rodzaj nie wychodzą z komputera. Na serwer idą tylko identyfikatory punktów i stany, jak dotąd.
-- Przegląd ogólny dostaje każda osoba z ważnym dostępem. Warunki spełnienia punktów i wzory nie trafiają do reguł panelu.
+- Przegląd ogólny dostaje każda osoba, której API oddaje listy, na zasadach z ADR-011; po wygaśnięciu licencji tylko wynik na komputerze. Warunki spełnienia punktów i wzory nie trafiają do reguł panelu.
 - Serwer przyjmuje grupę tylko w obrębie jednej osoby i dwóch różnych list. Baza sprawdza uprawnienia tak samo jak przy zwykłym zapisie.
 - Treść punktów przeglądu jest poza repozytorium. Testy i przykłady używają wyłącznie zmyślonych punktów, a raporty i logi CI nie cytują prawdziwych.
 
@@ -87,6 +87,8 @@ T30, T31 i T32 idą równolegle, bo mają osobne pliki. Czekają na T29, bo ich 
 | Próba w Wordzie, w tym czas na długim dokumencie | odbiorem | Scenariusze O-19–O-25 |
 | Konta prod i staging, DNS, `STAGING_DB_URL`, zmienne prod w Vercel | zleceniem z chmurą | Teraz nie dotyczy |
 
+Zadanie orkiestratora: próba W-18/K1 na ośmiu prywatnych dokumentach, na iMacu i poza CI, po scaleniu T28 i ponownie przed odbiorem. W repozytorium zostaje sam wynik w raporcie QA kamienia 8.
+
 ## Ryzyka
 
 | Ryzyko | Skutek | Działanie (ADR, spike, dowody) | Właściciel |
@@ -122,7 +124,7 @@ Na dokumentach fikcyjnych. Kroki w prawdziwym Wordzie wykonuje człowiek.
 
 ## Gotowość środowiska
 
-`shctl doctor --json`, 2026-12-30: 0 błędów. Docker działa, wolne 37 GB. Uwagi bez wpływu na plan: kopia notatek redacta w Obsidianie czeka na odświeżenie, repo `sh-test-adopt` jest oznaczone do usunięcia.
+`shctl doctor --json`, 2026-12-30T17:51Z: 0 błędów. Docker działa, wolne 36 GB. Uwagi bez wpływu na plan: kopia notatek redacta w Obsidianie czeka na odświeżenie, repo `sh-test-adopt` jest oznaczone do usunięcia.
 
 ## Następny krok
 
