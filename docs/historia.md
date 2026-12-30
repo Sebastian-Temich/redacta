@@ -5,15 +5,14 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30, po zamknięciu testów: wszystkie 17 zadań zlecenia zamknięte (#49–#60, #68, #74, #78, #79, #84), raporty QA kamieni 5–7 na `main`.
+2026-12-30T18:00Z, cykl M3-sprawdz-dokument: specyfikacja, plan i zadania są na `main` (PR #90, #91, #92), kamień 8 „Sprawdź dokument”, zadania #93–#99 (T28–T34).
 
-- Następne: etap `wydanie` (PR z `stage/wydanie`, review, odbiór właściciela). Gałąź czeka na zgodę właściciela, bo zgoda na zapis z głównego klonu wymieniała tylko cztery inne gałęzie etapów.
-- Przyczyna jednorazowego zastoju API w CI (PR #80) nadal nieznana; test obciążenia wypisze dane, gdy się powtórzy.
-- Autoryzacja: wpisy właściciela z 2026-12-30 w `decyzje.md`; tylko lokalnie, bez płatnych usług, produkcji i sekretów. Specyfikację, założenia Z1–Z20 i plan właściciel przegląda w trakcie prac.
-- `shctl doctor` z 2026-12-30T01:44Z: 0 błędów.
-- Decyzje orkiestratora do potwierdzenia przez właściciela: E-004 (A) i E-005 (A).
-- Niepotwierdzone w prawdziwym Wordzie: próby 8 i 10–12, drugi Mac, przejście całego pokazu, akceptacja treści listy i umów.
-- Lokalna baza ma konto administratora właściciela: nie resetować i nie zatrzymywać. Migracje kamieni 6 i 7 oraz klucz dodaje właściciel po pełnej kopii (`docs/wydanie/techniczna/pokaz.md`).
+- Kolejność: #93 → #94 → #95, #96 i #97 równolegle → #98 → #99, potem QA kamienia 8 i etap `wydanie`. Odbiór robi właściciel.
+- Autoryzacja: wpis właściciela z 2026-12-30 w `decyzje.md` (praca nocna nad „Sprawdź dokument”); tylko lokalnie, bez płatnych usług, produkcji, sekretów i zmian w bazie właściciela.
+- Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT.
+- `shctl doctor` z 2026-12-30T18:00Z: 0 błędów, wolne 37 GB. Otwartych eskalacji brak.
+- Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11, „Wstaw zapis” oraz scenariusze O-11–O-18 z poprzedniego zlecenia.
+- Lokalna baza ma dane właściciela: nie resetować i nie zatrzymywać. Nowe migracje dodaje właściciel po pełnej kopii (`docs/wydanie/techniczna/pokaz.md`).
 
 ## Dziennik etapów
 
@@ -74,6 +73,7 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-30 `06-zadania`: in-progress
 - 2026-12-30 `06-zadania`: review
 - 2026-12-30 `06-zadania`: iteracja 2 (FAIL review PR #92)
+- 2026-12-30 `06-zadania`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

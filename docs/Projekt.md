@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M3-sprawdz-dokument"
-etap_opis: "Rozpisanie zadań"
-postep_etapy: "2/5"
-postep_zadania: "0/0"
+etap_opis: "Realizacja, kamień 8 Sprawdź dokument"
+postep_etapy: "3/5"
+postep_zadania: "0/7"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu rozpisanie zadań, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2026-12-30T17:57:53Z
+nastepny_krok: "Start #93"
+ostatnia_synchronizacja: 2026-12-30T18:00:05Z
 ---
 
 # redacta
@@ -17,11 +17,12 @@ ostatnia_synchronizacja: 2026-12-30T17:57:53Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Rozpisanie zadań
+- **Etap:** Realizacja, kamień 8 Sprawdź dokument
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
-- **Postęp:** Etapy 2/5 · Zadania 0/0 w bieżącym zleceniu (łącznie 36)
-- **Co się dzieje:** etap rozpisanie zadań w review
-- **Następny krok:** Review etapu rozpisanie zadań, potem Twoja akceptacja
+- **Postęp:** Etapy 3/5 · Zadania 0/7 w bieżącym zleceniu (łącznie 43)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #93
+- **Szacowany czas:** ok. 2 h 33 min pracy agentów (7 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
@@ -29,7 +30,22 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (1)
+
+| Zadanie | Kamień | Zależności |
+|---|---|---|
+| #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | 8 Sprawdź dokument | brak |
+
+### Zaplanowane (6)
+
+| Zadanie | Kamień | Czeka na |
+|---|---|---|
+| #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | 8 Sprawdź dokument | #93 |
+| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | 8 Sprawdź dokument | #94 |
+| #96 Wczytanie listy z pliku do działającej bazy | 8 Sprawdź dokument | #94 |
+| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | #94 |
+| #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | 8 Sprawdź dokument | #97 |
+| #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | 8 Sprawdź dokument | #95, #96, #98 |
 
 ### Zrobione w bieżącym zleceniu (0)
 

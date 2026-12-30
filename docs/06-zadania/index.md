@@ -41,6 +41,13 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | done | 1 | 6 Typy klientów i demo | #81 merged | pass |
 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | done | 2 | 7 Zapisy na start i wydanie | #85 merged | pass |
 | #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | done | 1 | 7 Zapisy na start i wydanie | #87 merged | pass |
+| #93 | Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | todo | 0 | 8 Sprawdź dokument | - | - |
+| #94 | Przegląd ogólny w bazie i API oraz zapis z dwiema listami | todo | 0 | 8 Sprawdź dokument | - | - |
+| #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | todo | 0 | 8 Sprawdź dokument | - | - |
+| #96 | Wczytanie listy z pliku do działającej bazy | todo | 0 | 8 Sprawdź dokument | - | - |
+| #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | todo | 0 | 8 Sprawdź dokument | - | - |
+| #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | todo | 0 | 8 Sprawdź dokument | - | - |
+| #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | todo | 0 | 8 Sprawdź dokument | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -86,4 +93,11 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | QA-M6-2 | #79 | QA M6: instalacja przeglądarki w CI nie zawiesza testów | - |
 | QA-M7-1 | #84 | QA M7: test obciążenia pokazuje, co wstrzymało lokalne API | - |
 | QA-M7-2 | #86 | QA M7: wstawienie śledzonej zmiany i przywrócenie danych w Word online | - |
+| T28 | #93 | Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | - |
+| T29 | #94 | Przegląd ogólny w bazie i API oraz zapis z dwiema listami | #93 |
+| T30 | #95 | Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | #94 |
+| T31 | #96 | Wczytanie listy z pliku do działającej bazy | #94 |
+| T32 | #97 | Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | #94 |
+| T33 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | #97 |
+| T34 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | #95, #96, #98 |
 <!-- shctl:mapa:end -->
