@@ -234,6 +234,18 @@ describe('szkic', () => {
     expect(await wywolaj('POST', '/listy', { nazwa: ' ' })).toEqual({ status: 422, tresc: { kod: 'nazwa_listy' } });
   });
 
+  // Reguły przeglądu ogólnego sprawdza przeglad.test.ts, a tu są odmowy z kontraktu.
+  it('W-19: drugi przegląd daje 409, a zastąpiony punkt spoza przeglądu 422', async () => {
+    await utworz('/listy', { nazwa: 'Przegląd przykładowy', rodzaj: 'ogolna' });
+    expect(await wywolaj('POST', '/listy', { nazwa: 'Drugi przegląd', rodzaj: 'ogolna' })).toEqual({
+      status: 409, tresc: { kod: 'przeglad_istnieje' },
+    });
+    const l = await lista();
+    const { rewizja } = await wersja(l);
+    const dane = { rewizja, powod: 'Zmiana przykładowa', tresc: tresc((t) => (t.zastepuje = ['nie-ma'])) };
+    expect(await wywolaj('PUT', adres(l), dane)).toEqual({ status: 422, tresc: { kod: 'zastapiony_punkt' } });
+  });
+
   it.each([
     ['punkt bez warunku', (t: TrescListy) => (t.punkty[2]!.warunek = ''), 'punkty[2].warunek'],
     ['punkt bez podstawy', (t: TrescListy) => (t.punkty[0]!.podstawa = ' '), 'punkty[0].podstawa'],
@@ -279,7 +291,7 @@ describe('umowy testowe', () => {
     const l = await lista();
     const [{ id } = { id: '' }] = (await wersja(l)).dokumenty;
     const u = (await wywolaj('GET', `/umowy-testowe/${id}`)).tresc as unknown as UmowaTestowaSzczegoly;
-    expect(u).toEqual({ ...kompletna, id, lista: l, rewizja: 1 });
+    expect(u).toEqual({ ...kompletna, id, lista: l, oczekiwany_rodzaj: null, rewizja: 1 });
     expect((await wywolaj('PUT', `/umowy-testowe/${id}`, { ...u, nazwa: 'Umowa przykładowa po zmianie' })).status).toBe(200);
     expect(await wywolaj('PUT', `/umowy-testowe/${id}`, u)).toEqual({ status: 409, tresc: { kod: 'konflikt_wersji' } });
     expect((await wywolaj('GET', '/umowy-testowe')).tresc).toContainEqual({

@@ -26,12 +26,12 @@ insert into redacta.osoby (organizacja_id, jednostka_id, user_id, imie_nazwisko,
 insert into auth.audit_log_entries (id, payload)
   select gen_random_uuid(), json_build_object('actor_id', md5('u' || nr % 20000)::uuid, 'action', 'login')
   from generate_series(1, 200000) as nr;
--- 200 000 sprawdzeń, po 10 na osobę, każde z 3 punktami.
+-- 200 000 sprawdzeń, po 10 na osobę, każde z 3 punktami, co drugie z grupą.
 insert into redacta.wersje_list (id, lista_id, numer, tresc)
   values ('ffffffff-0000-4000-8000-000000000001', 'umowa_powierzenia', '9999.1', '{"punkty": []}');
-insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot, kiedy)
+insert into redacta.sprawdzenia (osoba_id, id, organizacja_id, jednostka_id, wersja_id, zakres, dokument_skrot, kiedy, grupa_id)
   select o.id, gen_random_uuid(), o.organizacja_id, o.jednostka_id, 'ffffffff-0000-4000-8000-000000000001', 'dokument',
-    repeat('a', 64), now() - n * interval '1 day'
+    repeat('a', 64), now() - n * interval '1 day', case when n % 2 = 0 then gen_random_uuid() end
   from redacta.osoby o cross join generate_series(1, 10) as n where o.email like '%@plany.example';
 insert into redacta.wyniki_sprawdzen (osoba_id, sprawdzenie_id, punkt_id, stan)
   select osoba_id, id, p, 'jest' from redacta.sprawdzenia cross join unnest(array['audyt', 'czas', 'forma']) as p;
@@ -77,9 +77,22 @@ set local client_min_messages = notice;
 select unalike(pg_temp.plan(nazwa, tresc), '%Seq Scan%', 'zapytanie używa indeksów: ' || nazwa) from zapytania;
 -- Wersji list jest kilka, więc ich pełny odczyt jest w porządku; tabele sprawdzeń rosną.
 select doesnt_match(
-  pg_temp.plan('sprawdzenia_moje', pg_temp.tresc('sprawdzenia_moje')), 'Seq Scan on (sprawdzenia|wyniki_sprawdzen|decyzje)',
-  'historia sprawdzeń z decyzjami używa indeksów'
-);
+  pg_temp.plan(funkcja, pg_temp.tresc(funkcja)), 'Seq Scan on (sprawdzenia|wyniki_sprawdzen|decyzje)',
+  'historia sprawdzeń z decyzjami używa indeksów: ' || funkcja
+) from (values ('sprawdzenia_moje'), ('sprawdzenia_moje_wersji_2')) as f (funkcja);
+select matches(
+  pg_temp.plan('sprawdzenie_zapisz_w_grupie, odczyt grupy', replace(replace(
+    substring(pg_temp.tresc('sprawdzenie_zapisz_w_grupie') from 'select dokument_skrot into[^;]*'),
+    'into v_skrot', ''), 'p_grupa', quote_literal(s.grupa_id) || '::uuid')),
+  'sprawdzenia_grupa_idx', 'odczyt grupy używa jej indeksu'
+) from (select grupa_id from redacta.sprawdzenia where grupa_id is not null limit 1) s;
+select doesnt_match(
+  pg_temp.plan('decyzja_zapisz, skrót grupy', replace(replace(replace(replace(
+    substring(pg_temp.tresc('decyzja_zapisz') from 'update redacta\.sprawdzenia[^;]*'),
+    'p_skrot', 'repeat(''b'', 64)'), 'v_osoba', quote_literal(s.osoba_id) || '::uuid'),
+    'p_sprawdzenie', quote_literal(s.id) || '::uuid'), 'v_grupa', quote_literal(s.grupa_id) || '::uuid')),
+  'Seq Scan', 'zmiana skrótu grupy używa indeksów'
+) from (select osoba_id, id, grupa_id from redacta.sprawdzenia where grupa_id is not null limit 1) s;
 select doesnt_match(
   pg_temp.plan('decyzja_zapisz, odczyt sprawdzenia', replace(replace(replace(replace(
     substring(pg_temp.tresc('decyzja_zapisz') from 'select w\.lista_id[^;]*'),

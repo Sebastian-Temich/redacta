@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import {
-  czyNoweSprawdzenie, czyStartSprawdzenia, czyZapisDecyzji, type KluczSkrotu, type SprawdzenieZHistorii, type WynikStartu,
-  type WzorPunktu, type ZapisaneSprawdzenie,
+  czyNoweSprawdzenieWersji2, czyStartSprawdzenia, czyZapisDecyzji, type KluczSkrotu, type SprawdzenieZHistoriiWersji2,
+  type WynikStartu, type WzorPunktu, type ZapisaneSprawdzenie,
 } from '../../../../packages/kontrakt/src/index.ts';
 import type { Zapytanie } from '../baza.ts';
 import { BladApi } from '../bledy.ts';
@@ -33,9 +33,11 @@ export function trasySprawdzen(z: Zaleznosci) {
   const trasy = new Hono<Srodowisko>();
   trasy.use('*', wymagajSesji(z), wymagajUrzadzenia);
 
+  /** Bez `wersja=2` dotychczasowy kształt i tylko listy szczegółowe (ADR-012). */
   trasy.get('/', async (c) => {
+    const funkcja = c.req.query('wersja') === '2' ? 'sprawdzenia_moje_wersji_2' : 'sprawdzenia_moje';
     const w = await zLicencja(z, c, (q) =>
-      q<{ sprawdzenia: SprawdzenieZHistorii[] }>('select redacta.sprawdzenia_moje() as sprawdzenia'),
+      q<{ sprawdzenia: SprawdzenieZHistoriiWersji2[] }>(`select redacta.${funkcja}() as sprawdzenia`),
     );
     return c.json(w.sprawdzenia);
   });
@@ -58,12 +60,16 @@ export function trasySprawdzen(z: Zaleznosci) {
 
   trasy.post('/', async (c) => {
     const dane = await pola(c);
-    if (!czyNoweSprawdzenie(dane)) throw new BladApi(422, 'niepoprawne_dane');
-    const { id, lista, wersja, zakres, skrot, wyniki } = dane;
+    if (!czyNoweSprawdzenieWersji2(dane)) throw new BladApi(422, 'niepoprawne_dane');
+    const { id, grupa, lista, wersja, zakres, skrot, wyniki } = dane;
+    const parametry = [id, lista, wersja, zakres, skrot, JSON.stringify(wyniki)];
     const w = await zLicencja(z, c, (q) =>
-      q<{ kiedy: Date }>('select redacta.sprawdzenie_zapisz($1, $2, $3, $4, $5, $6::text::jsonb) as kiedy', [
-        id, lista, wersja, zakres, skrot, JSON.stringify(wyniki),
-      ]),
+      grupa
+        ? q<{ kiedy: Date }>(
+            'select redacta.sprawdzenie_zapisz_w_grupie($1, $7, $2, $3, $4, $5, $6::text::jsonb) as kiedy',
+            [...parametry, grupa],
+          )
+        : q<{ kiedy: Date }>('select redacta.sprawdzenie_zapisz($1, $2, $3, $4, $5, $6::text::jsonb) as kiedy', parametry),
     );
     zapiszLog(c, 'sprawdzenie.zapis', wersja, lista);
     return c.json({ id, kiedy: w.kiedy.toISOString() } satisfies ZapisaneSprawdzenie);

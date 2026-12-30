@@ -60,7 +60,9 @@ select set_eq(
     'listy_panelu', 'moja_osoba', 'klucz_skrotu', 'sprawdzenie_zapisz', 'sprawdzenia_moje', 'wzor_punktu',
     'decyzja_zapisz', 'konto_panelu', 'demo_wlacz', 'postep_demo', 'sprawdzenie_start', 'prosba_zloz', 'moja_prosba',
     'oczekujace', 'oczekujacy_przypisz', 'oczekujacy_odrzuc', 'zapis_moj', 'zapis_moj_dodaj', 'zapis_moj_usun',
-    'zapis_moj_przygotuj', 'zapisy_lista', 'zapisy_pobierz', 'zapis_usun'
+    'zapis_moj_przygotuj', 'zapisy_lista', 'zapisy_pobierz', 'zapis_usun', 'listy_panelu_wersji_2',
+    'lista_dodaj_z_rodzajem', 'dokument_testowy_zapisz', 'wynik_testu_zapisz', 'sprawdzenie_zapisz_w_grupie',
+    'sprawdzenia_moje_wersji_2'
   ],
   'zalogowani wykonują tylko wymienione funkcje'
 );

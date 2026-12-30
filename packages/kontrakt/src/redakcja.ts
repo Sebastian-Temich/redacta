@@ -3,7 +3,7 @@
  * eksperta albo zatwierdzającego; administrator ma w /api/admin tylko nazwy list i ustawienie.
  */
 import type { RolaIskt } from './dostep.ts';
-import type { StanPunktu, TrescListy, UmowaTestowa } from './lista.ts';
+import type { PewnoscRodzaju, RodzajListy, StanPunktu, TrescListy, UmowaTestowa } from './lista.ts';
 
 /** Wersja jednostki przepisu w okresie obowiązywania. */
 export interface PrzepisDane {
@@ -31,16 +31,18 @@ export interface Regulacja extends RegulacjaDane {
 
 export type StanWersji = 'szkic' | 'opublikowana' | 'wycofana';
 
-/** GET /api/admin/listy: listy, które można dać w licencji. */
+/** GET /api/admin/listy: listy, które można dać w licencji. Przeglądu ogólnego tu nie ma, bo dostaje go każdy (W-19/R1). */
 export interface NazwaListy {
   id: string;
   nazwa: string;
 }
 
-/** GET /api/redakcja/listy */
+/** GET /api/redakcja/listy: przegląd ogólny pierwszy, reszta według nazwy. */
 export interface ListaKontrolna {
   id: string;
   nazwa: string;
+  /** API oddaje zawsze. Brak oznacza `szczegolowa`. */
+  rodzaj?: RodzajListy;
   /** Numer wersji, na której pracują klienci. */
   obowiazujaca: string | null;
   /** Od najnowszej. */
@@ -68,9 +70,14 @@ export interface OcenaTestow {
   sprawdzone: number;
   /** Wyniki punktów inne niż oczekiwane. */
   rozne: number;
+  /** Dokumenty bez oczekiwanego rodzaju. Tylko gdy lista ma frazy rozpoznania (W-19/R5). */
+  bez_rodzaju?: number;
+  /** Sprawdzone dokumenty z rozpoznanym rodzajem innym niż oczekiwany. Tylko gdy lista ma frazy rozpoznania. */
+  inny_rodzaj?: number;
   zaliczone: boolean;
 }
 
+/** W przeglądzie ogólnym wartości to `WidocznoscPunktu`: `pokazany` albo `ukryty`. */
 export type WynikiPunktow = Record<string, StanPunktu>;
 
 export interface DokumentTestu {
@@ -81,11 +88,15 @@ export interface DokumentTestu {
   wyniki: WynikiPunktow | null;
   /** Wynik wersji, na której powstał szkic. */
   poprzednie: WynikiPunktow | null;
+  /** `null`: ekspert go jeszcze nie wpisał. */
+  oczekiwany_rodzaj?: PewnoscRodzaju | null;
+  /** `null`: brak wyniku albo lista bez fraz rozpoznania. */
+  rozpoznany_rodzaj?: PewnoscRodzaju | null;
 }
 
 /** GET /api/redakcja/listy/:id/wersje/:numer */
 export interface WersjaListy {
-  lista: { id: string; nazwa: string };
+  lista: { id: string; nazwa: string; rodzaj?: RodzajListy };
   numer: string;
   stan: StanWersji;
   rewizja: number;
@@ -152,12 +163,15 @@ export interface OperacjeRedakcji {
   'POST /api/redakcja/regulacje/:id/przepisy': { wejscie: PrzepisDane; wyjscie: ZapisanyObiekt };
   'PUT /api/redakcja/przepisy/:id': { wejscie: PrzepisDane & { wersja: number }; wyjscie: ZapisanyObiekt };
   'GET /api/redakcja/listy': { wejscie: null; wyjscie: ListaKontrolna[] };
-  'POST /api/redakcja/listy': { wejscie: { nazwa: string }; wyjscie: NowySzkic };
+  'POST /api/redakcja/listy': { wejscie: { nazwa: string; rodzaj?: RodzajListy }; wyjscie: NowySzkic };
   'POST /api/redakcja/listy/:id/szkic': { wejscie: null; wyjscie: NowySzkic };
   'GET /api/redakcja/listy/:id/wersje/:numer': { wejscie: null; wyjscie: WersjaListy };
   'PUT /api/redakcja/listy/:id/wersje/:numer': { wejscie: SzkicDane; wyjscie: { rewizja: number } };
   /** Uruchamia silnik na jednym dokumencie. */
-  'POST /api/redakcja/listy/:id/wersje/:numer/testy': { wejscie: { umowa: string }; wyjscie: { wyniki: WynikiPunktow } };
+  'POST /api/redakcja/listy/:id/wersje/:numer/testy': {
+    wejscie: { umowa: string };
+    wyjscie: { wyniki: WynikiPunktow; rozpoznany_rodzaj: PewnoscRodzaju | null };
+  };
   'POST /api/redakcja/listy/:id/wersje/:numer/publikacja': { wejscie: PublikacjaDane; wyjscie: { obowiazuje_od: string } };
   'POST /api/redakcja/listy/:id/wersje/:numer/wycofanie': { wejscie: null; wyjscie: { numer: string } };
   'GET /api/redakcja/umowy-testowe': { wejscie: null; wyjscie: UmowaTestowaNaLiscie[] };
@@ -205,7 +219,10 @@ const ADMINISTRATOR = ['administrator'] as const;
 const NIE_ZNALEZIONO = ['nie_znaleziono'] as const;
 const REGULACJA = { nazwa: 'string', numer: 'string', zrodlo: 'string' } as const;
 const PRZEPIS = { oznaczenie: 'string', tresc: 'string', od: 'string', do: 'string?' } as const;
-const UMOWA = { nazwa: 'string', fikcyjna: 'boolean', tekst: 'string', oczekiwane: 'object' } as const;
+// PUT bez pola `oczekiwany_rodzaj` zostawia zapisany rodzaj, a `null` go usuwa.
+const UMOWA = {
+  nazwa: 'string', fikcyjna: 'boolean', tekst: 'string', oczekiwane: 'object', oczekiwany_rodzaj: 'string?',
+} as const;
 const NOWY_SZKIC = { lista: 'string', numer: 'string' } as const;
 // Kod równy nazwie pola: zły typ, znak zerowy albo ponad limit znaków.
 const BLEDY_REGULACJI = ['niepoprawne_dane', 'nazwa', 'numer', 'zrodlo', 'regulacja'] as const;
@@ -238,11 +255,11 @@ export const KONTRAKT_REDAKCJI: {
   },
   'GET /api/redakcja/listy': {
     role: REDAKCJA, wejscie: null, sukces: 200, lista: true,
-    wyjscie: { id: 'string', nazwa: 'string', obowiazujaca: 'string?', wersje: 'array' }, bledy: {},
+    wyjscie: { id: 'string', nazwa: 'string', rodzaj: 'string', obowiazujaca: 'string?', wersje: 'array' }, bledy: {},
   },
   'POST /api/redakcja/listy': {
-    role: EKSPERT, wejscie: { nazwa: 'string' }, sukces: 201, lista: false, wyjscie: NOWY_SZKIC,
-    bledy: { 409: ['lista_istnieje'], 422: ['niepoprawne_dane', 'nazwa', 'nazwa_listy'] },
+    role: EKSPERT, wejscie: { nazwa: 'string', rodzaj: 'string' }, sukces: 201, lista: false, wyjscie: NOWY_SZKIC,
+    bledy: { 409: ['lista_istnieje', 'przeglad_istnieje'], 422: ['niepoprawne_dane', 'nazwa', 'nazwa_listy'] },
   },
   'POST /api/redakcja/listy/:id/szkic': {
     role: EKSPERT, wejscie: null, sukces: 201, lista: false, wyjscie: NOWY_SZKIC,
@@ -258,17 +275,19 @@ export const KONTRAKT_REDAKCJI: {
     bledy: { 404: NIE_ZNALEZIONO },
   },
   // Przy `niepelny_punkt` pole `szczegoly` wskazuje miejsce w treści, np. `punkty[2].warunek`.
+  // `zastapiony_punkt`: punktu z `zastepuje` nie ma w najnowszej wersji przeglądu ogólnego.
   'PUT /api/redakcja/listy/:id/wersje/:numer': {
     role: EKSPERT, wejscie: { rewizja: 'number', powod: 'string', tresc: 'object' }, sukces: 200, lista: false,
     wyjscie: { rewizja: 'number' },
     bledy: {
       404: NIE_ZNALEZIONO, 409: ['konflikt_wersji', 'wersja_niezmienna'],
-      422: ['niepoprawne_dane', 'powod', 'powod_zmiany', 'niepelny_punkt'],
+      422: ['niepoprawne_dane', 'powod', 'powod_zmiany', 'niepelny_punkt', 'zastapiony_punkt'],
     },
   },
   // `konflikt_wersji`: szkic albo umowa zmieniły się w trakcie testu, więc wynik nie jest zapisany.
   'POST /api/redakcja/listy/:id/wersje/:numer/testy': {
-    role: EKSPERT, wejscie: { umowa: 'string' }, sukces: 200, lista: false, wyjscie: { wyniki: 'object' },
+    role: EKSPERT, wejscie: { umowa: 'string' }, sukces: 200, lista: false,
+    wyjscie: { wyniki: 'object', rozpoznany_rodzaj: 'string?' },
     bledy: { 404: NIE_ZNALEZIONO, 409: ['konflikt_wersji', 'wersja_niezmienna'], 422: ['niepoprawne_dane'] },
   },
   'POST /api/redakcja/listy/:id/wersje/:numer/publikacja': {

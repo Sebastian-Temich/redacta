@@ -36,6 +36,17 @@ begin
     raise exception 'przejście zmieniło dostęp % kont', v_zmienione;
   end if;
   raise notice 'dostęp % kont bez zmian', (select count(*) from przejscie.dostepy);
+
+  if not exists (select 1 from przejscie.oceny where ocena -> 'zaliczone' = 'true')
+    or exists (select 1 from przejscie.oceny where redacta.ocena_testow(id) is distinct from ocena) then
+    raise exception 'przejście zmieniło ocenę testów';
+  end if;
+  -- Dotychczasowe listy są szczegółowe, a zapisy nie mają grupy (W-19/K7). Przez jsonb, bo po przywróceniu kopii tych
+  -- kolumn jeszcze nie ma.
+  if exists (select 1 from redacta.listy l where to_jsonb(l) ->> 'rodzaj' <> 'szczegolowa')
+    or exists (select 1 from redacta.sprawdzenia s where to_jsonb(s) ->> 'grupa_id' is not null) then
+    raise exception 'przejście zmieniło rodzaj listy albo pogrupowało sprawdzenia';
+  end if;
 end;
 $$;
 

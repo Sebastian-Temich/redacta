@@ -20,7 +20,7 @@ select set_eq(
   $$,
   array[
     'sprawdzenia.osoba_id', 'sprawdzenia.id', 'sprawdzenia.organizacja_id', 'sprawdzenia.jednostka_id',
-    'sprawdzenia.wersja_id', 'sprawdzenia.zakres', 'sprawdzenia.dokument_skrot', 'sprawdzenia.kiedy',
+    'sprawdzenia.wersja_id', 'sprawdzenia.zakres', 'sprawdzenia.dokument_skrot', 'sprawdzenia.kiedy', 'sprawdzenia.grupa_id',
     'wyniki_sprawdzen.osoba_id', 'wyniki_sprawdzen.sprawdzenie_id', 'wyniki_sprawdzen.punkt_id', 'wyniki_sprawdzen.stan'
   ],
   'tabele sprawdzeń nie mają pola na treść dokumentu'
