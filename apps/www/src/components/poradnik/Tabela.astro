@@ -1,0 +1,46 @@
+---
+import type { Tabela } from '../../poradniki/typy.ts';
+import { twardeSpacje } from './spacje.ts';
+
+type Props = Tabela;
+
+const { nazwa, kolumny, wiersze } = Astro.props;
+const porownanie = kolumny[0] === '';
+---
+
+{/* Na telefonie wiersze są blokami, a wtedy przeglądarka gubi znaczenie tabeli. Dlatego role są wpisane wprost. */}
+<div class="tabela po-tabela" tabindex="0" role="region" aria-label={twardeSpacje(nazwa)}>
+  <table role="table" class:list={{ 'po-porownanie': porownanie }}>
+    <thead role="rowgroup">
+      <tr role="row">
+        {
+          kolumny.map((k) =>
+            k ? (
+              <th scope="col" role="columnheader">
+                {twardeSpacje(k)}
+              </th>
+            ) : (
+              <td role="cell" />
+            ),
+          )
+        }
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        wiersze.map(([naglowek = '', ...komorki]) => (
+          <tr role="row">
+            <th scope="row" role="rowheader">
+              {twardeSpacje(naglowek)}
+            </th>
+            {komorki.map((k, i) => (
+              <td role="cell" data-kolumna={porownanie ? kolumny[i + 1] : undefined}>
+                {twardeSpacje(k)}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
