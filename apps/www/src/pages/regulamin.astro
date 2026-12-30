@@ -1,21 +1,6 @@
 ---
 import Dokument from '../components/konto/Dokument.astro';
-
-const odPrawnika = 'Treść przygotuje prawnik.';
+import { REGULAMIN } from '../konto/komunikaty.ts';
 ---
 
-<Dokument
-  tytul="Regulamin"
-  wstep="Treść regulaminu jest w przygotowaniu. To jest spis jego punktów."
-  punkty={[
-    { id: 'serwis', tytul: 'Kto prowadzi serwis', tresc: odPrawnika },
-    { id: 'konto', tytul: 'Zakładanie i usuwanie konta', tresc: odPrawnika },
-    {
-      id: 'dokumenty',
-      tytul: 'Sprawdzanie dokumentów',
-      tresc: `Ta wersja Redacty służy do pokazów, dlatego sprawdzaj w niej tylko dokumenty fikcyjne. ${odPrawnika}`,
-    },
-    { id: 'odpowiedzialnosc', tytul: 'Odpowiedzialność', tresc: odPrawnika },
-    { id: 'reklamacje', tytul: 'Reklamacje i kontakt', tresc: odPrawnika },
-  ]}
-/>
+<Dokument {...REGULAMIN} />

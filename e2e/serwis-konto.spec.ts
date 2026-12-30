@@ -89,6 +89,13 @@ async function zaloguj(page: Page, email: string, haslo: string) {
   await przycisk(page, 'Zaloguj się').click();
 }
 
+/** Konto spoza list organizacji widzi najpierw wybór dostępu (W-22/K1). */
+async function otworzKontoZWyboru(page: Page) {
+  await expect(page).toHaveURL('/dostep');
+  await odnosnik(page, 'Przejdź do konta').click();
+  await expect(page).toHaveURL('/konto#konto');
+}
+
 test('W-02/K1: osoba z listy zakłada konto z kodem ze skrzynki, widzi dostęp Aktywny i loguje się ponownie', async ({
   page,
   request,
@@ -136,12 +143,13 @@ test('W-02/K2, K5, K6: konto spoza listy czeka na dostęp, zmienia hasło linkie
   });
   await potwierdz(page, await kodZeSkrzynki(request, email, 2));
 
+  await otworzKontoZWyboru(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Konto czeka na dostęp' })).toBeVisible();
   await expect(
     page.getByText('E-mail jest potwierdzony. Twoje konto nie jest jeszcze przypisane do licencji organizacji.'),
   ).toBeVisible();
   await expect(page.locator('#dostep')).toHaveText('Brak');
-  await expect(odnosnik(page, 'Poproś o dostęp')).toHaveAttribute('href', /^mailto:.+subject=.+body=/);
+  await expect(odnosnik(page, 'Poproś o dostęp')).toHaveAttribute('href', '/dostep/organizacja');
 
   const token = await page.evaluate(() => (JSON.parse(sessionStorage.getItem('redacta.sesja')!) as { token: string }).token);
   for (const sciezka of ['/api/uprawnienia', '/api/listy', '/api/wzory/1']) {
@@ -182,7 +190,7 @@ test('W-02/K2, K5, K6: konto spoza listy czeka na dostęp, zmienia hasło linkie
   await zaloguj(page, email, HASLO);
   await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
   await zaloguj(page, email, NOWE_HASLO);
-  await expect(page).toHaveURL('/konto');
+  await otworzKontoZWyboru(page);
 
   await przycisk(page, 'Usuń konto').click();
   await przycisk(page, 'Zostaw konto').click();
@@ -207,7 +215,7 @@ test('W-02/K4: rejestracja istniejącego adresu wygląda tak samo i nie zmienia 
   });
   await zalozKonto(page, email);
   await potwierdz(page, await kodZeSkrzynki(request, email));
-  await expect(page).toHaveURL('/konto');
+  await expect(page).toHaveURL('/dostep');
 
   await page.goto('/rejestracja');
   await wypelnijRejestracje(page, email, 'haslo-obcej-osoby');
@@ -221,7 +229,7 @@ test('W-02/K4: rejestracja istniejącego adresu wygląda tak samo i nie zmienia 
   await zaloguj(page, email, 'haslo-obcej-osoby');
   await expect(alert(page)).toHaveText('E-mail lub hasło są nieprawidłowe.');
   await zaloguj(page, email, HASLO);
-  await expect(page).toHaveURL('/konto');
+  await expect(page).toHaveURL('/dostep');
 });
 
 test('logowanie przed potwierdzeniem adresu wysyła nowy kod, a hasło zostaje', async ({ page, request }) => {
@@ -235,11 +243,11 @@ test('logowanie przed potwierdzeniem adresu wysyła nowy kod, a hasło zostaje',
     await expect(page).toHaveURL('/potwierdz');
   });
   await potwierdz(page, await kodZeSkrzynki(request, email, 2));
-  await expect(page).toHaveURL('/konto');
+  await expect(page).toHaveURL('/dostep');
   await wyloguj(page).click();
   await expect(page).toHaveURL('/logowanie');
   await zaloguj(page, email, HASLO);
-  await expect(page).toHaveURL('/konto');
+  await expect(page).toHaveURL('/dostep');
 });
 
 test('W-02/K3 i błędy formularza: treść z karty, fokus na błędnym polu, nic nie jest wysyłane', async ({ page }) => {
@@ -468,7 +476,7 @@ test('regulamin i informacja o danych mają napis Wersja robocza', async ({ page
 test('bez JavaScriptu strony konta mówią, że jest wymagany, i nie pokazują formularza', async ({ browser, baseURL }) => {
   const kontekst = await browser.newContext({ javaScriptEnabled: false, ignoreHTTPSErrors: true, baseURL });
   const page = await kontekst.newPage();
-  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto']) {
+  for (const adres of ['/rejestracja', '/potwierdz', '/logowanie', '/haslo', '/haslo/nowe', '/konto', '/dostep', '/dostep/demo', '/dostep/organizacja']) {
     await page.goto(adres);
     // getByText pomija wnętrze <noscript>, także gdy przeglądarka je pokazuje.
     const komunikat = page.locator('noscript p');
@@ -498,6 +506,7 @@ test('strony są dostępne (axe) i mieszczą się na 375, 768 i 1440 px', async 
   await zalozKonto(page, email);
   await sprawdz('/potwierdz');
   await potwierdz(page, await kodZeSkrzynki(request, email));
+  await otworzKontoZWyboru(page);
   await expect(page.locator('#dostep')).toBeVisible();
   await przycisk(page, 'Usuń konto').click();
   await sprawdz('/konto');

@@ -1,5 +1,5 @@
 /** Konto w serwisie: umowa między API a serwisem Redacty (W-02). */
-import { czyUprawnienia, type PowodOdmowy, type Uprawnienia } from './dostep.ts';
+import { czyUprawnienia, type PowodOdmowy, type StanProsby, type Uprawnienia } from './dostep.ts';
 
 export const SCIEZKI_KONTA = {
   /** GET: dane konta i dostęp. DELETE: usunięcie konta. */
@@ -39,9 +39,13 @@ export interface DaneKonta {
   imie_nazwisko: string | null;
   email: string;
   dostep: Uprawnienia | { stan: PowodOdmowy };
+  /** Osoba może włączyć demo: nie ma go i nie jest na liście żadnej organizacji (W-22). Brak pola: starsze API. */
+  wybor_dostepu?: boolean;
+  /** Prośba o dostęp przez organizację; `null`, gdy jej nie ma. Brak pola: starsze API. */
+  prosba?: StanProsby | null;
 }
 
-/** Lista, której obowiązująca wersja różni się od tej z ostatniego sprawdzenia osoby (W-13/K2, W-08/R6). */
+/** Lista,której obowiązująca wersja różni się od tej z ostatniego sprawdzenia osoby (W-13/K2, W-08/R6). */
 export interface ZmianaListy {
   lista: string;
   nazwa: string;

@@ -44,6 +44,18 @@ it('po 401 odnawia sesję raz i ponawia zapytanie nowym tokenem', async () => {
   expect(pamiecSesji.czytaj()).toEqual({ token: 'nowy', token_odnowienia: 'nowe-odnowienie' });
 });
 
+it('ponowione zapytanie ma tę samą treść', async () => {
+  odpowiedzi = [
+    Response.json({ kod: 'brak_sesji' }, { status: 401 }),
+    Response.json({ token: 'nowy', token_odnowienia: 'nowe-odnowienie' }),
+    Response.json({ stan: 'probna' }),
+  ];
+  expect((await wyslijZSesja('POST', '/api/dostep/demo', { zgody: ['praca_zawodowa'] })).ok).toBe(true);
+  expect(zapytania.map((z) => z.tresc)).toEqual([
+    { zgody: ['praca_zawodowa'] }, { token_odnowienia: 'odnowienie' }, { zgody: ['praca_zawodowa'] },
+  ]);
+});
+
 it('nieudane odnowienie usuwa sesję, a awaria ją zostawia', async () => {
   const brak = () => Response.json({ kod: 'brak_sesji' }, { status: 401 });
   odpowiedzi = [brak(), Response.json({ kod: 'auth_niedostepne' }, { status: 503 })];

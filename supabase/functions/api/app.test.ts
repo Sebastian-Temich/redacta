@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  czyOdpowiedzZdrowia, SCIEZKA_LISTY_ZAPISOW, SCIEZKA_OCZEKUJACYCH, SCIEZKA_PLIKU_ZAPISOW, SCIEZKA_ZDROWIA, SCIEZKI_DOSTEPU,
-  SCIEZKI_ZAPISOW, sciezkaOdrzucenia, sciezkaPrzypisania, sciezkaZapisu,
+  czyOdpowiedzZdrowia, SCIEZKA_LISTY_ZAPISOW, SCIEZKA_OCZEKUJACYCH, SCIEZKA_PLIKU_ZAPISOW, SCIEZKA_ZDROWIA, SCIEZKI_ZAPISOW,
+ sciezkaOdrzucenia, sciezkaPrzypisania, sciezkaZapisu,
 } from '../../../packages/kontrakt/src/index.ts';
 import { utworzApi } from './app.ts';
 import type { Zaleznosci } from './srodowisko.ts';
@@ -31,14 +31,12 @@ it('nieznana trasa daje 404 z kodem', async () => {
 });
 
 it.each([
-  ['POST', SCIEZKI_DOSTEPU.demo],
-  ['POST', SCIEZKI_DOSTEPU.prosba],
   ['POST', SCIEZKI_ZAPISOW.zapis],
   ['POST', SCIEZKI_ZAPISOW.potwierdz],
   ['POST', SCIEZKI_ZAPISOW.wypisz],
   ['POST', SCIEZKI_ZAPISOW.moje],
   ['DELETE', SCIEZKI_ZAPISOW.moje],
-])('%s %s jest zarejestrowane i do czasu T22 i T25 daje 501', async (method, sciezka) => {
+])('%s %s jest zarejestrowane i do czasu T25 daje 501', async (method, sciezka) => {
   const o = await api().request(sciezka, { method });
   expect(o.status).toBe(501);
   expect(await o.json()).toEqual({ kod: 'niegotowe' });

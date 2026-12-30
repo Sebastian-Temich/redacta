@@ -60,10 +60,15 @@ export const zapiszSesje = ({ token, token_odnowienia }: Tokeny) => pamiecSesji.
 const BRAK_SESJI = { ok: false, status: 401, kod: 'brak_sesji' } as const;
 
 /** Zapytanie zalogowanej osoby. Token działa godzinę, więc przy 401 raz go odnawia. */
-export async function wyslijZSesja<W>(metoda: 'GET' | 'DELETE', sciezka: string): Promise<Wynik<W>> {
+export async function wyslijZSesja<W>(
+  metoda: 'GET' | 'POST' | 'DELETE',
+  sciezka: string,
+  tresc?: object,
+): Promise<Wynik<W>> {
   const sesja = pamiecSesji.czytaj();
   if (!sesja) return BRAK_SESJI;
-  const wynik = await wyslij<W>(metoda, sciezka, { token: sesja.token });
+  const reszta = tresc ? { tresc } : {};
+  const wynik = await wyslij<W>(metoda, sciezka, { token: sesja.token, ...reszta });
   if (wynik.ok || wynik.status !== 401) return wynik;
 
   const nowa = await wyslij<OdpowiedzSesji>('POST', SCIEZKI_SESJI.odnow, {
@@ -74,7 +79,7 @@ export async function wyslijZSesja<W>(metoda: 'GET' | 'DELETE', sciezka: string)
     return nowa;
   }
   zapiszSesje(nowa.dane);
-  return wyslij<W>(metoda, sciezka, { token: nowa.dane.token });
+  return wyslij<W>(metoda, sciezka, { token: nowa.dane.token, ...reszta });
 }
 
 /** 401 oznacza, że sesji już nie ma. Przy awarii sesja zostaje, żeby dało się ponowić. */

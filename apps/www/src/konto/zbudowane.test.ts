@@ -5,8 +5,10 @@ import path from 'node:path';
 import { build } from 'astro';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const FORMULARZE = ['rejestracja', 'potwierdz', 'logowanie', 'haslo', 'haslo/nowe'];
-const STRONY = [...FORMULARZE, 'konto', 'instalacja', 'regulamin', 'informacja-o-danych'];
+const FORMULARZE = ['rejestracja', 'potwierdz', 'logowanie', 'haslo', 'haslo/nowe', 'dostep/demo', 'dostep/organizacja'];
+const STRONY = [...FORMULARZE, 'dostep', 'konto', 'instalacja', 'regulamin', 'informacja-o-danych'];
+/** Tryb demo dla osoby wprowadza W-22; pozostałe strony nadal o nim nie mówią. */
+const Z_DEMO = ['dostep', 'dostep/demo', 'dostep/organizacja', 'konto', 'regulamin', 'informacja-o-danych'];
 
 const wynik = mkdtempSync(path.join(tmpdir(), 'redacta-www-'));
 const html = (strona: string) => readFileSync(path.join(wynik, `${strona}.html`), 'utf8');
@@ -35,8 +37,9 @@ describe.each(STRONY)('/%s', (strona) => {
     expect(ile(t, /id="tresc"/g)).toBe(1);
   });
 
-  it('W-17/K4: nie wspomina o anonimizacji, ocenie AI, demo ani sklepie', () => {
-    expect(tresc(strona)).not.toMatch(/anonimiz|\bAI\b|sztuczn\w+ inteligencj|\bdemo\b|marketplace|appsource|sklep/i);
+  it('W-17/K4: nie wspomina o anonimizacji, ocenie AI ani sklepie, a o demo tylko tam, gdzie wprowadza je W-22', () => {
+    expect(tresc(strona)).not.toMatch(/anonimiz|\bAI\b|sztuczn\w+ inteligencj|marketplace|appsource|sklep|powiadom mnie/i);
+    if (!Z_DEMO.includes(strona)) expect(tresc(strona)).not.toMatch(/\bdemo\b/i);
   });
 });
 
@@ -44,7 +47,16 @@ it.each(STRONY)('/%s: odnośnik nie skleja się z poprzednim zdaniem', (strona) 
   expect(tresc(strona)).not.toMatch(/[.?!:,]<a\b|<\/label>\(/);
 });
 
-it.each([...FORMULARZE, 'instalacja'])('W-17/K1: /%s ma opis i białą kartę na zielonym tle', (strona) => {
+it('W-22: konto i wybór prowadzą do demo i prośby, a zgoda do punktu regulaminu', () => {
+  for (const strona of ['dostep', 'konto']) {
+    for (const adres of ['/dostep/organizacja', '/dostep/demo']) expect(tresc(strona), strona).toContain(`href="${adres}"`);
+  }
+  expect(tresc('dostep/demo')).toContain('href="/regulamin#demo"');
+  expect(tresc('regulamin')).toContain('<section id="demo">');
+  expect(ile(tresc('dostep/demo'), /type="checkbox"/g)).toBe(3);
+});
+
+it.each([...FORMULARZE, 'dostep', 'instalacja'])('W-17/K1: /%s ma opis i białą kartę na zielonym tle', (strona) => {
   expect(tresc(strona)).toMatch(/class="plansza"[\s\S]*class="opis"[\s\S]*<h1\b[\s\S]*class="karta"/);
 });
 

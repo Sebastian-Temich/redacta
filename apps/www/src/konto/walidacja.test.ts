@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { widokKonta, wiadomoscDoIskt } from './dostep.ts';
 import { jednoNaRaz } from './formularz.ts';
 import { komunikatBledu } from './komunikaty.ts';
-import { bladHasla, bladKodu, bladLogowania, bladRejestracji } from './walidacja.ts';
+import { bladHasla, bladKodu, bladLogowania, bladProsby, bladRejestracji } from './walidacja.ts';
 
 const poprawne = { imie: 'Jan Testowy', email: 'jan@gmina.example', haslo: 'a'.repeat(12), regulamin: true };
 
@@ -38,6 +38,15 @@ it('kod to 6 cyfr, spacje nie przeszkadzają', () => {
   for (const kod of ['', '12345', '1234567', '12345a']) {
     expect(bladKodu(kod)?.komunikat).toBe('Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.');
   }
+});
+
+it('prośba o dostęp: nazwa 2–200 znaków po obcięciu spacji, NIP z sumą kontrolną albo pusty', () => {
+  const prosba = { organizacja: 'Gmina', rodzaj: 'samorzad', nip: '' };
+  for (const nip of ['', '  ', '1234563218', '123-456-32-18', '123 456 32 18']) expect(bladProsby({ ...prosba, nip }), nip).toBeUndefined();
+  for (const nip of ['123', '1234563219', '0000000000', '12345632180', 'abc']) expect(bladProsby({ ...prosba, nip })?.pola, nip).toEqual(['nip']);
+  for (const organizacja of ['ab', 'x'.repeat(200)]) expect(bladProsby({ ...prosba, organizacja })).toBeUndefined();
+  for (const organizacja of ['', ' x ', 'x'.repeat(201)]) expect(bladProsby({ ...prosba, organizacja })?.pola).toEqual(['organizacja']);
+  expect(bladProsby({ ...prosba, rodzaj: 'osoba' })?.pola).toEqual(['rodzaj']);
 });
 
 it('logowanie wymaga adresu i hasła, bez reguły długości', () => {
