@@ -109,6 +109,13 @@ test('zrzuty: serwis', async ({ page }) => {
     }
   }
 
+  await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 2000 });
+  for (let i = 0; i < 8; i += 1) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i * 2000);
+    await test.info().attach(`tel-glowna-${i}`, { body: await page.screenshot(), contentType: 'image/png' });
+  }
+
   const wKarcie = (nazwa: string, wartosc: object) =>
     page.evaluate(([n, w]) => sessionStorage.setItem(n, w), [nazwa, JSON.stringify(wartosc)] as const);
   await wKarcie('redacta.rejestracja', { email: 'osoba@example.com', klucz: 'x' });
@@ -165,14 +172,15 @@ test('zrzuty: panel ISKT', async ({ page, request }) => {
   await page.getByRole('button', { name: 'Potwierdź' }).click();
   await expect(page.getByRole('navigation', { name: 'Główna' }).getByRole('link', { name: 'Klienci' })).toBeVisible();
 
-  for (const [sciezka, nazwa] of [
-    ['/', 'start'], ['/klienci', 'klienci'], ['/klienci/nowa', 'nowa'], [`/klienci/${klient}`, 'klient'],
-    ['/przepisy', 'przepisy'], ['/listy', 'listy'], ['/dokumenty-testowe', 'dokumenty-testowe'],
-    ['/konta', 'konta'], ['/dziennik', 'dziennik'],
+  for (const [sciezka, nazwa, tytul] of [
+    ['/', 'start', 'Panel ISKT'], ['/klienci', 'klienci', 'Klienci i licencje'], ['/klienci/nowa', 'nowa', 'Nowa organizacja'],
+    [`/klienci/${klient}`, 'klient', `Gmina QA5 ${znak}`], ['/przepisy', 'przepisy', 'Przepisy'],
+    ['/listy', 'listy', 'Listy kontrolne'], ['/dokumenty-testowe', 'dokumenty-testowe', 'Dokumenty testowe'],
+    ['/konta', 'konta', 'Konta ISKT'], ['/dziennik', 'dziennik', 'Dziennik'],
   ] as const) {
     await page.goto(`/iskt${sciezka}`);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByText('Wczytujemy…')).toHaveCount(0);
+    await expect(naglowek(page, tytul)).toBeVisible();
+    await expect(page.getByText(/^(Wczytujemy|Sprawdzamy)/)).toHaveCount(0);
     await zrzut(page, `iskt-${nazwa}`);
   }
   await page.goto('/iskt/klienci');
