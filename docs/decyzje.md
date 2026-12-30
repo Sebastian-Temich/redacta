@@ -512,3 +512,4 @@ Plik wspólny, aktualizuje orkiestrator. Decyzje workerów przenosi z raportów 
 | 2026-12-30 | T-99 | Na jakim koncie przechodzić O-20–O-25? | Na koncie organizacji (Jan z O-15), bo demo ma tylko 5 sprawdzeń, a O-14 je zużywa. |
 | 2026-12-30 | T-99 | Skąd wziąć dokumenty do O-21–O-23? | Krótkie zmyślone teksty w `pokaz.md` do wklejenia, bo w repo jest tylko fikcyjna umowa powierzenia. |
 | 2026-12-30 | T-99 | Co było czytane dodatkowo? | Kod panelu, panelu ISKT, API i `scripts/dane`, migracje oraz raporty T-95–T-98, żeby teksty przycisków i komunikatów były dokładne. |
+| 2026-12-30 | orkiestrator | #108: kryterium 4 nie obejmuje ekranów z limitem 10 s z karty W-02 (E-008: A) | karta W-02 mówi, że odpowiedź po 10 s to awaria; kryterium z QA było za szerokie. Cofnięcie: osobne zadanie podnosi limit tych ekranów |
