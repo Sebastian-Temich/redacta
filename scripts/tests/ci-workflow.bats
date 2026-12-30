@@ -72,10 +72,10 @@ setup() {
   yq -r '.jobs.e2e.steps[].run // ""' "$W/ci.yml" | grep -q '::error title='
 }
 
-@test "ci.yml: baza za zakresem baza (WZORCE_BAZA supabase/*), migracje, pgTAP, lint i advisors" {
+@test "ci.yml: baza za zakresem baza (WZORCE_BAZA supabase/* i scripts/dane/*), migracje, pgTAP, lint i advisors" {
   [ "$(yq -r '.jobs.baza.if' "$W/ci.yml")" = "needs.check-dod.outputs.baza == 'true'" ]
   [ "$(yq -r '.jobs["check-dod"].outputs.baza' "$W/ci.yml")" = '${{ steps.zakres.outputs.baza }}' ]
-  [ "$(yq -r '.jobs["check-dod"].steps[] | select(.id == "zakres") | .env.WZORCE_BAZA' "$W/ci.yml")" = 'supabase/*' ]
+  [ "$(yq -r '.jobs["check-dod"].steps[] | select(.id == "zakres") | .env.WZORCE_BAZA' "$W/ci.yml")" = 'supabase/* scripts/dane/*' ]
   kroki="$(yq -r '.jobs.baza.steps[].run // ""' "$W/ci.yml")"
   grep -q 'supabase start' <<<"$kroki"
   grep -q 'supabase test db' <<<"$kroki"
