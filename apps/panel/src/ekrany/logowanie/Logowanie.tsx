@@ -1,6 +1,6 @@
-import { Field, Input, Link, Text } from '@fluentui/react-components';
+import { Field, Input, Link } from '@fluentui/react-components';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { TEKSTY } from '../../teksty.ts';
 
@@ -64,7 +64,7 @@ export function Logowanie() {
       }}
     >
       <Naglowek>Zaloguj się do Redacty</Naglowek>
-      <Text as="p">Użyj konta założonego w serwisie Redacta.</Text>
+      <p className="podpis">Użyj konta założonego w serwisie Redacta.</p>
       <Field label="E-mail służbowy">
         <Input type="email" autoComplete="username" value={email} onChange={(_, d) => ustawEmail(d.value)} {...pole('email')} />
       </Field>
@@ -87,14 +87,16 @@ export function Logowanie() {
           trescBledu(blad)
         )}
       </Alert>
-      <Text as="p">Na tym komputerze zapamiętamy Cię przez 30 dni.</Text>
-      <Przycisk type="submit" appearance="primary" trwa={trwa} wTrakcie="Logujemy…">
-        Zaloguj się
-      </Przycisk>
+      <p className="podpis">Na tym komputerze zapamiętamy Cię przez 30 dni.</p>
       <div className="odnosniki">
         <DoSerwisu adres="/haslo">Nie pamiętam hasła</DoSerwisu>
         <DoSerwisu adres="/rejestracja">Załóż konto w serwisie</DoSerwisu>
       </div>
+      <Akcje>
+        <Przycisk type="submit" appearance="primary" trwa={trwa} wTrakcie="Logujemy…">
+          Zaloguj się
+        </Przycisk>
+      </Akcje>
     </form>
   );
 }

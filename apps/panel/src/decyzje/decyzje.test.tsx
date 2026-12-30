@@ -309,11 +309,16 @@ describe('pominięcie i zapis', () => {
     expect(wiersz(KRYTYCZNY)).toContain('Pominięto: Strony uzgodniły inaczej');
   });
 
-  it('„Anuluj” wraca do przycisków', async () => {
+  it('W-20: powód pominięcia ma własny widok z nazwą punktu, a „Anuluj” wraca do punktu i przycisków', async () => {
     await otworzWynik();
     await otworzPunkt(KRYTYCZNY);
     kliknij('Pomiń');
+    await naglowek('Dlaczego pomijasz krytyczny wynik?');
+    expect(screen.getByText(new RegExp(`^„${KRYTYCZNY}” to punkt krytyczny\\.`))).toBeTruthy();
+    expect(screen.queryByText('Podstawa')).toBeNull();
     kliknij('Anuluj');
+    await naglowek(KRYTYCZNY);
+    expect(screen.getByText('Podstawa')).toBeTruthy();
     await waitFor(() => expect(document.activeElement).toBe(przycisk('Pomiń')));
   });
 

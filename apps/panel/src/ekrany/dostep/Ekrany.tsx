@@ -1,7 +1,7 @@
 import type { Uprawnienia } from '@redacta/kontrakt';
-import { Button, Text } from '@fluentui/react-components';
+import { Button } from '@fluentui/react-components';
 import { useState, type ReactNode } from 'react';
-import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { data, TEKSTY, wiadomoscDoIskt } from '../../teksty.ts';
 
@@ -10,7 +10,7 @@ export const Sprawdzanie = () => <p role="status">{TEKSTY.sprawdzanie}</p>;
 export const StaryWord = () => (
   <div className="ekran">
     <Naglowek>Za stary Word</Naglowek>
-    <Text as="p">{TEKSTY.staryWord}</Text>
+    <p>{TEKSTY.staryWord}</p>
   </div>
 );
 
@@ -34,17 +34,21 @@ export function Napisz({ temat, tresc, children }: { temat: string; tresc: strin
   );
 }
 
-/** „Sprawdź ponownie” i „Wyloguj”. `bezZmian`: co powiedzieć, gdy serwer odpowiedział tak samo. */
+/**
+ * Pasek z „Sprawdź ponownie” i „Wyloguj”. `bezZmian`: co powiedzieć, gdy serwer odpowiedział tak samo.
+ * `children`: główny przycisk; bez niego głównym jest „Sprawdź ponownie”.
+ */
 function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: ReactNode }) {
   const { sesja } = useSesja();
   const [sprawdzono, ustawSprawdzono] = useState(false);
   const { trwa, blad, wykonaj } = useCzynnosc();
   return (
-    <>
+    <Akcje>
       <p role="status">{sprawdzono && bezZmian}</p>
       <Alert>{blad === undefined ? null : trescBledu(blad)}</Alert>
       {children}
       <Przycisk
+        appearance={children ? 'secondary' : 'primary'}
         trwa={trwa}
         onClick={() => {
           ustawSprawdzono(false);
@@ -58,6 +62,7 @@ function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: React
       </Przycisk>
       <Przycisk
         appearance="subtle"
+        className="tekstowy"
         trwa={trwa}
         onClick={() => {
           ustawSprawdzono(false);
@@ -66,7 +71,7 @@ function Czynnosci({ bezZmian, children }: { bezZmian?: string; children?: React
       >
         Wyloguj
       </Przycisk>
-    </>
+    </Akcje>
   );
 }
 
@@ -74,7 +79,7 @@ export function Czeka({ email, zPamieci }: { email: string; zPamieci: boolean })
   return (
     <div className="ekran">
       <Naglowek>Konto czeka na dostęp</Naglowek>
-      <Text as="p">Konto {email} działa, ale nie jest jeszcze przypisane do licencji organizacji.</Text>
+      <p>Konto {email} działa, ale nie jest jeszcze przypisane do licencji organizacji.</p>
       <section className="ramka" aria-labelledby="co-zrobic">
         <h2 id="co-zrobic">Co zrobić</h2>
         <p>
@@ -95,7 +100,7 @@ export function Czeka({ email, zPamieci }: { email: string; zPamieci: boolean })
 export const Blokada = () => (
   <div className="ekran">
     <Naglowek>Dostęp wstrzymany</Naglowek>
-    <Text as="p">{TEKSTY.wstrzymany}</Text>
+    <p>{TEKSTY.wstrzymany}</p>
     <Czynnosci />
   </div>
 );
@@ -105,12 +110,17 @@ export function Wygasla({ uprawnienia, pokazBraki }: { uprawnienia: Uprawnienia;
   return (
     <div className="ekran">
       <Naglowek>Licencja wygasła{wazna_do && ` ${data(wazna_do)}`}</Naglowek>
-      <Text as="p">Twoje dokumenty i zapisane raporty zostają bez zmian.</Text>
-      <Text as="p">Napisz do ISKT. Po odnowieniu dostęp wróci bez ponownej instalacji.</Text>
-      <Napisz temat="Odnowienie licencji Redacty" tresc={`Proszę o kontakt w sprawie odnowienia licencji: ${organizacja ?? ''}.`}>
-        Napisz w sprawie odnowienia
-      </Napisz>
-      <Button onClick={pokazBraki}>Pokaż same braki</Button>
+      <p>Twoje dokumenty i zapisane raporty zostają bez zmian.</p>
+      <section aria-labelledby="co-mozesz">
+        <h2 id="co-mozesz">Co możesz zrobić?</h2>
+        <p>Napisz do ISKT. Po odnowieniu dostęp wróci bez ponownej instalacji.</p>
+      </section>
+      <Akcje>
+        <Napisz temat="Odnowienie licencji Redacty" tresc={`Proszę o kontakt w sprawie odnowienia licencji: ${organizacja ?? ''}.`}>
+          Napisz w sprawie odnowienia
+        </Napisz>
+        <Button onClick={pokazBraki}>Pokaż same braki</Button>
+      </Akcje>
     </div>
   );
 }
@@ -121,9 +131,11 @@ function BrakPolaczenia({ naglowek, tresc, ponow }: { naglowek: string; tresc: s
     <div className="ekran">
       <Naglowek>{naglowek}</Naglowek>
       <Alert>{tresc}</Alert>
-      <Przycisk appearance="primary" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(ponow)}>
-        Spróbuj ponownie
-      </Przycisk>
+      <Akcje>
+        <Przycisk appearance="primary" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(ponow)}>
+          Spróbuj ponownie
+        </Przycisk>
+      </Akcje>
     </div>
   );
 }
@@ -131,7 +143,8 @@ function BrakPolaczenia({ naglowek, tresc, ponow }: { naglowek: string; tresc: s
 /** Serwer nie odpowiada, a panel nie ma odpowiedzi z ostatnich 24 godzin. */
 export function Awaria() {
   const { sesja } = useSesja();
-  return <BrakPolaczenia naglowek="Brak połączenia" tresc={TEKSTY.polaczenie} ponow={sesja.sprawdz} />;
+  const naglowek = navigator.onLine ? TEKSTY.brakPolaczenia : TEKSTY.brakInternetu;
+  return <BrakPolaczenia naglowek={naglowek} tresc={TEKSTY.polaczenie} ponow={sesja.sprawdz} />;
 }
 
 /** Word nie oddał danych środowiska. Bez nich nie ma jeszcze sesji (#41). */
@@ -158,7 +171,7 @@ export function Paski({ uprawnienia, zPamieci }: { uprawnienia: Uprawnienia; zPa
         {zPamieci && <p className="pasek">{TEKSTY.bezPolaczenia}</p>}
       </div>
       {zPamieci && (
-        <Przycisk size="small" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(sesja.sprawdz)}>
+        <Przycisk size="small" className="ponow" trwa={trwa} wTrakcie={TEKSTY.sprawdzanie} onClick={() => void wykonaj(sesja.sprawdz)}>
           Spróbuj ponownie
         </Przycisk>
       )}

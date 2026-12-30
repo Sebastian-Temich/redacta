@@ -7,7 +7,7 @@ import { TEKSTY } from './teksty.ts';
 export const PoPierwszymEkranie = createContext<{ current: boolean }>({ current: false });
 
 /** Nagłówek ekranu. Po zmianie ekranu dostaje fokus, żeby czytnik od razu go przeczytał. */
-export function Naglowek({ children }: { children: ReactNode }) {
+export function Naglowek({ id, children }: { id?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const poPierwszym = useContext(PoPierwszymEkranie);
   useEffect(() => {
@@ -15,11 +15,21 @@ export function Naglowek({ children }: { children: ReactNode }) {
     poPierwszym.current = true;
   }, [poPierwszym]);
   return (
-    <h1 ref={ref} tabIndex={-1}>
+    <h1 id={id} ref={ref} tabIndex={-1}>
       {children}
     </h1>
   );
 }
+
+/** „Wróć” nad nagłówkiem. `cel` mówi czytnikowi ekranu, dokąd prowadzi. */
+export const Powrot = ({ href, cel }: { href: string; cel: string }) => (
+  <a className="powrot" href={href}>
+    Wróć<span className="ukryty">: {cel}</span>
+  </a>
+);
+
+/** Pasek na dole ekranu z głównym przyciskiem i komunikatami o jego skutku. Ostatni element w `.ekran`. */
+export const Akcje = ({ children }: { children: ReactNode }) => <div className="akcje">{children}</div>;
 
 const WEDLUG_KODU: Record<string, string> = {
   zle_dane: TEKSTY.zleDane,

@@ -1,7 +1,7 @@
 import type { ListaPanelu, SprawdzenieZHistorii, Uprawnienia } from '@redacta/kontrakt';
-import { Button, Radio, RadioGroup, Text } from '@fluentui/react-components';
+import { Button, Radio, RadioGroup } from '@fluentui/react-components';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
 import { ocen, wygladaNaPowierzenie, type Pominiete } from '../../odczyt/dokument.ts';
 import {
   dzisWWarszawie, maWersje, odczytaj, punktyNaDzien, rozpocznij, type WynikStartu, type Zakres,
@@ -172,7 +172,8 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
   return (
     <div className="ekran">
       <Naglowek>Co sprawdzić w tym dokumencie?</Naglowek>
-      <Text as="p">Wybierz listę kontrolną.</Text>
+      <p>Wybierz listę kontrolną.</p>
+      <p className="podpis">{TEKSTY_STARTU.lokalnie}</p>
       <Alert>{blad && TEKSTY_STARTU.bladList}</Alert>
       {blad && <Button onClick={() => void pobierz()}>Spróbuj ponownie</Button>}
       {listy && (
@@ -206,7 +207,7 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
           ))}
         </RadioGroup>
       )}
-      {listy?.filter((l) => !maWersje(l)).map((l) => <Text as="p" key={l.id}>{bezWersji(l.nazwa)}</Text>)}
+      {listy?.filter((l) => !maWersje(l)).map((l) => <p key={l.id}>{bezWersji(l.nazwa)}</p>)}
       {/* W-08/R6. Bez tych danych start działa dalej, a błąd pokazuje „Moje konto”. */}
       <div role="status">
         {konto?.konto.zmiany.map((z) => <p key={z.lista} className="uwaga">{zmianaListy(z)}</p>)}
@@ -229,20 +230,22 @@ function Wybor({ uprawnienia }: { uprawnienia: Uprawnienia }) {
           <p>{TEKSTY_STARTU.czegoNie}</p>
         </section>
       )}
-      <Alert>{komunikat && TEKSTY_STARTU[komunikat]}</Alert>
-      <Przycisk appearance="primary" trwa={praca !== undefined} onClick={() => void sprawdz('dokument')}>
-        Sprawdź dokument
-      </Przycisk>
-      {zaDlugi && (
-        <Przycisk trwa={praca !== undefined} onClick={() => void sprawdz('zaznaczenie')}>
-          Sprawdź zaznaczenie
-        </Przycisk>
-      )}
-      <p role="status">
-        {praca && TEKSTY_STARTU[praca]}
-      </p>
       {poprzednie && listy && <Poprzednie sprawdzenie={poprzednie} listy={listy} />}
       <Plan {...uprawnienia} />
+      <Akcje>
+        <Alert>{komunikat && TEKSTY_STARTU[komunikat]}</Alert>
+        <p role="status">
+          {praca && TEKSTY_STARTU[praca]}
+        </p>
+        <Przycisk appearance="primary" trwa={praca !== undefined} onClick={() => void sprawdz('dokument')}>
+          Sprawdź dokument
+        </Przycisk>
+        {zaDlugi && (
+          <Przycisk trwa={praca !== undefined} onClick={() => void sprawdz('zaznaczenie')}>
+            Sprawdź zaznaczenie
+          </Przycisk>
+        )}
+      </Akcje>
     </div>
   );
 }

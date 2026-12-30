@@ -56,6 +56,7 @@ describe('wybór listy', () => {
       expect((await opcja(nazwa)).disabled).toBe(true);
     }
     expect(screen.getByRole('radiogroup', { name: 'Listy kontrolne' })).toBeTruthy();
+    expect(screen.getByText('Dokument zostaje na Twoim komputerze.')).toBeTruthy();
     expect(screen.queryByText(/nie wygląda na umowę/)).toBeNull();
   });
 

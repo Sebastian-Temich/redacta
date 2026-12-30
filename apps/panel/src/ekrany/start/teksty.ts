@@ -2,6 +2,8 @@ import type { Czesc, Pominiete } from '../../odczyt/dokument.ts';
 
 /** Treść ekranu startowego z karty W-07 i makiety `Panel.dc.html`. */
 export const TEKSTY_STARTU = {
+  /** Karta W-20, ekran po zalogowaniu. */
+  lokalnie: 'Dokument zostaje na Twoim komputerze.',
   czytamy: 'Czytamy dokument…',
   /** Karta W-08, w trakcie. */
   szukamy: 'Szukamy zapisów…',

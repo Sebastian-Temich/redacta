@@ -2,7 +2,19 @@
 @import '@redacta/wyglad/wyglad.css';
 
 .panel {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+}
+
+/* Tylko dla czytnika ekranu. */
+.ukryty {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 /* Fluent rysuje fokus po swojemu; podwójna klasa wygrywa z jego stylami dodawanymi w trakcie działania. */
@@ -21,38 +33,117 @@
 }
 
 .panel header {
-  align-items: center;
   border-bottom: 1px solid var(--kolor-linia);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 12px 16px;
-}
-
-.panel header img {
-  height: 24px;
+  padding: 10px 16px;
 }
 
 .panel nav {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 4px 16px;
+}
+
+.panel nav a {
+  padding: 4px 0;
 }
 
 .panel nav a[aria-current] {
   font-weight: 600;
 }
 
+.panel nav .logo {
+  align-items: center;
+  display: flex;
+  font-family: var(--pismo-naglowek);
+  font-size: 18px;
+  font-weight: 700;
+  gap: 8px;
+  margin-right: auto;
+  position: relative;
+  text-decoration: none;
+}
+
 .panel main {
+  flex: 1;
   padding: 16px;
+}
+
+/* Ekran wypełnia panel, żeby pasek z przyciskiem był na dole także przy krótkiej treści. */
+.panel main:has(> .ekran) {
+  display: flex;
+  flex-direction: column;
 }
 
 .ekran {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
   max-width: 480px;
   overflow-wrap: anywhere;
+}
+
+/* Marginesy ujemne znoszą wcięcie `main`, więc linia i tło sięgają brzegów panelu. */
+.akcje {
+  background: var(--kolor-tlo);
+  border-top: 1px solid var(--kolor-linia);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto -16px -16px;
+  padding: 12px 16px 16px;
+}
+
+/* W niskim oknie, np. przy powiększeniu 200%, przyklejony pasek zasłoniłby treść, więc jest po niej. */
+@media (min-height: 600px) {
+  html {
+    scroll-padding-bottom: 240px;
+  }
+
+  .akcje {
+    bottom: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    position: sticky;
+    z-index: 1;
+  }
+}
+
+.akcje .fui-Button {
+  border-radius: var(--promien-przycisk);
+  border-width: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  max-width: none;
+  min-height: 46px;
+  min-width: 0;
+}
+
+.akcje .tekstowy {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Drugi przycisk i odnośnik obok niego. */
+.rzad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rzad > * {
+  flex: 1 1 auto;
+}
+
+.ponow {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+.ekran .fui-Input,
+.ekran .fui-Select > select {
+  min-height: 48px;
 }
 
 /* Pole ma własną szerokość w znakach, więc przy powiększeniu 200% (160 px) wychodziłoby poza panel. */
@@ -79,8 +170,13 @@
 }
 
 /* Puste obszary komunikatów są na stronie dla czytników, ale nie zajmują miejsca. */
-.ekran p:empty {
+.ekran p:empty,
+.ekran > div:empty {
   margin-top: -12px;
+}
+
+.ekran p.podpis {
+  color: var(--kolor-tekst-drugi);
 }
 
 .ramka p + p,
@@ -142,7 +238,7 @@
 }
 
 .uwaga {
-  background: var(--kolor-tlo-uwagi);
+  background: var(--kolor-tlo-jasne);
   border-radius: var(--promien-przycisk);
   color: var(--kolor-tekst);
   padding: 12px;
@@ -210,10 +306,14 @@
 }
 
 .stan.jest,
+.stan.gotowe,
 .ekran .stopka,
-.wzor .podpis,
 .miejsca .podpis {
   color: var(--kolor-tekst-drugi);
+}
+
+.meta .stan {
+  font-weight: 600;
 }
 
 .meta {
@@ -276,14 +376,9 @@
   white-space: pre-wrap;
 }
 
+/* Bez własnego pudełka: pasek przykleja się wtedy do dołu całego ekranu, a nie samej sekcji. */
 .decyzja {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.decyzja .podpis {
-  color: var(--kolor-tekst-drugi);
+  display: contents;
 }
 
 .para {
@@ -296,12 +391,8 @@
   white-space: pre-wrap;
 }
 
-.sukces,
-.stan.gotowe {
-  color: var(--kolor-sukces);
-}
-
 .ekran .sukces {
+  color: var(--kolor-sukces);
   font-weight: 600;
 }
 
@@ -329,17 +420,22 @@
 }
 
 .plan div {
+  border-bottom: 1px solid var(--kolor-linia);
   display: flex;
   flex-wrap: wrap;
-  gap: 0 8px;
+  gap: 0 12px;
+  justify-content: space-between;
+  padding: 10px 0;
 }
 
 .plan dt {
+  color: var(--kolor-akcent);
   font-weight: 600;
 }
 
 .plan dd {
   margin: 0;
+  text-align: right;
 }
 
 .proby {

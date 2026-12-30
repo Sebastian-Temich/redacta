@@ -1,7 +1,7 @@
 import type { StanPunktu } from '@redacta/kontrakt';
 import { Button, ToggleButton } from '@fluentui/react-components';
 import { BLEDY_DECYZJI, opisDecyzji, TEKSTY_DECYZJI } from '../../decyzje/teksty.ts';
-import { Alert, Naglowek, Przycisk } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Powrot, Przycisk } from '../../komponenty.tsx';
 import { useSprawdzenie, ZWynikiem, type Biezace, type Filtr } from '../../sprawdzenie/kontekst.tsx';
 import type { PunktWyniku } from '../../sprawdzenie/wynik.ts';
 import { data } from '../../teksty.ts';
@@ -74,7 +74,7 @@ function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
   const widoczne = wybrane(filtr);
   return (
     <div className="ekran">
-      <a className="powrot" href="#/">Wybór listy</a>
+      <Powrot href="#/" cel="Wybór listy" />
       <div role="status">
         <Naglowek>{tytul}</Naglowek>
         <p>{tresc}</p>
@@ -111,10 +111,12 @@ function Wynik({ sprawdzenie, punkty, zmienione, decyzje }: Biezace) {
         ))}
       </div>
       {widoczne.length > 0 ? <Lista punkty={widoczne} zmienione={zmienione} decyzje={decyzje} /> : <p>{TEKSTY_WYNIKU.brakPunktow}</p>}
-      <Button as="a" appearance="primary" href="#/raport">Utwórz raport</Button>
       <p className="stopka">
         Lista „{lista.nazwa}”, wersja {lista.wersja}, stan prawny na {data(lista.stan_prawny)}. {TEKSTY_WYNIKU.zastrzezenie}
       </p>
+      <Akcje>
+        <Button as="a" appearance="primary" href="#/raport">Utwórz raport</Button>
+      </Akcje>
     </div>
   );
 }

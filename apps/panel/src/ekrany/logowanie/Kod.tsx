@@ -1,6 +1,6 @@
-import { Field, Input, Text } from '@fluentui/react-components';
+import { Field, Input } from '@fluentui/react-components';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Przycisk, trescBledu, useCzynnosc } from '../../komponenty.tsx';
 import { useSesja } from '../../sesja/kontekst.ts';
 
 /** Kod na nowym komputerze, w układzie ekranu kodu z serwisu (W-03 Z1). */
@@ -53,9 +53,9 @@ export function Kod({ email, blad: bladWysylki }: { email: string; blad?: string
     >
       <Naglowek>Potwierdź e-mail</Naglowek>
       {wyslano && (
-        <Text as="p">
+        <p>
           Wysłaliśmy 6-cyfrowy kod na adres <strong>{email}</strong>. Kod jest ważny 15 minut.
-        </Text>
+        </p>
       )}
       <Field label="Kod z wiadomości">
         <Input
@@ -69,19 +69,23 @@ export function Kod({ email, blad: bladWysylki }: { email: string; blad?: string
       </Field>
       <Alert id={idBledu}>{blad === undefined ? null : trescBledu(blad)}</Alert>
       <p role="status">{status}</p>
-      <Przycisk type="submit" appearance="primary" trwa={trwa} wTrakcie="Sprawdzamy kod…">
-        Potwierdź
-      </Przycisk>
-      <Przycisk trwa={trwa} onClick={ponow}>
-        Wyślij nowy kod
-      </Przycisk>
-      <Przycisk appearance="subtle" trwa={trwa} onClick={() => void wykonaj(sesja.wyloguj)}>
-        Wyloguj
-      </Przycisk>
       <section className="ramka" aria-labelledby={`${idBledu}-spam`}>
         <h2 id={`${idBledu}-spam`}>Nie widzisz wiadomości?</h2>
         <p>Sprawdź folder ze spamem. Jeśli po kilku minutach nadal jej nie ma, wyślij nowy kod.</p>
       </section>
+      <Akcje>
+        <Przycisk type="submit" appearance="primary" trwa={trwa} wTrakcie="Sprawdzamy kod…">
+          Potwierdź
+        </Przycisk>
+        <div className="rzad">
+          <Przycisk trwa={trwa} onClick={ponow}>
+            Wyślij nowy kod
+          </Przycisk>
+          <Przycisk appearance="subtle" className="tekstowy" trwa={trwa} onClick={() => void wykonaj(sesja.wyloguj)}>
+            Wyloguj
+          </Przycisk>
+        </div>
+      </Akcje>
     </form>
   );
 }

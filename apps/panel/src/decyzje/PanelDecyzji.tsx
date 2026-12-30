@@ -1,7 +1,7 @@
 import { POWODY, type PowodPominiecia } from '@redacta/kontrakt';
-import { Button, Field, Select } from '@fluentui/react-components';
+import { Button, Select } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Przycisk } from '../komponenty.tsx';
+import { Akcje, Alert, Naglowek, Przycisk } from '../komponenty.tsx';
 import { useSprawdzenie } from '../sprawdzenie/kontekst.tsx';
 import { kotwicaPoZdaniu, wedlugWagi, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import { useWord } from '../word/kontekst.ts';
@@ -35,7 +35,8 @@ function Kopiuj({ nazwa, tresc }: { nazwa: string; tresc: string }) {
   );
 }
 
-function Powod({ trwa, blad, pomin, anuluj }: {
+function Powod({ punkt, trwa, blad, pomin, anuluj }: {
+  punkt: PunktWyniku;
   trwa: boolean;
   blad: string | undefined;
   pomin(powod: PowodPominiecia | undefined): void;
@@ -46,35 +47,38 @@ function Powod({ trwa, blad, pomin, anuluj }: {
   useEffect(() => pole.current?.focus(), []);
   return (
     <>
-      <Field label={TEKSTY_DECYZJI.pytanieOPowod}>
-        <Select
-          ref={pole}
-          value={powod ?? ''}
-          disabled={trwa}
-          aria-invalid={blad !== undefined}
-          aria-describedby="blad-decyzji"
-          onChange={(_, { value }) => ustawPowod(POWODY.find((p) => p === value))}
-        >
-          <option value="">Wybierz powód</option>
-          {POWODY.map((p) => (
-            <option key={p} value={p}>{POWODY_POMINIECIA[p]}</option>
-          ))}
-        </Select>
-      </Field>
+      <Naglowek id="powod">{TEKSTY_DECYZJI.pytanieOPowod}</Naglowek>
+      <p>{TEKSTY_DECYZJI.oPowodzie(punkt.nazwa)}</p>
+      <Select
+        ref={pole}
+        value={powod ?? ''}
+        disabled={trwa}
+        aria-labelledby="powod"
+        aria-invalid={blad !== undefined}
+        aria-describedby="blad-decyzji"
+        onChange={(_, { value }) => ustawPowod(POWODY.find((p) => p === value))}
+      >
+        <option value="">Wybierz powód</option>
+        {POWODY.map((p) => (
+          <option key={p} value={p}>{POWODY_POMINIECIA[p]}</option>
+        ))}
+      </Select>
       <Alert id="blad-decyzji">{blad}</Alert>
-      <div className="para">
-        <Przycisk trwa={trwa} onClick={anuluj}>Anuluj</Przycisk>
-        <Przycisk
-          appearance="primary"
-          trwa={trwa}
-          onClick={() => {
-            if (!powod) pole.current?.focus();
-            pomin(powod);
-          }}
-        >
-          Pomiń wynik
-        </Przycisk>
-      </div>
+      <Akcje>
+        <div className="para">
+          <Przycisk trwa={trwa} onClick={anuluj}>Anuluj</Przycisk>
+          <Przycisk
+            appearance="primary"
+            trwa={trwa}
+            onClick={() => {
+              if (!powod) pole.current?.focus();
+              pomin(powod);
+            }}
+          >
+            Pomiń wynik
+          </Przycisk>
+        </div>
+      </Akcje>
     </>
   );
 }
@@ -98,7 +102,7 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
   const nastepny = [...kolejne.slice(tu + 1), ...kolejne.slice(0, tu)].find((p) => !biezace?.decyzje[p.id]);
   const czeka = decyzja.zapis === 'czeka';
   return (
-    <>
+    <Akcje>
       <p ref={komunikat} tabIndex={-1} className="sukces">
         {czeka && decyzja.decyzja === 'wstawiono' ? 'Zapis jest w dokumencie.' : sukces(decyzja.decyzja, decyzja.slad?.tresc)}
         {czeka && ` ${TEKSTY_DECYZJI.czeka}`}
@@ -112,17 +116,24 @@ function PoDecyzji({ punkt, decyzja, blad, cofnij, trwa, zFokusem }: {
         </Button>
       </div>
       {!nastepny && <p>{TEKSTY_DECYZJI.wszystkie}</p>}
-    </>
+    </Akcje>
   );
 }
 
-/** Przyciski decyzji albo jej wynik z „Cofnij” w tym samym miejscu (W-11). `wzor`: proponowany zapis, gdy jest. */
-export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string | undefined }) {
+/**
+ * Przyciski decyzji albo jej wynik z „Cofnij” w tym samym miejscu (W-11). `wzor`: proponowany zapis, gdy jest.
+ * `powod`: panel pyta o powód pominięcia, a ekran chowa wtedy treść punktu.
+ */
+export function PanelDecyzji({ punkt, wzor, powod, ustawPowod }: {
+  punkt: PunktWyniku;
+  wzor: string | undefined;
+  powod: boolean;
+  ustawPowod(powod: boolean): void;
+}) {
   const word = useWord();
   const { biezace, czynnosci } = useSprawdzenie();
   const { praca } = czynnosci;
   const [blad, ustawBlad] = useState<BladDecyzji>();
-  const [powod, ustawPowod] = useState(false);
   const [chroniony, ustawChroniony] = useState(false);
   const [zmieniono, ustawZmieniono] = useState(false);
   const tytul = useRef<HTMLHeadingElement>(null);
@@ -139,6 +150,7 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
   }, [word]);
 
   if (!biezace || biezace.id === undefined) return null;
+  const pytanie = powod && !decyzja;
   const trwa = praca !== undefined;
   const wstawianie = praca?.punkt === punkt.id && praca.wstawianie;
   const komentarz = trescKomentarza(punkt);
@@ -162,14 +174,16 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
 
   const nieaktywne = chroniony ? { disabledFocusable: true, 'aria-describedby': 'chroniony' } : {};
   return (
-    <section aria-labelledby="decyzja" className="decyzja">
-      <h2 id="decyzja" ref={tytul} tabIndex={-1}>Decyzja</h2>
+    // Pytanie o powód ma własny nagłówek ekranu, a nazwę z niego bierze pole, nie sekcja.
+    <section aria-labelledby={pytanie ? undefined : 'decyzja'} className="decyzja">
+      {!pytanie && <h2 id="decyzja" ref={tytul} tabIndex={-1}>Decyzja</h2>}
       {decyzja ? (
         <PoDecyzji
           punkt={punkt} decyzja={decyzja} blad={blad} trwa={trwa} zFokusem={zmieniono} cofnij={() => void cofnij()}
         />
       ) : powod ? (
         <Powod
+          punkt={punkt}
           trwa={trwa}
           blad={blad && BLEDY_DECYZJI[blad]}
           pomin={(p) => void pomin(p)}
@@ -186,45 +200,47 @@ export function PanelDecyzji({ punkt, wzor }: { punkt: PunktWyniku; wzor: string
           {wMiejscuKursora && !chroniony && (
             <p>{wzor === undefined ? TEKSTY_DECYZJI.miejsceKomentarza : TEKSTY_DECYZJI.miejsce}</p>
           )}
-          {wzor !== undefined && (
-            <>
-              <Przycisk
-                appearance="primary"
-                trwa={trwa}
-                {...(wstawianie ? { wTrakcie: TEKSTY_DECYZJI.wTrakcie } : {})}
-                onClick={() => void wykonaj(() => czynnosci.wstaw(punkt, wzor))}
-                {...nieaktywne}
-              >
-                Wstaw zapis
-              </Przycisk>
-              <p className="podpis">{TEKSTY_DECYZJI.podpisWstawienia}</p>
-            </>
-          )}
-          <div className="para">
-            <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(punkt, komentarz))} {...nieaktywne}>
-              Dodaj komentarz
-            </Przycisk>
-            <Przycisk
-              ref={przyciskPomin}
-              trwa={trwa}
-              onClick={() => {
-                ustawBlad(undefined);
-                if (punkt.waga === 'krytyczny') ustawPowod(true);
-                else void pomin();
-              }}
-            >
-              Pomiń
-            </Przycisk>
-            {/* Tylko przy znalezionym zapisie: braku nie da się uznać za wystarczający (W-11/K8). */}
-            {punkt.stan === 'jest' && (
-              <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.potwierdz(punkt.id))}>
-                Treść wystarcza
-              </Przycisk>
+          <Akcje>
+            <Alert>{blad && blad !== 'chroniony' && BLEDY_DECYZJI[blad]}</Alert>
+            {wzor !== undefined && (
+              <>
+                <Przycisk
+                  appearance="primary"
+                  trwa={trwa}
+                  {...(wstawianie ? { wTrakcie: TEKSTY_DECYZJI.wTrakcie } : {})}
+                  onClick={() => void wykonaj(() => czynnosci.wstaw(punkt, wzor))}
+                  {...nieaktywne}
+                >
+                  Wstaw zapis
+                </Przycisk>
+                <p className="podpis">{TEKSTY_DECYZJI.podpisWstawienia}</p>
+              </>
             )}
-          </div>
-          <Alert>{blad && blad !== 'chroniony' && BLEDY_DECYZJI[blad]}</Alert>
-          {blad === 'wstawienie' && wzor !== undefined && <Kopiuj nazwa="Kopiuj zapis" tresc={wzor} />}
-          {blad === 'komentarz' && <Kopiuj nazwa="Kopiuj treść" tresc={komentarz} />}
+            <div className="para">
+              <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.skomentuj(punkt, komentarz))} {...nieaktywne}>
+                Dodaj komentarz
+              </Przycisk>
+              <Przycisk
+                ref={przyciskPomin}
+                trwa={trwa}
+                onClick={() => {
+                  ustawBlad(undefined);
+                  if (punkt.waga === 'krytyczny') ustawPowod(true);
+                  else void pomin();
+                }}
+              >
+                Pomiń
+              </Przycisk>
+              {/* Tylko przy znalezionym zapisie: braku nie da się uznać za wystarczający (W-11/K8). */}
+              {punkt.stan === 'jest' && (
+                <Przycisk trwa={trwa} onClick={() => void wykonaj(() => czynnosci.potwierdz(punkt.id))}>
+                  Treść wystarcza
+                </Przycisk>
+              )}
+            </div>
+            {blad === 'wstawienie' && wzor !== undefined && <Kopiuj nazwa="Kopiuj zapis" tresc={wzor} />}
+            {blad === 'komentarz' && <Kopiuj nazwa="Kopiuj treść" tresc={komentarz} />}
+          </Akcje>
         </>
       )}
     </section>

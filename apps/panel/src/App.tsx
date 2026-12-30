@@ -33,7 +33,9 @@ interface Widok {
 }
 
 export function Powloka({ ekrany, sciezka, word }: Widok) {
-  const biezacy = ekrany.find((e) => e.sciezka === sciezka) ?? ekrany[0];
+  const [start, ...reszta] = ekrany;
+  const biezacy = ekrany.find((e) => e.sciezka === sciezka) ?? start;
+  const odnosnik = (e: Ekran) => ({ href: `#${e.sciezka}`, 'aria-current': e === biezacy ? ('page' as const) : undefined });
   const poPierwszym = useRef(false);
   const tresc = (
     <Suspense fallback="Wczytywanie…">
@@ -44,10 +46,13 @@ export function Powloka({ ekrany, sciezka, word }: Widok) {
     <FluentProvider theme={motyw} className="panel">
       <PoPierwszymEkranie value={poPierwszym}>
         <header>
-          <img src="/panel/logo.svg" alt="Redacta" />
           <nav aria-label="Główna">
-            {ekrany.filter((e) => !e.bezMenu).map((e) => (
-              <a key={e.sciezka} href={`#${e.sciezka}`} aria-current={e === biezacy ? 'page' : undefined}>
+            <a className="logo" {...odnosnik(start)}>
+              <img src="/panel/ikona.svg" alt="" width="30" height="30" />
+              Redacta <span className="ukryty">{start.etykieta}</span>
+            </a>
+            {reszta.filter((e) => !e.bezMenu).map((e) => (
+              <a key={e.sciezka} {...odnosnik(e)}>
                 {e.etykieta}
               </a>
             ))}

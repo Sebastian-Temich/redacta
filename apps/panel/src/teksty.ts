@@ -7,6 +7,9 @@ export const TEKSTY = {
   kod: 'Kod jest nieprawidłowy albo wygasł. Sprawdź go lub wyślij nowy.',
   polaczenie: 'Nie możemy połączyć się z Redactą. Sprawdź internet i spróbuj ponownie.',
   limit: 'Za dużo prób. Spróbuj ponownie za 15 minut.',
+  brakPolaczenia: 'Brak połączenia',
+  /** Karta W-20. Tylko gdy wiadomo, że to komputer nie ma sieci, a nie serwer nie odpowiada. */
+  brakInternetu: 'Brak połączenia z internetem',
   sprawdzanie: 'Sprawdzamy dostęp…',
   bezPolaczenia: 'Nie udało się sprawdzić dostępu. Braki nadal możesz sprawdzać. Spróbuj ponownie.',
   wstrzymany: 'Dostęp do Redacty jest wstrzymany. Skontaktuj się z ISKT.',
