@@ -204,7 +204,8 @@ it('W-11/R4: z identyfikatorem usuwa jeden z takich samych komentarzy, a zmienio
 
 describe('#38: komentarz z niepustą listą odpowiedzi', () => {
   const zOdpowiedziami = (...odpowiedzi: { id?: string; content?: string }[]) => {
-    stan = otworz({ komentarze: [{ id: 'k-tajne', content: 'nasz', odpowiedzi }] });
+    // Lista dokładnie taka, jak w teście: bez pozycji, którą atrapa dodaje jak Word online.
+    stan = otworz({ komentarzWOdpowiedziach: false, komentarze: [{ id: 'k-tajne', content: 'nasz', odpowiedzi }] });
     return structuredClone(stan.komentarze);
   };
 
@@ -259,6 +260,69 @@ describe('#38: komentarz z niepustą listą odpowiedzi', () => {
         'Komentarze o tej treści: 1. Komentarz 1, liczba odpowiedzi: 1. Word nie oddał danych odpowiedzi: ItemNotFound.',
     });
   });
+});
+
+describe.each([
+  ['z identyfikatorem', 'k-nasz'],
+  ['bez identyfikatora', undefined],
+])('#44: Word podaje komentarz na liście jego odpowiedzi, cofnięcie %s', (_opis, id) => {
+  const CUDZY = { id: 'k-cudzy', content: 'cudzy' };
+  const zKomentarzem = (nasz: Record<string, unknown> = {}) => {
+    stan = otworz({ komentarze: [{ ...CUDZY }, { id: 'k-nasz', content: 'nasz', ...nasz }] });
+    return structuredClone(stan.komentarze);
+  };
+
+  it('W-11/K3: komentarz znika, a inne zostają', async () => {
+    zKomentarzem();
+    await wordOffice.usunKomentarz('nasz', id);
+    expect(stan.komentarze).toEqual([CUDZY]);
+  });
+
+  it.each(['Nie zgadzam się.', 'nasz'])('odpowiedź innej osoby „%s” zostaje razem z komentarzem', async (content) => {
+    const przed = zKomentarzem({ odpowiedzi: [{ id: 'o-cudza', content }] });
+    await expect(wordOffice.usunKomentarz('nasz', id)).rejects.toMatchObject({ kod: 'komentarz_zmieniony' });
+    expect(stan.komentarze).toEqual(przed);
+    expect(stan.zapisy).toEqual([]);
+  });
+});
+
+it('#44: komentarz ze zmienioną treścią zostaje, także gdy na liście odpowiedzi jest tylko on sam', async () => {
+  stan = otworz({ komentarze: [{ id: 'k-nasz', content: 'nasz, poprawiony' }] });
+  await expect(wordOffice.usunKomentarz('nasz', 'k-nasz')).rejects.toMatchObject({ kod: 'komentarz_zmieniony' });
+  expect(stan.komentarze).toEqual([{ id: 'k-nasz', content: 'nasz, poprawiony' }]);
+  expect(stan.zapisy).toEqual([]);
+});
+
+it('#44: gdy Word milczy przy odczycie szczegółów, po krótkim limicie zostaje komentarz_zmieniony z liczbą odpowiedzi', async () => {
+  stan = otworz({
+    komentarzWOdpowiedziach: false,
+    komentarze: [{ id: 'k-nasz', content: 'nasz', odpowiedzi: [{ id: 'o-cudza', content: 'x' }] }],
+  });
+  const word = (globalThis as unknown as { Word: { run(p: (k: unknown) => unknown): unknown } }).Word;
+  const { run } = word;
+  word.run = (praca) =>
+    run((k) => {
+      const kontekst = k as { sync(): Promise<void> };
+      const sync = kontekst.sync.bind(kontekst);
+      let numer = 0;
+      // Trzeci sync() czyta szczegóły odpowiedzi i nigdy się nie kończy.
+      kontekst.sync = () => (++numer === 3 ? new Promise<void>(() => {}) : sync());
+      return praca(k);
+    });
+  vi.useFakeTimers();
+  try {
+    let blad: unknown;
+    void wordOffice.usunKomentarz('nasz').catch((b: unknown) => (blad = b));
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(blad).toMatchObject({
+      kod: 'komentarz_zmieniony',
+      szczegoly:
+        'Komentarze o tej treści: 1. Komentarz 1, liczba odpowiedzi: 1. Word nie oddał danych odpowiedzi: limit_czasu.',
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(stan.komentarze).toHaveLength(1);
 });
 
 it('W-11/K5: rozpoznaje dokument tylko do odczytu i chroniony, bez zmiany dokumentu', async () => {

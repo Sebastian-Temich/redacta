@@ -136,10 +136,8 @@ describe('W-01/K3: czynności w dokumencie', () => {
   });
 
   it('#38: odmowa cofnięcia komentarza podaje w tabeli dane o odpowiedziach, bez ich treści i identyfikatorów', async () => {
-    const odpowiedzi = [
-      { id: 'k-tajne', content: KOMENTARZ },
-      { id: 'o-tajne', content: 'Jan Przykładowy, jan@example.com' },
-    ];
+    // Pierwszą pozycję listy, sam komentarz, dodaje atrapa, jak Word online.
+    const odpowiedzi = [{ id: 'o-tajne', content: 'Jan Przykładowy, jan@example.com' }];
     vi.stubGlobal('atrapaWorda', { komentarze: [{ id: 'k-tajne', content: KOMENTARZ, odpowiedzi }] });
     new Function(readFileSync(path.resolve(import.meta.dirname, '../../../../../e2e/atrapy/office.js'), 'utf8'))();
     const wynik = await uruchom('usuniecie-komentarza', otoczenie({ word: wordOffice }).o);

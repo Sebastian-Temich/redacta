@@ -4,6 +4,8 @@ const ZAKLADKA = '_RedactaZapis';
 /** Największy fragment pliku, który Word oddaje naraz (dokumentacja getFileAsync). */
 const FRAGMENT = 4 * 1024 * 1024;
 const NAJWYZSZE_WORDAPI = 12;
+/** Szczegóły odmowy są dodatkiem, więc czekamy na nie krótko: dużo krócej niż limit całej próby. */
+const LIMIT_OPISU_MS = 3_000;
 
 const poza = () => new BladWorda('poza_wordem', 'Panel nie jest otwarty w Wordzie.');
 const nieMaTekstu = () =>
@@ -78,9 +80,16 @@ async function opiszOdpowiedzi(
   const liczby = nasze.map((k) => k.replies.items.length);
   let opisy = nasze.map(() => '');
   let brak = '';
+  let budzik: ReturnType<typeof setTimeout> | undefined;
   try {
     for (const k of nasze) k.replies.load('items/content,items/id');
-    await kontekst.sync();
+    const limit = new Promise<never>((_, odrzuc) => {
+      budzik = setTimeout(
+        () => odrzuc(new BladWorda('limit_czasu', 'Word nie oddał danych odpowiedzi na czas.')),
+        LIMIT_OPISU_MS,
+      );
+    });
+    await Promise.race([kontekst.sync(), limit]);
     opisy = nasze.map((k) =>
       k.replies.items
         .map(
@@ -93,6 +102,8 @@ async function opiszOdpowiedzi(
     );
   } catch (blad) {
     brak = ` Word nie oddał danych odpowiedzi: ${kodBledu(blad)}.`;
+  } finally {
+    clearTimeout(budzik);
   }
   const oTresci = wszystkie.filter((k) => czysty(k.content) === czysty(tresc)).length;
   const komentarze = liczby.map((n, i) => ` Komentarz ${i + 1}, liczba odpowiedzi: ${n}${opisy[i]}.`).join('');
@@ -302,11 +313,11 @@ export const wordOffice: DokumentWorda = {
       await kontekst.sync();
       const nasze = komentarze.items.filter((k) => (id === undefined ? k.content.trim() === tresc.trim() : k.id === id));
       if (nasze.length === 0) throw new BladWorda('brak_komentarza', 'Najpierw dodaj komentarz.');
-      const odpowiedzi = nasze.map((k) => k.replies);
-      for (const o of odpowiedzi) o.load('items');
+      for (const k of nasze) k.replies.load('items/id');
       await kontekst.sync();
-      // Usunięcie komentarza usuwa też odpowiedzi, a tych Redacta nie dodała.
-      if (nasze.some((k) => k.content.trim() !== tresc.trim()) || odpowiedzi.some((o) => o.items.length > 0)) {
+      // Usunięcie komentarza usuwa też odpowiedzi, a tych Redacta nie dodała. Word online podaje na liście odpowiedzi
+      // także sam komentarz (#44), dlatego o cudzej odpowiedzi decyduje identyfikator, a nie długość listy.
+      if (nasze.some((k) => k.content.trim() !== tresc.trim() || k.replies.items.some((o) => o.id !== k.id))) {
         throw new BladWorda(
           'komentarz_zmieniony',
           'Ktoś zmienił ten komentarz albo na niego odpowiedział.',
