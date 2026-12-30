@@ -26,7 +26,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #49 | Wspólny wygląd trzech aplikacji | done | 1 | 5 Nowy wygląd | #61 merged | pass |
 | #50 | Strona główna z menu i stopką | done | 2 | 5 Nowy wygląd | #63 merged | pass |
 | #51 | Konto w serwisie w nowym wyglądzie | in-progress | 3 | 5 Nowy wygląd | #62 open | pending |
-| #52 | Panel w Wordzie w nowym wyglądzie | in-progress | 1 | 5 Nowy wygląd | #64 open | pending |
+| #52 | Panel w Wordzie w nowym wyglądzie | review | 1 | 5 Nowy wygląd | #64 open | pending |
 | #53 | Pięć poradników i dane dla wyszukiwarek | todo | 0 | 5 Nowy wygląd | - | - |
 | #54 | Panel ISKT w nowym wyglądzie | todo | 0 | 5 Nowy wygląd | - | - |
 | #55 | Baza typów klientów, demo, próśb i zapisów | in-progress | 1 | 6 Typy klientów i demo | - | - |

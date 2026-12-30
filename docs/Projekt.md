@@ -8,7 +8,7 @@ postep_zadania: "2/12"
 czeka_na_ciebie: 0
 eskalacje: 0
 nastepny_krok: "Dokończenie #51, #52, #55, potem #53"
-ostatnia_synchronizacja: 2026-12-30T03:04:05Z
+ostatnia_synchronizacja: 2026-12-30T03:09:29Z
 ---
 
 # redacta
@@ -20,7 +20,7 @@ ostatnia_synchronizacja: 2026-12-30T03:04:05Z
 - **Etap:** Realizacja, kamień 5 Nowy wygląd
 - **Cykl:** M2-nowy-wyglad (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 2/12 w bieżącym zleceniu (łącznie 30)
-- **Co się dzieje:** #51 Konto w serwisie w nowym wyglądzie (worker, iteracja 3, od 53 min); #52 Panel w Wordzie w nowym wyglądzie (worker, od 52 min); #55 Baza typów klientów, demo, próśb i zapisów (worker, od 0 min)
+- **Co się dzieje:** #51 Konto w serwisie w nowym wyglądzie (worker, iteracja 3, od 58 min); #52 Panel w Wordzie w nowym wyglądzie (review, od 58 min); #55 Baza typów klientów, demo, próśb i zapisów (worker, od 5 min)
 - **Następny krok:** Dokończenie #51, #52, #55, potem #53
 - **Szacowany czas:** ok. 3 h 8 min pracy agentów (10 zadań, średnio 47 min na zadanie, 3 równolegle; orientacyjnie)
 
@@ -34,9 +34,9 @@ Nic. Agenci pracują sami.
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | worker | 3 | #62 | pending | 53 min |
-| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | worker | 1 | #64 | pending | 52 min |
-| #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | worker | 1 | - | - | 0 min |
+| #51 Konto w serwisie w nowym wyglądzie | 5 Nowy wygląd | worker | 3 | #62 | pending | 58 min |
+| #52 Panel w Wordzie w nowym wyglądzie | 5 Nowy wygląd | review | 1 | #64 | pending | 58 min |
+| #55 Baza typów klientów, demo, próśb i zapisów | 6 Typy klientów i demo | worker | 1 | - | - | 5 min |
 
 ### Gotowe do startu (1)
 
