@@ -5,17 +5,14 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-30T23:15Z, cykl M3-sprawdz-dokument: kamień 8 „Sprawdź dokument” ma zamknięte zadania #93–#99 (T28–T34). QA: `docs/08-qa/raport-M8.md` (PR #107), O-19–O-25 przechodzą w CI, próba W-18/K1 na prywatnych dokumentach 8/8.
+2026-12-31T17:30Z, cykl M4-anonimizacja założony na polecenie właściciela. M3 odebrane i zamknięte 2026-12-31 (PR #110).
 
-- QA zamknięte: #108 (QA-M8-1) scalone z PASS i dwoma kolejnymi zielonymi przebiegami (52857012532, 52858565475). Zawieszenie zapytań się nie powtórzyło, a przyczyna nie jest ustalona.
-- Etap `wydanie`: PR #110, CI zielone i PASS dla commita 5d1cccd. Czeka na odbiór właściciela, scalenie dopiero po odbiorze.
-- Autoryzacja: wpis właściciela z 2026-12-30 w `decyzje.md` (praca nocna nad „Sprawdź dokument”); tylko lokalnie, bez płatnych usług, produkcji, sekretów i zmian w bazie właściciela.
-- Treść prawdziwego przeglądu ogólnego jest poza repozytorium. Wczytuje ją i publikuje właściciel w panelu ISKT (`docs/wydanie/techniczna/pokaz.md`, „Przegląd ogólny z pliku”).
-- `shctl doctor` z 2026-12-30T18:00Z: 0 błędów. Otwartych eskalacji brak.
-- Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11, „Wstaw zapis” oraz scenariusze O-11–O-25.
-- Czeka na decyzję właściciela: nazwa przycisku na wstążce Worda.
+- Zlecenie S w toku: #111 (PR #114, szybszy panel ISKT) i #112 (PR #113, nazwa przycisku w Wordzie). Oba scalamy dopiero po „odbieram #NR”.
+- M4: karty W-09, W-16 i W-17 z paczki `redacta-anonimizacja` są zatwierdzone. Pierwszy krok to porównanie sposobów wykrywania danych, potem zatrzymanie na decyzję właściciela, czy dodajemy model. Bez oceny AI.
+- Skrzynki nie przyjmować przez `shctl skrzynka przyjmij`: leży w niej też paczka z treścią, która nie może trafić do publicznego repozytorium.
+- `shctl db` poprawione (sh-system PR #81); na prawdziwym Dockerze jeszcze niesprawdzone.
+- Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11 oraz „Wstaw zapis”.
 - Lokalna baza ma dane właściciela: nie resetować i nie zatrzymywać. Nowe migracje dodaje właściciel po pełnej kopii.
-- Następne zlecenie: anonimizacja i niedokończone miejsca (W-09, W-16, W-17), osobny cykl po odbiorze.
 
 ## Dziennik etapów
 
@@ -83,6 +80,10 @@ zadań `scripts/sync-status.sh`.
 - 2026-12-31 `wydanie`: in-progress
 - 2026-12-31 `wydanie`: review
 - 2026-12-31 `wydanie`: done
+
+### Cykl M4-anonimizacja
+
+- 2026-12-31 cykl `M4-anonimizacja`: start (zlecenie_od 2026-12-31T17:27:25Z), cykl M3-sprawdz-dokument w docs/cykle/M3-sprawdz-dokument/
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

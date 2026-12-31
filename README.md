@@ -11,7 +11,7 @@ wymaganych przez RODO. Pokazuje, czego nie znalazła i na co zwrócić uwagę, p
 zapisu, a na końcu tworzy raport PDF. Jest dla urzędników, inspektorów ochrony danych i prawników. Tekst dokumentu nie
 opuszcza komputera, a treść ocenia człowiek.
 
-Szczegóły: specyfikacje [bieżącego zlecenia](docs/00-intake/specyfikacja.md),
+Szczegóły: specyfikacje [„Sprawdź dokument”](docs/cykle/M3-sprawdz-dokument/00-intake/specyfikacja.md),
 [nowego wyglądu, demo i zapisów](docs/cykle/M2-nowy-wyglad/00-intake/specyfikacja.md) i
 [wersji pokazowej](docs/cykle/M1/00-intake/specyfikacja.md).
 
@@ -23,14 +23,14 @@ W zakresie wersji pokazowej ([karty funkcji](docs/cykle/M1/00-intake/funkcje/)):
 - panel ISKT: organizacje, osoby, przepisy i listy kontrolne,
 - sprawdzenie umowy powierzenia, decyzje przy wynikach i raport PDF.
 
-Bieżące zlecenie, „Sprawdź dokument” ([karty funkcji](docs/00-intake/funkcje/)):
+Zlecenie „Sprawdź dokument” ([karty funkcji](docs/cykle/M3-sprawdz-dokument/00-intake/funkcje/)):
 
 - wybór „Ogólnie” albo „Szczegółowo” i rozpoznanie rodzaju dokumentu na komputerze użytkownika,
 - wynik i raport w dwóch częściach, punkty „Zwróć uwagę”,
 - przegląd ogólny i frazy rozpoznania w panelu ISKT,
 - wczytanie gotowej listy z pliku do działającej bazy.
 
-Poprzednie zlecenie ([karty funkcji](docs/cykle/M2-nowy-wyglad/00-intake/funkcje/)):
+Zlecenie „Nowy wygląd” ([karty funkcji](docs/cykle/M2-nowy-wyglad/00-intake/funkcje/)):
 
 - nowy wygląd serwisu, panelu w Wordzie i panelu ISKT oraz pięć poradników,
 - demo na 5 sprawdzeń dla osób pracujących samodzielnie,

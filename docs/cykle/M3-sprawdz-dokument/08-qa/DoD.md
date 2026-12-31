@@ -1,0 +1,28 @@
+---
+etap: 08-qa
+status: done
+iteracja: 0
+akceptacja_wlasciciela: false
+---
+
+# DoD: QA zbiorcze
+
+## Dokumentacja
+
+- [x] Raport QA powstał dla każdego kamienia milowego
+
+## Funkcjonalność
+
+- [x] Testy E2E przechodzą (chromium + webkit)
+- [x] Integracja i zgodność z wymaganiami są sprawdzone
+- [x] Błędy z QA są issue i zostały zamknięte
+  Kamień 8: QA-M8-1 (#108, PR #109) zamknięty. Przyczyna zawieszania się zapytań nadal nie jest ustalona.
+
+## Checklisty jakości
+
+- [x] Nie ma otwartych zgłoszeń krytycznych ani istotnych
+- [x] Bezpieczeństwo i sekrety są sprawdzone
+
+## Checkpoint
+
+- [-] Review etapu (nie dotyczy: raport QA nie ma review etapu, merge po zielonym CI)
