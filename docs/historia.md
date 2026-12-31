@@ -85,6 +85,7 @@ zadań `scripts/sync-status.sh`.
 
 - 2026-12-31 cykl `M4-anonimizacja`: start (zlecenie_od 2026-12-31T17:27:25Z), cykl M3-sprawdz-dokument w docs/cykle/M3-sprawdz-dokument/
 - 2026-12-31 `00-intake`: in-progress
+- 2026-12-31 `00-intake`: review
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
