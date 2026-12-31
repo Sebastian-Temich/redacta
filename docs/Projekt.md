@@ -4,11 +4,11 @@ tryb: M
 cykl: "M4-anonimizacja"
 etap_opis: "Specyfikacja"
 postep_etapy: "0/5"
-postep_zadania: "0/2"
+postep_zadania: "0/3"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Odbiór zlecenia S #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113, review PASS)"
-ostatnia_synchronizacja: 2026-12-31T17:27:36Z
+ostatnia_synchronizacja: 2026-12-31T17:31:35Z
 ---
 
 # redacta
@@ -19,25 +19,26 @@ ostatnia_synchronizacja: 2026-12-31T17:27:36Z
 
 - **Etap:** Specyfikacja
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
-- **Postęp:** Etapy 0/5 · Zadania 0/2 w bieżącym zleceniu (łącznie 46)
-- **Co się dzieje:** #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań (review, od 26 min); #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (review, od 25 min)
+- **Postęp:** Etapy 0/5 · Zadania 0/3 w bieżącym zleceniu (łącznie 47)
+- **Co się dzieje:** #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań (worker, iteracja 2, od 30 min); #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (review, od 29 min); #115 Porównanie wykrywania danych: reguły, model i oba razem (worker, od 0 min)
 - **Następny krok:** Twoja odpowiedź: Odbiór zlecenia S #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113, review PASS)
-- **Szacowany czas:** ok. 50 min pracy agentów (2 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Szacowany czas:** ok. 50 min pracy agentów (3 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Odbiór zlecenia S #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113, review PASS) (czeka 2 min)  
+1. Odbiór zlecenia S #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113, review PASS) (czeka 6 min)  
    Wpisz orkiestratorowi: `odbieram #112`  
    albo: poprawki #112: CO ZMIENIĆ
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (3)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - | review | 1 | #114 | pending | 26 min |
-| #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | - | review | 1 | #113 | pending | 25 min |
+| #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - | worker | 2 | #114 | pending | 30 min |
+| #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | - | review | 1 | #113 | pending | 29 min |
+| #115 Porównanie wykrywania danych: reguły, model i oba razem | 9 Wykrywanie danych | worker | 1 | - | - | 0 min |
 
 ### Zrobione w bieżącym zleceniu (0)
 
