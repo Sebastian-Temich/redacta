@@ -1,9 +1,10 @@
-import type { OrganizacjaSzczegoly } from '@redacta/kontrakt';
+import type { NazwaListy, OrganizacjaSzczegoly } from '@redacta/kontrakt';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
 import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, PoleTekstowe, sukces, useDane, useZapis, uwaga, Zapisz,
+  type Dane,
 } from '../komponenty.tsx';
 import {
   liczba, OSOBA_INDYWIDUALNA, postepDemo, SZKIC, TYPY_KLIENTOW, WSZYSCY_KLIENCI, ZAPISANO,
@@ -123,8 +124,9 @@ function useDaneFormularza({ o, blad, wczytaj }: Odczyt) {
   };
 }
 
-function Szczegoly(odczyt: Odczyt) {
-  const { o, odswiez } = odczyt;
+/** Licencja i dane organizacji. Montowane dopiero ze świeżymi danymi, bo z nich biorą treść i numer wersji. */
+function Formularze({ nazwyList, ...odczyt }: Odczyt & { nazwyList: Dane<NazwaListy[]> }) {
+  const { o } = odczyt;
   const zapisOrganizacji = useZapis();
   const zapisLicencji = useZapis();
   const organizacja = useDaneFormularza(odczyt);
@@ -142,36 +144,51 @@ function Szczegoly(odczyt: Odczyt) {
 
   return (
     <>
+      <Licencja
+        key={`licencja-${licencja.klucz}`}
+        o={licencja.dane}
+        nazwyList={nazwyList}
+        zapis={zapisLicencji}
+        zablokowany={licencja.czeka}
+        odswiez={licencja.wczytaj}
+        poKonflikcie={poKonflikcie(zapisLicencji, licencja)}
+      />
+      <section aria-labelledby="organizacja">
+        <h2 id="organizacja">Organizacja i jednostki</h2>
+        <FormularzOrganizacji
+          key={`organizacja-${organizacja.klucz}`}
+          poczatek={organizacja.dane}
+          zapis={zapisOrganizacji}
+          zablokowany={organizacja.czeka}
+          odswiez={poKonflikcie(zapisOrganizacji, organizacja)}
+          zapisz={(dane) =>
+            void zapisOrganizacji.zapisz(async () => {
+              await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: organizacja.dane.wersja });
+              await organizacja.wczytaj();
+              return sukces(ZAPISANO);
+            })
+          }
+        />
+      </section>
+    </>
+  );
+}
+
+function Szczegoly({ swieze, ...reszta }: Odczyt & { swieze: boolean; nazwyList: Dane<NazwaListy[]> }) {
+  const { o, blad, odswiez } = reszta;
+  return (
+    <>
       <Naglowek o={o} odswiez={odswiez} />
       <p><Link to={`/dziennik?organizacja=${o.id}`}>Dziennik zmian tej organizacji</Link></p>
       {/* Kolejność jak przy czytaniu: osoby, licencja, dane organizacji. Na szerokim ekranie licencja stoi po prawej. */}
       <div className="kolumny klient">
-        <Osoby o={o} odswiez={odswiez} />
-        <Licencja
-          key={`licencja-${licencja.klucz}`}
-          o={licencja.dane}
-          zapis={zapisLicencji}
-          zablokowany={licencja.czeka}
-          odswiez={licencja.wczytaj}
-          poKonflikcie={poKonflikcie(zapisLicencji, licencja)}
-        />
-        <section aria-labelledby="organizacja">
-          <h2 id="organizacja">Organizacja i jednostki</h2>
-          <FormularzOrganizacji
-            key={`organizacja-${organizacja.klucz}`}
-            poczatek={organizacja.dane}
-            zapis={zapisOrganizacji}
-            zablokowany={organizacja.czeka}
-            odswiez={poKonflikcie(zapisOrganizacji, organizacja)}
-            zapisz={(dane) =>
-              void zapisOrganizacji.zapisz(async () => {
-                await zadanie('PUT', `/api/admin/organizacje/${o.id}`, { ...dane, wersja: organizacja.dane.wersja });
-                await organizacja.wczytaj();
-                return sukces(ZAPISANO);
-              })
-            }
-          />
-        </section>
+        <Osoby o={o} swieze={swieze} odswiez={odswiez} />
+        {swieze ? (
+          <Formularze {...reszta} />
+        ) : (
+          // Nieudany odczyt pokazuje komunikat u góry strony.
+          !blad && <section className="ramka"><Ladowanie blad={undefined} ponow={() => void odswiez()} /></section>
+        )}
       </div>
     </>
   );
@@ -213,7 +230,9 @@ function KlientIndywidualny({ o, odswiez }: Pick<Odczyt, 'o' | 'odswiez'>) {
 
 export function Klient() {
   const { id } = useParams();
-  const { dane, blad, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
+  const { dane, blad, swieze, odswiez, wczytaj } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${id}`);
+  // Razem z klientem, a nie po nim: licencja potrzebuje obu odpowiedzi.
+  const nazwyList = useDane<NazwaListy[]>('/api/admin/listy');
   return (
     <>
       <p><Link to="/klienci">{WSZYSCY_KLIENCI}</Link></p>
@@ -223,7 +242,9 @@ export function Klient() {
           {dane.typ === 'osoba' ? (
             <KlientIndywidualny key={dane.id} o={dane} odswiez={odswiez} />
           ) : (
-            <Szczegoly key={dane.id} o={dane} blad={blad} odswiez={odswiez} wczytaj={wczytaj} />
+            <Szczegoly
+              key={dane.id} o={dane} swieze={swieze} blad={blad} odswiez={odswiez} wczytaj={wczytaj} nazwyList={nazwyList}
+            />
           )}
         </>
       ) : (

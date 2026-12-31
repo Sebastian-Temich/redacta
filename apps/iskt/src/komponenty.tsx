@@ -4,31 +4,44 @@ import {
 } from 'react';
 import { zadanie } from './api.ts';
 import { BLAD_ODCZYTU, STANY_LICENCJI, trescBledu, type TrescBledu } from './komunikaty.ts';
+import { pobierz, zapamietane } from './pamiec.ts';
 
 export type Wynik = { rodzaj: 'sukces' | 'uwaga'; tekst: string } | ({ rodzaj: 'blad' } & TrescBledu);
 
 export const sukces = (tekst: string): Wynik => ({ rodzaj: 'sukces', tekst });
 export const uwaga = (tekst: string): Wynik => ({ rodzaj: 'uwaga', tekst });
 
+interface StanDanych<T> {
+  sciezka: string | undefined;
+  dane?: T | undefined;
+  blad?: string;
+  /** `dane` odczytano po otwarciu tego miejsca. Bez tego są zapamiętane i trwa ich odświeżanie albo się nie udało. */
+  swieze: boolean;
+}
+const zPamieci = <T,>(sciezka: string | undefined): StanDanych<T> =>
+  ({ sciezka, dane: sciezka ? zapamietane<T>(sciezka) : undefined, swieze: false });
+
 /**
- * Dane z API. Przy zmianie adresu odpowiedź na poprzednie zapytanie jest pomijana. Po nieudanym odświeżeniu poprzednie
- * dane zostają obok `blad`, żeby nie zniknęła strona z komunikatem o zapisie i wpisaną treścią. Bez adresu nic nie pobiera.
+ * Dane z API. Od razu oddaje ostatnio zapamiętane i odświeża je w tle; formularz edycji czeka na `swieze`. Przy zmianie
+ * adresu odpowiedź na poprzednie zapytanie jest pomijana. Po nieudanym odświeżeniu poprzednie dane zostają obok `blad`,
+ * żeby nie zniknęła strona z komunikatem o zapisie i wpisaną treścią. Bez adresu nic nie pobiera.
  */
 export function useDane<T>(sciezka: string | undefined) {
-  const [stan, ustaw] = useState<{ sciezka: string | undefined; dane?: T | undefined; blad?: string }>({ sciezka });
+  const [stan, ustaw] = useState(() => zPamieci<T>(sciezka));
+  if (stan.sciezka !== sciezka) ustaw(zPamieci(sciezka));
   const numer = useRef(0);
   /** Odświeża i oddaje odczytane dane; po awarii `undefined`. */
   const wczytaj = useCallback(async (): Promise<T | undefined> => {
     const moj = ++numer.current;
     if (!sciezka) return undefined;
     try {
-      const dane = await zadanie<T>('GET', sciezka);
-      if (moj === numer.current) ustaw({ sciezka, dane });
+      const dane = await pobierz(sciezka, () => zadanie<T>('GET', sciezka));
+      if (moj === numer.current) ustaw({ sciezka, dane, swieze: true });
       return dane;
     } catch (blad) {
       if (moj === numer.current) {
         const { tekst } = trescBledu(blad, BLAD_ODCZYTU);
-        ustaw((s) => ({ sciezka, dane: s.sciezka === sciezka ? s.dane : undefined, blad: tekst }));
+        ustaw((s) => (s.sciezka === sciezka ? { ...s, blad: tekst } : s));
       }
       return undefined;
     }
@@ -37,9 +50,9 @@ export function useDane<T>(sciezka: string | undefined) {
   useEffect(() => {
     void odswiez();
   }, [odswiez]);
-  const aktualny = stan.sciezka === sciezka ? stan : { sciezka };
-  return { dane: aktualny.dane, blad: aktualny.blad, odswiez, wczytaj };
+  return { dane: stan.dane, blad: stan.blad, swieze: stan.swieze, odswiez, wczytaj };
 }
+export type Dane<T> = ReturnType<typeof useDane<T>>;
 
 /** Jeden zapis naraz: drugie kliknięcie przed odpowiedzią nic nie wysyła. */
 export function useZapis(awaria?: string) {

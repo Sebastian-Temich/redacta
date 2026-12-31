@@ -5,6 +5,7 @@ Instrukcja dla osoby, która aktualizuje Redactę na iMacu, publikuje przegląd 
 | Chcesz | Przejdź do |
 |---|---|
 | Zaktualizować wersję, która już działa na iMacu | [Aktualizacja lokalnej wersji](#aktualizacja-lokalnej-wersji) |
+| Zobaczyć nową nazwę przycisku w Wordzie | [Podmień wtyczkę w Wordzie](#9-podmień-wtyczkę-w-wordzie) |
 | Wczytać i opublikować przegląd ogólny | [Przegląd ogólny z pliku](#przegląd-ogólny-z-pliku) |
 | Uruchomić Redactę na nowym komputerze | [Pierwsze uruchomienie](#pierwsze-uruchomienie) |
 | Przeprowadzić pokaz | [Scenariusz pokazu](#scenariusz-pokazu) |
@@ -209,6 +210,32 @@ Aplikacja jest zaktualizowana, ale **nie ma jeszcze przeglądu ogólnego**. Do j
 
 Kopię bazy usuń dopiero, gdy sprawdzisz aplikację. Zawiera też dane osób, które później usuną konto.
 
+### 9. Podmień wtyczkę w Wordzie
+
+Przycisk na karcie „Redacta” nazywa się teraz „Sprawdź dokument”. Word pamięta poprzedni manifest, więc nowa nazwa pojawi się dopiero po jego podmianie. Nowy plik `redacta-manifest.xml` (wersja 1.0.1.0) zapisało już `pnpm dev` w kroku 7. Zapisują go też `pnpm podglad` i `pnpm dev:siec`. Serwer ma działać przez cały czas.
+
+**Word online** (manifest jest w pamięci przeglądarki, osobno w każdej przeglądarce):
+
+1. Odśwież kartę z dokumentem i wgraj nowy plik tak samo jak za pierwszym razem: [Przygotowanie pokazu](#przygotowanie-pokazu), krok 3.
+2. Odśwież kartę jeszcze raz i otwórz kartę „Redacta”.
+3. Gdy nadal jest stara nazwa albo są dwie karty „Redacta”, wyczyść w przeglądarce dane witryn Microsoft 365, zaloguj się ponownie i wgraj plik jeszcze raz.
+
+**Word na Macu:**
+
+1. Zamknij Worda (Cmd+Q).
+2. W Finderze naciśnij Cmd+Shift+G, wklej `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` i usuń zawartość tego folderu. Zrób to samo z folderem `~/Library/Containers/com.Microsoft.OsfWebHost/Data`, jeśli istnieje. Gdy w `wef` są pliki innych dodatków, najpierw je skopiuj, a potem włóż z powrotem. Microsoft zaleca czyścić całe foldery, a nie pojedyncze pliki.
+3. Skopiuj nowy manifest. Na iMacu:
+
+   ```bash
+   mkdir -p ~/Library/Containers/com.microsoft.Word/Data/Documents/wef
+   cp ~/.redacta/certyfikaty/localhost/redacta-manifest.xml ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/
+   ```
+
+   Na drugim Macu przenieś nowy `redacta-manifest.xml` z iMaca i skopiuj go według [proba-word.md, kroki B3 i B5](../../07-realizacja/proba-word.md#b3-przenieś-trzy-pliki). Certyfikatu nie trzeba przenosić ponownie.
+4. Otwórz Worda i dokument, wybierz **Narzędzia główne → Dodatki → Redacta**.
+
+Wynik: na karcie „Redacta” jest „Sprawdź dokument” i otwiera ten sam panel co wcześniej. Po `pnpm dev` jest tam też przycisk „Próba”; manifest bez niego zapisuje `pnpm podglad`.
+
 ## Przegląd ogólny z pliku
 
 Treść przeglądu i uzupełnienia listy „Umowa powierzenia” jest w plikach poza repozytorium. Polecenie `pnpm dane:dodaj` zapisuje je w lokalnej bazie jako **szkice**. Klienci ich nie widzą, dopóki nie opublikujesz ich w panelu ISKT.
@@ -360,7 +387,7 @@ Zrób to przed spotkaniem. Przegląd ogólny ma być już [wczytany i opublikowa
    1. Wgraj na OneDrive fikcyjną umowę `docs/07-realizacja/przyklad-umowa-60-stron.docx` i otwórz ją w Wordzie online.
    2. Wybierz **Narzędzia główne → Dodatki → Więcej ustawień → Przekaż mój dodatek**.
    3. W oknie wyboru pliku naciśnij Cmd+Shift+G, wklej `~/.redacta/certyfikaty/localhost/` i wybierz `redacta-manifest.xml`.
-   4. Na karcie „Redacta” ma być przycisk „Sprawdź zgodność”.
+   4. Na karcie „Redacta” ma być przycisk „Sprawdź dokument”. Gdy jest stara nazwa, [podmień wtyczkę](#9-podmień-wtyczkę-w-wordzie).
 4. **Otwórz trzy okna:**
    - Chrome, zwykłe okno: Word online oraz panel ISKT `https://localhost:3443/iskt/`, zalogowany jako administrator,
    - Chrome, okno incognito: serwis `https://localhost:3443/`, tu wcielasz się w kolejne osoby,
@@ -465,7 +492,7 @@ Kroki 1–3 robisz raz, przed pokazem. Na pokazie zacznij od kroku 4.
 | 3 | Serwis | Wpisz „Kod z wiadomości”, wybierz „Potwierdź” | Strona „Jak chcesz korzystać z Redacty?” pod `/dostep` |
 | 4 | Serwis | Wybierz „Dla siebie” | Strona „Wypróbuj Redactę w trybie demo” |
 | 5 | Serwis | Zaznacz „Będę używać Redacty do pracy zawodowej”, „Akceptuję regulamin trybu demo” i „Będę sprawdzać tylko dokumenty fikcyjne”, wybierz „Włącz tryb demo” | „Twoje konto” z napisem „Tryb demo jest włączony.”, Dostęp „Tryb demo”, Sprawdzenia „Wykorzystano 0 z 5” |
-| 6 | Word online, fikcyjna umowa | Karta „Redacta” → „Sprawdź zgodność” | Panel „Zaloguj się do Redacty” |
+| 6 | Word online, fikcyjna umowa | Karta „Redacta” na wstążce → „Sprawdź dokument” | Panel „Zaloguj się do Redacty” |
 | 7 | Panel w Wordzie | Wpisz „E-mail służbowy” i „Hasło” Ewy, wybierz „Zaloguj się” | „Potwierdź e-mail” |
 | 8 | Panel i skrzynka | Przepisz **najnowszy** „Kod do Redacty”, wybierz „Potwierdź” | „Co chcesz zrobić z tym dokumentem?”, a na górze „Tryb demo. Używaj tylko dokumentów fikcyjnych. Wykorzystano 0 z 5” |
 | 9 | Panel | Wybierz „Sprawdź dokument” | „Jak sprawdzić ten dokument?”, po chwili zaznaczone „Szczegółowo” i „Umowa powierzenia”. Gdy zaznaczone jest „Ogólnie”, wybierz „Szczegółowo” i tę listę |
@@ -726,6 +753,7 @@ Polecenia `pnpm` czytają `.env.local` z katalogu projektu. Puste wartości ozna
 | `REDACTA_NAZWA_SIECI` | nazwa iMaca w trybie sieci; pusta to nazwa komputera |
 | `REDACTA_CERT_DIR` | katalog certyfikatów poza repo |
 | `REDACTA_PROBA` | zostaw puste, ustawiają ją polecenia `proba` |
+| `REDACTA_POMIAR_API` | plik na czasy wolnych zapytań do API; używają go tylko testy E2E, na iMacu zostaw puste |
 | `REDACTA_DANE_DIR` | pełna ścieżka katalogu na eksport, poza repozytoriami git |
 | `REDACTA_ADRES_ISKT` | e-mail do próśb o dostęp i „Napisz do ISKT”; pusty to adres przykładowy, który nie odbiera poczty; działa po `pnpm build` |
 | `REDACTA_ADRES` | adres w odnośnikach z wiadomości; pusty to `https://localhost:3443` |

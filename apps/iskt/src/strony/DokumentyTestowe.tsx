@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { BladZadania, zadanie } from '../api.ts';
 import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Pole, PoleTekstowe, sukces, Tabela, useDane, useZapis, Wybor,
-  Zapisz, Zaznaczenie, type Wynik, type Zapis,
+  Zapisz, Zaznaczenie, type Dane, type Wynik, type Zapis,
 } from '../komponenty.tsx';
 import { BEZ_RODZAJU, NAZWY_PEWNOSCI, STANY_PUNKTU, WYNIKI_PUNKTU, ZAPISANO, type WynikPunktu } from '../komunikaty.ts';
 import { useRola } from '../sesja.tsx';
@@ -25,7 +25,7 @@ type Oczekiwane = Record<string, WynikPunktu>;
 
 /** Punkty najnowszej wersji listy, bo na niej powstaje następny szkic i jego testy. */
 function OczekiwaneWyniki({ wersja, ogolna, oczekiwane, zmien, nieobowiazkowe, blad }: {
-  wersja: ReturnType<typeof useDane<WersjaListy>>;
+  wersja: Dane<WersjaListy>;
   ogolna: boolean;
   oczekiwane: Oczekiwane;
   zmien: (o: Oczekiwane) => void;
@@ -39,7 +39,8 @@ function OczekiwaneWyniki({ wersja, ogolna, oczekiwane, zmien, nieobowiazkowe, b
     else delete nowe[id];
     zmien(nowe);
   };
-  if (!wersja.dane) return <Ladowanie blad={wersja.blad} ponow={() => void wersja.odswiez()} />;
+  // Punkty z pamięci mogą być nieaktualne, a zapis zostawia wyniki tylko tych punktów, które widać.
+  if (!wersja.dane || !wersja.swieze) return <Ladowanie blad={wersja.blad} ponow={() => void wersja.odswiez()} />;
   const { punkty } = wersja.dane.tresc;
   if (punkty.length === 0) return <p>Ta lista nie ma jeszcze punktów. Najpierw dodaj je w szkicu.</p>;
   return (
@@ -88,7 +89,7 @@ function FormularzUmowy({ umowa, zapis, zablokowany, listy, zamknij, odswiez, go
         wyslij={() =>
           void zapis.zapisz(async () => {
             // Bez punktów zapis skasowałby oczekiwane wyniki, których formularz nie pokazał.
-            if (!wersja.dane) throw new Error('brak punktów listy');
+            if (!wersja.dane || !wersja.swieze) throw new Error('brak punktów listy');
             const { punkty } = wersja.dane.tresc;
             const wpisane = punkty.filter((p) => oczekiwane[p.id]).length;
             // Kolejność błędów jak w formularzu; braki w pozostałych polach zgłasza API.
@@ -201,7 +202,9 @@ export function DokumentyTestowe() {
       <div className="naglowek">
         <h1>Dokumenty testowe</h1>
         {ekspert && mozna && !otwarta && (
-          <button type="button" className="przycisk" onClick={() => otworz('nowa')}>Dodaj dokument</button>
+          <button type="button" className="przycisk" disabled={!listy.swieze} onClick={() => otworz('nowa')}>
+            Dodaj dokument
+          </button>
         )}
       </div>
       <p>Fikcyjne umowy, na których sprawdzamy listy przed publikacją.</p>
@@ -223,7 +226,8 @@ export function DokumentyTestowe() {
                     type="button"
                     className="link"
                     aria-label={`Zmień: ${u.nazwa}`}
-                    disabled={zapis.trwa || zapisFormularza.trwa}
+                    // Z listy bierze się numer najnowszej wersji, a sam dokument jest odczytywany po kliknięciu.
+                    disabled={zapis.trwa || zapisFormularza.trwa || !listy.swieze}
                     onClick={() =>
                       void zapis.zapisz(async () => {
                         otworz(await zadanie<UmowaTestowaSzczegoly>('GET', `/api/redakcja/umowy-testowe/${u.id}`));

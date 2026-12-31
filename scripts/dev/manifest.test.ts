@@ -87,6 +87,23 @@ describe('manifest wtyczki', () => {
     expect(zasob(wszystkie(akcja!, 'SourceLocation')[0]?.atrybuty.resid)).toBe(`${ADRES_W_REPO}/panel/`);
   });
 
+  it.each([
+    ['pnpm dev', true],
+    ['pnpm podglad (po buildzie)', false],
+  ])('#112: manifest z %s ma nazwę „Sprawdź dokument”, wersję 1.0.1.0 i to samo id', async (_polecenie, proba) => {
+    const korzen = drzewo(await manifestDlaAdresu(ADRES_W_REPO, { proba }));
+    const teksty = new Map(wszystkie(korzen, 'bt:String').map((s) => [s.atrybuty.id, s.atrybuty.DefaultValue]));
+    const zasob = (w: Wezel | undefined, nazwa: string) => teksty.get(wszystkie(w!, nazwa)[0]?.atrybuty.resid);
+    const [przycisk] = wszystkie(korzen, 'Control');
+    expect(zasob(przycisk, 'Label')).toBe('Sprawdź dokument');
+    expect(zasob(wszystkie(przycisk!, 'Supertip')[0], 'Title')).toBe('Sprawdź dokument');
+    expect(zasob(wszystkie(korzen, 'GetStarted')[0], 'Description')).toBe(
+      'Otwórz kartę Redacta i wybierz Sprawdź dokument.',
+    );
+    expect(wszystkie(korzen, 'Version').map((w) => w.tekst)).toEqual(['1.0.1.0']);
+    expect(wszystkie(korzen, 'Id').map((w) => w.tekst)).toEqual(['5e0b6d0c-8a0f-4b57-9c2e-3f1f6f0a7d41']);
+  });
+
   it('przycisk Próba jest tylko w manifeście wersji z tym ekranem', async () => {
     const etykiety = (tresc: string) => {
       const korzen = drzewo(tresc);
@@ -95,9 +112,9 @@ describe('manifest wtyczki', () => {
     };
     const zwykly = await manifestDlaAdresu('https://imac.local:3443');
     const zProba = await manifestDlaAdresu('https://imac.local:3443', { proba: true });
-    expect(etykiety(zwykly)).toEqual(['Sprawdź zgodność']);
+    expect(etykiety(zwykly)).toEqual(['Sprawdź dokument']);
     expect(zwykly).not.toMatch(/resid="Proba|id="Proba|ekran=proba/);
-    expect(etykiety(zProba)).toEqual(['Sprawdź zgodność', 'Próba']);
+    expect(etykiety(zProba)).toEqual(['Sprawdź dokument', 'Próba']);
     expect(zProba).toContain('https://imac.local:3443/panel/?ekran=proba');
     expect(XMLValidator.validate(zwykly)).toBe(true);
   });
