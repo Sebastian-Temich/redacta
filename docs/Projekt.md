@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M3-sprawdz-dokument"
-etap_opis: "Odbiór i wydanie"
-postep_etapy: "4/5"
-postep_zadania: "8/8"
-czeka_na_ciebie: 1
+etap_opis: "Realizacja"
+postep_etapy: "5/5"
+postep_zadania: "0/2"
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #110, review PASS)"
-ostatnia_synchronizacja: 2026-12-30T23:19:27Z
+nastepny_krok: "Start #111, #112"
+ostatnia_synchronizacja: 2026-12-31T17:01:06Z
 ---
 
 # redacta
@@ -17,35 +17,31 @@ ostatnia_synchronizacja: 2026-12-30T23:19:27Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Odbiór i wydanie
+- **Etap:** Realizacja
 - **Cykl:** M3-sprawdz-dokument (od 2026-12-30); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md)
-- **Postęp:** Etapy 4/5 · Zadania 8/8 w bieżącym zleceniu (łącznie 44)
-- **Co się dzieje:** etap odbiór i wydanie w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Odbiór i wydanie (PR #110, review PASS)
+- **Postęp:** Etapy 5/5 · Zadania 0/2 w bieżącym zleceniu (łącznie 46)
+- **Co się dzieje:** nic w toku
+- **Następny krok:** Start #111, #112
+- **Szacowany czas:** ok. 50 min pracy agentów (2 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Odbiór i wydanie (PR #110, review PASS) (czeka 0 min)  
-   Wpisz orkiestratorowi: `akceptuję odbiór i wydanie PR #110`
+Nic. Agenci pracują sami.
 
 ## Zadania
 
-Nic w toku.
+### Gotowe do startu (2)
 
-### Zrobione w bieżącym zleceniu (8)
-
-| Zadanie | Kamień | PR |
+| Zadanie | Kamień | Zależności |
 |---|---|---|
-| #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | 8 Sprawdź dokument | #109 |
-| #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | 8 Sprawdź dokument | #106 |
-| #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | 8 Sprawdź dokument | #105 |
-| #97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie | 8 Sprawdź dokument | #104 |
-| #96 Wczytanie listy z pliku do działającej bazy | 8 Sprawdź dokument | #103 |
-| #95 Przegląd ogólny i rozpoznawanie dokumentów w panelu ISKT | 8 Sprawdź dokument | #102 |
-| #94 Przegląd ogólny w bazie i API oraz zapis z dwiema listami | 8 Sprawdź dokument | #101 |
-| #93 Rodzaj listy, sygnały i rozpoznawanie dokumentu w kontrakcie i silniku | 8 Sprawdź dokument | #100 |
+| #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - | brak |
+| #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | - | brak |
 
-Wcześniejsze zlecenia (36 zadań): [Historia](historia.md).
+### Zrobione w bieżącym zleceniu (0)
+
+Jeszcze nic.
+
+Wcześniejsze zlecenia (44 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 

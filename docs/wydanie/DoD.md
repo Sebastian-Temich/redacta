@@ -1,6 +1,6 @@
 ---
 etap: wydanie
-status: review
+status: done
 iteracja: 0
 akceptacja_wlasciciela: true
 ---
@@ -39,8 +39,11 @@ akceptacja_wlasciciela: true
 
 ## Checkpoint
 
-- [ ] Review etapu dało PASS (zaznacza reviewer, nie autor)
-- [ ] Właściciel odebrał projekt
+- [x] Review etapu dało PASS (zaznacza reviewer, nie autor)
+  PASS w PR #110, commit 5d1cccd.
+- [x] Właściciel odebrał projekt
+  Odebrane 2026-12-31 (`docs/decyzje.md`): właściciel zaktualizował wersję na iMacu, wczytał przegląd i potwierdził, że działa.
+  Uwagi: start bazy wymagał obejścia, a panel ISKT wolno się ładuje. Obie są w `docs/backlog-drobne.md`.
 <!-- tylko-tryb:L -->
 - [ ] Checkpoint 2 zaliczony
 <!-- /tylko-tryb -->

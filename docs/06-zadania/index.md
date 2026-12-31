@@ -49,6 +49,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | done | 1 | 8 Sprawdź dokument | #105 merged | pass |
 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | done | 1 | 8 Sprawdź dokument | #106 merged | pass |
 | #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | done | 1 | 8 Sprawdź dokument | #109 merged | pass |
+| #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | todo | 0 | - | - | - |
+| #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | todo | 0 | - | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -102,4 +104,6 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | T33 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | #97 |
 | T34 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | #95, #96, #98 |
 | QA-M8-1 | #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | - |
+| S-20261231-szybszy-panel | #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - |
+| S-20261231-nazwa-przycisku | #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | - |
 <!-- shctl:mapa:end -->
