@@ -24,7 +24,7 @@ użył do poprawiania narzędzi. Jest w nich 125 osób.
   w 26 adresach („██████ Kielce”). Niepotrzebnie znika na przykład „Skoda Octavia” albo „Sąd Okręgowy”.
 
 **Ile kosztuje model:** pobranie około 144 MB, około 2 sekund na uruchomienie i około 650–710 MB pamięci. Umowa 60-stronicowa zajęła
-ponad 2,5 minuty na iMacu z 2012 roku. Same reguły potrzebują na nią ułamka sekundy.
+ponad 2,5 minuty na iMacu z procesorem z 2012 roku. Same reguły potrzebują na nią ułamka sekundy.
 
 **Rekomendacja: reguły i model razem.** Same reguły zostawiają ponad cztery razy więcej osób, niż dopuszcza próg. Model to
 zmienia. Reguły warto przy nim zachować: nic nie kosztują, zmniejszają liczbę pomyłek modelu i działają, gdy model się nie załaduje.
