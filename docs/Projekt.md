@@ -4,11 +4,11 @@ tryb: M
 cykl: "M4-anonimizacja"
 etap_opis: "Specyfikacja"
 postep_etapy: "0/5"
-postep_zadania: "0/2"
-czeka_na_ciebie: 2
+postep_zadania: "0/1"
+czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)"
-ostatnia_synchronizacja: 2026-12-31T18:01:57Z
+ostatnia_synchronizacja: 2026-12-31T18:03:25Z
 ---
 
 # redacta
@@ -19,33 +19,29 @@ ostatnia_synchronizacja: 2026-12-31T18:01:57Z
 
 - **Etap:** Specyfikacja
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
-- **Postęp:** Etapy 0/5 · Zadania 0/2 w bieżącym zleceniu (łącznie 47)
-- **Co się dzieje:** #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań (review, iteracja 2, od 1 h); #115 Porównanie wykrywania danych: reguły, model i oba razem (worker, od 30 min)
+- **Postęp:** Etapy 0/5 · Zadania 0/1 w bieżącym zleceniu (łącznie 47)
+- **Co się dzieje:** #115 Porównanie wykrywania danych: reguły, model i oba razem (worker, od 32 min)
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)
-- **Szacowany czas:** ok. 50 min pracy agentów (2 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
+- **Szacowany czas:** ok. 50 min pracy agentów (1 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Specyfikacja (PR #116, review PASS) (czeka 23 min)  
+1. Akceptacja: Specyfikacja (PR #116, review PASS) (czeka 24 min)  
    Wpisz orkiestratorowi: `akceptuję specyfikacja PR #116`
-2. Odbiór zlecenia S #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań (PR #114, review PASS) (czeka 22 min)  
-   Wpisz orkiestratorowi: `odbieram #111`  
-   albo: poprawki #111: CO ZMIENIĆ
 
 ## Zadania
 
-### W realizacji (2)
+### W realizacji (1)
 
 | Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
 |---|---|---|---|---|---|---|
-| #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - | review | 2 | #114 | pass | 1 h |
-| #115 Porównanie wykrywania danych: reguły, model i oba razem | 9 Wykrywanie danych | worker | 1 | - | - | 30 min |
+| #115 Porównanie wykrywania danych: reguły, model i oba razem | 9 Wykrywanie danych | worker | 1 | - | - | 32 min |
 
 ### Zrobione w bieżącym zleceniu (0)
 
 Jeszcze nic.
 
-Wcześniejsze zlecenia (45 zadań): [Historia](historia.md).
+Wcześniejsze zlecenia (46 zadań): [Historia](historia.md).
 
 ## Eskalacje i pytania
 
