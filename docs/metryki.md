@@ -48,6 +48,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M | 22min | 1 | 1 | 0 | PR #105 |
 | #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | M | 13min | 1 | 1 | 0 | PR #106 |
 | #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | M | 50min | 1 | 1 | 0 | PR #109, pytania: 1 |
+| #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | S | 59min | 1 | 1 | 0 | PR #113 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -102,3 +103,4 @@ według przyczyny: wymaganie, kod, test, design.
 | review PR #104 (#97 Wybór „Ogólnie” albo „Szczegółowo” i wynik w dwóch częściach w Wordzie) | 1 | 2 | 0 | 0 | 0 |
 | review PR #105 (#98 Jeden raport z listy szczegółowej i przeglądu ogólnego) | 1 | 1 | 0 | 0 | 0 |
 | QA M8 | 1 | 0 | 2 | 0 | 0 |
+| review PR #113 (#112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument”) | 0 | 2 | 0 | 0 | 0 |

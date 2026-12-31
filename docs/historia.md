@@ -91,10 +91,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (44)
+## Wszystkie zadania zrobione (45)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | M3-sprawdz-dokument · S | - | #113 | 2026-12-31 |
 | #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | M3-sprawdz-dokument | 8 Sprawdź dokument | #109 | 2026-12-30 |
 | #99 Dokumentacja „Sprawdź dokument” i scenariusz pokazu | M3-sprawdz-dokument | 8 Sprawdź dokument | #106 | 2026-12-30 |
 | #98 Jeden raport z listy szczegółowej i przeglądu ogólnego | M3-sprawdz-dokument | 8 Sprawdź dokument | #105 | 2026-12-30 |

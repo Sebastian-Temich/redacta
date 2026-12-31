@@ -48,3 +48,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #98: Jeden raport z listy szczegółowej i przeglądu ogólnego (PR #105)
 - #99: Dokumentacja „Sprawdź dokument” i scenariusz pokazu (PR #106)
 - #108: QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E (PR #109)
+- #112: Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113)
