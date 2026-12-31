@@ -121,7 +121,7 @@ export const TEKSTY_KONTA = {
     tytul: 'Otwórz Redactę w Wordzie',
     kroki: [
       'Otwórz dokument w Wordzie.',
-      'Na wstążce wybierz kartę „Redacta”, a potem „Sprawdź zgodność”.',
+      'Na wstążce wybierz kartę „Redacta”, a potem „Sprawdź dokument”.',
       'Zaloguj się tym samym e-mailem i hasłem.',
     ],
     pomoc: 'Nie widzisz karty „Redacta”? Poproś informatyka w swojej organizacji o udostępnienie wtyczki.',

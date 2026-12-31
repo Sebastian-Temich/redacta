@@ -71,6 +71,13 @@ it('W-17/K2: konto prowadzi do instrukcji, która ma kroki z plikiem od ISKT i �
   expect(t).not.toMatch(/href="(https?:)?\/\//);
 });
 
+it.each([
+  ['instalacja', 'Na wstążce otwórz kartę „Redacta” i wybierz „Sprawdź dokument”.'],
+  ['konto', 'Na wstążce wybierz kartę „Redacta”, a potem „Sprawdź dokument”.'],
+])('#112: /%s podaje nazwę przycisku ze wstążki Worda', (strona, krok) => {
+  expect(tresc(strona)).toContain(krok);
+});
+
 it.each(['regulamin', 'informacja-o-danych'])('/%s: Wersja robocza, a spis treści prowadzi do istniejących punktów', (strona) => {
   const t = tresc(strona);
   expect(t).toContain('Wersja robocza');
