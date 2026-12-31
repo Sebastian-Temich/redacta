@@ -49,8 +49,8 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #98 | Jeden raport z listy szczegółowej i przeglądu ogólnego | done | 1 | 8 Sprawdź dokument | #105 merged | pass |
 | #99 | Dokumentacja „Sprawdź dokument” i scenariusz pokazu | done | 1 | 8 Sprawdź dokument | #106 merged | pass |
 | #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | done | 1 | 8 Sprawdź dokument | #109 merged | pass |
-| #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | todo | 0 | - | - | - |
-| #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | todo | 0 | - | - | - |
+| #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | review | 1 | - | #114 open | pending |
+| #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | review | 1 | - | #113 open | pending |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
