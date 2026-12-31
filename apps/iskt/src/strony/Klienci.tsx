@@ -1,6 +1,6 @@
 import type { OrganizacjaNaLiscie } from '@redacta/kontrakt';
 import { Link } from 'react-router';
-import { Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
+import { BladOdswiezenia, Ladowanie, Pole, Stan, Tabela, useDane, Wybor } from '../komponenty.tsx';
 import { data, KLIENCI, liczba, postepDemo, STANY_LICENCJI, TYPY_KLIENTOW } from '../komunikaty.ts';
 import { filtrDoAdresu, filtruj, filtrZAdresu, koniecLicencji, type Filtr } from './filtr.ts';
 import { useFiltr } from './useFiltr.ts';
@@ -67,6 +67,7 @@ export function Klienci() {
         <h1>Klienci i licencje</h1>
         <Link className="przycisk" to="/klienci/nowa">Dodaj organizację</Link>
       </div>
+      {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.length === 0 ? (

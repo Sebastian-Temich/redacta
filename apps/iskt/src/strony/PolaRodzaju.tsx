@@ -4,15 +4,19 @@ import {
   type SygnalyListy, type SygnalZFrazami, type TrescListy, type WersjaListy,
 } from '@redacta/kontrakt';
 import { useId, type ReactNode } from 'react';
-import { Ladowanie, Pole, PoleTekstowe, useDane, Wybor } from '../komponenty.tsx';
+import { Ladowanie, Pole, PoleTekstowe, useDane, Wybor, type Dane } from '../komponenty.tsx';
 import { BLEDY_PUNKTU, NAZWY_SYGNALOW, NIEZNANY_PUNKT,ROZPOZNANIE, SYGNALY_LISTY, zlaFraza } from '../komunikaty.ts';
 
-/** Punkty najnowszej niewycofanej wersji przeglądu ogólnego, także szkicu: z nimi baza porównuje zastąpione punkty. */
-export function usePrzeglad(potrzebny: boolean) {
-  const listy = useDane<ListaKontrolna[]>(potrzebny ? '/api/redakcja/listy' : undefined);
+/**
+ * Punkty najnowszej niewycofanej wersji przeglądu ogólnego, także szkicu: z nimi baza porównuje zastąpione punkty.
+ * `lista`: otwarta lista; sam przegląd ogólny nie zastępuje punktów, więc niczego nie pobiera.
+ */
+export function usePrzeglad(listy: Dane<ListaKontrolna[]>, lista: string) {
   const ogolna = listy.dane?.find((l) => l.rodzaj === 'ogolna');
   const numer = ogolna?.wersje.find((w) => w.stan !== 'wycofana')?.numer;
-  const wersja = useDane<WersjaListy>(ogolna && numer ? `/api/redakcja/listy/${ogolna.id}/wersje/${numer}` : undefined);
+  const wersja = useDane<WersjaListy>(
+    ogolna && numer && ogolna.id !== lista ? `/api/redakcja/listy/${ogolna.id}/wersje/${numer}` : undefined,
+  );
   /** `undefined`: jeszcze nie wiadomo. */
   const punkty = !listy.dane ? undefined : numer ? wersja.dane?.tresc.punkty : [];
   return {

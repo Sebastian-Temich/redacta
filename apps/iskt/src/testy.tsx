@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 import { App } from './App.tsx';
+import { zapomnijDane } from './pamiec.ts';
 import { strony, type Strona } from './strony.tsx';
 
 type Odpowiedz = { status: number; tresc?: unknown } | Promise<{ status: number; tresc?: unknown }>;
@@ -38,6 +39,7 @@ export function otworz(adres: string, trasy: Trasy, { stan = ADMINISTRATOR, list
 export function posprzataj() {
   cleanup();
   sessionStorage.clear();
+  zapomnijDane();
   vi.unstubAllGlobals();
 }
 

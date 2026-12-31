@@ -1,6 +1,6 @@
 import type { NazwaListy, OrganizacjaNaLiscie, StronaDziennika } from '@redacta/kontrakt';
 import { Link, useSearchParams } from 'react-router';
-import { Ladowanie, Tabela, useDane, Wybor } from '../komponenty.tsx';
+import { BladOdswiezenia, Ladowanie, Tabela, useDane, Wybor } from '../komponenty.tsx';
 import { data, DZIENNIK, ROLE_ISKT, ROLE_OSOB, TYPY } from '../komunikaty.ts';
 
 const ZDARZENIA: Record<string, string> = {
@@ -111,6 +111,7 @@ export function Dziennik() {
         </Wybor>
       </div>
       <p>{DZIENNIK.opis}</p>
+      {dane && <BladOdswiezenia blad={blad} ponow={() => void odswiez()} />}
       {!dane ? (
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : dane.wpisy.length === 0 ? (

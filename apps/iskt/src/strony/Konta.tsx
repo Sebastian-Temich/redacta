@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
   BladOdswiezenia, bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, sukces, Tabela, useDane, useZapis, Zapisz,
-  Zaznaczenie, type Wynik,
+  Zaznaczenie, type Dane, type Wynik,
 } from '../komponenty.tsx';
 import { DOSTEP_ROL, KONTA_OPIS, ROLE_ISKT, takNie, ZAPISANO, zaproszenieWyslane } from '../komunikaty.ts';
 
@@ -109,8 +109,7 @@ function ZmianaKonta({ konto, odswiez, zamknij, gotowe }: {
 }
 
 /** W-06/R5: przed pierwszym klientem ISKT wyłącza zatwierdzanie własnych szkiców. */
-function ZatwierdzanieWlasnych() {
-  const { dane, blad, odswiez } = useDane<UstawieniaPublikacji>('/api/admin/ustawienia');
+function ZatwierdzanieWlasnych({ dane, blad, swieze, odswiez }: Dane<UstawieniaPublikacji>) {
   const zapis = useZapis();
   return (
     <section className="ramka" aria-labelledby="publikacja-list">
@@ -120,7 +119,7 @@ function ZatwierdzanieWlasnych() {
         <Ladowanie blad={blad} ponow={() => void odswiez()} />
       ) : (
         // Zapis od razu po zmianie, więc nie ma przycisku wysyłania.
-        <Formularz zapis={zapis} zablokowany={blad !== undefined} wyslij={() => undefined} aria-labelledby="publikacja-list">
+        <Formularz zapis={zapis} zablokowany={!swieze || blad !== undefined} wyslij={() => undefined} aria-labelledby="publikacja-list">
           <Komunikat zapis={zapis} />
           <Zaznaczenie
             etykieta="Autor może zatwierdzić własny szkic"
@@ -142,7 +141,9 @@ function ZatwierdzanieWlasnych() {
 }
 
 export function Konta() {
-  const { dane, blad, odswiez } = useDane<KontoIskt[]>('/api/admin/konta');
+  const { dane, blad, swieze, odswiez } = useDane<KontoIskt[]>('/api/admin/konta');
+  // Tutaj, a nie w sekcji, żeby oba zapytania wyszły razem.
+  const ustawienia = useDane<UstawieniaPublikacji>('/api/admin/ustawienia');
   const zapis = useZapis();
   const [zmieniane, ustawZmieniane] = useState<KontoIskt>();
   const zamknij = () => ustawZmieniane(undefined);
@@ -173,6 +174,7 @@ export function Konta() {
                     type="button"
                     className="link"
                     aria-label={`Zmień: ${k.imie_nazwisko}`}
+                    disabled={!swieze}
                     onClick={() => ustawZmieniane(k)}
                   >
                     Zmień
@@ -184,7 +186,7 @@ export function Konta() {
           <p className="pole__opis">{KONTA_OPIS}</p>
           <div className="kolumny">
             <NoweKonto odswiez={odswiez} />
-            <ZatwierdzanieWlasnych />
+            <ZatwierdzanieWlasnych {...ustawienia} />
           </div>
           {zmieniane && (
             <ZmianaKonta
