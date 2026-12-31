@@ -1,0 +1,64 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa spółki cywilnej
+
+UMOWA SPÓŁKI CYWILNEJ
+
+W dniu 1 października 2026 r. w Opolu:
+
+1. {{OSOBA|Sebastian Kowalski}}, zam. {{ADRES|ul. Niemodlińska 40/7, 45-710 Opole}}, PESEL {{PESEL|91112971890}}, NIP {{NIP|1366238395}},
+2. {{OSOBA|Noemi Schmidt-Kowalska}}, zam. {{ADRES|ul. Niemodlińska 40/7, 45-710 Opole}}, PESEL {{PESEL|92082902785}}, NIP {{NIP|1244549616}},
+3. {{OSOBA|Dawid Wieczorek}}, zam. {{ADRES|Chmielowice Górne, ul. Zapłotna 1, 46-070 Komprachcice}}, PESEL {{PESEL|87092050096}}, NIP {{NIP|4283482378}},
+
+zwani dalej „{{NIE|Wspólnikami}}”, zawarli umowę następującej treści:
+
+§ 1. Cel i nazwa
+
+1. Wspólnicy zawiązują spółkę cywilną w celu wspólnego prowadzenia pracowni rowerowej, obejmującej naprawę, wynajem i sprzedaż rowerów.
+2. Spółka działa pod nazwą {{FIRMA|Pracownia Rowerowa Szprycha s.c. S. Kowalski, N. Schmidt-Kowalska, D. Wieczorek}}. Dopuszcza się używanie skrótu {{FIRMA|Szprycha s.c.}}
+3. Siedziba spółki mieści się w lokalu przy {{ADRES|ul. Oleskiej 99, 45-222 Opole}}.
+4. Spółka rozpoczyna działalność 15 października 2026 r. Czas jej trwania jest nieoznaczony.
+
+§ 2. Wkłady
+
+1. {{OSOBA|S. Kowalski}} wnosi wkład pieniężny w kwocie {{NIE|30 000 zł}}.
+2. {{OSOBA|N. Schmidt-Kowalska}} wnosi wkład pieniężny w kwocie 15 000 zł oraz wyposażenie sklepu o wartości 9 000 zł.
+3. {{OSOBA|D. Wieczorek}} wnosi narzędzia i stojaki serwisowe o wartości 12 000 zł oraz świadczenie usług mechanika.
+4. Wkłady pieniężne zostaną wpłacone na rachunek spółki {{IBAN|79 1263 5830 9144 1708 9957 0841}} do 10 października 2026 r.
+
+§ 3. Prowadzenie spraw
+
+1. Każdy ze Wspólników może prowadzić sprawy, które nie przekraczają zwykłych czynności spółki.
+2. Zaciągnięcie zobowiązania powyżej 8 000 zł, zatrudnienie pracownika i zmiana lokalu wymagają uchwały wszystkich Wspólników.
+3. Sprawy techniczne i zamówienia części u dostawcy {{FIRMA|Velo-Części Hurt}} prowadzi {{OSOBA|Dawid Wieczorek}}. Za finanse odpowiada pani {{OSOBA|Schmidt-Kowalska}}.
+4. Do reprezentacji spółki wobec banku i urzędów uprawniony jest każdy Wspólnik samodzielnie.
+
+§ 4. Udział w zyskach i stratach
+
+1. Wspólnicy uczestniczą w zyskach i stratach następująco: {{OSOBA|Kowalski}} – 40%, {{OSOBA|Schmidt-Kowalska}} – 30%, {{OSOBA|Wieczorek}} – 30%.
+2. Zaliczki na poczet zysku mogą być wypłacane co miesiąc, o ile stan kasy na to pozwala.
+3. Podział zysku następuje po zakończeniu roku obrotowego, który pokrywa się z rokiem kalendarzowym.
+
+§ 5. Zakaz konkurencji
+
+Wspólnik nie może bez zgody pozostałych prowadzić działalności konkurencyjnej. Zgoda ta nie jest potrzebna do udziału {{OSOBA|Dawida Wieczorka}} w imprezach sportowych i kursach mechaniki organizowanych wieczorem lub w weekendy.
+
+§ 6. Wystąpienie i rozwiązanie
+
+1. Każdy Wspólnik może wypowiedzieć swój udział na trzy miesiące naprzód, na koniec roku obrachunkowego, zgodnie z {{NIE|art. 869 § 1 Kodeksu cywilnego}}.
+2. W razie śmierci Wspólnika jego spadkobiercy wstępują do spółki i wskazują jedną osobę, która będzie wykonywała ich prawa.
+3. Po rozwiązaniu spółki majątek pozostały po zapłacie długów dzieli się w stosunku określonym w § 4.
+
+§ 7. Dane kontaktowe
+
+– {{EMAIL|sebastian@szprycha-opole.example}}, tel. {{TELEFON|+48 730 555 116}}
+– {{EMAIL|noemi@szprycha-opole.example}}, tel. {{TELEFON|730 555 117}}
+– {{EMAIL|serwis@szprycha-opole.example}}, tel. {{TELEFON|730 555 118}}
+
+§ 8. Postanowienia końcowe
+
+1. Wspólnicy zgłoszą spółkę do rejestru REGON i złożą {{NIE|formularz NIP-2}} w terminie 14 dni.
+2. Zmiana umowy wymaga formy pisemnej pod rygorem nieważności.
+3. Umowę sporządzono w {{NIE|czterech egzemplarzach}}, po jednym dla każdego Wspólnika i jednym dla urzędu skarbowego.
+
+Podpisy Wspólników:
+
+{{OSOBA|Sebastian Kowalski}}          {{OSOBA|Noemi Schmidt-Kowalska}}          {{OSOBA|Dawid Wieczorek}}

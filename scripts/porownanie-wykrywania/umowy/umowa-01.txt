@@ -1,0 +1,60 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: powierzenie przetwarzania danych osobowych
+
+UMOWA POWIERZENIA PRZETWARZANIA DANYCH OSOBOWYCH
+nr {{NIE|OR.142.7.2026}}
+
+zawarta w dniu {{NIE|12 marca 2026 r.}} w Olszance Dolnej pomiędzy:
+
+{{FIRMA|Gminą Olszanka Dolna}}, {{ADRES|ul. Szkolna 3, 26-337 Olszanka Dolna}}, NIP {{NIP|551-740-94-32}}, REGON {{REGON|210458890}}, reprezentowaną przez Wójta – {{OSOBA|Ryszarda Pietrzyka}}, przy kontrasygnacie Skarbnika Gminy – {{OSOBA|Haliny Bąk}},
+zwaną dalej „Administratorem”,
+
+a
+
+{{FIRMA|Datarion Systemy Informatyczne Sp. z o.o.}} z siedzibą w Kielcach, {{ADRES|ul. Hutnicza 18 lok. 4, 25-352 Kielce}}, wpisaną do rejestru przedsiębiorców prowadzonego przez {{NIE|Sąd Rejonowy w Kielcach, X Wydział Gospodarczy KRS}} pod numerem {{KRS|0000458182}}, NIP {{NIP|1832806234}}, REGON {{REGON|555094333}}, reprezentowaną przez Prezesa Zarządu {{OSOBA|Tomasza Gawrona}},
+zwaną dalej „{{NIE|Podmiotem przetwarzającym}}”.
+
+§ 1. Przedmiot umowy
+
+1. Administrator powierza Podmiotowi przetwarzającemu, w trybie art. 28 {{NIE|rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679}} (dalej: RODO), dane osobowe do przetwarzania na zasadach i w celu określonych w niniejszej umowie.
+2. Powierzenie następuje w związku z realizacją umowy głównej na utrzymanie systemu podatków i opłat lokalnych, zawartej przez strony w dniu 2 lutego 2026 r.
+3. Podmiot przetwarzający oświadcza, że dysponuje środkami technicznymi i organizacyjnymi, które zapewniają ochronę praw osób, których dane dotyczą.
+
+§ 2. Zakres i cel przetwarzania
+
+1. Powierzone dane obejmują: imiona i nazwiska, adresy zamieszkania, numery PESEL, numery telefonów oraz wysokość zobowiązań podatkowych mieszkańców.
+2. Dane będą przetwarzane wyłącznie w celu usuwania awarii, aktualizacji oprogramowania i wykonywania kopii zapasowych.
+3. Przetwarzanie odbywa się w siedzibie Administratora oraz w serwerowni {{FIRMA|Datarion}} pod adresem {{ADRES|ul. Składowa 7, 25-505 Kielce}}.
+
+§ 3. Obowiązki Podmiotu przetwarzającego
+
+1. Podmiot przetwarzający dopuszcza do danych tylko osoby imiennie upoważnione. W dniu zawarcia umowy są to:
+   1) {{OSOBA|Gawron Tomasz}},
+   2) {{OSOBA|Mazurkiewicz-Lach Ewelina}},
+   3) {{OSOBA|Szewczyk Damian}}.
+2. O każdym naruszeniu ochrony danych Podmiot przetwarzający zawiadamia Administratora bez zbędnej zwłoki, nie później niż w ciągu 24 godzin od jego stwierdzenia.
+3. Dalsze powierzenie danych wymaga uprzedniej pisemnej zgody Administratora. Administrator wyraża zgodę na korzystanie z usług firmy {{FIRMA|Kopernet Hosting s.c.}} w zakresie przechowywania zaszyfrowanych kopii.
+4. Po zakończeniu współpracy Podmiot przetwarzający usuwa dane w terminie 14 dni i przekazuje protokół ich zniszczenia.
+
+§ 4. Kontrola
+
+Administrator ma prawo przeprowadzić audyt po zawiadomieniu z wyprzedzeniem 5 dni roboczych. Czynności kontrolne nie mogą zakłócać bieżącej pracy {{FIRMA|Datarionu}} ponad potrzebę.
+
+§ 5. Osoby do kontaktu
+
+1. Po stronie Administratora: Inspektor Ochrony Danych {{OSOBA|Katarzyna Wrona}}, e-mail: {{EMAIL|iod@olszankadolna.example}}, tel. {{TELEFON|41 555 01 20}}.
+2. Po stronie Podmiotu przetwarzającego: {{OSOBA|Ewelina Mazurkiewicz-Lach}}, e-mail: {{EMAIL|e.mazurkiewicz@datarion.example}}, tel. {{TELEFON|+48 600 555 118}}.
+3. Zmiana osób wskazanych powyżej nie wymaga aneksu. W razie nieobecności p. {{OSOBA|Wrony}} zgłoszenia przyjmuje sekretariat pod adresem {{EMAIL|sekretariat@olszankadolna.example}}.
+
+§ 6. Postanowienia końcowe
+
+1. Umowa obowiązuje przez czas trwania umowy głównej.
+2. Za szkody spowodowane przetwarzaniem niezgodnym z umową Podmiot przetwarzający odpowiada na zasadach określonych w art. 82 RODO.
+3. W sprawach nieuregulowanych stosuje się {{NIE|Kodeks cywilny}} oraz RODO.
+4. Umowę sporządzono w dwóch egzemplarzach, po jednym dla każdej ze stron.
+
+Administrator:                                   Podmiot przetwarzający:
+
+{{OSOBA|Ryszard Pietrzyk}}                                 {{OSOBA|Tomasz Gawron}}
+Wójt                                             Prezes Zarządu
+
+Kontrasygnata: {{OSOBA|H. Bąk}}

@@ -1,0 +1,56 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: licencja niewyłączna na fotografie
+
+UMOWA LICENCYJNA
+
+zawarta 11 października 2026 r. w Toruniu pomiędzy:
+
+{{OSOBA|Hubertem Malinowskim}}, zamieszkałym w Złotorii, {{ADRES|ul. 8 Marca 30, 87-124 Złotoria}}, PESEL {{PESEL|79092583999}}, NIP {{NIP|6295542472}}, fotografem, zwanym dalej „{{NIE|Licencjodawcą}}”,
+
+a
+
+{{FIRMA|Wydawnictwo Boczny Tor sp. z o.o.}} z siedzibą w Toruniu, {{ADRES|ul. Mostowa 19/2, 87-100 Toruń}}, KRS {{KRS|0000671085}}, NIP {{NIP|433-599-43-29}}, REGON {{REGON|778711218}}, reprezentowanym przez prezes zarządu {{OSOBA|Olgę Mróz}} i członka zarządu {{OSOBA|Bartłomieja Żaka}}, zwanym dalej „Licencjobiorcą”.
+
+I. Oświadczenia
+
+1. Licencjodawca oświadcza, że jest autorem 42 fotografii przedstawiających przyrodę doliny Drwęcy, wymienionych w załączniku nr 1 (dalej: „Utwory”), i że przysługują mu do nich pełne prawa autorskie.
+2. Utwory nie są obciążone prawami osób trzecich. Osoba widoczna na fotografii nr 17, {{OSOBA|Zdzisława Mróz}}, udzieliła pisemnej zgody na rozpowszechnianie wizerunku.
+
+II. Licencja
+
+3. Licencjodawca udziela Licencjobiorcy niewyłącznej licencji na korzystanie z Utworów w albumie {{NIE|„Drwęca o czterech porach roku”}} oraz w materiałach promujących tę publikację.
+4. Licencja obejmuje: druk w nakładzie do 3 000 egzemplarzy, wydanie elektroniczne, umieszczenie na stronie internetowej i w mediach społecznościowych Licencjobiorcy.
+5. Licencja obowiązuje na terytorium całego świata przez 5 lat od dnia przekazania plików.
+6. Udzielanie sublicencji wymaga zgody Licencjodawcy. Zgoda taka zostaje niniejszym udzielona drukarni {{FIRMA|Drukarnia Kujawianka Nowak i Synowie sp.j.}} w zakresie potrzebnym do wykonania druku.
+
+III. Opłata licencyjna
+
+7. Za udzielenie licencji Licencjobiorca zapłaci jednorazowo {{NIE|7 560 zł netto}}, to jest po 180 zł za każdy Utwór.
+8. Należność zostanie przelana na rachunek nr {{IBAN|55 1121 3128 0495 6222 0940 4704}} w ciągu 14 dni od doręczenia faktury.
+9. Po przekroczeniu nakładu 3 000 egzemplarzy panu {{OSOBA|Malinowskiemu}} przysługuje dodatkowe wynagrodzenie w wysokości 4% ceny zbytu każdego kolejnego egzemplarza.
+
+IV. Oznaczanie autorstwa
+
+10. Licencjobiorca oznaczy każdą fotografię podpisem „fot. {{OSOBA|H. Malinowski}}”.
+11. Kadrowanie i korekta barw są dopuszczalne w granicach wymaganych przez skład. Większe zmiany {{FIRMA|Boczny Tor}} uzgodni z autorem.
+
+V. Przekazanie plików
+
+12. Pliki zostaną przekazane do 25 października 2026 r. za pośrednictwem serwera wydawnictwa. Odbiór potwierdzi redaktor {{OSOBA|Żak}} wiadomością wysłaną na adres {{EMAIL|hubert@malinowskifoto.example}}.
+13. Jeżeli pliki będą miały wady techniczne, Licencjodawca dostarczy poprawione w ciągu 5 dni.
+
+VI. Wypowiedzenie
+
+14. Licencjodawca może wypowiedzieć umowę ze skutkiem natychmiastowym, jeżeli Licencjobiorca opóźnia się z zapłatą o więcej niż 30 dni albo narusza zasady oznaczania autorstwa.
+15. Egzemplarze wydrukowane przed wypowiedzeniem mogą być sprzedawane do wyczerpania nakładu.
+
+VII. Kontakt i postanowienia końcowe
+
+16. Osoby kontaktowe: {{OSOBA|Bartłomiej Żak}}, {{EMAIL|b.zak@bocznytor.example}}, tel. {{TELEFON|56 555 47 33}}; {{OSOBA|Hubert Malinowski}}, tel. {{TELEFON|+48 609 555 712}}.
+17. W sprawach nieuregulowanych stosuje się {{NIE|ustawę z dnia 4 lutego 1994 r. o prawie autorskim i prawach pokrewnych}}.
+18. Zmiana umowy wymaga formy pisemnej pod rygorem nieważności.
+19. Umowę sporządzono w dwóch egzemplarzach.
+
+Licencjodawca:                             Licencjobiorca:
+
+{{OSOBA|Hubert Malinowski}}                          {{OSOBA|Olga Mróz}}
+                                           {{OSOBA|Bartłomiej Żak}}

@@ -6,7 +6,8 @@
 const zloz = (s: string) => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/\p{M}/gu, '');
 
 const KONCOWKI = new Set(
-  ' a u owi em iem e ie y i o owie ow om ami ach ego iego emu iemu im ym ej iej ich ych imi ymi'.split(' '),
+  // „ia”, „iu”, „iowi” (Gwóźdź – Gwoździa) dopisane po pierwszym pomiarze na umowach, opis w raporcie.
+  ' a ia u iu owi iowi em iem e ie y i o owie ow om ami ach ego iego emu iemu im ym ej iej ich ych imi ymi'.split(' '),
 );
 // Oboczności w miejscowniku i celowniku: Marta – Marcie, Żmuda – Żmudzie, Piotr – Piotrze, Jadwiga – Jadwidze.
 const OBOCZNOSCI: [RegExp, string][] = [[/dzie$/, 'd'], [/cie$/, 't'], [/rze$/, 'r'], [/dze$/, 'g'], [/ce$/, 'k']];

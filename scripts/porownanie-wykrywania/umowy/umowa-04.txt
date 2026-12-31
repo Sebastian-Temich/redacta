@@ -1,0 +1,50 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa o dzieło z przeniesieniem praw autorskich
+
+UMOWA O DZIEŁO
+
+zawarta w Krakowie dnia 15 stycznia 2026 r. pomiędzy:
+
+{{FIRMA|Fundacją Drewniany Konik}} z siedzibą w Krakowie, adres: {{ADRES|ul. Zabłocie 39/12, 30-701 Kraków}}, wpisaną do rejestru stowarzyszeń i fundacji pod nr KRS {{KRS|0000125412}}, NIP: {{NIP|344-231-56-82}}, reprezentowaną przez {{OSOBA|Agatę Różycką-Mroczek}} – Prezeskę Zarządu,
+zwaną dalej „Zamawiającym”
+
+a
+
+{{OSOBA|Leną van der Berg}}, zamieszkałą w {{ADRES|Zakopanem (34-500), ul. Droga do Olczy 88b}}, PESEL {{PESEL|88102316368}}, prowadzącą działalność twórczą, zwaną dalej „{{NIE|Twórczynią}}”.
+
+§ 1. Dzieło
+1. Zamawiający zamawia, a Twórczyni zobowiązuje się wykonać cykl 16 barwnych ilustracji oraz projekt okładki do książki dla dzieci pod tytułem {{NIE|„Jak lis szukał zimy”}} autorstwa {{OSOBA|Bogumiły Kuny}}.
+2. Ilustracje zostaną wykonane w technice akwareli i dostarczone jako oryginały oraz pliki TIFF o rozdzielczości co najmniej 600 dpi.
+3. Szkice wszystkich ilustracji Twórczyni przedstawi do 28 lutego 2026 r., a gotowe dzieło do 30 kwietnia 2026 r.
+
+§ 2. Odbiór
+1. Odbioru dokonuje redaktorka prowadząca {{OSOBA|Zofia Hołda}} w terminie 10 dni od dostarczenia prac.
+2. Zamawiający może zgłosić uwagi nie więcej niż dwa razy. Twórczyni wprowadzi poprawki w ciągu 14 dni.
+3. Brak uwag w terminie wskazanym w ust. 1 oznacza przyjęcie dzieła bez zastrzeżeń.
+
+§ 3. Wynagrodzenie
+1. Za wykonanie dzieła i przeniesienie praw Twórczyni otrzyma wynagrodzenie w wysokości {{NIE|11 200,00 zł brutto}}.
+2. Kwota zostanie wypłacona w dwóch równych częściach: po akceptacji szkiców i po odbiorze całości, na rachunek bankowy {{IBAN|PL49 1918 8550 9681 4125 4504 1510}}.
+3. Do wynagrodzenia stosuje się 50% koszty uzyskania przychodu.
+
+§ 4. Prawa autorskie
+1. Z chwilą zapłaty całości wynagrodzenia na Zamawiającego przechodzą autorskie prawa majątkowe do dzieła na wszystkich polach eksploatacji wymienionych w {{NIE|art. 50 ustawy o prawie autorskim i prawach pokrewnych}}, w tym w zakresie druku, e-booka, plakatów i gier edukacyjnych.
+2. Twórczyni zachowuje prawo do pokazywania ilustracji w swoim portfolio.
+3. Każdy egzemplarz książki będzie oznaczony: „ilustracje: {{OSOBA|Lena van der Berg}}”.
+4. Autorka tekstu, p. {{OSOBA|Kuna}}, wyraziła zgodę na opracowanie graficzne utworu.
+
+§ 5. Odstąpienie i kary
+1. W razie opóźnienia przekraczającego 21 dni Zamawiający może odstąpić od umowy bez wyznaczania dodatkowego terminu.
+2. Kara umowna za opóźnienie wynosi 0,3% wynagrodzenia za każdy dzień, łącznie nie więcej niż 15%.
+
+§ 6. Kontakt
+Ze strony Zamawiającego: {{OSOBA|Z. Hołda}}, {{EMAIL|redakcja@drewnianykonik.example}}, tel. {{TELEFON|12 555 40 08}}.
+Ze strony Twórczyni: {{EMAIL|lena@vdberg-ilustracje.example}}, tel. {{TELEFON|+48 791 555 026}}.
+Oryginały prac należy przesłać na adres: {{FIRMA|Drewniany Konik}}, {{ADRES|skr. poczt. 114, 30-960 Kraków 1}}.
+
+§ 7. Postanowienia końcowe
+1. Zmiana umowy wymaga formy pisemnej.
+2. Strony będą dążyć do polubownego rozwiązania sporów, a w braku porozumienia poddadzą je sądowi właściwemu dla siedziby Zamawiającego.
+3. Umowę zawarto w dwóch egzemplarzach, z których każda strona otrzymała jeden.
+
+.......................................          .......................................
+{{OSOBA|Agata Różycka-Mroczek}}                            {{OSOBA|Lena van der Berg}}

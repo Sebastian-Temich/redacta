@@ -18,6 +18,7 @@
     "dane:import": "node scripts/dane/import.ts",
     "dane:dodaj": "node scripts/dane/dodaj.ts",
     "porownanie": "node scripts/porownanie-wykrywania/porownanie.ts",
+    "porownanie:koszt": "node scripts/porownanie-wykrywania/koszt.ts",
     "lint": "eslint .",
     "typecheck": "pnpm run \"/^typecheck:.*/\"",
     "typecheck:pakiety": "pnpm -r run typecheck",

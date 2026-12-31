@@ -1,0 +1,59 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa o zachowaniu poufności (NDA)
+
+UMOWA O ZACHOWANIU POUFNOŚCI
+
+z dnia {{NIE|9 lutego 2026 roku}}, zawarta w Warszawie przez:
+
+{{FIRMA|Helisa Biotechnologie Prosta Spółka Akcyjna}} z siedzibą w Warszawie, {{ADRES|ul. Pawińskiego 5B, 02-106 Warszawa}}, KRS: {{KRS|0000510935}}, NIP: {{NIP|8772540692}}, REGON: {{REGON|892555454}}, działającą przez dr {{OSOBA|Joannę Kwiatkowską}}, prezeskę zarządu, zwaną dalej „{{NIE|Stroną Ujawniającą}}”,
+
+i
+
+{{FIRMA|Nordvik & Partnerzy Doradztwo Inwestycyjne sp.k.}} z siedzibą w Warszawie, {{ADRES|pl. Trzech Krzyży 10/14 lok. 22, 00-499 Warszawa}}, KRS: {{KRS|0000672003}}, NIP: {{NIP_ZLY|844-487-88-67}}, REGON: {{REGON|686418580}}, działającą przez komplementariusza {{OSOBA|Larsa Nordvika}}, zwaną dalej „Stroną Otrzymującą”.
+
+Preambuła
+
+Strony rozważają współpracę przy pozyskaniu finansowania dla projektu badawczego o nazwie roboczej {{NIE|„Bursztyn”}}. W toku rozmów Strona Ujawniająca przekaże informacje o istotnym znaczeniu gospodarczym. Strony chcą zapewnić im należytą ochronę i w tym celu zawierają niniejszą umowę.
+
+Artykuł 1. Informacje poufne
+
+1.1. Informacjami poufnymi są wszelkie informacje techniczne, finansowe, handlowe i organizacyjne dotyczące {{FIRMA|Helisy}}, przekazane w dowolnej formie, niezależnie od tego, czy oznaczono je jako poufne.
+1.2. Nie są poufne informacje, które: (a) są publicznie dostępne bez naruszenia umowy, (b) były znane Stronie Otrzymującej przed ich ujawnieniem, (c) muszą zostać ujawnione na żądanie sądu lub organu.
+
+Artykuł 2. Zobowiązania
+
+2.1. Strona Otrzymująca wykorzysta informacje poufne wyłącznie do oceny możliwości inwestycji.
+2.2. Dostęp do informacji mogą otrzymać tylko osoby wymienione w wykazie:
+    – {{OSOBA|Lars Nordvik}},
+    – {{OSOBA|Weronika Dąbek}}, analityczka,
+    – {{OSOBA|Ignacy Sowa}}, radca prawny.
+2.3. Strona Otrzymująca odpowiada za działania tych osób jak za własne. Pan {{OSOBA|Sowa}} jest ponadto związany tajemnicą zawodową na podstawie {{NIE|art. 3 ustawy o radcach prawnych}}.
+2.4. Przekazanie informacji potencjalnym inwestorom, w tym funduszowi {{FIRMA|Zielony Horyzont ASI}}, wymaga wcześniejszej zgody udzielonej e-mailem.
+
+Artykuł 3. Zwrot materiałów
+
+3.1. Na żądanie Strony Ujawniającej materiały zostaną zwrócone albo zniszczone w ciągu 10 dni.
+3.2. {{FIRMA|Nordvik & Partnerzy}} może zachować jedną kopię dokumentów, jeżeli wymagają tego przepisy o archiwizacji.
+
+Artykuł 4. Kara umowna
+
+4.1. Za każdy przypadek naruszenia poufności Strona Otrzymująca zapłaci karę umowną w wysokości {{NIE|150 000 zł}}.
+4.2. Zapłata kary nie wyłącza prawa do dochodzenia odszkodowania na zasadach ogólnych.
+
+Artykuł 5. Czas obowiązywania
+
+Obowiązek zachowania poufności trwa przez okres rozmów oraz 5 lat od ich zakończenia, bez względu na to, czy strony podejmą współpracę.
+
+Artykuł 6. Zawiadomienia
+
+6.1. Zawiadomienia dla Strony Ujawniającej: {{OSOBA|Joanna Kwiatkowska}}, {{EMAIL|j.kwiatkowska@helisa-bio.example}}, tel. {{TELEFON|+48 22 555 81 00}}.
+6.2. Zawiadomienia dla Strony Otrzymującej: {{OSOBA|Weronika Dąbek}}, {{EMAIL|weronika.dabek@nordvikpartnerzy.example}}, tel. {{TELEFON|+48 780 555 163}}, z kopią do {{OSOBA|I. Sowy}}: {{EMAIL|kancelaria@sowa-radca.example}}.
+6.3. O zmianie danych strony powiadamiają się niezwłocznie. Do czasu powiadomienia korespondencję wysłaną na dotychczasowy adres uważa się za doręczoną.
+
+Artykuł 7. Postanowienia końcowe
+
+7.1. Umowa podlega prawu polskiemu. Spory rozstrzyga {{NIE|Sąd Okręgowy w Warszawie}}.
+7.2. Nieważność jednego z postanowień nie wpływa na ważność pozostałych.
+7.3. Umowa została podpisana kwalifikowanymi podpisami elektronicznymi i wchodzi w życie z chwilą złożenia ostatniego z nich.
+
+Strona Ujawniająca: {{OSOBA|JOANNA KWIATKOWSKA}}
+Strona Otrzymująca: {{OSOBA|LARS NORDVIK}}

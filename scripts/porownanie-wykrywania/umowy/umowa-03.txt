@@ -1,0 +1,56 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa zlecenia
+
+UMOWA ZLECENIA NR {{NIE|18/HR/2026}}
+
+zawarta w Łodzi w dniu 4 maja 2026 r. pomiędzy
+
+{{FIRMA|„PROMOLINIA” Sp. z o.o. Sp. k.}}, {{ADRES|90-057 Łódź, ul. Sienkiewicza 101/3A}}, KRS {{KRS|0000592036}}, NIP {{NIP|8148307245}}, REGON {{REGON|530465214}}, w imieniu której działa prokurent {{OSOBA|Izabela Kowalczyk}},
+zwaną dalej {{NIE|Zleceniodawcą}},
+
+a
+
+{{OSOBA|Kacprem Śliwą}}, zam. {{ADRES|ul. Rolnicza 5, Kurowice, 95-006 Brójce}}, PESEL {{PESEL|03300972099}}, studentem, zwanym dalej Zleceniobiorcą.
+
+1. PRZEDMIOT ZLECENIA
+
+1.1. Zleceniodawca powierza, a Zleceniobiorca przyjmuje do wykonania następujące czynności: obsługa stoiska promocyjnego, rozdawanie próbek i prowadzenie ankiet wśród klientów w okresie od 8 maja do 30 czerwca 2026 r.
+1.2. Zlecenie będzie wykonywane w sklepach wskazanych w tygodniowym grafiku. Pierwszym miejscem jest sklep sieci {{FIRMA|Delikatesy Jutrzenka}} przy {{ADRES|al. Wyszyńskiego 64 w Łodzi}}.
+1.3. Zleceniobiorca nie może powierzyć wykonania zlecenia osobie trzeciej bez zgody {{FIRMA|Promolinii}}.
+
+2. WYNAGRODZENIE
+
+2.1. Za wykonanie zlecenia Zleceniobiorca otrzyma {{NIE|34,50 zł brutto}} za każdą godzinę.
+2.2. Podstawą wypłaty jest rachunek wraz z ewidencją godzin zatwierdzoną przez koordynatora – {{OSOBA|Aleksandrę Wójcik}}.
+2.3. Wypłata nastąpi {{NIE|do 10. dnia następnego miesiąca}} przelewem na konto Zleceniobiorcy nr {{IBAN|61183149267079261404809462}}.
+2.4. Zleceniobiorca oświadcza, że jest studentem studiów stacjonarnych i nie ukończył 26 lat, wobec czego umowa nie rodzi obowiązku ubezpieczeń społecznych. O utracie tego statusu zawiadomi Zleceniodawcę w ciągu 3 dni.
+
+3. OBOWIĄZKI STRON
+
+3.1. Zleceniodawca zapewni odzież reklamową, materiały i przeszkolenie. Szkolenie poprowadzi pani {{OSOBA|Wójcik}} w dniu 7 maja 2026 r. o godz. 10.00.
+3.2. Zleceniobiorca dba o powierzony sprzęt i zwraca go w ciągu 2 dni od zakończenia zlecenia.
+3.3. Zleceniobiorca zachowa w tajemnicy informacje o planach promocyjnych Zleceniodawcy i jego klientów, w szczególności spółki {{FIRMA|Browar Trzy Dęby S.A.}}
+
+4. DANE KONTAKTOWE
+
+Koordynator: {{OSOBA|Aleksandra Wójcik}}, tel. kom. {{TELEFON|+48 698 555 207}}, {{EMAIL|a.wojcik@promolinia.example}}
+Kadry i rozliczenia: {{EMAIL|kadry@promolinia.example}}, tel. {{TELEFON|(42) 555 63 10}}
+Zleceniobiorca: tel. {{TELEFON|733555612}}, {{EMAIL|kacper.sliwa03@skrzynka.example}}
+
+5. ROZWIĄZANIE UMOWY
+
+5.1. Każda ze stron może wypowiedzieć umowę z zachowaniem 7-dniowego okresu wypowiedzenia.
+5.2. Zleceniodawca może rozwiązać umowę ze skutkiem natychmiastowym, jeżeli Zleceniobiorca dwukrotnie nie stawi się na stoisku bez usprawiedliwienia albo wykonuje czynności pod wpływem alkoholu.
+
+6. POSTANOWIENIA KOŃCOWE
+
+6.1. W sprawach nieuregulowanych stosuje się przepisy {{NIE|art. 734–751 Kodeksu cywilnego}}.
+6.2. Administratorem danych osobowych Zleceniobiorcy jest Zleceniodawca. Dane będą przetwarzane w celu wykonania umowy i rozliczeń podatkowych.
+6.3. Spory rozstrzyga sąd właściwy dla siedziby Zleceniodawcy.
+6.4. Umowę sporządzono w dwóch egzemplarzach.
+
+ZLECENIODAWCA                              ZLECENIOBIORCA
+
+{{OSOBA|Izabela KOWALCZYK}}                          {{OSOBA|Kacper ŚLIWA}}
+prokurent
+
+Załącznik: wzór rachunku do umowy. Rachunek wystawia {{OSOBA|K. Śliwa}} po zakończeniu każdego miesiąca kalendarzowego i przekazuje go koordynatorowi najpóźniej drugiego dnia roboczego. Rachunki niekompletne lub złożone po terminie rozliczane są w kolejnym okresie.

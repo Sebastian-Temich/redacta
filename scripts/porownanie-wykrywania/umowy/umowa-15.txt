@@ -1,0 +1,54 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: porozumienie trójstronne o staż uczniowski
+
+POROZUMIENIE W SPRAWIE ORGANIZACJI STAŻU UCZNIOWSKIEGO
+nr {{NIE|ZST.4310.5.2026}}
+
+zawarte 5 czerwca 2026 r. w Kamionce Leśnej pomiędzy:
+
+1. {{FIRMA|Zespołem Szkół Technicznych w Kamionce Leśnej}}, {{ADRES|ul. Sportowa 11, 21-132 Kamionka Leśna}}, NIP {{NIP|8835927367}}, REGON {{REGON|258730431}}, reprezentowanym przez dyrektora {{OSOBA|Cezarego Baranowskiego}}, zwanym dalej „Szkołą”,
+
+2. {{FIRMA|Elektromechanika Pojazdowa VOLT Sp. j. Kozieł, Kozieł}}, {{ADRES|ul. Lubelska 95, 21-100 Lubartów}}, NIP {{NIP|383-601-30-23}}, KRS {{KRS|0000551749}}, reprezentowaną przez wspólniczkę {{OSOBA|Ilonę Kozieł}}, zwaną dalej „{{NIE|Pracodawcą}}”,
+
+3. {{OSOBA|Bartoszem Kosem}}, uczniem klasy III T, ur. 17 lutego 2009 r., PESEL {{PESEL|09221778138}}, zam. {{ADRES|Rudka Kozłowiecka 19, 21-132 Kamionka Leśna}}, działającym za zgodą matki, {{OSOBA|Agnieszki Kos}}, zwanym dalej „Stażystą”.
+
+§ 1
+1. Porozumienie określa zasady odbywania stażu uczniowskiego, o którym mowa w {{NIE|art. 121a ustawy Prawo oświatowe}}.
+2. Staż odbędzie się od 6 lipca do 14 sierpnia 2026 r. w wymiarze 150 godzin, w zawodzie technik pojazdów samochodowych.
+3. Miejscem stażu jest warsztat Pracodawcy w Lubartowie.
+
+§ 2
+Szkoła:
+1) uzgadnia z Pracodawcą program stażu,
+2) wyznacza nauczyciela sprawującego nadzór – jest nim {{OSOBA|Łukasz Fijałkowski}},
+3) zalicza staż na poczet praktyki zawodowej, jeżeli jego program obejmuje wymagane treści.
+
+§ 3
+1. Pracodawca zapewnia Stażyście stanowisko pracy, odzież roboczą, szkolenie BHP oraz opiekuna. Opiekunem stażu będzie mistrz {{OSOBA|Waldemar Szczygieł}}.
+2. Pracodawca wypłaci Stażyście świadczenie pieniężne w wysokości {{NIE|2 100 zł}} za cały okres stażu, przelewem na konto {{IBAN|65129480150569664691370780}}, którego współwłaścicielką jest pani {{OSOBA|Kos}}.
+3. Praca Stażysty nie może trwać dłużej niż 8 godzin na dobę i nie może odbywać się w porze nocnej.
+4. Po zakończeniu stażu {{FIRMA|VOLT}} wystawi zaświadczenie opisujące wykonywane zadania i nabyte umiejętności.
+
+§ 4
+1. Stażysta przestrzega regulaminu pracy, przepisów BHP i poleceń opiekuna.
+2. Stażysta prowadzi dzienniczek stażu. Wpisy zatwierdza co tydzień pan {{OSOBA|Szczygieł}}, a nauczyciel {{OSOBA|Fijałkowski}} sprawdza je co najmniej dwa razy w czasie stażu.
+3. Nieobecność należy zgłosić najpóźniej w dniu jej wystąpienia do godziny 7:30.
+
+§ 5
+1. Pracodawca może zakończyć staż przed terminem w razie nieusprawiedliwionej nieobecności, naruszenia obowiązków albo zagrożenia dla zdrowia. O przyczynie zawiadamia pozostałe strony na piśmie.
+2. Stażysta może zrezygnować ze stażu w każdym czasie, zawiadamiając o tym Szkołę.
+
+§ 6
+Dane do kontaktu:
+– Szkoła: sekretariat, tel. {{TELEFON|81 555 08 12}}, {{EMAIL|sekretariat@zstkamionka.example}}, {{EMAIL|l.fijalkowski@zstkamionka.example}};
+– Pracodawca: tel. {{TELEFON|+48 885 555 340}}, {{EMAIL|warsztat@volt-kozlowie.example}};
+– rodzic Stażysty: tel. {{TELEFON|696-555-125}}.
+
+§ 7
+1. Dane osobowe Stażysty strony przetwarzają wyłącznie w celu organizacji i rozliczenia stażu, zgodnie z {{NIE|RODO}}.
+2. Wszelkie zmiany porozumienia wymagają formy pisemnej.
+3. Porozumienie sporządzono w trzech egzemplarzach, po jednym dla każdej ze stron.
+
+Szkoła:            {{OSOBA|Cezary Baranowski}}
+Pracodawca:        {{OSOBA|Ilona Kozieł}}
+Stażysta:          {{OSOBA|Bartosz Kos}}
+Zgoda rodzica:     {{OSOBA|Agnieszka Kos}}

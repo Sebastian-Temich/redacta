@@ -20,6 +20,14 @@ Polecenie sprawdza skrót modelu, wypisuje tabele i zapisuje `wynik.json` oraz `
 w `build/porownanie-wykrywania/`. „Skrót wyniku” na końcu jest taki sam przy każdym uruchomieniu na tych samych danych.
 Bez modelu polecenie kończy się błędem z opisem, czego brakuje. `pnpm test` i CI modelu nie potrzebują.
 
+`pnpm porownanie:koszt` mierzy rozmiar pobrania, czas startu, umowę 60-stronicową na jednym wątku i pamięć. Trwa kilka
+minut; w tym czasie nie uruchamiaj innych ciężkich programów. Inny katalog modelu podajesz jako jedyny argument.
+
+`node scripts/porownanie-wykrywania/lagodnie.ts` liczy dodatkowo, ile osób zostaje na umowach, gdy samo imię albo inicjał nie
+jest pominięciem. To sprawdzenie wniosku, a nie główny wynik.
+
+Wyniki i wnioski: `docs/04-plan/porownanie-wykrywania.md`.
+
 Model: `lexedit/herbert-polish-legal-ner` (Hugging Face), rewizja `3b0f37e527cd65f863dde911ab908da6b3b2534a`, potrzebne
 pliki: `onnx/model_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json`, `config.json`. Autor: lexedit
 (<https://lexedit.ai>), CC BY 4.0, na podstawie HerBERT (Allegro, `allegro/herbert-base-cased`, CC BY 4.0).
@@ -33,6 +41,13 @@ pliki: `onnx/model_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json`, `
 
 Próg i łączenie wybrano na zestawach 1–5 (`node scripts/porownanie-wykrywania/strojenie.ts`) i zapisano w `ustalenia.ts` przed
 pierwszym pomiarem na umowach. Po nim niczego nie stroimy.
+
+## Dane
+
+- `let-it-be/ewaluacja/`: pięć zestawów autorów Let It Be, zmyślone dane.
+- `umowy/`: 24 fikcyjne umowy napisane przez model językowy, który nie znał reguł ani mierzonego modelu. Reguły oznaczania są w
+  `umowy/README.md` (jego sekcja „Narzędzia” dotyczy skryptów autora, których nie ma w repo). Umów nie używamy do
+  poprawiania reguł ani progu, bo przestałyby być niezależnym sprawdzianem.
 
 ## Zasady liczenia
 

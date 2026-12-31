@@ -191,6 +191,16 @@ test('ukryte miejsca bez oznaczenia: miejscowość, data urodzenia i działka os
   expect(rodzaj('ul. Leśna 3', 'ADRES')).toBe('falszywy');
 });
 
+test('część nazwy miejscowości wzięta za osobę to nadal ukryta miejscowość (poprawka po pierwszym pomiarze)', () => {
+  const t = 'Zawarta w Dębinie Dolnej, przez Wójta Gminy. Pan Lis w hali.';
+  const rodzaj = (f: string, typ: Span['typ']) => ocenDokument({ tekst: t, zlote: [] }, [span(t, f, typ)]).nieoznaczone[0]!.rodzaj;
+  expect(rodzaj('Dolnej', 'OSOBA')).toBe('miejscowosc');
+  expect(rodzaj('Dębinie', 'OSOBA')).toBe('miejscowosc');
+  expect(rodzaj('Wójta', 'OSOBA')).toBe('falszywy');
+  expect(rodzaj('Gminy', 'OSOBA')).toBe('falszywy');
+  expect(rodzaj('Pan', 'OSOBA')).toBe('falszywy');
+});
+
 test('adres, z którego została tylko miejscowość, liczy się osobno od adresu z ulicą albo numerem', () => {
   const d = rozbierz('{{ADRES|ul. Leśna 3, 00-950 Nowy Dwór}}');
   const zostaloMiasto = (...f: string[]) =>
@@ -221,7 +231,7 @@ test('przedział Wilsona 95%', () => {
 
 test.each([
   ['Kowalski', 'Kowalskiemu'], ['Kozieł', 'Kozła'], ['Stępień', 'Stępniem'], ['Marek', 'Markowi'], ['Żmuda', 'Żmudzie'],
-  ['Ewa', 'Ewy'], ['Marta', 'Marcie'], ['LIS', 'Lisa'], ['Nowicka-Dąbrowska', 'Nowicką-Dąbrowską'], ['K', 'Krzysztofa'],
+  ['Ewa', 'Ewy'], ['Marta', 'Marcie'], ['LIS', 'Lisa'], ['Gwóźdź', 'Gwoździa'],['Nowicka-Dąbrowska', 'Nowicką-Dąbrowską'], ['K', 'Krzysztofa'],
 ])('„%s” i „%s” to ten sam wyraz w odmianie', (a, b) => expect(tenSamWyraz(a, b)).toBe(true));
 
 test.each([

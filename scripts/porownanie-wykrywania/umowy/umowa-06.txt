@@ -1,0 +1,52 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: usługi informatyczne (utrzymanie systemu)
+
+UMOWA O ŚWIADCZENIE USŁUG UTRZYMANIA I ROZWOJU SYSTEMU
+
+zawarta w dniu 1 czerwca 2026 r. we Wrocławiu („Umowa”) pomiędzy:
+
+(1) {{FIRMA|Meblarnia Kasztelan S.A.}} z siedzibą w Oleśnicy, {{ADRES|ul. Wileńska 60, 56-400 Oleśnica}}, zarejestrowaną w {{NIE|Sądzie Rejonowym dla Wrocławia-Fabrycznej we Wrocławiu, IX Wydział Gospodarczy}}, KRS {{KRS|0000910705}}, NIP {{NIP|PL7497417658}}, REGON {{REGON|889728546}}, kapitał zakładowy {{NIE|4 200 000 zł}} wpłacony w całości, reprezentowaną przez członków zarządu: {{OSOBA|Grzegorza Tkacza}} i {{OSOBA|Beatę Niedźwiedzką}}, zwaną dalej „Klientem”,
+
+oraz
+
+(2) {{FIRMA|Piotr Olejniczak Softreaktor}}, przedsiębiorcą wpisanym do {{NIE|CEIDG}}, adres wykonywania działalności: {{ADRES|ul. Ruska 51b/6, 50-079 Wrocław}}, NIP {{NIP|9483776265}}, REGON {{REGON|789816957}}, zwanym dalej „Dostawcą”.
+
+1. Definicje
+1.1. „System” – platforma zamówień hurtowych wraz z modułem magazynowym, działająca w infrastrukturze Klienta.
+1.2. „Awaria” – niedostępność Systemu albo utrata możliwości składania zamówień.
+1.3. „Godziny Robocze” – od 8:00 do 17:00 w dni robocze.
+
+2. Zakres usług
+2.1. Dostawca świadczy usługi: monitorowania Systemu, usuwania Awarii i błędów, aktualizacji bibliotek oraz prac rozwojowych w wymiarze do 40 godzin miesięcznie.
+2.2. Prace rozwojowe realizowane są na podstawie zgłoszeń zatwierdzonych przez kierownika projektu po stronie Klienta, {{OSOBA|Kamila Nguyena}}.
+2.3. Dostawca może korzystać z podwykonawców. Na dzień zawarcia Umowy jest nim {{FIRMA|Studio Interfejs sp. z o.o.}}, odpowiedzialne za warstwę graficzną.
+
+3. Poziom usług
+3.1. Czas reakcji na Awarię wynosi 1 godzinę w Godzinach Roboczych i 4 godziny poza nimi. Czas usunięcia Awarii nie przekroczy 12 godzin.
+3.2. Pozostałe błędy usuwane są w ciągu 5 dni roboczych.
+3.3. Zgłoszenia przyjmowane są pod adresem {{EMAIL|serwis@softreaktor.example}}, a w przypadku Awarii także telefonicznie: {{TELEFON|+48 71 555 19 90}}.
+
+4. Wynagrodzenie
+4.1. Klient płaci ryczałt miesięczny w wysokości {{NIE|9 800 zł netto}} powiększony o podatek VAT.
+4.2. Godziny ponad limit rozliczane są według stawki 185 zł netto.
+4.3. Faktury przesyłane są na adres {{EMAIL|faktury@kasztelan-meble.example}}. Termin płatności: 14 dni, rachunek Dostawcy: {{IBAN|PL03 1134 7728 8840 7498 8004 0064}}.
+
+5. Prawa do rezultatów
+5.1. Z chwilą zapłaty za dany miesiąc {{FIRMA|Kasztelan}} nabywa autorskie prawa majątkowe do kodu powstałego w tym miesiącu.
+5.2. Kod przechowywany jest w repozytorium Klienta. {{OSOBA|Olejniczak}} zobowiązuje się nie wykorzystywać go w projektach dla innych podmiotów z branży meblarskiej.
+
+6. Osoby odpowiedzialne
+
+| Rola | Osoba | Telefon | E-mail |
+|---|---|---|---|
+| Kierownik projektu (Klient) | {{OSOBA|Nguyen Kamil}} | {{TELEFON|664 555 803}} | {{EMAIL|k.nguyen@kasztelan-meble.example}} |
+| Administrator (Klient) | {{OSOBA|Czyż Małgorzata}} | {{TELEFON|664 555 817}} | {{EMAIL|m.czyz@kasztelan-meble.example}} |
+| Opiekun Systemu (Dostawca) | {{OSOBA|Olejniczak Piotr}} | {{TELEFON|601 555 266}} | {{EMAIL|piotr@softreaktor.example}} |
+
+7. Czas trwania
+7.1. Umowę zawarto na czas nieokreślony, z trzymiesięcznym okresem wypowiedzenia.
+7.2. W okresie wypowiedzenia Dostawca przekaże dokumentację i przeszkoli wskazanego następcę.
+7.3. Łączna odpowiedzialność Dostawcy ograniczona jest do sumy wynagrodzenia z ostatnich 12 miesięcy.
+
+Za Klienta:                                   Za Dostawcę:
+{{OSOBA|Grzegorz Tkacz}}                                {{OSOBA|Piotr Olejniczak}}
+{{OSOBA|Beata Niedźwiedzka}}

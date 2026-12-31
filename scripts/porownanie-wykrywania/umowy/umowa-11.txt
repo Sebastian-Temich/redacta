@@ -1,0 +1,57 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: dostawa artykułów spożywczych do szkoły
+
+UMOWA DOSTAWY NR {{NIE|SP2/ŻYW/3/2026}}
+
+zawarta w dniu 31 sierpnia 2026 r. w Lipnicy Śląskiej pomiędzy:
+
+{{FIRMA|Gminą Lipnica Śląska}}, {{ADRES|ul. Ratuszowa 14, 47-316 Lipnica Śląska}}, NIP {{NIP|9912997565}} – {{FIRMA|Szkołą Podstawową nr 2 im. Przyjaciół Lasu w Lipnicy Śląskiej}}, {{ADRES|ul. Polna 6, 47-316 Lipnica Śląska}}, reprezentowaną przez dyrektorkę {{OSOBA|Sabinę Kokot}}, zwaną dalej „{{NIE|Odbiorcą}}”,
+
+a
+
+{{OSOBA|Norbertem Pogodą}}, prowadzącym działalność gospodarczą pod nazwą {{FIRMA|Hurtownia Warzyw i Owoców POGODA Norbert Pogoda}}, {{ADRES|Stary Dwór 23, 47-320 Gogolin}}, NIP {{NIP|413 374 78 69}}, REGON {{REGON|236742569}}, zwanym dalej „Dostawcą”.
+
+§ 1
+1. Przedmiotem umowy jest sukcesywna dostawa warzyw, owoców i kiszonek do stołówki szkolnej w roku szkolnym 2026/2027.
+2. Rodzaje i szacunkowe ilości artykułów określa formularz cenowy, który stanowi załącznik nr 1.
+3. Umowę zawarto bez stosowania ustawy Prawo zamówień publicznych, na podstawie jej {{NIE|art. 2 ust. 1 pkt 1}}.
+
+§ 2
+1. Dostawy odbywają się we wtorki i piątki w godzinach 6:30–7:30, transportem Dostawcy i na jego koszt.
+2. Zamówienia składa intendentka, {{OSOBA|Urszula Gołąb}}, najpóźniej do godziny 12:00 dnia poprzedzającego dostawę.
+3. Towar odbiera i sprawdza kucharka {{OSOBA|Krystyna Ptak}} albo pani {{OSOBA|Gołąb}}. Odbiór potwierdza się podpisem na dokumencie WZ.
+
+§ 3
+1. Dostarczane artykuły muszą być świeże, pierwszej klasy jakości i spełniać wymagania {{NIE|rozporządzenia Ministra Zdrowia z dnia 26 lipca 2016 r.}} dotyczącego żywienia dzieci.
+2. Artykuły nieświeże, uszkodzone albo niezgodne z zamówieniem Dostawca wymieni w ciągu 2 godzin od zgłoszenia.
+3. W razie braku wymiany Odbiorca może kupić towar u innego sprzedawcy, a różnicą w cenie obciążyć {{OSOBA|Norberta Pogodę}}.
+
+§ 4
+1. Wartość umowy nie przekroczy {{NIE|68 400,00 zł brutto}}.
+2. Ceny jednostkowe z załącznika nr 1 są stałe do 31 stycznia 2027 r. Później mogą zostać zmienione raz, o wskaźnik ogłaszany przez Prezesa Głównego Urzędu Statystycznego.
+3. Zapłata następuje przelewem w ciągu 21 dni od otrzymania faktury na konto {{IBAN|54133128781739877991029474}}.
+4. Na fakturze należy wskazać: nabywca – {{FIRMA|Gmina Lipnica Śląska}}, odbiorca – {{FIRMA|Szkoła Podstawowa nr 2}}.
+
+§ 5
+1. Umowa obowiązuje od 1 września 2026 r. do 25 czerwca 2027 r.
+2. Odbiorca może rozwiązać umowę bez wypowiedzenia, jeżeli Dostawca trzykrotnie dostarczy towar po godzinie 7:30 lub towar złej jakości.
+3. Każda ze stron może wypowiedzieć umowę z miesięcznym wyprzedzeniem.
+
+§ 6
+Osoby uprawnione do kontaktu:
+
+Lp. | Nazwisko i imię | Funkcja | Telefon
+1. | {{OSOBA|Gołąb Urszula}} | intendentka | {{TELEFON|77 555 26 18}}
+2. | {{OSOBA|Pogoda Norbert}} | właściciel | {{TELEFON|+48 888 555 049}}
+3. | {{OSOBA|Pogoda Emilia}} | biuro hurtowni | {{TELEFON|888 555 050}}
+
+Adresy elektroniczne: {{EMAIL|stolowka@sp2lipnica.example}} (szkoła), {{EMAIL|zamowienia@hurt-pogoda.example}} (Dostawca).
+
+§ 7
+1. Odbiorca nie odpowiada za zmniejszenie zamówień spowodowane zamknięciem szkoły, nauką zdalną lub złą pogodą uniemożliwiającą dojazd uczniów.
+2. Dostawca nie może przenieść wierzytelności z umowy na osobę trzecią bez zgody Odbiorcy.
+3. W sprawach nieuregulowanych stosuje się {{NIE|Kodeks cywilny}}.
+4. Umowę sporządzono w trzech egzemplarzach: dwa dla Odbiorcy, jeden dla Dostawcy.
+
+ODBIORCA                                        DOSTAWCA
+{{OSOBA|Sabina Kokot}}                                    {{OSOBA|N. Pogoda}}
+dyrektor szkoły

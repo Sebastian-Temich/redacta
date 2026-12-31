@@ -57,6 +57,10 @@ export function rodzajNieoznaczonego(tekst: string, w: Span): Nieoznaczone {
   }
   // Sama nazwa miejscowości: wyrazy z wielkiej litery, bez cyfr i bez ulicy.
   if (w.typ === 'ADRES' && /^\p{Lu}[\p{L}]*(?:[\s-]+(?:\p{Lu}[\p{L}]*|nad|pod|koło))*$/u.test(wartosc)) return 'miejscowosc';
+  // Model bierze też człon miejscowości za osobę („w Dębinie [Dolnej]”). Dopisane po pierwszym pomiarze na umowach.
+  if (w.typ === 'OSOBA' && /^\p{Lu}\p{L}*$/u.test(wartosc) && /(?<!\p{L})we?\s+(?:\p{Lu}\p{L}*\s+)*$/u.test(przed)) {
+    return 'miejscowosc';
+  }
   return 'falszywy';
 }
 

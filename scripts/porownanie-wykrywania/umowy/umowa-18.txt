@@ -1,0 +1,64 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa agencyjna
+
+UMOWA AGENCYJNA
+
+zawarta w dniu 16 marca 2026 r. w Szczecinie przez:
+
+{{FIRMA|AQUATERM Pompy Ciepła Sp. z o.o.}} z siedzibą w Szczecinie, {{ADRES|ul. Struga 78, 70-784 Szczecin}}, KRS nr {{KRS|0000362421}}, NIP {{NIP|PL1777195121}}, REGON {{REGON|639276084}}, reprezentowaną przez {{OSOBA|Violettę Jankowską}} – Prezesa Zarządu, zwaną dalej „{{NIE|Dającym Zlecenie}}”,
+
+oraz
+
+{{OSOBA|Michała Ostrowskiego}}, zamieszkałego przy {{ADRES|ul. Kwiatowej 3a, 73-110 Stargard}}, prowadzącego działalność pod firmą {{FIRMA|OSTROWSKI Consulting}}, NIP {{NIP|1436899163}}, REGON {{REGON|403764330}}, zwanego dalej „Agentem”.
+
+1. Przedmiot umowy
+
+Agent zobowiązuje się, w zakresie działalności swojego przedsiębiorstwa, do stałego pośredniczenia za wynagrodzeniem przy zawieraniu z klientami umów sprzedaży i montażu pomp ciepła na rzecz Dającego Zlecenie, stosownie do {{NIE|art. 758 § 1 k.c.}}
+
+2. Obszar działania
+
+2.1. Agent działa na terenie powiatów stargardzkiego, pyrzyckiego i choszczeńskiego.
+2.2. Obszar ma charakter wyłączny. W powiatach sąsiednich czynności prowadzi inna agentka, {{OSOBA|Natalia Pyrzyk}}.
+
+3. Obowiązki Agenta
+
+3.1. Agent poszukuje klientów, przedstawia ofertę, zbiera dane potrzebne do doboru urządzenia i przekazuje je do działu technicznego.
+3.2. Agent nie jest uprawniony do zawierania umów ani przyjmowania zapłaty w imieniu {{FIRMA|AQUATERMU}}.
+3.3. Do 5. dnia każdego miesiąca Agent przesyła raport z rozmów handlowych na adres {{EMAIL|raporty@aquaterm-pompy.example}}.
+3.4. Agent nie może oferować wyrobów konkurencyjnych, w szczególności produkowanych przez {{FIRMA|Termopol-Wschód S.A.}} i {{FIRMA|Kalmar Heating}}.
+
+4. Obowiązki Dającego Zlecenie
+
+4.1. Dający Zlecenie dostarcza materiały reklamowe, cenniki i dostęp do systemu ofertowego.
+4.2. O przyjęciu lub odrzuceniu propozycji klienta informuje Agenta w ciągu 7 dni.
+4.3. Szkolenie produktowe przeprowadzi kierownik techniczny {{OSOBA|Yurii Tkachenko}} w dniach 23–24 marca 2026 r.
+
+5. Prowizja
+
+5.1. Agentowi należy się prowizja w wysokości {{NIE|6% wartości netto}} każdej umowy zawartej w wyniku jego działalności.
+5.2. Prawo do prowizji powstaje z chwilą zapłaty przez klienta co najmniej połowy ceny.
+5.3. Prowizja jest wypłacana raz w miesiącu na podstawie faktury, na rachunek: {{IBAN|PL19161633141610435215708353}}.
+5.4. Jeżeli klient odstąpi od umowy z przyczyn leżących po stronie Agenta, pan {{OSOBA|Ostrowski}} zwróci pobraną prowizję.
+
+6. Czas trwania
+
+6.1. Umowę zawarto na czas nieoznaczony.
+6.2. W pierwszym roku okres wypowiedzenia wynosi miesiąc, w drugim dwa miesiące, a w następnych trzy miesiące.
+6.3. Po rozwiązaniu umowy Agent zwraca materiały i sprzęt demonstracyjny w ciągu 14 dni.
+6.4. Świadczenie wyrównawcze przysługuje na zasadach określonych w {{NIE|art. 764³ k.c.}}
+
+7. Porozumiewanie się stron
+
+7.1. Agent: tel. {{TELEFON|+48 513 555 260}}, {{EMAIL|michal@ostrowski-consulting.example}}.
+7.2. Opiekunka Agenta u Dającego Zlecenie: {{OSOBA|Paulina Jankowska}}, tel. {{TELEFON|91 555 74 20}}, {{EMAIL|p.jankowska@aquaterm-pompy.example}}.
+7.3. Pytania techniczne: {{OSOBA|Y. Tkachenko}}, tel. {{TELEFON|0048 513 555 777}}.
+
+8. Postanowienia końcowe
+
+8.1. Umowa zastępuje wszystkie wcześniejsze uzgodnienia ustne i pisemne w tym zakresie.
+8.2. Prawa i obowiązki z umowy nie mogą być przeniesione bez zgody drugiej strony.
+8.3. Spory rozstrzyga {{NIE|Sąd Okręgowy w Szczecinie}}, a wcześniej strony podejmą próbę mediacji.
+8.4. Umowę sporządzono w dwóch egzemplarzach, po jednym dla każdej ze stron.
+
+Dający Zlecenie                                   Agent
+
+{{OSOBA|Violetta Jankowska}}                                {{OSOBA|Michał Ostrowski}}
