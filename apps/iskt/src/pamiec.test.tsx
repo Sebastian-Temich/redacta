@@ -144,6 +144,31 @@ describe('koniec sesji i zmiana ról', () => {
     menu('Konta ISKT');
     await waitFor(() => expect(zapamietane('/api/admin/organizacje')).toBeUndefined());
   });
+
+  it.each(['brak_roli', 'brak_drugiego_skladnika'])(
+    'odmowa %s dopiero po odnowieniu tokenu też czyści pamięć i sprawdza role na nowo',
+    async (kod) => {
+      let odebrana = false;
+      const { wywolania } = otworz('/klienci', {
+        [KLIENCI]: () => ({ status: 200, tresc: [klient('Gmina Dawna')] }),
+        'GET /api/admin/konta': (_t: never, n) =>
+          n.get('authorization') === 'Bearer t2' ? { status: 403, tresc: { kod } } : { status: 401, tresc: { kod: 'brak_sesji' } },
+        'POST /api/sesja/odnow': () => {
+          odebrana = true;
+          return { status: 200, tresc: sesja };
+        },
+        'GET /api/sesja': () => ({ status: 200, tresc: { ...ADMINISTRATOR, role: odebrana ? [] : ['administrator'] } }),
+      });
+      await screen.findByRole('link', { name: 'Gmina Dawna' });
+      expect(zapamietane('/api/admin/organizacje')).toBeDefined();
+      menu('Konta ISKT');
+      await screen.findByText('Nie masz uprawnień do tej części panelu.');
+      expect(zapamietane('/api/admin/organizacje')).toBeUndefined();
+      expect(wywolania.filter((w) => w.trasa === 'GET /api/admin/konta')).toHaveLength(2);
+      // Drugi odczyt sesji: pierwszy był przy otwarciu panelu.
+      await waitFor(() => expect(wywolania.filter((w) => w.trasa === 'GET /api/sesja')).toHaveLength(2));
+    },
+  );
 });
 
 describe('zapis i formularze edycji', () => {

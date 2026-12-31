@@ -93,6 +93,13 @@ function odnow(): Promise<void> {
 export async function zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown, plik = false): Promise<W> {
   try {
     return await zOdnowieniem<W>(metoda, sciezka, tresc, plik);
+  } catch (blad) {
+    // Tutaj, bo odmowa może przyjść także na zapytanie ponowione po odnowieniu tokenu.
+    if (blad instanceof BladZadania && (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli')) {
+      zapomnijDane();
+      powiadom('uprawnienia');
+    }
+    throw blad;
   } finally {
     if (metoda !== 'GET' || plik) zapomnijDane();
   }
@@ -105,10 +112,6 @@ async function zOdnowieniem<W>(metoda: string, sciezka: string, tresc: unknown, 
     return await wyslij<W>(metoda, sciezka, tresc, token, plik);
   } catch (blad) {
     if (!(blad instanceof BladZadania) || !token) throw blad;
-    if (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli') {
-      zapomnijDane();
-      powiadom('uprawnienia');
-    }
     if (blad.status !== 401) throw blad;
     try {
       // Inne zapytanie mogło już odnowić sesję.
