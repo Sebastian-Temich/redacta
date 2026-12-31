@@ -2,14 +2,15 @@ import type { LicencjaDane, NazwaListy, OrganizacjaSzczegoly, RodzajLicencji } f
 import { useId, useState } from 'react';
 import { zadanie } from '../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Pole, sukces, useDane, uwaga, Wybor, Zapisz, Zaznaczenie, type Zapis,
+  bladPola, Formularz, Komunikat, Ladowanie, Pole, sukces, uwaga, Wybor, Zapisz, Zaznaczenie, type Dane, type Zapis,
 } from '../komponenty.tsx';
 import { data, dzisWWarszawie, SZKIC, ZAPISANO } from '../komunikaty.ts';
 
 const KODY_POL = ['daty', 'pokaz_za_dlugi', 'brak_umowy', 'umowa_z_przyszlosci', 'listy'];
 
-export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
+export function Licencja({ o, nazwyList, zapis, zablokowany, odswiez, poKonflikcie }: {
   o: OrganizacjaSzczegoly;
+  nazwyList: Dane<NazwaListy[]>;
   zapis: Zapis;
   /** Zapisane dane czekają na udany odczyt, po którym formularz wczytuje się od nowa. */
   zablokowany: boolean;
@@ -24,7 +25,6 @@ export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
   const [podpisana, ustawPodpisana] = useState(l.umowa_data !== null);
   const [dataUmowy, ustawDateUmowy] = useState(l.umowa_data ?? '');
   const [listy, ustawListy] = useState(l.listy);
-  const nazwyList = useDane<NazwaListy[]>('/api/admin/listy');
   const idList = useId();
   const bladList = bladPola(zapis, 'listy');
 
@@ -100,7 +100,7 @@ export function Licencja({ o, zapis, zablokowany, odswiez, poKonflikcie }: {
         )}
         <fieldset aria-describedby={bladList ? idList : undefined}>
           <legend>Listy kontrolne</legend>
-          {!nazwyList.dane && <Ladowanie blad={nazwyList.blad} ponow={() => void nazwyList.odswiez()} />}
+          {(!nazwyList.dane || nazwyList.blad) && <Ladowanie blad={nazwyList.blad} ponow={() => void nazwyList.odswiez()} />}
           {nazwyList.dane?.map(({ id, nazwa }) => (
             <Zaznaczenie
               key={id}

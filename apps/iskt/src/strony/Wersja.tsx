@@ -1,4 +1,4 @@
-import type { DokumentTestu, PublikacjaDane, TrescListy, WersjaListy } from '@redacta/kontrakt';
+import type { DokumentTestu, ListaKontrolna, PublikacjaDane, TrescListy, WersjaListy } from '@redacta/kontrakt';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { zadanie } from '../api.ts';
@@ -13,7 +13,7 @@ import {
 import { useRola } from '../sesja.tsx';
 import { EdytorSzkicu, OpisRoznic, usePrzepisy } from './EdytorSzkicu.tsx';
 import { opisStanu } from './Listy.tsx';
-import { usePrzeglad } from './PolaRodzaju.tsx';
+import { usePrzeglad, type Przeglad } from './PolaRodzaju.tsx';
 import { POLA_PUNKTU, polaRozpoznania, polaSygnalow, roznice, zmienione, type Nazwy } from './roznice.ts';
 
 /** Dokument tylko do rozpoznania ma rodzaj, a nie ma wyników punktów (W-19/R6). */
@@ -74,10 +74,12 @@ function PorownanieWynikow({ dokumenty, tresc }: { dokumenty: DokumentTestu[]; t
   );
 }
 
-function Testy({ w, adres, niezapisany, postep, ustawPostep, odswiez }: {
+function Testy({ w, adres, niezapisany, swieze, postep, ustawPostep, odswiez }: {
   w: WersjaListy;
   adres: string;
   niezapisany: boolean;
+  /** `w` jest z bieżącego odczytu, a nie z pamięci, więc ma obecne dokumenty i wyniki. */
+  swieze: boolean;
   /** Liczba skończonych dokumentów; brak, gdy testy nie trwają. */
   postep: number | undefined;
   ustawPostep: (n: number | undefined) => void;
@@ -142,7 +144,7 @@ function Testy({ w, adres, niezapisany, postep, ustawPostep, odswiez }: {
           <button
             type="button"
             className="przycisk przycisk--drugi"
-            disabled={niezapisany}
+            disabled={niezapisany || !swieze}
             aria-describedby={niezapisany ? 'testy-powod' : undefined}
             onClick={() => void uruchom()}
           >
@@ -225,9 +227,11 @@ function Publikacja({ w, adres, zapis, zablokowany, niezapisany, odswiez, gotowe
   );
 }
 
-function Wycofanie({ w, adres, odswiez, gotowe }: {
+function Wycofanie({ w, adres, swieze, odswiez, gotowe }: {
   w: WersjaListy;
   adres: string;
+  /** Okno mówi o skutku wycofania, więc otwiera się dopiero na świeżych danych. */
+  swieze: boolean;
   odswiez: () => Promise<void>;
   gotowe: (wynik: Wynik) => void;
 }) {
@@ -242,7 +246,9 @@ function Wycofanie({ w, adres, odswiez, gotowe }: {
         : 'To jedyna obowiązująca wersja. Lista zniknie z Worda, dopóki nie opublikujesz następnej.';
   return (
     <>
-      <button type="button" className="przycisk przycisk--drugi" onClick={() => ustawOtwarte(true)}>Wycofaj</button>
+      <button type="button" className="przycisk przycisk--drugi" disabled={!swieze} onClick={() => ustawOtwarte(true)}>
+        Wycofaj
+      </button>
       {otwarte && (
         <Okno tytul={`Wycofać wersję ${w.numer}?`} zamknij={zamknij}>
           <Formularz
@@ -346,9 +352,13 @@ function OchronaZmian({ niezapisany }: { niezapisany: boolean }) {
   );
 }
 
-function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
+function Szczegoly({ w, adres, przepisy, przeglad, swieze, blad, odswiez, wczytaj }: {
   w: WersjaListy;
   adres: string;
+  przepisy: ReturnType<typeof usePrzepisy>;
+  przeglad: Przeglad;
+  /** Bez tego `w` jest z pamięci: można czytać, a edycja, testy i publikacja czekają na odczyt. */
+  swieze: boolean;
   /** Ostatnie odświeżenie się nie udało, więc `w` może być sprzed zapisu. */
   blad: boolean;
   odswiez: () => Promise<void>;
@@ -356,8 +366,6 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
 }) {
   const ekspert = useRola('ekspert');
   const zatwierdza = useRola('zatwierdzajacy');
-  const przepisy = usePrzepisy();
-  const przeglad = usePrzeglad(w.lista.rodzaj !== 'ogolna');
   const nazwy: Nazwy = { przepis: przepisy.opis, punktOgolny: przeglad.nazwa };
   const zapisSzkicu = useZapis();
   const zapisPublikacji = useZapis();
@@ -391,7 +399,10 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
       <Komunikat zapis={zapis} />
       <OchronaZmian niezapisany={niezapisany} />
       <ZmianyOdPoprzedniej w={w} nazwy={nazwy} />
-      {szkic && ekspert ? (
+      {szkic && ekspert && !swieze ? (
+        // Nieudany odczyt pokazuje komunikat u góry strony.
+        !blad && <Ladowanie blad={undefined} ponow={() => void odswiez()} />
+      ) : szkic && ekspert ? (
         <EdytorSzkicu
           // Nowa rewizja to nowa treść z bazy.
           key={edytowana.rewizja}
@@ -417,12 +428,20 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
       {szkic && (
         <section className="ramka" aria-labelledby="publikacja">
           <h2 id="publikacja">Publikacja wersji {w.numer}</h2>
-          <Testy w={w} adres={adres} niezapisany={niezapisany} postep={postep} ustawPostep={ustawPostep} odswiez={odswiez} />
+          <Testy
+            w={w}
+            adres={adres}
+            niezapisany={niezapisany}
+            swieze={swieze}
+            postep={postep}
+            ustawPostep={ustawPostep}
+            odswiez={odswiez}
+          />
           <Publikacja
             w={w}
             adres={adres}
             zapis={zapisPublikacji}
-            zablokowany={zapisSzkicu.trwa || testuje || blad}
+            zablokowany={zapisSzkicu.trwa || testuje || blad || !swieze}
             niezapisany={niezapisany}
             odswiez={odswiez}
             gotowe={zapis.ustawWynik}
@@ -430,18 +449,17 @@ function Szczegoly({ w, adres, blad, odswiez, wczytaj }: {
         </section>
       )}
       {w.stan === 'opublikowana' && zatwierdza && (
-        <Wycofanie w={w} adres={adres} odswiez={odswiez} gotowe={zapis.ustawWynik} />
+        <Wycofanie w={w} adres={adres} swieze={swieze} odswiez={odswiez} gotowe={zapis.ustawWynik} />
       )}
     </>
   );
 }
 
 /** Wybór listy z makiety: prowadzi do najnowszej wersji wybranej listy. */
-function WyborListy({ lista }: { lista: string }) {
-  const { dane } = useDane<{ id: string; nazwa: string; wersje: { numer: string }[] }[]>('/api/redakcja/listy');
+function WyborListy({ lista, listy }: { lista: string; listy: ListaKontrolna[] | undefined }) {
   const idz = useNavigate();
   const id = useId();
-  const zWersja = dane?.filter((l) => l.wersje.length > 0) ?? [];
+  const zWersja = listy?.filter((l) => l.wersje.length > 0) ?? [];
   if (zWersja.length < 2) return null;
   return (
     <div className="pole waski">
@@ -460,16 +478,34 @@ function WyborListy({ lista }: { lista: string }) {
 export function Wersja() {
   const { id = '', wersja = '' } = useParams();
   const adres = `/api/redakcja/listy/${id}/wersje/${wersja}`;
-  const { dane, blad, odswiez, wczytaj } = useDane<WersjaListy>(adres);
+  const { dane, blad, swieze, odswiez, wczytaj } = useDane<WersjaListy>(adres);
+  // Tutaj, a nie w szczegółach: wychodzą razem z wersją, a lista list jest jedna dla wyboru listy i przeglądu.
+  const listy = useDane<ListaKontrolna[]>('/api/redakcja/listy');
+  const { odswiez: odswiezListy } = listy;
+  // Wybór innej listy nie zamyka strony, a wersje mogły się zmienić przez publikację albo wycofanie. Przy pierwszym
+  // wejściu to samo zapytanie jest już w toku, więc drugie nie wychodzi.
+  useEffect(() => void odswiezListy(), [adres, odswiezListy]);
+  const przepisy = usePrzepisy();
+  const przeglad = usePrzeglad(listy, id);
   const ponow = () => void odswiez();
   return (
     <>
       <p><Link to="/listy">Wszystkie listy</Link></p>
-      <WyborListy lista={id} />
+      <WyborListy lista={id} listy={listy.dane} />
       {dane ? (
         <>
           <BladOdswiezenia blad={blad} ponow={ponow} />
-          <Szczegoly key={adres} w={dane} adres={adres} blad={blad !== undefined} odswiez={odswiez} wczytaj={wczytaj} />
+          <Szczegoly
+            key={adres}
+            w={dane}
+            adres={adres}
+            przepisy={przepisy}
+            przeglad={przeglad}
+            swieze={swieze}
+            blad={blad !== undefined}
+            odswiez={odswiez}
+            wczytaj={wczytaj}
+          />
         </>
       ) : (
         <Ladowanie blad={blad} ponow={ponow} />

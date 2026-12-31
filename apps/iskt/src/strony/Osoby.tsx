@@ -124,7 +124,10 @@ function ZmianaOsoby({ o, osoba, odswiez, zamknij, gotowe }: Props & {
   );
 }
 
-export function Osoby({ o, odswiez }: Props) {
+export function Osoby({ o, swieze, odswiez }: Props & {
+  /** Zapamiętane dane można już czytać, ale „Zmień” czeka na świeże, bo z nich zaczyna formularz. */
+  swieze: boolean;
+}) {
   const zapis = useZapis();
   const [okno, ustawOkno] = useState<{ rodzaj: 'cofnij' | 'zmien'; osoba: OsobaNaLiscie }>();
   const zamknij = () => ustawOkno(undefined);
@@ -146,11 +149,11 @@ export function Osoby({ o, odswiez }: Props) {
       ) : (
         <Tabela opis="Osoby z dostępem" naglowki={['Osoba', 'Jednostka', 'Rola', 'Konto', 'Dostęp']}>
           {o.osoby.map((osoba) => {
-            const przycisk = (nazwa: string, klik: () => void) => (
+            const przycisk = (nazwa: string, klik: () => void, czeka = false) => (
               <button
                 type="button"
                 className="link"
-                disabled={zapis.trwa}
+                disabled={zapis.trwa || czeka}
                 aria-label={`${nazwa}: ${osoba.imie_nazwisko}`}
                 onClick={klik}
               >
@@ -173,7 +176,7 @@ export function Osoby({ o, odswiez }: Props) {
                   {osoba.stan === 'cofnieta'
                     ? przycisk('Przywróć', () => void wykonaj(osoba, 'przywroc'))
                     : przycisk('Cofnij', () => ustawOkno({ rodzaj: 'cofnij', osoba }))}
-                  {przycisk('Zmień', () => ustawOkno({ rodzaj: 'zmien', osoba }))}
+                  {przycisk('Zmień', () => ustawOkno({ rodzaj: 'zmien', osoba }), !swieze)}
                 </td>
               </tr>
             );

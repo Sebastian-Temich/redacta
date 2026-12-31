@@ -1,4 +1,5 @@
 import { SCIEZKI_SESJI, type OdpowiedzBledu, type OdpowiedzSesji } from '@redacta/kontrakt';
+import { zapomnijDane } from './pamiec.ts';
 
 /** Odmowa API albo brak połączenia (`status` 0). */
 export class BladZadania extends Error {
@@ -33,8 +34,10 @@ export function zapamietaj({ token, token_odnowienia }: OdpowiedzSesji) {
   sessionStorage.setItem(KLUCZ, JSON.stringify({ token, token_odnowienia }));
 }
 
+/** Koniec sesji: następna osoba w tej karcie nie może zobaczyć danych poprzedniej. */
 export function zapomnij() {
   sessionStorage.removeItem(KLUCZ);
+  zapomnijDane();
 }
 
 /** Zdarzenia dla dostawcy sesji: koniec sesji albo zmiana ról w trakcie pracy. */
@@ -83,14 +86,29 @@ function odnow(): Promise<void> {
   return odnawianie;
 }
 
-/** Zapytanie do API. Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia je raz. */
+/**
+ * Zapytanie do API. Zapis unieważnia zapamiętane dane także po błędzie, bo mógł się wykonać mimo utraty odpowiedzi.
+ * Pobranie pliku też, bo zostawia wpis w dzienniku.
+ */
 export async function zadanie<W = unknown>(metoda: string, sciezka: string, tresc?: unknown, plik = false): Promise<W> {
+  try {
+    return await zOdnowieniem<W>(metoda, sciezka, tresc, plik);
+  } finally {
+    if (metoda !== 'GET' || plik) zapomnijDane();
+  }
+}
+
+/** Po wygaśnięciu tokenu (godzina) odnawia sesję i ponawia zapytanie raz. */
+async function zOdnowieniem<W>(metoda: string, sciezka: string, tresc: unknown, plik: boolean): Promise<W> {
   const token = tokeny()?.token;
   try {
     return await wyslij<W>(metoda, sciezka, tresc, token, plik);
   } catch (blad) {
     if (!(blad instanceof BladZadania) || !token) throw blad;
-    if (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli') powiadom('uprawnienia');
+    if (blad.kod === 'brak_drugiego_skladnika' || blad.kod === 'brak_roli') {
+      zapomnijDane();
+      powiadom('uprawnienia');
+    }
     if (blad.status !== 401) throw blad;
     try {
       // Inne zapytanie mogło już odnowić sesję.

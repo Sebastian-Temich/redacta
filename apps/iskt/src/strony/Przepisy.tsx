@@ -129,7 +129,7 @@ function OknoPrzepisu({ regulacja, przepis, odswiez, zamknij, gotowe }: {
 type Otwarte = { regulacja?: Regulacja; przepis?: Przepis; okno: 'regulacja' | 'przepis' };
 
 export function Przepisy() {
-  const { dane, blad, odswiez } = useDane<Regulacja[]>('/api/redakcja/regulacje');
+  const { dane, blad, swieze, odswiez } = useDane<Regulacja[]>('/api/redakcja/regulacje');
   const [otwarte, ustawOtwarte] = useState<Otwarte>();
   const zapis = useZapis();
   const ekspert = useRola('ekspert');
@@ -175,6 +175,7 @@ export function Przepisy() {
                         type="button"
                         className="link"
                         aria-label={`Zmień: ${p.oznaczenie}, od ${data(p.od)}`}
+                        disabled={!swieze}
                         onClick={() => ustawOtwarte({ okno: 'przepis', regulacja: r, przepis: p })}
                       >
                         Zmień
@@ -199,6 +200,7 @@ export function Przepisy() {
                 type="button"
                 className="przycisk przycisk--drugi"
                 aria-label={`Zmień regulację: ${r.nazwa}`}
+                disabled={!swieze}
                 onClick={() => ustawOtwarte({ okno: 'regulacja', regulacja: r })}
               >
                 Zmień regulację

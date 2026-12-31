@@ -5,7 +5,7 @@ import {
 import { useState } from 'react';
 import { BladZadania, zadanie } from '../../api.ts';
 import {
-  bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, useDane, useZapis, Wybor, Zapisz,
+  bladPola, Formularz, Komunikat, Ladowanie, Okno, Pole, useDane, useZapis, Wybor, Zapisz, type Dane,
 } from '../../komponenty.tsx';
 import { ANULUJ, OCZEKUJACE, ROLE_OSOB, TYPY, wolneStanowiska } from '../../komunikaty.ts';
 
@@ -17,13 +17,13 @@ const KODY_POL = [
 export const nieaktualne = (blad: unknown) =>
   blad instanceof BladZadania && ['juz_rozpatrzona', 'nie_znaleziono'].includes(blad.kod);
 
-function WyborJednostki({ organizacja, value, onChange, blad }: {
-  organizacja: string;
+function WyborJednostki({ szczegoly, value, onChange, blad }: {
+  szczegoly: Dane<OrganizacjaSzczegoly>;
   value: string;
   onChange: (id: string) => void;
   blad: string | undefined;
 }) {
-  const { dane, blad: awaria, odswiez } = useDane<OrganizacjaSzczegoly>(`/api/admin/organizacje/${organizacja}`);
+  const { dane, blad: awaria, odswiez } = szczegoly;
   if (!dane) return <Ladowanie blad={awaria} ponow={() => void odswiez()} />;
   return (
     <Wybor
@@ -52,6 +52,10 @@ export function Przypisanie({ osoba, zamknij, gotowe, zmienione }: {
   const klienci = useDane<OrganizacjaNaLiscie[]>('/api/admin/organizacje');
   const zapis = useZapis(OCZEKUJACE.awaria);
   const [organizacja, ustawOrganizacje] = useState(prosba?.organizacja_id ?? '');
+  // Organizacja z prośby jest znana od razu, więc jej jednostki wczytują się razem z listą klientów.
+  const szczegoly = useDane<OrganizacjaSzczegoly>(
+    organizacja && organizacja !== NOWA ? `/api/admin/organizacje/${organizacja}` : undefined,
+  );
   const [jednostka, ustawJednostke] = useState('');
   const [rola, ustawRole] = useState<RolaOsoby>('uzytkownik');
   // Na start 3 stanowiska na jednostkę (W-04 R2).
@@ -156,7 +160,7 @@ export function Przypisanie({ osoba, zamknij, gotowe, zmienione }: {
             {organizacja && organizacja !== NOWA && (
               <WyborJednostki
                 key={organizacja}
-                organizacja={organizacja}
+                szczegoly={szczegoly}
                 value={jednostka}
                 onChange={ustawJednostke}
                 blad={bladWyboru ?? bladPola(zapis, 'brak_stanowisk')}

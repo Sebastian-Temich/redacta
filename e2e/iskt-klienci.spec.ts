@@ -323,6 +323,37 @@ test('administrator prowadzi klienta od pierwszego konta do cofnięcia dostępu'
     await expect(naglowek(page, klient)).toBeVisible();
   });
 
+  await test.step('#111: powrót z menu na „Klienci” przy API po 2 s pokazuje od razu poprzednie dane, a potem nowe', async () => {
+    const dawna = `Firma Testowa ${znak}`;
+    const nowa = `Firma Zmieniona ${znak}`;
+    const klienci = page.getByRole('rowheader');
+    await menu.getByRole('link', { name: 'Klienci' }).click();
+    await expect(klienci.filter({ hasText: dawna })).toBeVisible();
+    await menu.getByRole('link', { name: 'Start', exact: true }).click();
+    await expect(naglowek(page, 'Panel ISKT')).toBeVisible();
+    // Zmiana innej osoby, o której ta karta jeszcze nie wie.
+    await sql`update redacta.organizacje set nazwa = ${nowa} where nazwa = ${dawna}`;
+    let zwolnij = () => {};
+    const sprawdzone = new Promise<void>((ok) => (zwolnij = ok));
+    const adres = '**/api/admin/organizacje';
+    await page.route(adres, async (trasa) => {
+      await Promise.all([sprawdzone, new Promise((ok) => setTimeout(ok, 2_000))]);
+      await trasa.continue();
+    });
+    const odpowiedz = page.waitForResponse(adres);
+    await menu.getByRole('link', { name: 'Klienci' }).click();
+    // Odpowiedź nie wyjdzie przed tym sprawdzeniem, więc to na pewno dane z pamięci.
+    await expect(klienci.filter({ hasText: dawna })).toBeVisible();
+    await expect(page.getByText('Wczytujemy…')).toHaveCount(0);
+    zwolnij();
+    await odpowiedz;
+    await expect(klienci.filter({ hasText: nowa })).toBeVisible();
+    await expect(klienci.filter({ hasText: dawna })).toHaveCount(0);
+    await page.unroute(adres);
+    await page.getByRole('link', { name: klient }).click();
+    await expect(naglowek(page, klient)).toBeVisible();
+  });
+
   await test.step('W-05/K3: trzy osoby zajmują stanowiska, czwarta dostaje odmowę', async () => {
     for (const nr of [1, 2, 3]) {
       await dodajOsobe(page, `Osoba ${nr}`, osoba(nr));
