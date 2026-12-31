@@ -7,8 +7,8 @@ import path from 'node:path';
 import { policzModelem } from './model-rownolegle.ts';
 import { sprawdzModel } from './model.ts';
 import { doNfc } from './nfc.ts';
-import { ocenDokument, wilson } from './ocena.ts';
-import { grupujOsoby, wyrazyOsoby } from './osoby.ts';
+import { ocenDokument, osobyDokumentu, wilson } from './ocena.ts';
+import { wyrazyOsoby } from './osoby.ts';
 import { wykryjRegulami } from './reguly.ts';
 import type { Span } from './typy.ts';
 import { USTALENIA } from './ustalenia.ts';
@@ -33,16 +33,15 @@ for (const wariant of ['A', 'B', 'C'] as const) {
       return true;
     };
     const osoby = d.zlote.filter((z) => z.kategoria === 'OSOBA');
-    const numery = grupujOsoby(osoby.map((z) => d.tekst.slice(z.start, z.end)));
-    const pominiete = new Set<number>();
-    osoby.forEach((z, k) => {
+    const grupy = osobyDokumentu(d);
+    const widoczne = osoby.map((z) => {
       const wyrazy = wyrazyOsoby(d.tekst.slice(z.start, z.end));
       const widac = wyrazy.filter((w) => !ukryte(z.start + w.start, z.start + w.end));
       // Widać cały zapis albo człon nazwiska z łącznikiem.
-      if (widac.length === wyrazy.length || widac.some((w) => w.slowo.includes('-'))) pominiete.add(numery[k]!);
+      return widac.length === wyrazy.length || widac.some((w) => w.slowo.includes('-'));
     });
-    osob += new Set(numery).size;
-    zostalo += pominiete.size;
+    osob += grupy.length;
+    zostalo += grupy.filter((g) => g.some((k) => widoczne[k])).length;
     const ocena = ocenDokument(d, wykryte);
     if (ocena.osoby.some((o) => o.pominieta)) zOsoba++;
     if (ocena.spany.some((s) => s.stan !== 'ukryte' && !s.samaMiejscowosc)) zCzyms++;

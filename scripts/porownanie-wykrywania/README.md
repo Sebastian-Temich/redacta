@@ -55,8 +55,11 @@ pierwszym pomiarem na umowach. Po nim niczego nie stroimy.
   forma prawna („sp. z o.o.”) i słowa pospolite („ul.”). Gdy zostało coś więcej, miejsce jest „ukryte tylko częściowo” i liczy się
   jako pominięte.
 - Adres, z którego została tylko nazwa miejscowości (ulica, numery i kod zniknęły), ma osobny wiersz.
-- Osoba w dokumencie jest pominięta, gdy zostało choć jedno jej wystąpienie. Wystąpienia łączy w osoby `osoby.ts` (odmiana,
-  kolejność imienia i nazwiska, rodzaj), tak samo dla każdego wariantu. W zestawach dokumentem jest jeden fragment.
+- Osoba w dokumencie jest pominięta, gdy zostało choć jedno jej wystąpienie. W umowach wystąpienia
+  przypisano do osób ręcznie (`osoby-w-umowach.json`), w zestawach robi to `osoby.ts` (odmiana, kolejność imienia i nazwiska, rodzaj).
+  Przypisanie jest takie samo dla każdego wariantu. W zestawach dokumentem jest jeden fragment.
+- Fałszywy alarm to każdy ciągły fragment ukryty poza oznaczeniami, także gdy ta sama pozycja obejmuje oznaczoną daną („pani” w „pani
+  Nowak”). Sama interpunkcja się nie liczy.
 - Przedziały ufności: Wilson, 95%.
 
 Ustalone z orkiestratorem przed pomiarem na umowach:

@@ -9,6 +9,7 @@ import { grupujOsoby, tenSamWyraz } from './osoby.ts';
 import { spanyModelu, type SlowoModelu } from './spany-modelu.ts';
 import { wykryjRegulami } from './reguly.ts';
 import type { Span } from './typy.ts';
+import { przypiszOsoby, wczytajUmowy } from './zrodla.ts';
 
 const span = (tekst: string, fragment: string, typ: Span['typ'], od = 0): Span => {
   const start = tekst.indexOf(fragment, od);
@@ -211,6 +212,47 @@ test('adres, z którego została tylko miejscowość, liczy się osobno od adres
   expect(zostaloMiasto(d.tekst)).toBe(0);
 });
 
+test('pozostawiony człon wielowyrazowej ulicy to nie sama miejscowość', () => {
+  const zostaloMiasto = (adres: string, ...f: string[]) => {
+    const d = rozbierz(`{{ADRES|${adres}}}`);
+    return podsumuj([ocenDokument(d, f.map((x) => span(d.tekst, x, 'ADRES')))]).samaMiejscowosc;
+  };
+  const plac = 'pl. Trzech Krzyży 10/14 lok. 22, 00-499 Warszawa';
+  expect(zostaloMiasto(plac, 'pl. Trzech', '10/14', '22', '00-499')).toBe(0);
+  expect(zostaloMiasto(plac, 'pl. Trzech Krzyży 10/14', '22', '00-499')).toBe(1);
+  expect(zostaloMiasto('ul. gen. J. Bema 3, Dębno', 'ul. gen. J.', '3')).toBe(0);
+  expect(zostaloMiasto('ul. gen. J. Bema 3, Dębno', 'Bema 3')).toBe(0);
+  expect(zostaloMiasto('ul. gen. J. Bema 3, Dębno', 'J. Bema 3')).toBe(1);
+  expect(zostaloMiasto('ul. 8 Marca 30, Dębno', '8', '30')).toBe(0);
+  expect(zostaloMiasto('Rynek Mały 5, Dębno', 'Rynek', '5')).toBe(0);
+  // Miejscowość po przyimku i przed ulicą nie jest częścią nazwy ulicy.
+  expect(zostaloMiasto('ul. Leśna w Nowym Dworze', 'ul. Leśna')).toBe(1);
+  expect(zostaloMiasto('Dębno, ul. Leśna 3', 'ul. Leśna 3')).toBe(1);
+});
+
+test('tekst ukryty poza oznaczeniem to fałszywy alarm, także gdy pozycja obejmuje oznaczenie', () => {
+  const alarmy = (zrodlo: string, ...f: string[]) => {
+    const d = rozbierz(zrodlo);
+    const w = podsumuj([ocenDokument(d, f.map((x) => span(d.tekst, x, 'OSOBA')))]);
+    return [w.falszywe, w.miejscowosci, w.datyIDzialki];
+  };
+  const zdanie = 'Kupujący {{OSOBA|Jan Lis}} zobowiązuje się zapłacić.';
+  expect(alarmy(zdanie, 'Jan Lis zobowiązuje się zapłacić')).toEqual([1, 0, 0]);
+  // Po jednym alarmie na każdy ciągły fragment poza oznaczeniem.
+  expect(alarmy(zdanie, 'Kupujący Jan Lis zobowiązuje się zapłacić')).toEqual([2, 0, 0]);
+  expect(alarmy(zdanie, 'Jan Lis')).toEqual([0, 0, 0]);
+  // Sama interpunkcja i odstępy między oznaczeniami nie są alarmem.
+  expect(alarmy('{{OSOBA|Jan Lis}}, {{OSOBA|Ewa Mak}}.', 'Jan Lis, Ewa Mak.')).toEqual([0, 0, 0]);
+  expect(alarmy('{{NIE|Sąd}} orzekł', 'Sąd orzekł')).toEqual([1, 0, 0]);
+  expect(alarmy('{{FIRMA|Bank Rolny}} w Nowym Dworze', 'Bank Rolny w Nowym Dworze')).toEqual([0, 1, 0]);
+  // Wyjątki 2 i 3 obejmują tylko samą miejscowość, datę i działkę, a nie resztę zdania.
+  expect(alarmy('{{OSOBA|Jan Lis}}, ur. 1.02.1990 r. płaci', 'Jan Lis', '1.02.1990 r.')).toEqual([0, 0, 1]);
+  expect(alarmy('{{OSOBA|Jan Lis}}, ur. 1.02.1990 r. płaci', 'Jan Lis', '1.02.1990 r. płaci')).toEqual([1, 0, 0]);
+  expect(alarmy('Ur. {{DATA_UR|1 maja}} płaci', '1 maja płaci')).toEqual([1, 0, 1]);
+  expect(alarmy('działka nr 12/3 płaci', 'działka nr 12/3')).toEqual([0, 0, 1]);
+  expect(alarmy('działka nr 12/3 płaci', 'działka nr 12/3 płaci')).toEqual([1, 0, 0]);
+});
+
 test('numer z błędną sumą liczy się osobno i w sumie numerów', () => {
   const d = rozbierz('{{NIP|111}} {{NIP_ZLY|222}} {{PESEL_ZLY|333}}');
   const w = podsumuj([ocenDokument(d, [span(d.tekst, '222', 'NUMER')])]);
@@ -248,6 +290,28 @@ test('wystąpienia łączą się w osoby: odmiana, odwrócona kolejność, mał�
 
 test('samo nazwisko trafia do ostatniej osoby o tym nazwisku, a inne imię to inna osoba', () => {
   expect(grupujOsoby(['Adam Wilk', 'Wilk', 'Piotr Wilk', 'Wilka'])).toEqual([0, 0, 1, 1]);
+});
+
+test('sprawdzone ręcznie przypisanie: nazwisko rodowe to ta sama osoba, a liczba mnoga dotyczy obojga', () => {
+  const d = rozbierz('{{OSOBA|Ewą Lis}} z domu {{OSOBA|Mak}} i {{OSOBA|Jan Lis}}, razem {{OSOBA|Lisowie}}.');
+  const osoby = przypiszOsoby(d, { 'Ewa Lis': ['Ewą Lis', 'Mak', 'Lisowie'], 'Jan Lis': ['Jan Lis', 'Lisowie'] });
+  expect(osoby).toEqual([[0, 1, 3], [2, 3]]);
+  const wynik = (...f: string[]) => podsumuj([ocenDokument({ ...d, osoby }, f.map((x) => span(d.tekst, x, 'OSOBA')))]).osoby;
+  expect(wynik('Ewą Lis', 'Jan Lis', 'Lisowie')).toEqual({ razem: 2, pominiete: 1 });
+  expect(wynik('Ewą Lis', 'Mak', 'Jan Lis')).toEqual({ razem: 2, pominiete: 2 });
+  expect(wynik('Ewą Lis', 'Mak', 'Jan Lis', 'Lisowie')).toEqual({ razem: 2, pominiete: 0 });
+});
+
+test('przypisanie osób musi obejmować każde wystąpienie i nie może mieć nadmiarowych', () => {
+  const d = rozbierz('{{OSOBA|Ewa Lis}} i {{OSOBA|Mak}}');
+  expect(() => przypiszOsoby(d, { 'Ewa Lis': ['Ewa Lis'] })).toThrow(/Mak/);
+  expect(() => przypiszOsoby(d, { 'Ewa Lis': ['Ewa Lis', 'Mak', 'Wilk'] })).toThrow(/Wilk/);
+});
+
+test('umowy: każde wystąpienie ma sprawdzoną osobę, razem 124 osoby', () => {
+  const liczby = wczytajUmowy().map((u) => u.dokument.osoby!.length);
+  expect(liczby).toEqual([6, 4, 3, 4, 3, 5, 5, 4, 6, 8, 5, 4, 4, 5, 6, 5, 5, 5, 6, 7, 6, 3, 7, 8]);
+  expect(liczby.reduce((a, b) => a + b, 0)).toBe(124);
 });
 
 // --- Reguły Let It Be ---

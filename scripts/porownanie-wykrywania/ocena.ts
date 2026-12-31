@@ -32,31 +32,46 @@ export function ocenSpan(tekst: string, z: Zloty, wykryte: Span[]): Stan {
   return 'ukryte';
 }
 
-/** Adres częściowo ukryty, z którego widać już tylko nazwę miejscowości: bez cyfr i bez nazwy ulicy. */
+/**
+ * Cała nazwa ulicy, placu albo osiedla, ze skrótami patronów („pl. Trzech Krzyży”, „ul. gen. J. Bema”, „ul. 8 Marca”):
+ * od skrótu do numeru, przecinka albo „w” przed miejscowością.
+ */
+const ULICA =
+  /(?<!\p{L})(?:(?:ul|al|pl|os)(?!\p{L})\.?|ulic\p{L}*|alej\p{L}*|plac\p{L}*|osiedl\p{L}*|ryn(?:ek|ku)(?!\p{L}))(?:\s+\d+(?=\s+\p{L}))?(?:(?!\s+we?\s)[^,\d])*/giu;
+
+/** Adres częściowo ukryty, z którego widać już tylko nazwę miejscowości: bez cyfr i bez żadnego członu nazwy ulicy. */
 function zostalaMiejscowosc(tekst: string, z: Zloty, wykryte: Span[]): boolean {
   if (z.kategoria !== 'ADRES' || ocenSpan(tekst, z, wykryte) !== 'czesciowe') return false;
-  return istotne(tekst.slice(z.start, z.end), z).every((s) => {
-    const [start, end] = [z.start + s.start, z.start + s.end];
-    if (wykryte.some((w) => w.start <= start && end <= w.end)) return true;
-    return !/\d/.test(tekst.slice(start, end)) && !/(?<!\p{L})(ul|al|pl|os|ulic\p{L}*|alej\p{L}*|plac\p{L}*|osiedl\p{L}*)\.?\s*$/iu.test(tekst.slice(z.start, start));
+  const wartosc = tekst.slice(z.start, z.end);
+  const ulice = zakresy(wartosc, ULICA);
+  return istotne(wartosc, z).every((s) => {
+    if (wykryte.some((w) => w.start <= z.start + s.start && z.start + s.end <= w.end)) return true;
+    return !/\d/.test(wartosc.slice(s.start, s.end)) && !ulice.some((u) => nachodza(u, s));
   });
 }
 
 /** Dlaczego ukryto miejsce, którego autor nie oznaczył. Osobne wiersze zamiast fałszywych alarmów (zasady 2 i 3). */
 export type Nieoznaczone = 'miejscowosc' | 'data-dzialka' | 'falszywy';
 
-const DATA = /\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+\p{L}+\s+\d{4}/u;
+const SAMA_DATA = /^(?:\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+\p{L}+\s+\d{4})(?:\s*r(?:\.|oku)?)?$/u;
 
 export function rodzajNieoznaczonego(tekst: string, w: Span): Nieoznaczone {
   const wartosc = tekst.slice(w.start, w.end);
   const przed = tekst.slice(Math.max(0, w.start - 40), w.start);
-  if (DATA.test(wartosc) && /(?<!\p{L})(ur\.|urodz\p{L}*)[^.;\n]*$/iu.test(przed)) return 'data-dzialka';
+  // Wyjątek obejmuje samą datę albo sam numer działki. Dalszy ciąg zdania w tym samym fragmencie to już alarm.
+  if (SAMA_DATA.test(wartosc) && /(?<!\p{L})(ur\.|urodz\p{L}*)[^.;\n]*$/iu.test(przed)) return 'data-dzialka';
   const DZIALKA = String.raw`(?<!\p{L})(działk\p{L}*(\s+(ew|nr)\.)*|dz\.(\s*(ew|nr)\.?)+)`;
-  if (/\d/.test(wartosc) && (new RegExp(`${DZIALKA}[^.;\\n]*$`, 'iu').test(przed) || new RegExp(DZIALKA, 'iu').test(wartosc))) {
+  const NUMER_DZIALKI = String.raw`(?:(?:ewidencyjn\p{L}*|ew\.|nr|numer\p{L}*)\s*)*[\d/]+`;
+  if (
+    new RegExp(`^${DZIALKA}\\s*${NUMER_DZIALKI}$`, 'iu').test(wartosc) ||
+    (new RegExp(`^${NUMER_DZIALKI}$`, 'iu').test(wartosc) && new RegExp(`${DZIALKA}[^.;\\n]*$`, 'iu').test(przed))
+  ) {
     return 'data-dzialka';
   }
   // Sama nazwa miejscowości: wyrazy z wielkiej litery, bez cyfr i bez ulicy.
   if (w.typ === 'ADRES' && /^\p{Lu}[\p{L}]*(?:[\s-]+(?:\p{Lu}[\p{L}]*|nad|pod|koło))*$/u.test(wartosc)) return 'miejscowosc';
+  // Pozycja, która wyszła poza oznaczenie o samą miejscowość: „[Bank Rolny w Dębinie]”.
+  if (/^we?(?:\s+\p{Lu}\p{L}*(?:-\p{Lu}\p{L}*)*)+$/u.test(wartosc)) return 'miejscowosc';
   // Model bierze też człon miejscowości za osobę („w Dębinie [Dolnej]”). Dopisane po pierwszym pomiarze na umowach.
   if (w.typ === 'OSOBA' && /^\p{Lu}\p{L}*$/u.test(wartosc) && /(?<!\p{L})we?\s+(?:\p{Lu}\p{L}*\s+)*$/u.test(przed)) {
     return 'miejscowosc';
@@ -74,7 +89,17 @@ export interface OcenaDokumentu {
   nieoznaczone: { wartosc: string; typ: Kategoria; rodzaj: Nieoznaczone }[];
 }
 
-export function ocenDokument({ tekst, zlote }: Dokument, wykryte: Span[]): OcenaDokumentu {
+/** Dla każdej osoby numery jej wystąpień: sprawdzone ręcznie (umowy) albo z automatu (zestawy). */
+export function osobyDokumentu({ tekst, zlote, osoby }: Dokument): number[][] {
+  if (osoby) return osoby;
+  const out: number[][] = [];
+  const zapisy = zlote.filter((z) => z.kategoria === 'OSOBA').map((z) => tekst.slice(z.start, z.end));
+  grupujOsoby(zapisy).forEach((nr, i) => (out[nr] ??= []).push(i));
+  return out;
+}
+
+export function ocenDokument(dokument: Dokument, wykryte: Span[]): OcenaDokumentu {
+  const { tekst, zlote } = dokument;
   const wytnij = (z: Zakres) => tekst.slice(z.start, z.end);
   const spany = zlote
     .filter((z) => z.kategoria !== 'NIE' && z.kategoria !== 'POZA')
@@ -85,12 +110,10 @@ export function ocenDokument({ tekst, zlote }: Dokument, wykryte: Span[]): Ocena
       samaMiejscowosc: zostalaMiejscowosc(tekst, zloty, wykryte),
     }));
   const wystapienia = spany.filter((s) => s.zloty.kategoria === 'OSOBA');
-  const osoby: OcenaDokumentu['osoby'] = [];
-  grupujOsoby(wystapienia.map((w) => w.wartosc)).forEach((nr, i) => {
-    const o = (osoby[nr] ??= { zapisy: [], pominieta: false });
-    o.zapisy.push(wystapienia[i]!.wartosc);
-    if (wystapienia[i]!.stan !== 'ukryte') o.pominieta = true;
-  });
+  const osoby = osobyDokumentu(dokument).map((numery) => ({
+    zapisy: numery.map((i) => wystapienia[i]!.wartosc),
+    pominieta: numery.some((i) => wystapienia[i]!.stan !== 'ukryte'),
+  }));
   const nie = zlote.filter((z) => z.kategoria === 'NIE');
   return {
     spany,
@@ -100,13 +123,31 @@ export function ocenDokument({ tekst, zlote }: Dokument, wykryte: Span[]): Ocena
       const w = wykryte.filter((x) => nachodza(x, z));
       return w.length > 0 ? [{ wartosc: wytnij(z), jako: w.map((x) => `${x.typ} „${wytnij(x)}”`).join(', ') }] : [];
     }),
-    nieoznaczone: wykryte
-      .filter((w) => !zlote.some((z) => z.kategoria !== 'POZA' && nachodza(w, z)))
-      .map((w) => {
-        const poza = zlote.some((z) => nachodza(w, z));
-        return { wartosc: wytnij(w), typ: w.typ, rodzaj: poza ? 'data-dzialka' : rodzajNieoznaczonego(tekst, w) };
-      }),
+    nieoznaczone: wykryte.flatMap((w) => [
+      ...zlote
+        .filter((z) => z.kategoria === 'POZA' && nachodza(w, z))
+        .map((z) => ({ wartosc: wytnij(z), typ: w.typ, rodzaj: 'data-dzialka' as const })),
+      ...pozaOznaczeniami(tekst, w, zlote).map((f) => ({ wartosc: wytnij(f), typ: f.typ, rodzaj: rodzajNieoznaczonego(tekst, f) })),
+    ]),
   };
+}
+
+/** Ciągłe fragmenty ukrytego miejsca, które nie należą do żadnego oznaczenia. Sama interpunkcja i odstępy się nie liczą. */
+function pozaOznaczeniami(tekst: string, w: Span, zlote: Zloty[]): Span[] {
+  const out: Span[] = [];
+  let start = w.start;
+  const zamknij = (end: number) => {
+    const znaki = [...tekst.slice(start, end).matchAll(/[\p{L}\p{N}]/gu)];
+    if (znaki.length === 0) return;
+    const ostatni = znaki.at(-1)!;
+    out.push({ start: start + znaki[0]!.index, end: start + ostatni.index + ostatni[0].length, typ: w.typ });
+  };
+  for (const z of zlote.filter((x) => nachodza(w, x)).sort((a, b) => a.start - b.start)) {
+    if (z.start > start) zamknij(z.start);
+    start = Math.max(start, z.end);
+  }
+  if (start < w.end) zamknij(w.end);
+  return out;
 }
 
 interface Licznik {

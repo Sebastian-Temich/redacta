@@ -21,6 +21,8 @@ export interface Zloty extends Zakres {
 export interface Dokument {
   tekst: string;
   zlote: Zloty[];
+  /** Osoby sprawdzone ręcznie: dla każdej numery jej wystąpień wśród oznaczeń OSOBA. Bez tego grupuje je `osoby.ts`. */
+  osoby?: number[][];
 }
 
 export const nachodza = (a: Zakres, b: Zakres) => a.start < b.end && b.start < a.end;
