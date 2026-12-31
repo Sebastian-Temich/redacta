@@ -96,7 +96,7 @@ Bez zmian: lokalnie na iMacu.
 
 ## Design
 
-Paczka `redacta-anonimizacja`. W repozytorium są plansze bez treści list właściciela. Stany bez planszy (potwierdzenie listy, kopia zatrzymana przez kontrolę, nieznana etykieta, brak klucza, obrazy, łączenie pozycji) powstają z istniejących komponentów według tekstów z kart.
+Paczka `redacta-anonimizacja`. W repozytorium są plansze bez treści list właściciela. Stany bez planszy (usuwanie klucza, potwierdzenie listy, kopia zatrzymana przez kontrolę, nieznana etykieta, brak klucza, obrazy, łączenie pozycji) powstają z istniejących komponentów według tekstów z kart.
 
 ## Kroki ręczne właściciela
 
@@ -138,3 +138,4 @@ Założenia kart oznaczone „potwierdzone” właściciel zatwierdził 2026-12-
 | Nr | Karta | Pytanie albo założenie | Proponowana odpowiedź | Źródło (zdecyduj sam, luka bez pytania) |
 |---|---|---|---|---|
 | Z9 | W-09 | Data urodzenia | Nie szukamy jej automatycznie, bo karta wymienia zamknięty zakres; użytkownik dodaje ją zaznaczeniem | luka bez pytania |
+| Z6 | W-26 | Gdzie użytkownik usuwa klucz do przywracania | „Usuń klucz” na ekranie gotowej kopii i na ekranie „Przywróć dane”, tam także „Usuń wszystkie klucze”; oba z potwierdzeniem | luka z review |
