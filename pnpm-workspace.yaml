@@ -19,4 +19,6 @@ catalog:
 # W repo bez Node plik jest nieużywany.
 allowBuilds:
   esbuild: true
+  # Zależność onnxruntime-web (scripts/porownanie-wykrywania); jej postinstall nic nie buduje.
+  protobufjs: false
   sharp: true
