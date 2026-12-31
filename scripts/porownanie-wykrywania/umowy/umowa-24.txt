@@ -1,0 +1,53 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: opieka nad dzieckiem w żłobku niepublicznym
+
+UMOWA O ŚWIADCZENIE USŁUG OPIEKUŃCZYCH
+
+zawarta w dniu 25.08.2026 r. w Częstochowie pomiędzy:
+
+{{FIRMA|Żłobkiem Niepublicznym „Kropelka”}}, prowadzonym przez {{FIRMA|Fundację Mały Krok}}, {{ADRES|ul. Bór 144, 42-202 Częstochowa}}, KRS {{KRS|0000380628}}, NIP {{NIP|5575536986}}, REGON {{REGON|803084863}}, reprezentowanym przez dyrektorkę {{OSOBA|Iwonę Trzcińską}}, zwanym dalej „{{NIE|Żłobkiem}}”,
+
+a
+
+rodzicami dziecka:
+{{OSOBA|Eweliną Cichoń}}, PESEL {{PESEL|93092129841}}, dowód osobisty {{DOWOD|DUG 987131}}, oraz {{OSOBA|Marcinem Ciszewskim}}, PESEL {{PESEL|91062967598}}, dowód osobisty {{DOWOD|CNT 298953}}, zamieszkałymi: {{ADRES|ul. Olsztyńska 5 m. 9, 42-200 Częstochowa}}, zwanymi dalej „Rodzicami”.
+
+§ 1
+1. Przedmiotem umowy jest opieka nad dzieckiem {{OSOBA|Hanią Ciszewską}}, urodzoną 19 stycznia 2025 r., PESEL {{PESEL|25211930469}}, w okresie od 1 września 2026 r. do 31 sierpnia 2027 r.
+2. Żłobek działa na podstawie wpisu do rejestru żłobków oraz {{NIE|ustawy z dnia 4 lutego 2011 r. o opiece nad dziećmi w wieku do lat 3}}.
+3. Dziecko zostaje przyjęte do grupy „Biedronki”, którą prowadzą {{OSOBA|Aldona Mazur}} i {{OSOBA|Oliwia Kowal}}.
+
+§ 2
+1. Żłobek jest czynny od poniedziałku do piątku w godzinach 6:30–17:00.
+2. Żłobek zapewnia opiekę wykwalifikowanego personelu, zajęcia rozwijające oraz cztery posiłki dziennie.
+3. Posiłki dostarcza firma {{FIRMA|Smaczna Łyżeczka Catering}}. Rodzice zgłaszają alergie i diety na piśmie. W dniu podpisania umowy zgłoszono, że {{OSOBA|Hania}} ma nietolerancję laktozy.
+
+§ 3
+1. Opłata stała wynosi {{NIE|1 750 zł}} miesięcznie, a stawka żywieniowa 19 zł za każdy dzień obecności.
+2. Opłaty wnosi się z góry do 5. dnia miesiąca na rachunek nr {{IBAN|09 1702 5936 6488 1101 4334 6130}}, podając w tytule imię i nazwisko dziecka.
+3. Rodzice upoważniają Żłobek do złożenia oświadczeń potrzebnych do rozliczenia świadczenia wypłacanego przez {{NIE|Zakład Ubezpieczeń Społecznych}}.
+4. Nieobecność zgłoszona do godziny 8:00 zmniejsza opłatę za wyżywienie. Opłata stała nie podlega zwrotowi.
+
+§ 4
+1. Dziecko mogą odbierać Rodzice oraz osoby przez nich upoważnione:
+   – {{OSOBA|Cichoń Stanisława}} (babcia), dowód osobisty {{DOWOD|DMB288204}}, tel. {{TELEFON|34 555 88 70}},
+   – {{OSOBA|Ciszewski Kamil}} (wujek), dowód osobisty {{DOWOD|DKT533533}}, tel. {{TELEFON|692 555 014}}.
+2. Dziecka nie wydaje się osobie nietrzeźwej ani niepełnoletniej.
+
+§ 5
+1. Do Żłobka przyprowadza się dziecko zdrowe. Jeżeli w ciągu dnia wystąpią objawy choroby, opiekunka {{OSOBA|Mazur}} lub {{OSOBA|Kowal}} powiadomi Rodziców, którzy odbiorą dziecko w ciągu 2 godzin.
+2. W nagłym wypadku Żłobek wzywa pogotowie, a dopiero potem kontaktuje się z Rodzicami.
+
+§ 6
+1. Telefony Rodziców: {{TELEFON|+48 508 555 321}} (matka), {{TELEFON|+48 508 555 322}} (ojciec), e-mail {{EMAIL|ewelina.cichon@poczta.example}}.
+2. Telefon Żłobka: {{TELEFON|34 555 12 60}}, e-mail {{EMAIL|kropelka@malykrok.example}}. W sprawach finansowych: {{OSOBA|I. Trzcińska}}, {{EMAIL|dyrekcja@malykrok.example}}.
+
+§ 7
+1. Każda ze stron może wypowiedzieć umowę z zachowaniem {{NIE|miesięcznego okresu wypowiedzenia}}.
+2. {{FIRMA|„Kropelka”}} może rozwiązać umowę bez zachowania tego okresu, gdy zaległość w opłatach przekracza 30 dni.
+3. Publikacja zdjęć dziecka na stronie Żłobka wymaga osobnej zgody. Pan {{OSOBA|Ciszewski}} i pani {{OSOBA|Cichoń}} takiej zgody nie wyrazili.
+4. Umowę sporządzono w dwóch egzemplarzach. Integralną częścią umowy jest regulamin organizacyjny.
+
+Rodzice:                                       Za Żłobek:
+
+{{OSOBA|Ewelina Cichoń}}                                 {{OSOBA|Iwona Trzcińska}}
+{{OSOBA|Marcin Ciszewski}}

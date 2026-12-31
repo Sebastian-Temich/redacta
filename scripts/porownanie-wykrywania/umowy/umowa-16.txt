@@ -1,0 +1,53 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: najem lokalu użytkowego z zasobu gminnego
+
+UMOWA NAJMU LOKALU UŻYTKOWEGO NR {{NIE|LU/23/2026}}
+
+zawarta w dniu 2 stycznia 2026 r. w Mrzeżycach między:
+
+{{FIRMA|Gminą Miejską Mrzeżyce}}, NIP {{NIP|883-121-18-73}}, REGON {{REGON|441451853}}, w imieniu której działa {{FIRMA|Zakład Gospodarki Komunalnej i Mieszkaniowej w Mrzeżycach}}, {{ADRES|ul. Wodna 2, 72-332 Mrzeżyce}}, reprezentowany przez kierownika {{OSOBA|Ireneusza Mądrego}}, zwaną dalej „{{NIE|Wynajmującym}}”,
+
+a
+
+{{OSOBA|Thi Lan Pham}}, prowadzącą działalność gospodarczą pod firmą {{FIRMA|Bar Lotos Thi Lan Pham}}, zam. {{ADRES|ul. Bałtycka 33/5, 72-332 Mrzeżyce}}, PESEL {{PESEL|77102649365}}, NIP {{NIP|4518881840}}, zwaną dalej „Najemcą”.
+
+§ 1. Przedmiot najmu
+1. Wynajmujący oddaje w najem lokal użytkowy o powierzchni 74,20 m², położony na parterze budynku przy {{ADRES|ul. Rybackiej 10 w Mrzeżycach}}, składający się z sali, zaplecza kuchennego i sanitariatu.
+2. Najemca została wybrana w przetargu ustnym przeprowadzonym na podstawie {{NIE|zarządzenia nr 118/2025 Burmistrza Miasta}}.
+3. Lokal zostanie wydany protokołem zdawczo-odbiorczym do dnia 9 stycznia 2026 r.
+
+§ 2. Przeznaczenie
+1. Lokal będzie używany wyłącznie do prowadzenia działalności gastronomicznej. Sprzedaż alkoholu wymaga odrębnego zezwolenia.
+2. Zmiana przeznaczenia lub oddanie lokalu w podnajem wymagają pisemnej zgody Wynajmującego.
+
+§ 3. Czynsz i opłaty
+1. Miesięczny czynsz wynosi {{NIE|3 487,40 zł netto}} (47,00 zł za 1 m²) i jest powiększany o podatek VAT.
+2. Czynsz płatny jest do 15. dnia miesiąca na rachunek {{FIRMA|ZGKiM}} nr {{IBAN|48 1130 6662 1967 5517 3098 7750}}.
+3. Umowy na dostawę energii i wywóz odpadów Najemca zawiera we własnym imieniu. Dotychczasowym odbiorcą odpadów z budynku jest {{FIRMA|EkoWybrzeże Sp. z o.o.}}
+4. Stawka czynszu wzrasta co roku od 1 marca o średnioroczny wskaźnik cen towarów i usług konsumpcyjnych.
+
+§ 4. Kaucja
+Najemca wpłaciła kaucję w wysokości trzech czynszów brutto. Kaucja zostanie zwrócona w ciągu 30 dni od opróżnienia lokalu, po potrąceniu należności Wynajmującego.
+
+§ 5. Remonty
+1. Najemca na własny koszt utrzymuje lokal we właściwym stanie, w tym wykonuje przeglądy wentylacji i instalacji gazowej.
+2. Prace budowlane prowadzi się po uzgodnieniu z inspektorem technicznym, {{OSOBA|Wiolettą Kaczor}}. Pani {{OSOBA|Pham}} zapowiedziała wymianę witryny do końca marca 2026 r.
+3. Nakłady ulepszające lokal nie podlegają zwrotowi, chyba że strony uzgodnią inaczej przed ich poniesieniem.
+
+§ 6. Czas trwania
+1. Umowę zawarto na okres 3 lat, do 1 stycznia 2029 r.
+2. Wynajmujący może rozwiązać umowę bez wypowiedzenia, jeżeli zaległość z czynszem przekroczy dwa pełne okresy płatności.
+3. Najemca może wypowiedzieć umowę z zachowaniem trzymiesięcznego terminu.
+
+§ 7. Kontakt
+W sprawach technicznych: {{OSOBA|W. Kaczor}}, tel. {{TELEFON|94 555 21 77}}, {{EMAIL|techniczny@zgkim-mrzezyce.example}}.
+W sprawach czynszu: {{OSOBA|Justyna Mądra}}, tel. {{TELEFON|94 555 21 70}}, {{EMAIL|czynsze@zgkim-mrzezyce.example}}.
+Najemca: tel. {{TELEFON|+48 531 555 688}}, {{EMAIL|barlotos@poczta.example}}. Pod nieobecność Najemcy klucze do lokalu posiada {{OSOBA|Hoang Pham}}.
+
+§ 8. Postanowienia końcowe
+1. Do umowy stosuje się {{NIE|uchwałę nr XIV/92/2025 Rady Miejskiej}} w sprawie zasad wynajmowania lokali użytkowych.
+2. Umowę sporządzono w trzech egzemplarzach, w tym dwa dla Wynajmującego.
+
+WYNAJMUJĄCY                              NAJEMCA
+
+{{OSOBA|Ireneusz Mądry}}                           {{OSOBA|Pham Thi Lan}}
+kierownik

@@ -1,0 +1,175 @@
+{
+  "opis": "Dane przykładowe: fikcyjne osoby z umów. Które zapisy w umowie oznaczają tę samą osobę; sprawdzone ręcznie, zapis w liczbie mnogiej należy do kilku osób.",
+  "umowa-01.txt": {
+    "Ryszard Pietrzyk": ["Ryszarda Pietrzyka", "Ryszard Pietrzyk"],
+    "H. Bąk": ["Haliny Bąk", "H. Bąk"],
+    "Tomasz Gawron": ["Tomasza Gawrona", "Gawron Tomasz", "Tomasz Gawron"],
+    "Ewelina Mazurkiewicz-Lach": ["Mazurkiewicz-Lach Ewelina", "Ewelina Mazurkiewicz-Lach"],
+    "Szewczyk Damian": ["Szewczyk Damian"],
+    "Katarzyna Wrona": ["Katarzyna Wrona", "Wrony"]
+  },
+  "umowa-02.txt": {
+    "Marta Zamek": ["Martą Zamek", "Zamek", "Marta Zamek"],
+    "Oleksandr Bondarczuk": ["Oleksandrem Bondarczukiem", "Bondarczuk", "O. Bondarczuk", "Oleksandr Bondarczuk"],
+    "Julia Nowak": ["Julią Nowak", "J. Nowak", "Julia Nowak"],
+    "Paweł Zamek": ["Paweł Zamek"]
+  },
+  "umowa-03.txt": {
+    "Izabela KOWALCZYK": ["Izabela Kowalczyk", "Izabela KOWALCZYK"],
+    "K. Śliwa": ["Kacprem Śliwą", "Kacper ŚLIWA", "K. Śliwa"],
+    "Aleksandra Wójcik": ["Aleksandrę Wójcik", "Wójcik", "Aleksandra Wójcik"]
+  },
+  "umowa-04.txt": {
+    "Agata Różycka-Mroczek": ["Agatę Różycką-Mroczek", "Agata Różycka-Mroczek"],
+    "Lena van der Berg": ["Leną van der Berg", "Lena van der Berg"],
+    "Bogumiły Kuny": ["Bogumiły Kuny", "Kuna"],
+    "Z. Hołda": ["Zofia Hołda", "Z. Hołda"]
+  },
+  "umowa-05.txt": {
+    "W. Pawluczuk": ["Wiesław Pawluczuk", "Pawluczuk", "W. Pawluczuk"],
+    "M. Sikora": ["Magdalena Sikora", "M. Sikora", "Sikorów"],
+    "G. Sikora": ["Gracjan Sikora", "Sikora", "G. Sikora", "Sikorów"]
+  },
+  "umowa-06.txt": {
+    "Grzegorz Tkacz": ["Grzegorza Tkacza", "Grzegorz Tkacz"],
+    "Beata Niedźwiedzka": ["Beatę Niedźwiedzką", "Beata Niedźwiedzka"],
+    "Nguyen Kamil": ["Kamila Nguyena", "Nguyen Kamil"],
+    "Piotr Olejniczak": ["Olejniczak", "Olejniczak Piotr", "Piotr Olejniczak"],
+    "Czyż Małgorzata": ["Czyż Małgorzata"]
+  },
+  "umowa-07.txt": {
+    "M. Stencel": ["Mirosław Stencel", "M. Stencel"],
+    "Dorotą Anną Lewandowską-Czaplą": ["Dorotą Anną Lewandowską-Czaplą", "Lewandowska-Czapla", "Dorota Lewandowska-Czapla"],
+    "Sławomir Kreft": ["Sławomir Kreft", "Krefta"],
+    "Hanna Plichta": ["Hanna Plichta", "Plichcie"],
+    "Krzysztof Czapla": ["Krzysztof Czapla"]
+  },
+  "umowa-08.txt": {
+    "JOANNA KWIATKOWSKA": ["Joannę Kwiatkowską", "Joanna Kwiatkowska", "JOANNA KWIATKOWSKA"],
+    "LARS NORDVIK": ["Larsa Nordvika", "Lars Nordvik", "LARS NORDVIK"],
+    "Weronika Dąbek": ["Weronika Dąbek"],
+    "I. Sowy": ["Ignacy Sowa", "Sowa", "I. Sowy"]
+  },
+  "umowa-09.txt": {
+    "Stanisław Rączka": ["Stanisława Rączkę", "Stanisław Rączka"],
+    "Ludwik Guzik": ["Ludwika Guzika", "Guzika Ludwika", "Ludwik Guzik"],
+    "Teresa Wójtowicz": ["Teresę Wójtowicz", "Teresa Wójtowicz", "Wójtowicz"],
+    "Monika Bieniasz": ["Monika Bieniasz"],
+    "Wrzos Kamili": ["Wrzos Kamili"],
+    "Haligowskiego Macieja": ["Haligowskiego Macieja"]
+  },
+  "umowa-10.txt": {
+    "Bożena Szulc": ["Bożena Szulc"],
+    "Leszek Kiedrowski": ["Leszek Kiedrowski"],
+    "Robert Wilczek": ["Roberta Wilczka", "Robert Wilczek"],
+    "R. Cyman": ["Radosław Cyman", "Cymana", "R. Cyman"],
+    "Anna Wilczek": ["Anna Wilczek"],
+    "Henryk Labuda": ["Henryk Labuda", "Labudę"],
+    "Patrycja Mielewczyk": ["Patrycja Mielewczyk"],
+    "Zygfryd Zając": ["Zygfryd Zając"]
+  },
+  "umowa-11.txt": {
+    "Sabina Kokot": ["Sabinę Kokot", "Sabina Kokot"],
+    "N. Pogoda": ["Norbertem Pogodą", "Norberta Pogodę", "Pogoda Norbert", "N. Pogoda"],
+    "Gołąb Urszula": ["Urszula Gołąb", "Gołąb", "Gołąb Urszula"],
+    "Krystyna Ptak": ["Krystyna Ptak"],
+    "Pogoda Emilia": ["Pogoda Emilia"]
+  },
+  "umowa-12.txt": {
+    "Hubert Malinowski": ["Hubertem Malinowskim", "Malinowskiemu", "H. Malinowski", "Hubert Malinowski"],
+    "Olga Mróz": ["Olgę Mróz", "Olga Mróz"],
+    "Bartłomiej Żak": ["Bartłomieja Żaka", "Żak", "Bartłomiej Żak"],
+    "Zdzisława Mróz": ["Zdzisława Mróz"]
+  },
+  "umowa-13.txt": {
+    "Bronisław Kędzior": ["Bronisławem Kędziorem", "B. Kędzior", "Bronisław Kędzior"],
+    "Sylwia Kędzior-Bielak": ["Sylwią Kędzior-Bielak", "Kędzior-Bielak", "Sylwia Kędzior-Bielak"],
+    "Dariusz Bielak": ["Dariusza Bielaka", "Dariusz Bielak"],
+    "Małgorzata Kędzior": ["Małgorzata Kędzior"]
+  },
+  "umowa-14.txt": {
+    "K. Duda-Szymańska": ["Karolinę Dudę-Szymańską", "K. Duda-Szymańska"],
+    "Adam Gwóźdź": ["Adama Gwoździa", "Adam Gwóźdź", "Gwóźdź"],
+    "Mateusza Kanię": ["Mateusz Kania", "Mateusza Kanię", "Kani"],
+    "Danuta Gwóźdź": ["Danuta Gwóźdź"],
+    "Zenon Mucha": ["Zenon Mucha"]
+  },
+  "umowa-15.txt": {
+    "Cezary Baranowski": ["Cezarego Baranowskiego", "Cezary Baranowski"],
+    "Ilona Kozieł": ["Ilonę Kozieł", "Ilona Kozieł"],
+    "Bartosz Kos": ["Bartoszem Kosem", "Bartosz Kos"],
+    "Agnieszka Kos": ["Agnieszki Kos", "Kos", "Agnieszka Kos"],
+    "Łukasz Fijałkowski": ["Łukasz Fijałkowski", "Fijałkowski"],
+    "Waldemar Szczygieł": ["Waldemar Szczygieł", "Szczygieł"]
+  },
+  "umowa-16.txt": {
+    "Ireneusz Mądry": ["Ireneusza Mądrego", "Ireneusz Mądry"],
+    "Pham Thi Lan": ["Thi Lan Pham", "Pham", "Pham Thi Lan"],
+    "W. Kaczor": ["Wiolettą Kaczor", "W. Kaczor"],
+    "Justyna Mądra": ["Justyna Mądra"],
+    "Hoang Pham": ["Hoang Pham"]
+  },
+  "umowa-17.txt": {
+    "L. Kosmowska": ["Lidię Kosmowską", "L. Kosmowska"],
+    "Edward Sosna": ["Edwarda Sosnę", "Edward Sosna"],
+    "Grabarczyk Marzena": ["Marzena Grabarczyk", "Grabarczyk", "Grabarczyk Marzena"],
+    "Lis Tobiasz": ["Tobiasz Lis", "Lisowi", "Lis Tobiasz"],
+    "Sosna Renata": ["Renata Sosna", "Sosna Renata"]
+  },
+  "umowa-18.txt": {
+    "Violetta Jankowska": ["Violettę Jankowską", "Violetta Jankowska"],
+    "Michał Ostrowski": ["Michała Ostrowskiego", "Ostrowski", "Michał Ostrowski"],
+    "Natalia Pyrzyk": ["Natalia Pyrzyk"],
+    "Y. Tkachenko": ["Yurii Tkachenko", "Y. Tkachenko"],
+    "Paulina Jankowska": ["Paulina Jankowska"]
+  },
+  "umowa-19.txt": {
+    "TADEUSZ ROGALA": ["Tadeusz Rogala", "TADEUSZ ROGALA"],
+    "Celina Żurawska": ["Celinę Żurawską", "Żurawska", "Celina Żurawska"],
+    "RAFAŁ SZPAK": ["Rafałem Szpakiem", "RAFAŁ SZPAK"],
+    "Lucjan Bury": ["Lucjan Bury", "Bury"],
+    "Elżbiety Rogalskiej-Stępień": ["Elżbiety Rogalskiej-Stępień"],
+    "E. Rogala": ["E. Rogala"]
+  },
+  "umowa-20.txt": {
+    "Eleonorą Barbarą Szymańską": ["Eleonorą Barbarą Szymańską", "Szymańskiej", "Eleonora Szymańska", "Kopeć"],
+    "Wojciech Zieliński": ["Wojciechem Zielińskim", "W. Zieliński", "Wojciech Zieliński"],
+    "Alina Zielińska": ["Aliną Zielińską", "Alina Zielińska"],
+    "Czesławie Szymańskim": ["Czesławie Szymańskim"],
+    "Ewy Dobek-Rusin": ["Ewy Dobek-Rusin"],
+    "Oskara Deptułę": ["Oskara Deptułę", "Deptuła"],
+    "Leon Szymański": ["Leon Szymański"]
+  },
+  "umowa-21.txt": {
+    "Helena Jesion": ["Helenę Jesion", "Helena Jesion"],
+    "Aleksander Fursa": ["Aleksandra Fursa", "Aleksander Fursa"],
+    "Seweryn Jeziorański": ["Jeziorańskich", "Seweryn Jeziorański"],
+    "Fursa Nina": ["Nina Fursa", "Fursa", "Fursa Nina"],
+    "Olcha Kazimierz": ["Kazimierz Olcha", "Kazimierza Olchę", "Olcha Kazimierz"],
+    "Józef Skiba": ["Józef Skiba"]
+  },
+  "umowa-22.txt": {
+    "Sebastian Kowalski": ["Sebastian Kowalski", "S. Kowalski", "Kowalski"],
+    "Noemi Schmidt-Kowalska": ["Noemi Schmidt-Kowalska", "N. Schmidt-Kowalska", "Schmidt-Kowalska"],
+    "Dawid Wieczorek": ["Dawid Wieczorek", "D. Wieczorek", "Wieczorek", "Dawida Wieczorka"]
+  },
+  "umowa-23.txt": {
+    "Dominika Piekarz": ["Dominikę PIEKARZ", "Dominika Piekarz"],
+    "K. Mikołajczyk": ["Klaudię Mikołajczyk", "Klaudia Mikołajczyk", "K. Mikołajczyk"],
+    "Mikołajczyk Janusz": ["Mikołajczyk Janusz"],
+    "Stolarz Zbigniew": ["Stolarz Zbigniew"],
+    "Hrynkiewicz Andrij": ["Hrynkiewicz Andrij"],
+    "Bednarek Roman": ["Bednarek Roman"],
+    "G. Stolarz": ["Grażyna Stolarz", "Grażynę Stolarz", "G. Stolarz"]
+  },
+  "umowa-24.txt": {
+    "Iwona Trzcińska": ["Iwonę Trzcińską", "I. Trzcińska", "Iwona Trzcińska"],
+    "Ewelina Cichoń": ["Eweliną Cichoń", "Ewelina Cichoń", "Cichoń"],
+    "Marcin Ciszewski": ["Marcinem Ciszewskim", "Marcin Ciszewski", "Ciszewski"],
+    "Hanią Ciszewską": ["Hanią Ciszewską", "Hania"],
+    "Aldona Mazur": ["Aldona Mazur", "Mazur"],
+    "Oliwia Kowal": ["Oliwia Kowal", "Kowal"],
+    "Cichoń Stanisława": ["Cichoń Stanisława"],
+    "Ciszewski Kamil": ["Ciszewski Kamil"]
+  }
+}

@@ -1,0 +1,55 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: dowóz uczniów do szkół (usługa na rzecz gminy)
+
+UMOWA NR {{NIE|GZO.4464.2.2026}}
+na dowożenie uczniów do szkół w roku szkolnym 2026/2027
+
+zawarta w dniu 24 sierpnia 2026 r. w Sośnicy Wielkiej pomiędzy {{FIRMA|GMINĄ SOŚNICA WIELKA}}, {{ADRES|ul. Dworcowa 30, 98-337 Sośnica Wielka}}, NIP {{NIP|994-927-78-38}}, REGON {{REGON|116304055}}, reprezentowaną przez Wójta {{OSOBA|Dominikę PIEKARZ}}, zwaną dalej „{{NIE|Zamawiającym}}”,
+
+a {{FIRMA|Przewozy Autokarowe ZEFIR Janusz Mikołajczyk}}, {{ADRES|Kolonia Wiązowa 3, 98-338 Sulmierzyce}}, NIP {{NIP|765-391-01-65}}, REGON {{REGON|063524725}}, reprezentowanym przez pełnomocniczkę {{OSOBA|Klaudię Mikołajczyk}}, zwanym dalej „Wykonawcą”.
+
+§ 1
+1. Zamawiający powierza Wykonawcy dowożenie uczniów do {{FIRMA|Szkoły Podstawowej w Sośnicy Wielkiej}} i {{FIRMA|Szkoły Podstawowej im. Orła Białego w Garnku Nowym}} oraz odwożenie ich po zajęciach.
+2. Obowiązek zapewnienia dowozu wynika z {{NIE|art. 39 ust. 3 ustawy – Prawo oświatowe}}.
+3. Usługa obejmuje cztery trasy o łącznej długości 186 km dziennie. Przebieg tras i godziny odjazdów określa załącznik nr 2.
+
+§ 2
+1. Przewozy odbywają się we wszystkie dni nauki szkolnej od 1 września 2026 r. do 25 czerwca 2027 r.
+2. W razie odpracowywania zajęć w sobotę Zamawiający zawiadomi o tym Wykonawcę z tygodniowym wyprzedzeniem.
+
+§ 3
+1. Wykonawca zapewnia autobusy sprawne technicznie, wyposażone w pasy bezpieczeństwa i nie starsze niż 12 lat.
+2. Usługę będą wykonywać kierowcy:
+   a) {{OSOBA|Mikołajczyk Janusz}},
+   b) {{OSOBA|Stolarz Zbigniew}},
+   c) {{OSOBA|Hrynkiewicz Andrij}},
+   d) {{OSOBA|Bednarek Roman}} – rezerwowy.
+3. Zmiana kierowcy wymaga zgłoszenia Zamawiającemu najpóźniej w przeddzień kursu.
+4. W razie awarii autobusu Wykonawca podstawi pojazd zastępczy w ciągu 45 minut. Pojazd ten może zapewnić firma {{FIRMA|Trans-Garnek}}.
+
+§ 4
+1. Opiekę nad uczniami w czasie przewozu sprawują osoby zatrudnione przez Zamawiającego. Ich pracę koordynuje {{OSOBA|Grażyna Stolarz}}.
+2. Kierowca nie rusza z przystanku, dopóki opiekun nie potwierdzi, że wszyscy uczniowie zajęli miejsca.
+
+§ 5
+1. Za wykonanie usługi Zamawiający płaci {{NIE|6,85 zł brutto za 1 km}}. Łączna wartość umowy nie przekroczy 238 000 zł brutto.
+2. Rozliczenie następuje miesięcznie, na podstawie faktury i zestawienia kursów potwierdzonego przez panią {{OSOBA|Grażynę Stolarz}}.
+3. Należność przekazuje się na rachunek nr {{IBAN|56 1559 1211 8478 1020 4108 3301}} w ciągu 14 dni od doręczenia faktury do {{FIRMA|Urzędu Gminy Sośnica Wielka}}.
+
+§ 6
+1. Za niewykonanie kursu z winy Wykonawcy nalicza się karę w wysokości 500 zł, a za opóźnienie przekraczające 20 minut karę w wysokości 100 zł.
+2. Zamawiający może odstąpić od umowy, jeżeli kontrola {{NIE|Inspekcji Transportu Drogowego}} lub policji wykaże, że stan pojazdu zagraża bezpieczeństwu uczniów albo kierowca jest nietrzeźwy.
+
+§ 7
+Do bieżących kontaktów strony wyznaczają:
+1) Zamawiający – {{OSOBA|G. Stolarz}}, {{TELEFON|44 555 06 19}}, {{EMAIL|oswiata@sosnicawielka.example}},
+2) Wykonawca – {{OSOBA|Klaudia Mikołajczyk}}, {{TELEFON|+48 600-555-733}}, {{EMAIL|biuro@zefir-przewozy.example}}.
+Numer alarmowy dla opiekunów i rodziców: {{TELEFON|600 555 734}} (czynny w dni nauki od 5:30).
+
+§ 8
+1. Wykonawca oświadcza, że posiada licencję na wykonywanie krajowego transportu drogowego osób oraz ubezpieczenie OC i NNW pasażerów.
+2. {{FIRMA|ZEFIR}} odpowiada za działania swoich kierowców i podwykonawców jak za własne.
+3. Spory, których nie uda się załatwić polubownie, rozstrzygnie {{NIE|Sąd Rejonowy w Wieluniu}}.
+4. Umowę sporządzono w trzech egzemplarzach, dwa dla Zamawiającego i jeden dla Wykonawcy.
+
+ZAMAWIAJĄCY                               WYKONAWCA
+{{OSOBA|Dominika Piekarz}}                          {{OSOBA|K. Mikołajczyk}}

@@ -1,0 +1,60 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: usługi księgowe
+
+UMOWA O PROWADZENIE KSIĄG RACHUNKOWYCH I OBSŁUGĘ KADROWĄ
+
+Zawarta w Bydgoszczy, dnia 29 grudnia 2025 r. pomiędzy:
+
+{{FIRMA|Biurem Rachunkowym SALDO-PLUS Lidia Kosmowska}}, {{ADRES|85-079 Bydgoszcz, ul. Kozietulskiego 8}}, NIP {{NIP|895-717-07-64}}, REGON {{REGON|603752874}}, reprezentowanym przez właścicielkę, {{OSOBA|Lidię Kosmowską}}, zwanym dalej „{{NIE|Biurem}}”,
+
+a
+
+{{FIRMA|Tartakiem Sosna sp. z o.o.}}, {{ADRES|Zielonka Leśna, ul. Leśników 2, 86-005 Białe Błota}}, KRS {{KRS|0000806682}}, NIP {{NIP|595-221-62-24}}, REGON {{REGON|38182280111842}}, reprezentowanym przez prezesa zarządu {{OSOBA|Edwarda Sosnę}}, zwanym dalej „Zleceniodawcą”.
+
+§ 1 [Zakres usług]
+
+1. Zleceniodawca powierza Biuru prowadzenie ksiąg rachunkowych, rozliczanie podatku VAT i CIT, a także obsługę kadrowo-płacową do 25 pracowników.
+2. Usługi obejmują ponadto sporządzenie sprawozdania finansowego za każdy rok obrotowy, zgodnie z {{NIE|ustawą o rachunkowości}}.
+3. Biuro nie świadczy doradztwa podatkowego. W sprawach wymagających opinii doradcy strony korzystają z usług {{FIRMA|Kancelarii Podatkowej Rutkowski i Wspólnicy}}, na podstawie osobnego zlecenia.
+
+§ 2 [Obowiązki Biura]
+
+1. Osobą odpowiedzialną za księgi Zleceniodawcy jest {{OSOBA|Marzena Grabarczyk}}, a za kadry i płace {{OSOBA|Tobiasz Lis}}.
+2. Biuro informuje Zleceniodawcę o wysokości zobowiązań podatkowych najpóźniej na 3 dni przed terminem płatności.
+3. Dokumenty przechowywane są w siedzibie Biura w szafach zamykanych na zamek i zwracane po zamknięciu roku.
+
+§ 3 [Obowiązki Zleceniodawcy]
+
+1. Zleceniodawca przekazuje dokumenty za dany miesiąc do 7. dnia następnego miesiąca, elektronicznie lub do rąk p. {{OSOBA|Grabarczyk}}.
+2. Za rzetelność i kompletność dokumentów źródłowych odpowiada Zleceniodawca. Ze strony {{FIRMA|Tartaku Sosna}} dokumenty przygotowuje {{OSOBA|Renata Sosna}}.
+3. Informacje o zatrudnieniu nowego pracownika należy przekazać panu {{OSOBA|Lisowi}} co najmniej na 2 dni robocze przed rozpoczęciem pracy.
+
+§ 4 [Wynagrodzenie]
+
+1. Za usługi określone w § 1 Zleceniodawca płaci {{NIE|2 850 zł netto}} miesięcznie. Za sporządzenie sprawozdania rocznego płaci dodatkowo równowartość jednej opłaty miesięcznej.
+2. Wynagrodzenie płatne jest do 14. dnia miesiąca na konto {{IBAN|86 1193 3858 3651 5605 6918 3077}}.
+3. Za dokumenty dostarczone po terminie Biuro może doliczyć opłatę w wysokości 15%.
+
+§ 5 [Odpowiedzialność]
+
+1. Biuro ponosi odpowiedzialność za szkody wynikłe z nieprawidłowego prowadzenia ksiąg do wysokości sumy ubezpieczenia OC.
+2. Biuro nie odpowiada za skutki przekazania danych nieprawdziwych lub niepełnych.
+3. Korespondencję z {{NIE|Naczelnikiem Pierwszego Urzędu Skarbowego w Bydgoszczy}} Biuro prowadzi na podstawie pełnomocnictwa.
+
+§ 6 [Kontakt]
+
+| Nazwisko i imię | Strona | Dane |
+| {{OSOBA|Grabarczyk Marzena}} | Biuro | {{EMAIL|m.grabarczyk@saldoplus.example}}, {{TELEFON|52 555 39 11}} |
+| {{OSOBA|Lis Tobiasz}} | Biuro | {{EMAIL|kadry@saldoplus.example}}, {{TELEFON|52 555 39 12}} |
+| {{OSOBA|Sosna Renata}} | Zleceniodawca | {{EMAIL|biuro@tartaksosna.example}}, {{TELEFON|+48 607 555 294}} |
+
+§ 7 [Czas trwania i wypowiedzenie]
+
+1. Umowa obowiązuje od {{NIE|1 stycznia 2026 r.}} przez czas nieokreślony.
+2. Wypowiedzenie wymaga zachowania dwumiesięcznego terminu, ze skutkiem na koniec miesiąca kalendarzowego.
+3. Rozliczenia z drewna w magazynie, w tym zapasów sosny i świerku, zostaną ujęte w bilansie otwarcia według spisu z natury.
+
+§ 8 [Postanowienia końcowe]
+
+Zmiany umowy wymagają formy pisemnej. Umowę sporządzono w dwóch egzemplarzach.
+
+za Biuro: {{OSOBA|L. Kosmowska}}                za Zleceniodawcę: {{OSOBA|Edward Sosna}}

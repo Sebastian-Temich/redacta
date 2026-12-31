@@ -1,0 +1,58 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: przedwstępna umowa sprzedaży nieruchomości
+
+PRZEDWSTĘPNA UMOWA SPRZEDAŻY DZIAŁKI ZABUDOWANEJ
+
+zawarta dnia 6 maja 2026 roku w Olsztynie, pomiędzy:
+
+{{OSOBA|Eleonorą Barbarą Szymańską}} z domu {{OSOBA|Kopeć}}, zam. {{ADRES|ul. Jeziorna 17, 11-034 Stawiguda}}, PESEL {{PESEL|49101612787}}, dowód osobisty seria i numer {{DOWOD_ZLY|CAK 146458}}, zwaną dalej „{{NIE|Sprzedającą}}”,
+
+a
+
+małżonkami {{OSOBA|Wojciechem Zielińskim}}, PESEL {{PESEL|86030872396}}, dowód osobisty {{DOWOD|DLW 446107}}, i {{OSOBA|Aliną Zielińską}}, PESEL {{PESEL|88091290847}}, dowód osobisty {{DOWOD|CLE 769250}}, oboje zam. {{ADRES|os. Mleczna 3E/11, 10-698 Olsztyn}}, zwanymi dalej „Kupującymi”.
+
+§ 1. Oświadczenia Sprzedającej
+
+1. Sprzedająca oświadcza, że jest wyłączną właścicielką nieruchomości położonej pod adresem {{ADRES|Dorotowo Małe 26, 11-034 Stawiguda}}, stanowiącej działkę ewidencyjną nr 214/7 o powierzchni 0,1460 ha, zabudowaną domem jednorodzinnym z 1988 r.
+2. Nieruchomość nabyła w drodze spadku po mężu, {{OSOBA|Czesławie Szymańskim}}, co potwierdza postanowienie sądu o sygnaturze {{NIE|VI Ns 377/19}}.
+3. Nieruchomość jest wolna od obciążeń, z wyjątkiem służebności przesyłu na rzecz {{FIRMA|Mazurskiej Sieci Elektroenergetycznej S.A.}}
+4. W domu nie jest nikt zameldowany.
+
+§ 2. Zobowiązanie stron
+
+1. Sprzedająca zobowiązuje się sprzedać Kupującym nieruchomość opisaną w § 1, a Kupujący zobowiązują się ją kupić za cenę {{NIE|585 000 zł}}.
+2. Umowa przyrzeczona zostanie zawarta do dnia {{NIE|31 sierpnia 2026 r.}} w kancelarii notariusz {{OSOBA|Ewy Dobek-Rusin}} w Olsztynie.
+3. Koszty aktu notarialnego i podatek ponoszą Kupujący.
+
+§ 3. Zadatek i płatność
+
+1. Kupujący wpłacają zadatek w wysokości 40 000 zł, w rozumieniu {{NIE|art. 394 Kodeksu cywilnego}}, w ciągu 3 dni od podpisania umowy na rachunek pani {{OSOBA|Szymańskiej}} nr {{IBAN|42 1990 8611 0717 4164 3345 7011}}.
+2. Pozostała część ceny zostanie zapłacona w ciągu 7 dni od zawarcia umowy przyrzeczonej, w części ze środków z kredytu hipotecznego.
+3. Jeżeli Kupujący nie otrzymają kredytu i przedstawią dwie odmowne decyzje bankowe, zadatek podlega zwrotowi w całości.
+
+§ 4. Pośrednictwo
+
+1. Umowę skojarzyło biuro {{FIRMA|Nieruchomości Warmia Dom}}, reprezentowane przez agenta {{OSOBA|Oskara Deptułę}}.
+2. Wynagrodzenie pośrednika każda ze stron płaci zgodnie z odrębną umową. Dokumenty potrzebne do aktu zgromadzi pan {{OSOBA|Deptuła}}.
+
+§ 5. Wydanie nieruchomości
+
+1. Wydanie nieruchomości nastąpi w terminie 14 dni od zapłaty całej ceny, na podstawie protokołu z odczytami liczników.
+2. Sprzedająca pozostawi w domu zabudowę kuchenną, piec gazowy oraz drewno opałowe. Pozostałe ruchomości usunie przed wydaniem.
+3. Kupujący mogą przed zawarciem umowy przyrzeczonej dwukrotnie wejść na teren nieruchomości z rzeczoznawcą, po wcześniejszym uzgodnieniu terminu ze Sprzedającą.
+
+§ 6. Kontakt
+
+Sprzedająca: tel. {{TELEFON|89 555 63 02}}; w jej imieniu może też odbierać telefony syn, {{OSOBA|Leon Szymański}}, tel. {{TELEFON|+48 790 555 418}}.
+Kupujący: {{OSOBA|Alina Zielińska}}, tel. {{TELEFON|515 555 926}}, {{EMAIL|alina.zielinska@skrzynka.example}}; {{OSOBA|W. Zieliński}}, {{EMAIL|wojtek.z@skrzynka.example}}.
+Biuro pośrednictwa: {{EMAIL|o.deptula@warmiadom.example}}, {{TELEFON|+48 (89) 555 63 80}}.
+
+§ 7. Postanowienia końcowe
+
+1. Zmiany umowy wymagają zachowania formy pisemnej pod rygorem nieważności.
+2. W sprawach nieuregulowanych mają zastosowanie przepisy Kodeksu cywilnego.
+3. Umowę sporządzono w trzech egzemplarzach, po jednym dla Sprzedającej, Kupujących i pośrednika.
+
+Sprzedająca                                      Kupujący
+
+{{OSOBA|Eleonora Szymańska}}                                  {{OSOBA|Wojciech Zieliński}}
+                                                 {{OSOBA|Alina Zielińska}}

@@ -1,0 +1,56 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: sprzedaż samochodu
+
+UMOWA SPRZEDAŻY SAMOCHODU OSOBOWEGO
+
+Data i miejsce zawarcia: 19.09.2026, Białystok
+
+SPRZEDAJĄCY
+Imię i nazwisko: {{OSOBA|Wiesław Pawluczuk}}
+Adres: {{ADRES|ul. Bacieczki 141 m. 8, 15-685 Białystok}}
+PESEL: {{PESEL|58011157079}}
+Dowód osobisty: {{DOWOD|DXS 866387}}, wydany przez {{NIE|Prezydenta Miasta Białegostoku}}
+Telefon: {{TELEFON|85 555 27 61}}
+
+KUPUJĄCY
+Imię i nazwisko: {{OSOBA|Magdalena Sikora}} oraz {{OSOBA|Gracjan Sikora}} (małżonkowie)
+Adres: {{ADRES|Zaścianki Małe 7, 16-070 Choroszcz}}
+PESEL: {{PESEL|90061793623}} (żona), {{PESEL_ZLY|89101217158}} (mąż)
+Dowód osobisty: {{DOWOD|DIJ283241}}, {{DOWOD|DKF111902}}
+Telefon: {{TELEFON|+48 505 555 442}}
+
+§ 1
+Przedmiotem umowy jest sprzedaż samochodu osobowego marki Skoda Octavia, rok produkcji 2017, pojemność silnika 1598 cm³, kolor srebrny, przebieg 148 200 km. Pojazd jest wyposażony w komplet opon zimowych, dwa kluczyki, kartę pojazdu i książkę serwisową.
+
+§ 2
+1. Sprzedający oświadcza, że pojazd stanowi jego wyłączną własność, jest wolny od wad prawnych i praw osób trzecich, nie toczy się co do niego żadne postępowanie i nie jest przedmiotem zabezpieczenia.
+2. {{OSOBA|Pawluczuk}} oświadcza ponadto, że nabył samochód od firmy {{FIRMA|Auto-Komis Podlasiak}} w dniu 6 czerwca 2020 r. i od tego czasu był jedynym użytkownikiem.
+3. Sprzedający informuje, że w 2023 r. wymieniono lewe drzwi przednie po kolizji parkingowej. Naprawę wykonał warsztat {{FIRMA|Blacharstwo Lakiernictwo Eugeniusz Dziekoński}}.
+
+§ 3
+1. Strony ustaliły cenę pojazdu na kwotę {{NIE|38 900 zł}} (słownie: trzydzieści osiem tysięcy dziewięćset złotych).
+2. Kwota 5 000 zł została zapłacona gotówką w dniu zawarcia umowy. Pozostałą część Kupujący przeleją do dnia 22 września 2026 r. na rachunek nr {{IBAN|49 1419 2076 9658 1427 0800 8790}}.
+3. Potwierdzenie przelewu pan {{OSOBA|Sikora}} prześle Sprzedającemu na adres {{EMAIL|w.pawluczuk58@skrzynka.example}}.
+
+§ 4
+1. Wydanie samochodu wraz z dokumentami nastąpiło w chwili podpisania umowy, o godz. 16:20.
+2. Od chwili wydania na {{OSOBA|Sikorów}} przechodzą korzyści i ciężary związane z pojazdem, w tym ryzyko jego przypadkowej utraty lub uszkodzenia.
+
+§ 5
+1. Kupujący oświadczają, że sprawdzili stan techniczny samochodu podczas jazdy próbnej i na stacji kontroli pojazdów, i nie wnoszą zastrzeżeń.
+2. Odpowiedzialność Sprzedającego z tytułu rękojmi zostaje wyłączona na podstawie {{NIE|art. 558 § 1 k.c.}}, z zastrzeżeniem wad podstępnie zatajonych.
+
+§ 6
+1. Podatek od czynności cywilnoprawnych opłacą Kupujący w terminie 14 dni, składając deklarację {{NIE|PCC-3}} w urzędzie skarbowym.
+2. Sprzedający w terminie 14 dni zawiadomi ubezpieczyciela o zbyciu pojazdu i przekaże dane nabywców.
+3. Kupujący mogą korzystać z dotychczasowej polisy OC do końca okresu, na jaki została zawarta.
+
+§ 7
+Strony przyjmują do wiadomości, że niezgłoszenie nabycia pojazdu w {{NIE|wydziale komunikacji}} w terminie 30 dni podlega karze pieniężnej. Wniosek o rejestrację złoży pani {{OSOBA|Magdalena Sikora}}.
+
+§ 8
+Umowę sporządzono w trzech egzemplarzach: jeden dla Sprzedającego, dwa dla Kupujących. Wszelkie zmiany wymagają formy pisemnej. W sprawach nieuregulowanych obowiązują przepisy Kodeksu cywilnego.
+
+Sprzedający                                  Kupujący
+
+{{OSOBA|W. Pawluczuk}}                                 {{OSOBA|M. Sikora}}
+                                             {{OSOBA|G. Sikora}}

@@ -1,0 +1,62 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: dotacja gminy dla organizacji pozarządowej
+
+UMOWA NR {{NIE|EKS.526.11.2026}}
+o realizację zadania publicznego pod tytułem:
+{{NIE|„Lato na boisku – zajęcia sportowe dla dzieci i młodzieży”}}
+
+zawarta w dniu 20 maja 2026 r. w Jaworniku Górnym, między:
+
+{{FIRMA|Gminą Jawornik Górny}}, z siedzibą: {{ADRES|Rynek 1, 38-114 Jawornik Górny}}, NIP {{NIP|3512504627}}, zwaną dalej „{{NIE|Zleceniodawcą}}”, reprezentowaną przez Burmistrza – {{OSOBA|Stanisława Rączkę}},
+
+a
+
+{{FIRMA|Ludowym Klubem Sportowym „Orzeł” Pstrągówka}}, wpisanym do ewidencji klubów sportowych, z siedzibą: {{ADRES|Pstrągówka 112, 38-114 Jawornik Górny}}, NIP {{NIP|919-678-00-52}}, REGON {{REGON|546057365}}, zwanym dalej „Zleceniobiorcą”, reprezentowanym przez:
+1. {{OSOBA|Ludwika Guzika}} – prezesa,
+2. {{OSOBA|Teresę Wójtowicz}} – skarbniczkę.
+
+§ 1
+Przedmiot umowy
+1. Zleceniodawca zleca Zleceniobiorcy, zgodnie z {{NIE|ustawą z dnia 24 kwietnia 2003 r. o działalności pożytku publicznego i o wolontariacie}}, realizację zadania publicznego określonego w ofercie złożonej 14 kwietnia 2026 r.
+2. Zleceniobiorca zobowiązuje się wykonać zadanie w zakresie i na warunkach opisanych w umowie oraz w zaktualizowanym harmonogramie.
+3. Osobą do kontaktów roboczych jest:
+   1) ze strony Zleceniodawcy: {{OSOBA|Monika Bieniasz}}, tel. {{TELEFON|17 555 30 45}}, adres poczty elektronicznej {{EMAIL|m.bieniasz@jawornikgorny.example}};
+   2) ze strony Zleceniobiorcy: {{OSOBA|Teresa Wójtowicz}}, tel. {{TELEFON|693 555 284}}, adres poczty elektronicznej {{EMAIL|lks.orzel@pstragowka.example}}.
+
+§ 2
+Termin realizacji
+Termin realizacji zadania ustala się od dnia 1 czerwca 2026 r. do dnia 30 września 2026 r.
+
+§ 3
+Finansowanie
+1. Zleceniodawca przekaże na realizację zadania środki w wysokości {{NIE|24 000,00 zł}} (słownie: dwadzieścia cztery tysiące złotych) w terminie 14 dni od zawarcia umowy.
+2. Dotacja zostanie przekazana na rachunek bankowy Zleceniobiorcy nr {{IBAN|09 1891 8486 0945 9439 6400 8335}}.
+3. Wkład własny Zleceniobiorcy obejmuje kwotę 2 400,00 zł oraz pracę społeczną trenerów: {{OSOBA|Guzika Ludwika}} (40 godzin), {{OSOBA|Wrzos Kamili}} (60 godzin) i {{OSOBA|Haligowskiego Macieja}} (35 godzin).
+4. Zleceniobiorca oświadcza, że jest jedynym posiadaczem wskazanego rachunku i utrzyma go do czasu rozliczenia dotacji.
+
+§ 4
+Dokumentacja i sprawozdanie
+1. Zleceniobiorca prowadzi wyodrębnioną ewidencję księgową środków z dotacji.
+2. Sprawozdanie końcowe składa się w ciągu 30 dni od zakończenia zadania w sekretariacie, w {{FIRMA|Urzędzie Miejskim w Jaworniku Górnym}}, pokój nr 6.
+3. Faktury opłacone z dotacji powinny zawierać opis podpisany przez p. {{OSOBA|Wójtowicz}}.
+
+§ 5
+Obowiązki informacyjne
+Zleceniobiorca informuje na plakatach i w mediach społecznościowych, że zadanie finansuje {{FIRMA|Gmina Jawornik Górny}}. Na materiałach umieszcza się herb Gminy.
+
+§ 6
+Kontrola
+1. Zleceniodawca może kontrolować prawidłowość wykonywania zadania w jego toku i po jego zakończeniu.
+2. {{FIRMA|LKS „Orzeł”}} udostępni dokumenty w terminie wskazanym przez osobę kontrolującą.
+
+§ 7
+Zwrot dotacji
+Środki niewykorzystane do 30 września 2026 r. podlegają zwrotowi do 15 października 2026 r. Od kwot zwróconych po terminie nalicza się odsetki jak dla zaległości podatkowych.
+
+§ 8
+Postanowienia końcowe
+1. W zakresie nieuregulowanym stosuje się {{NIE|ustawę z dnia 27 sierpnia 2009 r. o finansach publicznych}} oraz Kodeks cywilny.
+2. Umowę sporządzono w trzech egzemplarzach, z czego dwa dla Zleceniodawcy.
+
+Zleceniobiorca:                         Zleceniodawca:
+{{OSOBA|Ludwik Guzik}}                               {{OSOBA|Stanisław Rączka}}
+{{OSOBA|Teresa Wójtowicz}}

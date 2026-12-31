@@ -1,0 +1,56 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: ugoda pozasądowa
+
+UGODA
+
+zawarta w Lublinie w dniu 21 lipca 2026 r. pomiędzy:
+
+{{FIRMA|Stolarnia Artystyczna Heban s.c. Ewa Rogala, Tadeusz Rogala}}, {{ADRES|ul. Zemborzycka 115C, 20-445 Lublin}}, NIP {{NIP|819-049-96-26}}, REGON {{REGON|700296680}}, w imieniu której działa wspólnik {{OSOBA|Tadeusz Rogala}}, zwaną dalej „{{NIE|Wierzycielem}}”, reprezentowaną przez r. pr. {{OSOBA|Celinę Żurawską}},
+
+a
+
+{{OSOBA|Rafałem Szpakiem}}, zamieszkałym w {{ADRES|Świdniku (21-040), ul. Racławicka 48/20}}, PESEL {{PESEL|75042254270}}, legitymującym się dowodem osobistym nr {{DOWOD|CCY 254100}}, zwanym dalej „Dłużnikiem”.
+
+§ 1
+Strony zgodnie oświadczają, że:
+1) w dniu 10 września 2025 r. zawarły umowę o wykonanie i montaż schodów dębowych w domu Dłużnika,
+2) schody zostały zamontowane 12 grudnia 2025 r.,
+3) Dłużnik nie zapłacił części ceny w kwocie 18 600 zł, powołując się na wady balustrady,
+4) Wierzyciel wniósł pozew, a sprawę zarejestrowano w {{NIE|Sądzie Rejonowym Lublin-Zachód w Lublinie}} pod sygnaturą {{NIE|II C 1482/26}}.
+
+§ 2
+1. W celu zakończenia sporu Wierzyciel zmniejsza swoje roszczenie, a Dłużnik zobowiązuje się zapłacić kwotę {{NIE|14 000 zł}} (słownie: czternaście tysięcy złotych).
+2. Zapłata nastąpi w czterech równych ratach po 3 500 zł, płatnych do ostatniego dnia sierpnia, września, października i listopada 2026 r.
+3. Raty będą wpłacane na rachunek wspólników {{FIRMA|Hebanu}} nr {{IBAN|78 1138 4821 8753 0435 3937 7079}}, z dopiskiem „ugoda”.
+4. Za dzień zapłaty strony uznają dzień uznania rachunku Wierzyciela.
+
+§ 3
+1. Wierzyciel na własny koszt wymieni dwa słupki balustrady i poprawi lakier na trzech stopniach. Prace wykona do 14 sierpnia 2026 r. stolarz {{OSOBA|Lucjan Bury}}.
+2. Dłużnik udostępni dom w dni robocze między godziną 8 a 16, po telefonicznym uzgodnieniu terminu.
+3. Odbiór prac nastąpi w obecności rzeczoznawcy, {{OSOBA|Elżbiety Rogalskiej-Stępień}}, której wynagrodzenie strony pokryją po połowie.
+4. Jeżeli pan {{OSOBA|Bury}} nie będzie mógł wykonać poprawek w terminie, Wierzyciel zleci je zakładowi {{FIRMA|Schody i Poręcze Majcher}}.
+
+§ 4
+1. W razie opóźnienia w zapłacie którejkolwiek raty o więcej niż 10 dni cała pozostała kwota staje się natychmiast wymagalna wraz z odsetkami ustawowymi za opóźnienie.
+2. Jeżeli Wierzyciel nie wykona poprawek w terminie, Dłużnik może wstrzymać płatność drugiej raty do czasu ich zakończenia.
+
+§ 5
+1. W ciągu 7 dni od podpisania ugody Wierzyciel cofnie pozew ze zrzeczeniem się roszczenia.
+2. Każda strona ponosi koszty swojego pełnomocnika. Mecenas {{OSOBA|Żurawska}} złoży wniosek o zwrot połowy opłaty sądowej.
+3. Wykonanie ugody wyczerpuje wszelkie roszczenia stron wynikające z umowy opisanej w § 1. Nie dotyczy to rękojmi za wady, które ujawnią się po podpisaniu ugody.
+
+§ 6
+Doręczenia i kontakt:
+– pełnomocnik Wierzyciela: {{FIRMA|Kancelaria Radcy Prawnego Celina Żurawska}}, {{ADRES|ul. Narutowicza 57/8, 20-016 Lublin}}, tel. {{TELEFON|(81) 555-12-44}}, {{EMAIL|sekretariat@zurawska-kancelaria.example}},
+– Dłużnik: tel. {{TELEFON|+48 668 555 031}}, {{EMAIL|rszpak75@poczta.example}},
+– uzgodnienia w sprawie poprawek: {{OSOBA|E. Rogala}}, tel. {{TELEFON|602 555 480}}.
+
+§ 7
+1. Dłużnik oświadcza, że miał czas na zapoznanie się z treścią ugody i zawiera ją dobrowolnie.
+2. Podstawą prawną ugody jest {{NIE|art. 917 Kodeksu cywilnego}}.
+3. Zmiany ugody wymagają formy pisemnej pod rygorem nieważności.
+4. Ugodę sporządzono w trzech egzemplarzach, z których jeden zostanie złożony do akt sprawy.
+
+Wierzyciel:                                       Dłużnik:
+{{OSOBA|TADEUSZ ROGALA}}                                    {{OSOBA|RAFAŁ SZPAK}}
+
+Pełnomocnik Wierzyciela: {{OSOBA|Celina Żurawska}}

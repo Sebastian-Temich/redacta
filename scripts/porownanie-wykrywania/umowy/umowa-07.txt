@@ -1,0 +1,64 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: umowa o pracę
+
+UMOWA O PRACĘ
+na czas nieokreślony
+
+zawarta w Gdyni w dniu {{NIE|27 kwietnia 2026 r.}} między
+
+{{FIRMA|Baltkont Spedycja Spółka z ograniczoną odpowiedzialnością}}, {{ADRES|ul. Kontenerowa 27, 81-155 Gdynia}}, NIP {{NIP|628-011-51-08}}, REGON {{REGON|629575392}}, KRS {{KRS|0000445621}}, zwaną dalej {{NIE|Pracodawcą}}, którą reprezentuje dyrektor zarządzający {{OSOBA|Mirosław Stencel}},
+
+a
+
+{{OSOBA|Dorotą Anną Lewandowską-Czaplą}}, ur. 3 listopada 1985 r., zamieszkałą w miejscowości {{ADRES|Pogórze, ul. Majakowskiego 12 m. 40, 81-198 Kosakowo}}, PESEL {{PESEL|85110313220}}, zwaną dalej Pracownikiem.
+
+§ 1. Warunki zatrudnienia
+
+1. Pracodawca zatrudnia Pracownika na stanowisku starszej specjalistki ds. odpraw celnych, w pełnym wymiarze czasu pracy.
+2. Dzień rozpoczęcia pracy: 4 maja 2026 r.
+3. Miejscem wykonywania pracy jest siedziba Pracodawcy oraz biuro terminalowe w {{ADRES|Gdańsku, ul. Portowa Wschodnia 9}}.
+4. Pracownik podlega służbowo kierownikowi działu celnego, którym w dniu zawarcia umowy jest {{OSOBA|Sławomir Kreft}}.
+
+§ 2. Wynagrodzenie
+
+1. Pracownik otrzymuje wynagrodzenie zasadnicze w kwocie {{NIE|9 350 zł brutto}} miesięcznie oraz premię regulaminową do 10% wynagrodzenia zasadniczego.
+2. Wynagrodzenie wypłacane jest z dołu, do ostatniego dnia roboczego miesiąca, na rachunek płatniczy Pracownika: {{IBAN|02 1901 6326 8549 3660 1537 8604}}.
+3. Pracodawca finansuje pakiet opieki medycznej w firmie {{FIRMA|Medikor Przychodnie}} oraz kartę sportową w wariancie podstawowym.
+
+§ 3. Czas pracy
+
+1. Pracownika obowiązuje podstawowy system czasu pracy: przeciętnie 40 godzin w pięciodniowym tygodniu pracy, w trzymiesięcznym okresie rozliczeniowym.
+2. Praca zdalna jest możliwa do dwóch dni w tygodniu, po uzgodnieniu z przełożonym. Pani {{OSOBA|Lewandowska-Czapla}} wskazała jako miejsce pracy zdalnej swój adres zamieszkania.
+3. Praca w godzinach nadliczbowych wymaga polecenia lub zgody kierownika {{OSOBA|Krefta}}.
+
+§ 4. Obowiązki Pracownika
+
+1. Do obowiązków Pracownika należy w szczególności: przygotowywanie zgłoszeń celnych, kontakt z urzędami i agentami morskimi, weryfikacja dokumentów przewozowych oraz szkolenie nowych osób w dziale.
+2. Pracownik zobowiązuje się zachować w tajemnicy informacje, których ujawnienie mogłoby narazić {{FIRMA|Baltkont}} na szkodę, w tym stawki frachtowe i listę kontrahentów.
+3. W czasie trwania umowy Pracownik nie będzie prowadzić działalności konkurencyjnej. Zakaz konkurencji po ustaniu zatrudnienia określa odrębna umowa.
+
+§ 5. Urlop i wypowiedzenie
+
+1. Pracownikowi przysługuje 26 dni urlopu wypoczynkowego w roku kalendarzowym.
+2. Okres wypowiedzenia umowy ustala się zgodnie z {{NIE|art. 36 § 1 Kodeksu pracy}}.
+3. Oświadczenie o wypowiedzeniu składa się na piśmie.
+
+§ 6. Informacje kadrowe
+
+1. Sprawy kadrowe prowadzi {{OSOBA|Hanna Plichta}}, tel. wewn. 214, tel. {{TELEFON|58 555 72 14}}, e-mail {{EMAIL|h.plichta@baltkont.example}}.
+2. Pracownik podał numer telefonu do kontaktu {{TELEFON|+48 667-555-938}} oraz osobę, którą należy zawiadomić w razie wypadku: mąż {{OSOBA|Krzysztof Czapla}}, tel. {{TELEFON|667 555 941}}.
+3. Zmiany danych należy zgłaszać pani {{OSOBA|Plichcie}} w ciągu 7 dni.
+
+§ 7. Postanowienia końcowe
+
+1. W sprawach nieuregulowanych mają zastosowanie przepisy prawa pracy oraz {{NIE|Regulamin pracy z dnia 1 stycznia 2024 r.}}
+2. Spory ze stosunku pracy rozpoznaje sąd pracy.
+3. Umowę sporządzono w dwóch jednobrzmiących egzemplarzach.
+
+Przyjmuję zaproponowane warunki, otrzymałam egzemplarz umowy:
+
+{{OSOBA|Dorota Lewandowska-Czapla}}
+(data i podpis Pracownika)
+
+W imieniu Pracodawcy:
+
+{{OSOBA|M. Stencel}}

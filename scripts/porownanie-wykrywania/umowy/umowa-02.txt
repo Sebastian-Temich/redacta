@@ -1,0 +1,52 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: najem lokalu mieszkalnego
+
+UMOWA NAJMU LOKALU MIESZKALNEGO
+
+Zawarta dnia {{NIE|28.08.2026 r.}} w Poznaniu między:
+
+1. Panią {{OSOBA|Martą Zamek}}, zamieszkałą: {{ADRES|os. Kosmiczne 14/37, 61-245 Poznań}}, legitymującą się dowodem osobistym {{DOWOD|CBW 854439}}, PESEL {{PESEL|71103104704}}, zwaną dalej „{{NIE|Wynajmującą}}”,
+
+a
+
+2. Panem {{OSOBA|Oleksandrem Bondarczukiem}}, PESEL {{PESEL|96021723736}}, dotychczas zamieszkałym w {{ADRES|Luboniu przy ul. Akacjowej 9}}, oraz
+3. Panią {{OSOBA|Julią Nowak}}, PESEL {{PESEL|97010171826}}, dowód osobisty {{DOWOD|DLA452944}}, zamieszkałą: {{ADRES|Nowa Wieś Szlachecka 41, 63-313 Chocz}},
+zwanymi dalej łącznie „Najemcami”.
+
+§ 1
+Wynajmująca oświadcza, że jest właścicielką lokalu mieszkalnego nr 12 położonego w {{ADRES|Poznaniu przy ul. Morelowej 22}}, o powierzchni 48,6 m², składającego się z dwóch pokoi, kuchni, łazienki i przedpokoju. Do lokalu przynależy piwnica. Lokal wyposażony jest w meble i sprzęty wymienione w protokole zdawczo-odbiorczym.
+
+§ 2
+1. Wynajmująca oddaje Najemcom lokal do używania na cele mieszkaniowe na czas oznaczony od 1 września 2026 r. do 31 sierpnia 2027 r.
+2. W lokalu poza Najemcami nie będą zamieszkiwać inne osoby bez pisemnej zgody Wynajmującej.
+3. Wynajmująca przekaże Najemcom dwa komplety kluczy. Wymiana zamka w drzwiach wejściowych wymaga jej uprzedniej zgody.
+
+§ 3
+1. Czynsz najmu wynosi {{NIE|2 700 zł}} (słownie: dwa tysiące siedemset złotych) miesięcznie i jest płatny z góry do 10. dnia każdego miesiąca.
+2. Oprócz czynszu Najemcy ponoszą opłaty za energię elektryczną, gaz, wodę i internet, według wskazań liczników i faktur dostawców.
+3. Wpłaty należy kierować na rachunek pani {{OSOBA|Zamek}} o numerze {{IBAN|36 1942 8417 9270 3015 7897 7360}}, wpisując w tytule przelewu „czynsz” oraz miesiąc, którego dotyczy wpłata.
+
+§ 4
+1. Tytułem zabezpieczenia Najemcy wpłacają kaucję w kwocie {{NIE|5 400 zł}}. Pan {{OSOBA|Bondarczuk}} przekazał tę kwotę gotówką przy podpisaniu umowy, co Wynajmująca niniejszym kwituje.
+2. Kaucja podlega zwrotowi w ciągu miesiąca od dnia opróżnienia lokalu, po potrąceniu należności z tytułu najmu.
+
+§ 5
+1. Najemcy zobowiązani są utrzymywać lokal w należytym stanie i na własny koszt wykonywać drobne naprawy, zgodnie z {{NIE|art. 681 Kodeksu cywilnego}}.
+2. Hałas w godzinach nocnych, palenie tytoniu w lokalu oraz podnajem są niedopuszczalne.
+3. Wynajmująca może sprawdzić stan lokalu nie częściej niż raz na kwartał, po umówieniu wizyty z co najmniej trzydniowym wyprzedzeniem.
+
+§ 6
+Każda ze stron może wypowiedzieć umowę z zachowaniem jednomiesięcznego okresu wypowiedzenia w przypadkach wskazanych w {{NIE|ustawie z dnia 21 czerwca 2001 r. o ochronie praw lokatorów}}, a Najemcy ponadto w razie zmiany miejsca pracy lub nauki.
+
+§ 7
+Kontakt w sprawach bieżących:
+– Wynajmująca: tel. {{TELEFON|602-555-731}}, {{EMAIL|marta.zamek@poczta.example}},
+– Najemcy: {{OSOBA|J. Nowak}}, tel. {{TELEFON|+48 512 555 094}}; {{OSOBA|O. Bondarczuk}}, tel. {{TELEFON|512 555 390}}.
+W czasie nieobecności Wynajmującej sprawy lokalu prowadzi jej brat, {{OSOBA|Paweł Zamek}}.
+
+§ 8
+Zmiany umowy wymagają formy pisemnej pod rygorem nieważności. Umowę spisano w trzech jednobrzmiących egzemplarzach.
+
+Wynajmująca: {{OSOBA|Marta Zamek}}
+
+Najemcy: {{OSOBA|Oleksandr Bondarczuk}}
+         {{OSOBA|Julia Nowak}}

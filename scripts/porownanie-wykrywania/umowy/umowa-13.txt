@@ -1,0 +1,56 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: pożyczka między osobami prywatnymi
+
+UMOWA POŻYCZKI
+
+zawarta w Rzeszowie, dnia {{NIE|3.02.2026}}, pomiędzy:
+
+{{OSOBA|Bronisławem Kędziorem}}, zam. {{ADRES|ul. Krakowska 212/16, 35-506 Rzeszów}}, nr PESEL {{PESEL|52101345412}}, dow. os. {{DOWOD|DYR 030988}}, zwanym dalej „{{NIE|Pożyczkodawcą}}”,
+
+a
+
+{{OSOBA|Sylwią Kędzior-Bielak}}, zam. {{ADRES|Budy Głębockie 58, 36-074 Trzciana}}, nr PESEL {{PESEL|84101043144}}, dow. os. {{DOWOD|DDT 478392}}, zwaną dalej „Pożyczkobiorcą”.
+
+§ 1
+Pożyczkodawca oświadcza, że udziela Pożyczkobiorcy pożyczki pieniężnej w kwocie {{NIE|60 000 zł}} (słownie: sześćdziesiąt tysięcy złotych), a Pożyczkobiorca oświadcza, że pożyczkę przyjmuje i zobowiązuje się ją zwrócić na warunkach określonych poniżej.
+
+§ 2
+1. Pożyczka jest przeznaczona na remont dachu i wymianę pieca w domu Pożyczkobiorcy. Roboty wykona {{FIRMA|Dekarstwo Bielak i Wnuk}}.
+2. Kwota pożyczki zostanie przekazana jednorazowo do dnia 10 lutego 2026 r. na rachunek Pożyczkobiorcy nr {{IBAN|33 1649 0754 3570 2691 0685 4248}}.
+3. Za dzień wydania pożyczki uważa się dzień uznania tego rachunku.
+
+§ 3
+1. Pożyczka jest nieoprocentowana.
+2. Zwrot nastąpi w 40 miesięcznych ratach po 1 500 zł, płatnych do 15. dnia każdego miesiąca, począwszy od marca 2026 r.
+3. Raty będą wpłacane na rachunek Pożyczkodawcy nr {{IBAN_ZLY|PL86 1463 9099 1827 8591 9336 8055}} lub przekazywane gotówką za pokwitowaniem.
+4. Pani {{OSOBA|Kędzior-Bielak}} może spłacić pożyczkę wcześniej, w całości lub w części, bez dodatkowych opłat.
+
+§ 4
+1. W razie opóźnienia w zapłacie co najmniej trzech kolejnych rat Pożyczkodawca może wypowiedzieć umowę z zachowaniem sześciotygodniowego terminu.
+2. Od kwot zapłaconych po terminie należą się {{NIE|odsetki ustawowe za opóźnienie}}.
+
+§ 5
+1. Zabezpieczeniem spłaty pożyczki jest poręczenie udzielone przez męża Pożyczkobiorcy, {{OSOBA|Dariusza Bielaka}}, PESEL {{PESEL|82120752878}}, zamieszkałego pod tym samym adresem.
+2. {{OSOBA|Dariusz Bielak}} oświadcza, że zna treść umowy i zobowiązuje się wykonać zobowiązanie, gdyby Pożyczkobiorca go nie wykonała. Poręczenie obejmuje całą kwotę pożyczki.
+3. W razie śmierci Pożyczkodawcy uprawnioną do odbioru pozostałych rat będzie jego córka {{OSOBA|Małgorzata Kędzior}}, o ile nabędzie wierzytelność w drodze dziedziczenia.
+
+§ 6
+1. Strony oświadczają, że pozostają w pokrewieństwie w linii prostej (ojciec i córka).
+2. Pożyczkobiorca złoży deklarację {{NIE|PCC-3}} do naczelnika urzędu skarbowego, powołując się na zwolnienie dla najbliższej rodziny.
+3. Ewentualne koszty zawarcia umowy ponosi Pożyczkobiorca.
+
+§ 7
+1. Strony mogą kontaktować się telefonicznie lub elektronicznie:
+   a) Pożyczkodawca: tel. {{TELEFON|17 555 90 36}},
+   b) Pożyczkobiorca: tel. {{TELEFON|+48 721 555 608}}, e-mail: {{EMAIL|sylwia.kb@skrzynka.example}},
+   c) poręczyciel: tel. {{TELEFON|721.555.609}}.
+2. Wypowiedzenie umowy oraz wezwanie do zapłaty wymagają listu poleconego.
+3. Potwierdzenia wpłat gotówkowych podpisuje osobiście {{OSOBA|B. Kędzior}}. Bez takiego pokwitowania wpłaty gotówkowej nie uznaje się za dokonaną, chyba że Pożyczkobiorca udowodni ją w inny sposób.
+
+§ 8
+1. Zmiany umowy wymagają formy pisemnej pod rygorem nieważności.
+2. W sprawach nieuregulowanych stosuje się {{NIE|art. 720–724 Kodeksu cywilnego}}.
+3. Umowę sporządzono w trzech jednobrzmiących egzemplarzach, po jednym dla stron i poręczyciela.
+
+Pożyczkodawca                 Pożyczkobiorca                 Poręczyciel
+
+{{OSOBA|Bronisław Kędzior}}             {{OSOBA|Sylwia Kędzior-Bielak}}          {{OSOBA|Dariusz Bielak}}

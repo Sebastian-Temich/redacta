@@ -1,0 +1,61 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: roboty budowlane (zamówienie publiczne)
+
+UMOWA O ROBOTY BUDOWLANE Nr {{NIE|ZP.272.19.2026}}
+
+W dniu 8 lipca 2026 r. w Brzezinach Pomorskich pomiędzy:
+
+{{FIRMA|Powiatem Brzezińskim Pomorskim}}, {{ADRES|al. Wolności 20, 77-215 Brzeziny Pomorskie}}, NIP {{NIP|485-171-70-94}}, REGON {{REGON|713767155}}, w imieniu którego działa Zarząd Powiatu w osobach:
+– {{OSOBA|Bożena Szulc}} – Starosta,
+– {{OSOBA|Leszek Kiedrowski}} – Wicestarosta,
+zwanym dalej „Zamawiającym”,
+
+a konsorcjum w składzie:
+
+1) {{FIRMA|Przedsiębiorstwo Drogowo-Mostowe TRAKT-POL Sp. z o.o.}} (Lider), {{ADRES|ul. Asfaltowa 2, 76-200 Słupsk}}, KRS {{KRS|0000945922}}, NIP {{NIP|973-524-91-87}}, REGON {{REGON|747288244}};
+2) {{FIRMA|Zakład Robót Ziemnych Zygfryd Zając}} (Partner), {{ADRES|Kobylanka 8a, 77-140 Kołczygłowy}}, NIP {{NIP|246-870-98-06}}, REGON {{REGON|458728008}},
+reprezentowanym przez pełnomocnika {{OSOBA|Roberta Wilczka}}, zwanym dalej „{{NIE|Wykonawcą}}”,
+
+została zawarta umowa następującej treści.
+
+§ 1. Przedmiot umowy
+1. Zamawiający zleca, a Wykonawca przyjmuje do wykonania zadanie pn. {{NIE|„Przebudowa drogi powiatowej nr 1187G na odcinku Brzeziny – Kobylanka”}}.
+2. Zakres robót określają: dokumentacja projektowa, specyfikacja techniczna wykonania i odbioru robót oraz oferta Wykonawcy.
+3. Umowę zawarto w wyniku postępowania w trybie podstawowym, zgodnie z {{NIE|art. 275 pkt 1 ustawy Prawo zamówień publicznych}}.
+
+§ 2. Terminy
+1. Przekazanie placu budowy nastąpi w ciągu 7 dni od podpisania umowy.
+2. Zakończenie robót: 10 miesięcy od dnia zawarcia umowy.
+
+§ 3. Personel
+1. Kierownikiem budowy ze strony Wykonawcy będzie mgr inż. {{OSOBA|Radosław Cyman}}, a kierownikiem robót mostowych {{OSOBA|Anna Wilczek}}.
+2. Funkcję inspektora nadzoru inwestorskiego pełni {{OSOBA|Henryk Labuda}}, działający pod firmą {{FIRMA|Labuda Nadzory Budowlane}}.
+3. Koordynatorem Zamawiającego jest {{OSOBA|Patrycja Mielewczyk}} z Wydziału Infrastruktury.
+4. Zmiana kierownika budowy wymaga zgody Zamawiającego. W razie nieobecności inż. {{OSOBA|Cymana}} dłuższej niż 5 dni Wykonawca wskaże zastępcę o równoważnych uprawnieniach.
+
+§ 4. Wynagrodzenie
+1. Za wykonanie przedmiotu umowy ustala się wynagrodzenie ryczałtowe w kwocie {{NIE|6 418 755,00 zł brutto}}.
+2. Rozliczenie następuje fakturami częściowymi, nie częściej niż raz na kwartał, po podpisaniu protokołu odbioru przez inspektora {{OSOBA|Labudę}}.
+3. Płatności będą dokonywane na rachunek Lidera nr {{IBAN|45 1140 2729 1211 0499 3860 2142}} w terminie 30 dni.
+
+§ 5. Podwykonawcy
+1. Wykonawca wykona siłami podwykonawcy oznakowanie poziome: {{FIRMA|Znak-Bud s.c. E. i P. Formela}}.
+2. Wykonawca przedkłada Zamawiającemu projekty umów o podwykonawstwo na 14 dni przed ich zawarciem.
+3. Roboty ziemne wykonuje przedsiębiorca {{OSOBA|Zygfryd Zając}} jako członek konsorcjum. Za ich należyte wykonanie członkowie konsorcjum odpowiadają solidarnie.
+
+§ 6. Gwarancja i kary
+1. Wykonawca udziela 60 miesięcy gwarancji, licząc od odbioru końcowego.
+2. Za każdy dzień zwłoki {{FIRMA|TRAKT-POL}} i Partner zapłacą karę w wysokości 0,1% wynagrodzenia brutto. Suma kar nie przekroczy 20% tego wynagrodzenia.
+
+§ 7. Komunikacja
+Koordynator Zamawiającego: {{TELEFON|59 555 14 02}} wew. 31, {{EMAIL|p.mielewczyk@powiatbrzezinski.example}}.
+Biuro budowy: {{TELEFON|+48 606 555 370}}, {{EMAIL|budowa1187@traktpol.example}}.
+Zgłoszenia awarii poza godzinami pracy przyjmuje {{OSOBA|R. Cyman}}, tel. {{TELEFON|606 555 371}}.
+
+§ 8. Postanowienia końcowe
+1. Zmiany umowy są dopuszczalne w przypadkach określonych w jej załączniku nr 4.
+2. Spory rozpozna sąd powszechny właściwy dla siedziby Zamawiającego.
+3. Umowę sporządzono w czterech egzemplarzach.
+
+ZAMAWIAJĄCY                              WYKONAWCA
+{{OSOBA|Bożena Szulc}}                             {{OSOBA|Robert Wilczek}}
+{{OSOBA|Leszek Kiedrowski}}

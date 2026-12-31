@@ -1,0 +1,58 @@
+# Dane przykładowe: fikcyjna umowa, rodzaj: aneks do umowy najmu powierzchni magazynowej
+
+ANEKS NR 2
+do umowy najmu powierzchni magazynowej nr {{NIE|MAG/077/2023}} z dnia 14 listopada 2023 r.
+
+zawarty w Katowicach w dniu 30 listopada 2026 r. pomiędzy:
+
+{{FIRMA|Silesia Dok Magazyny S.A.}} z siedzibą w Katowicach, {{ADRES|ul. Lotnisko 81, 40-271 Katowice}}, wpisaną do rejestru przedsiębiorców KRS pod nr {{KRS|0000300708}}, NIP {{NIP|876-767-41-02}}, REGON {{REGON|850952372}}, reprezentowaną przez pełnomocnika {{OSOBA|Karolinę Dudę-Szymańską}},
+zwaną dalej „{{NIE|Wynajmującym}}”,
+
+a
+
+{{FIRMA|FHU „Gwóźdź i Spółka” Adam Gwóźdź}}, {{ADRES|ul. Przemysłowa 4, 41-103 Siemianowice Śląskie}}, NIP {{NIP|277-136-64-21}}, REGON {{REGON|263908320}}, reprezentowaną przez właściciela {{OSOBA|Adama Gwoździa}},
+zwaną dalej „Najemcą”.
+
+Zważywszy, że:
+a) strony łączy umowa najmu 640 m² powierzchni magazynowej w hali C przy {{ADRES|ul. Lotnisko 81}},
+b) aneksem nr 1 z dnia 2 grudnia 2024 r. przedłużono okres najmu do 31 grudnia 2026 r.,
+c) Najemca chce powiększyć zajmowaną powierzchnię i dalej z niej korzystać,
+
+strony postanawiają, co następuje:
+
+§ 1
+
+W umowie wprowadza się następujące zmiany:
+
+1. § 1 ust. 2 otrzymuje brzmienie: „Przedmiotem najmu jest powierzchnia magazynowa o wielkości 910 m², położona w hali C, sektory 4–6, wraz z dwoma dokami przeładunkowymi oraz pomieszczeniem biurowym nr 12.”
+
+2. § 3 ust. 1 otrzymuje brzmienie: „Umowa zostaje zawarta na czas oznaczony do dnia {{NIE|31 grudnia 2029 r.}}”
+
+3. § 5 ust. 1 otrzymuje brzmienie: „Czynsz najmu wynosi {{NIE|23 660,00 zł netto}} miesięcznie. Do kwoty tej dolicza się podatek od towarów i usług w obowiązującej wysokości.”
+
+4. § 5 ust. 4 otrzymuje brzmienie: „Czynsz i opłaty eksploatacyjne Najemca wpłaca na rachunek nr {{IBAN|31 1159 3741 0089 5288 6514 7622}} do 10. dnia miesiąca.”
+
+5. W § 11 dotychczasowe osoby kontaktowe zastępuje się następującymi:
+   – za Wynajmującego: {{OSOBA|Mateusz Kania}}, administrator hali, tel. {{TELEFON|+48 32 555 66 07}}, {{EMAIL|m.kania@silesiadok.example}},
+   – za Najemcę: {{OSOBA|Danuta Gwóźdź}}, tel. {{TELEFON|504 555 877}}, {{EMAIL|biuro@gwozdzispolka.example}}.
+   Pan {{OSOBA|Zenon Mucha}}, wskazany w umowie jako poprzedni administrator, nie jest już uprawniony do składania oświadczeń w imieniu {{FIRMA|Silesia Dok}}.
+
+§ 2
+
+1. Najemca uzupełni kaucję do wysokości dwumiesięcznego czynszu w terminie do 15 grudnia 2026 r.
+2. Dodatkowa powierzchnia zostanie wydana 2 stycznia 2027 r. na podstawie protokołu podpisanego przez {{OSOBA|Mateusza Kanię}} i przedstawiciela Najemcy.
+3. Koszt demontażu ściany działowej między sektorami 5 i 6 ponosi Wynajmujący. Prace wykona {{FIRMA|Stalmont}} w grudniu 2026 r.
+4. Najemca dostosuje polisę ubezpieczeniową do powiększonej powierzchni i przekaże jej kopię p. {{OSOBA|Kani}} przed dniem wydania.
+5. Do czasu wydania dodatkowej powierzchni czynsz nalicza się według dotychczasowej stawki. Po tym dniu Najemca nie może powoływać się na nieprzygotowanie własnych regałów jako podstawę obniżenia czynszu.
+
+§ 3
+
+1. Pozostałe postanowienia umowy nie ulegają zmianie.
+2. Najemca potwierdza, że nie zgłasza roszczeń związanych z dotychczasowym okresem najmu. Pan {{OSOBA|Gwóźdź}} oświadcza, że stan hali jest mu znany.
+3. Aneks wchodzi w życie z dniem 1 stycznia 2027 r., z wyjątkiem § 1 pkt 5, który obowiązuje od dnia podpisania.
+4. W zakresie nieuregulowanym stosuje się {{NIE|art. 659 i następne Kodeksu cywilnego}}.
+5. Aneks sporządzono w dwóch egzemplarzach, po jednym dla każdej ze stron.
+
+WYNAJMUJĄCY                                 NAJEMCA
+
+{{OSOBA|K. Duda-Szymańska}}                           {{OSOBA|Adam Gwóźdź}}
