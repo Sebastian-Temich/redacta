@@ -50,3 +50,4 @@ Plik wspólny. Aktualizuje go wyłącznie orkiestrator przez `shctl task close`.
 - #108: QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E (PR #109)
 - #112: Przycisk na wstążce Worda nazywa się „Sprawdź dokument” (PR #113)
 - #111: Panel ISKT pokazuje dane od razu i wysyła mniej zapytań (PR #114)
+- #115: Porównanie wykrywania danych: reguły, model i oba razem (PR #117)

@@ -4,11 +4,11 @@ tryb: M
 cykl: "M4-anonimizacja"
 etap_opis: "Specyfikacja"
 postep_etapy: "0/5"
-postep_zadania: "0/1"
+postep_zadania: "1/1"
 czeka_na_ciebie: 1
 eskalacje: 0
 nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)"
-ostatnia_synchronizacja: 2026-12-31T18:03:25Z
+ostatnia_synchronizacja: 2026-12-31T18:36:22Z
 ---
 
 # redacta
@@ -19,27 +19,24 @@ ostatnia_synchronizacja: 2026-12-31T18:03:25Z
 
 - **Etap:** Specyfikacja
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
-- **Postęp:** Etapy 0/5 · Zadania 0/1 w bieżącym zleceniu (łącznie 47)
-- **Co się dzieje:** #115 Porównanie wykrywania danych: reguły, model i oba razem (worker, od 32 min)
+- **Postęp:** Etapy 0/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 47)
+- **Co się dzieje:** etap specyfikacja w review
 - **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)
-- **Szacowany czas:** ok. 50 min pracy agentów (1 zadań, średnio 50 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Specyfikacja (PR #116, review PASS) (czeka 24 min)  
+1. Akceptacja: Specyfikacja (PR #116, review PASS) (czeka 57 min)  
    Wpisz orkiestratorowi: `akceptuję specyfikacja PR #116`
 
 ## Zadania
 
-### W realizacji (1)
+Nic w toku.
 
-| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
-|---|---|---|---|---|---|---|
-| #115 Porównanie wykrywania danych: reguły, model i oba razem | 9 Wykrywanie danych | worker | 1 | - | - | 32 min |
+### Zrobione w bieżącym zleceniu (1)
 
-### Zrobione w bieżącym zleceniu (0)
-
-Jeszcze nic.
+| Zadanie | Kamień | PR |
+|---|---|---|
+| #115 Porównanie wykrywania danych: reguły, model i oba razem | 9 Wykrywanie danych | #117 |
 
 Wcześniejsze zlecenia (46 zadań): [Historia](historia.md).
 

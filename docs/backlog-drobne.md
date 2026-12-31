@@ -191,3 +191,7 @@ Plik wspólny, aktualizuje orkiestrator. Zgłoszenia ⚪ z review i „Drobne uw
 | 2026-12-31 | review PR #113 | Zdanie „przed próbą w Wordzie przejdź przez następną część” wskazywało na „Przegląd ogólny z pliku”, a po dodaniu kroku 9 następna jest podmiana wtyczki. Zamień „następną część” na odnośnik do „Przegląd ogólny z pliku”. (`docs/wydanie/techniczna/pokaz.md:209`) | otwarta |
 | 2026-12-31 | T-111 | Otwarcie „Zmień” na „Dokumentach testowych” pobiera dokument, a potem wersję listy. Wersja mogłaby wychodzić razem z dokumentem, bo listę zna już wiersz tabeli. | otwarta |
 | 2026-12-31 | T-111 | Licznik oczekujących jest odczytywany przy każdej zmianie strony. | otwarta |
+| 2026-12-31 | T-115 | Reguły nie znajdują telefonów stacjonarnych („41 555 01 20”): to 27 z 30 numerów pominiętych na umowach przez A. Pozostałe trzy to komórka z kropkami, komórka z „0048” i dowód z błędną sumą. | otwarta |
+| 2026-12-31 | T-115 | Nazwy gmin, szkół i bibliotek są najczęstszym pominięciem wariantu C. Słownik nazw jednostek publicznych mógłby pomóc. | otwarta |
+| 2026-12-31 | T-115 | Umów z `umowy/` nie można użyć jako niezależnego sprawdzianu poprawek zrobionych na podstawie tego raportu. | otwarta |
+| 2026-12-31 | T-115 | `umowy/README.md` wspomina skrypty `narzedzia/`, których nie ma w repo. README pomiaru to wyjaśnia. | otwarta |

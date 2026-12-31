@@ -50,6 +50,7 @@ Plik wspólny, aktualizuje orkiestrator. Pomiar poglądowy, służy też do por�
 | #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | M | 50min | 1 | 1 | 0 | PR #109, pytania: 1 |
 | #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | S | 59min | 1 | 1 | 0 | PR #113 |
 | #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | S | 1h 1min | 1 | 2 | 0 | PR #114 |
+| #115 Porównanie wykrywania danych: reguły, model i oba razem | M | 1h 4min | 1 | 2 | 1 | PR #117 |
 
 Eskalacje nie liczą pytań workera (`shctl escalate --typ pytanie`): są w „Uwagach” jako „pytania: N”.
 
@@ -106,3 +107,4 @@ według przyczyny: wymaganie, kod, test, design.
 | QA M8 | 1 | 0 | 2 | 0 | 0 |
 | review PR #113 (#112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument”) | 0 | 2 | 0 | 0 | 0 |
 | review PR #114 (#111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań) | 0 | 1 | 0 | 0 | 0 |
+| review PR #117 (#115 Porównanie wykrywania danych: reguły, model i oba razem) | 0 | 3 | 0 | 0 | 0 |

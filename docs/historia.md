@@ -91,10 +91,11 @@ zadań `scripts/sync-status.sh`.
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->
 
-## Wszystkie zadania zrobione (46)
+## Wszystkie zadania zrobione (47)
 
 | Zadanie | Cykl | Kamień | PR | Zamknięte |
 |---|---|---|---|---|
+| #115 Porównanie wykrywania danych: reguły, model i oba razem | M4-anonimizacja | 9 Wykrywanie danych | #117 | 2026-12-31 |
 | #111 Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | M3-sprawdz-dokument · S | - | #114 | 2026-12-31 |
 | #112 Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | M3-sprawdz-dokument · S | - | #113 | 2026-12-31 |
 | #108 QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | M3-sprawdz-dokument | 8 Sprawdź dokument | #109 | 2026-12-30 |

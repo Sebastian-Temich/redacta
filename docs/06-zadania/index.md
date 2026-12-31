@@ -51,7 +51,7 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #108 | QA M8: pojedyncze zapytania do lokalnego API stoją ponad 5 s i psują testy E2E | done | 1 | 8 Sprawdź dokument | #109 merged | pass |
 | #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | done | 2 | - | #114 merged | pass |
 | #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | done | 1 | - | #113 merged | pass |
-| #115 | Porównanie wykrywania danych: reguły, model i oba razem | in-progress | 1 | 9 Wykrywanie danych | - | - |
+| #115 | Porównanie wykrywania danych: reguły, model i oba razem | done | 2 | 9 Wykrywanie danych | #117 merged | pass |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
