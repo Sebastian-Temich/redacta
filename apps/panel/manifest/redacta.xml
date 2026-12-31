@@ -7,7 +7,7 @@
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
   xsi:type="TaskPaneApp">
   <Id>5e0b6d0c-8a0f-4b57-9c2e-3f1f6f0a7d41</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.0.1.0</Version>
   <ProviderName>ISKT</ProviderName>
   <DefaultLocale>pl-PL</DefaultLocale>
   <DisplayName DefaultValue="Redacta"/>
@@ -102,7 +102,7 @@
       <bt:ShortStrings>
         <bt:String id="Karta.Etykieta" DefaultValue="Redacta"/>
         <bt:String id="Grupa.Etykieta" DefaultValue="Umowa"/>
-        <bt:String id="Sprawdz.Etykieta" DefaultValue="Sprawdź zgodność"/>
+        <bt:String id="Sprawdz.Etykieta" DefaultValue="Sprawdź dokument"/>
         <bt:String id="Start.Tytul" DefaultValue="Redacta jest gotowa"/>
         <!-- proba:start -->
         <bt:String id="Proba.Etykieta" DefaultValue="Próba"/>
@@ -110,7 +110,7 @@
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="Sprawdz.Opis" DefaultValue="Otwiera panel Redacty obok dokumentu."/>
-        <bt:String id="Start.Opis" DefaultValue="Otwórz kartę Redacta i wybierz Sprawdź zgodność."/>
+        <bt:String id="Start.Opis" DefaultValue="Otwórz kartę Redacta i wybierz Sprawdź dokument."/>
         <!-- proba:start -->
         <bt:String id="Proba.Opis" DefaultValue="Otwiera listę prób technicznych. Tylko na dokumentach przykładowych."/>
         <!-- proba:koniec -->

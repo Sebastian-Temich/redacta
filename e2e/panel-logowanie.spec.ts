@@ -184,10 +184,10 @@ test('W-03/K1, K7: zaproszona osoba zakłada konto i z przycisku na wstążce do
     await expect(page.locator('#dostep')).toHaveText('Aktywny');
   });
 
-  await test.step('przycisk „Sprawdź zgodność” otwiera logowanie', async () => {
+  await test.step('przycisk „Sprawdź dokument” otwiera logowanie', async () => {
     const manifest = readFileSync(path.join(import.meta.dirname, '../apps/panel/manifest/redacta.xml'), 'utf8');
     const zasob = (wzor: RegExp) => wzor.exec(manifest)?.[1];
-    expect(zasob(/DefaultValue="(Sprawdź zgodność)"/)).toBeTruthy();
+    expect(zasob(/DefaultValue="(Sprawdź dokument)"/)).toBeTruthy();
     const adres = new URL(zasob(/<bt:Url id="[^"]+" DefaultValue="([^"]*\/panel\/)"/)!);
     await otworzWAtrapieWorda(page);
     await page.goto(`${adres.pathname}${adres.search}`);

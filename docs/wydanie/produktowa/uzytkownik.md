@@ -76,9 +76,9 @@ Czekając, możesz wybrać „Wypróbuj tryb demo”. Prośba bez odpowiedzi zni
 Wtyczkę instaluje informatyk albo osoba prowadząca pokaz. Kroki są na stronie „Jak zainstalować Redactę w Wordzie”, do której prowadzi odnośnik z konta.
 
 1. Otwórz w Wordzie fikcyjny dokument.
-2. Na karcie „Redacta” wybierz „Sprawdź zgodność”. Obok dokumentu otworzy się panel.
+2. Na wstążce Worda otwórz kartę „Redacta” i wybierz „Sprawdź dokument”. Obok dokumentu otworzy się panel.
 3. Zaloguj się tym samym e-mailem i hasłem co w serwisie. Przy pierwszym logowaniu na tym komputerze wpisz też kod z wiadomości.
-4. Wybierz „Sprawdź dokument”.
+4. W panelu wybierz „Sprawdź dokument”.
 5. Wybierz sposób sprawdzenia:
 
    | Wybór | Co dostaniesz | Kiedy |
