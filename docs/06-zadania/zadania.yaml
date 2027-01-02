@@ -1,0 +1,170 @@
+# Plan: docs/04-plan/plan.md w rewizji c0d452b, rozpisano 2027-01-02 (UTC)
+# Ścieżki designu są względem docs/00-intake/zrodla/anonimizacja/. Gdy plansza różni się od karty, wygrywa karta.
+# Kod, testy, raporty i zrzuty używają wyłącznie zmyślonych danych. Nikt nie uruchamia lokalnej bazy (shctl db): ma dane
+# właściciela. E2E sprawdza CI. Teksty ekranów nie obiecują pełnej anonimizacji.
+# Kryteria ręczne W-09/K12 i W-26/K10 sprawdza właściciel przed odbiorem (plan, „Zadania właściciela”).
+zadania:
+  - id: T36
+    tytul: Wykrywanie danych regułami z pomiarem na nowych umowach
+    cel: >-
+      Panel dostaje jeden pakiet, który znajduje osoby, firmy, adresy i numery w tekście, łączy formy nazwisk i nadaje
+      etykiety (W-09, ADR-013). Karta: docs/00-intake/funkcje/W-09.md; kryteria W-09/K1, K7, K8, K11 i K14. Design: brak,
+      bez ekranów. Kolejność prac: najpierw przeniesienie i poprawa reguł na tekstach z #115, commit i push, potem koniec
+      tury z informacją, że reguły są gotowe. Dopiero wtedy orkiestrator wkłada nowe umowy do build/materialy/umowy-2 w
+      worktree. Po ich otwarciu reguł już nie poprawiasz. Wynik powyżej 10% nie blokuje zadania: podajesz go wprost, a
+      decyduje właściciel. Poza zakresem: model, ekrany (T38) i kopia pliku (T37).
+    kryteria:
+      - "packages/anonimizacja eksportuje z src/index.ts wykrywanie, łączenie i rozłączanie pozycji, dodanie danej przez użytkownika i nadawanie etykiet, bez Worda, sieci i magazynu; przeniesione są tylko pliki z ADR-013, z licencją, autorami i listą zmian, a `pnpm porownanie` mierzy ten pakiet obok wersji sprzed zmian (test jednostkowy wchodzi przez src/index.ts)"
+      - "W-09/K1 i W-09/K14: Given poprawne PESEL, NIP, REGON, IBAN, KRS, e-mail i telefon oraz PESEL z błędną cyfrą, when działa wykrywanie, then jest siedem pozycji z właściwym rodzajem, a błędny PESEL ma oznaczenie „do sprawdzenia” i jest domyślnie ukryty (test jednostkowy)"
+      - "W-09/K7 i W-09/K11: Given fikcyjna umowa z dwiema osobami, firmą i adresem, when działa wykrywanie, then są wszystkie cztery pozycje; „Jan Kowalski” i „Janowi Kowalskiemu” mają jedną etykietę, osoby o różnych imionach nie są łączone, a nazwisko w nazwie firmy nie jest osobną pozycją (test jednostkowy)"
+      - "Pozycje wskazują miejsca w oryginalnym tekście także przy znakach złożonych (NFC), etykiety omijają nazwy, które już są w tekście, a umowa 60-stronicowa jest przeszukana w czasie podanym w raporcie (test jednostkowy i pomiar)"
+      - "W-09/K8: Given co najmniej 20 nowych umów otwartych po commicie z regułami, when `pnpm porownanie` mierzy je raz zasadami z #115, then docs/04-plan/porownanie-wykrywania.md ma wynik przed poprawkami i po nich na obu zbiorach, SHA commita z regułami i jawne porównanie z progiem 10%, a po tym commicie reguły się nie zmieniły (raport i git diff)"
+    pliki:
+      - packages/anonimizacja/
+      - scripts/porownanie-wykrywania/
+      - docs/04-plan/porownanie-wykrywania.md
+      - eslint.config.js
+    testy: pnpm lint && pnpm typecheck && pnpm test packages/anonimizacja scripts/porownanie-wykrywania && pnpm build
+    zaleznosci: []
+    milestone: 10 Anonimizacja dokumentu
+    typ: feature
+    kategoria: backend
+    stack: []
+    db_migracja: false
+
+  - id: T37
+    tytul: Kopia dokumentu .docx bez danych i kontrola zapisanego pliku
+    cel: >-
+      Z pakietu .docx powstaje kopia do pracy z AI albo do publikacji, a przed oddaniem jest sprawdzana od nowa (W-26,
+      ADR-014). Karta: docs/00-intake/funkcje/W-26.md; kryteria W-26/K1, K2, K5 i K9. Design: brak, bez ekranów. Moduł
+      dostaje listę danych z formami i etykietami przez własny typ wejścia, więc nie czeka na T36. Ekran próby dalej
+      używa zamienWPakiecie. Poza zakresem: ekran i oddanie pliku użytkownikowi (T38), klucz (T38), wykrywanie (T36).
+    kryteria:
+      - "apps/panel/src/kopia/index.ts eksportuje odczyt tekstu do wykrywania (po przyjęciu wstawień, bez usunięć), utworzenie obu rodzajów kopii i kontrolę; wykrywanie i zamiana widzą ten sam tekst, a wynik mówi o obrazach i załącznikach oraz podaje dane potrzebne do klucza z ADR-015; kopia do pracy z AI ma ukryty losowy znacznik na początku i na końcu treści, a kopia do publikacji go nie ma (test jednostkowy wchodzi przez index.ts)"
+      - "W-26/K1: Given dokument z daną w każdej części z tabeli ADR-014, when powstaje kopia, then żadna rozpakowana część nie ma ukrytej wartości, komentarzy, historii, autora ani właściwości, a struktura pliku i odwołania są poprawne (test na rozpakowanym pliku)"
+      - "W-26/K2 i W-26/K9: Given nazwisko w trzech fragmentach formatowania, when powstaje kopia, then jest ukryte w całości, układ akapitu zostaje, a bajty oryginału są identyczne przed i po (test jednostkowy)"
+      - "W-26/K5: Given podstawiony błąd zamiany, when działa kontrola, then wynik nie ma pliku, tylko rodzaj danych bez wartości; kontrola ma własny odczyt i nie woła funkcji zamiany (test jednostkowy)"
+      - "Zasada dopasowania z ADR-014 ma wspólny zestaw przykładów dla zamiany i kontroli: „Maj” i „Zając” obok zwykłych słów, odznaczona firma z ukrytym nazwiskiem i to samo nazwisko pominięte gdzie indziej, numer z odstępami i bez (test jednostkowy)"
+      - "W zakładkach, kodach pól, atrybutach i adresach wielkość liter nie ma znaczenia, a podkreślenie, myślnik i brak odstępu liczą się jak spacja („Jan_Kowalski”, „/jan-kowalski”); ukryte nazwisko zapisane w treści małymi literami daje ostrzeżenie zamiast blokady; pakiet uszkodzony albo za duży daje błąd bez kopii (test jednostkowy)"
+    pliki:
+      - apps/panel/src/kopia/
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: []
+    milestone: 10 Anonimizacja dokumentu
+    typ: feature
+    kategoria: bezpieczenstwo
+    stack: [react]
+    db_migracja: false
+
+  - id: T38
+    tytul: Ekran „Anonimizuj dokument” z listą danych i gotową kopią
+    cel: >-
+      Użytkownik sprawdza listę danych i tworzy kopię do pracy z AI albo do publikacji (W-09, W-26, ADR-013, ADR-014,
+      ADR-015). Karty: docs/00-intake/funkcje/W-09.md i W-26.md; kryteria W-09/K2, K5, K9, K10, K15 oraz W-26/K4 i K8.
+      Design: word-PanelStart.png, word-PanelAnonimizacja.png, word-PanelKopiaAI.png, word-PanelKopiaBIP.png; łączenie
+      pozycji, wybór rodzaju, potwierdzenie i licencje z istniejących komponentów. Przycisk usuwania klucza na ekranie
+      gotowej kopii i „Przywróć dane” dodaje T39; do tego czasu ekran ich nie pokazuje. Poza zakresem: wysyłka do oceny
+      AI, model, przywracanie.
+    kryteria:
+      - "Z ekranu startowego „Anonimizuj dokument” prowadzi do #/anonimizacja i gotowej kopii, także po wygaśnięciu licencji i bez liczenia w demo; stany i teksty z kart, klawiatura, fokus, axe i szerokość panelu są sprawdzone (e2e panel-anonimizacja.spec.ts wchodzi z ekranu startowego)"
+      - "W-09/K2 i W-09/K10: Given nazwisko w 4 miejscach, when użytkownik doda je zaznaczeniem, then wszystkie mają jedną etykietę; pozycje można odznaczać i łączyć, komunikat o niepełnej liście z ADR-013 jest widoczny zawsze, a zmiana listy zeruje potwierdzenie, bez którego kopia nie powstaje; ekran ostrzega, że ukryta dana zostanie w nazwie odznaczonej pozycji („Jan Kowalski Usługi”), i pokazuje ostrzeżenie z T37 o nazwisku małymi literami (test komponentu i e2e)"
+      - "W-09/K5 i W-26/K4: Given panel zamknięty przed utworzeniem kopii albo kopia do publikacji, when przeszukamy magazyn i plik, then nie ma mapy etykiet, klucza ani wspólnych numerów (e2e)"
+      - "W-26/K8: Given klucz starszy niż 30 dni, when panel się otwiera, then klucz znika przed logowaniem; klucz powstaje po kontroli kopii i przed oddaniem pliku, widzi go tylko konto, które utworzyło kopię, a pełny magazyn oznacza brak kopii do pracy z AI (test jednostkowy i e2e)"
+      - "Kopia do pracy z AI otwiera się jako nowy dokument, a w Wordzie w przeglądarce i przy błędzie jest pobierana; kopia do publikacji jest zawsze pobierana, a nazwy plików są stałe (test komponentu i e2e)"
+      - "W-09/K9 i W-09/K15: Given całe tworzenie kopii, when nagrywamy ruch, then nie wychodzi fragment dokumentu ani klucza; „Moje konto” → „Licencje” pokazuje autora i licencję reguł (e2e)"
+    pliki:
+      - apps/panel/src/
+      - apps/panel/package.json
+      - e2e/panel-anonimizacja.spec.ts
+      - e2e/panel-start.spec.ts
+      - e2e/panel-konto.spec.ts
+      - e2e/atrapy/
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: [T36, T37, T40]
+    milestone: 10 Anonimizacja dokumentu
+    typ: feature
+    kategoria: frontend
+    stack: [react]
+    db_migracja: false
+
+  - id: T39
+    tytul: Przywracanie danych w dokumencie i usuwanie kluczy
+    cel: >-
+      Po pracy z AI użytkownik zamienia etykiety na prawdziwe dane, a niepotrzebne klucze usuwa (W-26, ADR-015). Karta:
+      docs/00-intake/funkcje/W-26.md; kryteria W-26/K3, K6, K7, K11 i K12. Design: word-PanelStart.png,
+      word-PanelPrzywroc.png, word-PanelKopiaAI.png; usuwanie klucza, wybór kopii i wynik częściowy opisują karta i
+      ADR-015. Poza zakresem: zamiana przez nowy dokument, szyfrowanie klucza, próba w prawdziwym Wordzie (właściciel).
+    kryteria:
+      - "Z ekranu startowego i z gotowej kopii „Przywróć dane” prowadzi do #/przywracanie; stany i teksty z karty, klawiatura, fokus i axe są sprawdzone, funkcja działa po wygaśnięciu licencji (e2e panel-przywracanie.spec.ts wchodzi z ekranu startowego)"
+      - "W-26/K3: Given kopia z odmienionymi nazwiskami i dwoma różnymi akapitami, które w kopii są takie same, when użytkownik przywraca dane, then tekst akapitów w treści, tabeli, nagłówku pierwszej strony, stopce i przypisie jest identyczny z oryginałem; zmieniony akapit dostaje formę podstawową i prośbę o sprawdzenie (test na atrapie Worda)"
+      - "Given etykieta w polu tekstowym bez WordApiDesktop 1.2, when kończy się zamiana, then ponowny odczyt całego pliku daje wynik częściowy z tekstem z ADR-015 i daną obok; śledzenie zmian wraca do poprzedniego stanu także po błędzie (test jednostkowy i komponentu)"
+      - "W-26/K7: Given odpowiedź AI z nieznaną etykietą, „OSOBA 1” i „[osoba_1]”, when działa przywracanie, then jednoznaczne wracają, nieznana jest wymieniona, a OSOBA_1 nie pasuje do OSOBA_10; bez znacznika kopii użytkownik wybiera kopię i widzi listę przed zamianą (test jednostkowy i e2e)"
+      - "W-26/K11 i W-26/K12: Given klucze dwóch kopii, when użytkownik usuwa jeden, then tylko druga kopia daje się przywrócić, a pierwsza pokazuje brak klucza bez proponowania innych; usunięcie wszystkich czyści magazyn, a „Anuluj” nic nie zmienia (e2e)"
+      - "W-26/K6: Given przebieg od listy danych do przywrócenia i usunięcia klucza, when nagrywamy ruch, then nie wychodzi żaden fragment dokumentu ani klucza, także w logach (e2e)"
+    pliki:
+      - apps/panel/src/
+      - e2e/panel-przywracanie.spec.ts
+      - e2e/panel-start.spec.ts
+      - e2e/atrapy/
+    testy: pnpm lint && pnpm typecheck && pnpm test apps/panel && pnpm build
+    zaleznosci: [T38]
+    milestone: 10 Anonimizacja dokumentu
+    typ: feature
+    kategoria: frontend
+    stack: [react]
+    db_migracja: false
+
+  - id: T40
+    tytul: Niedokończone miejsca w wyniku i raporcie
+    cel: >-
+      Po sprawdzeniu dokumentu użytkownik widzi miejsca, których ktoś nie uzupełnił, i przechodzi do nich w Wordzie
+      (W-27). Karta: docs/00-intake/funkcje/W-27.md; kryteria W-27/K1–K5. Design: word-PanelRaport.png; sekcja pod
+      wynikami z istniejących komponentów. Najpierw podziel testy E2E w CI na trzy części, bo dwie są blisko limitu
+      czasu. Poza zakresem: uzupełnianie miejsc, blokowanie raportu, katalog apps/panel/src/kopia/ (T37).
+    kryteria:
+      - "W-27/K1 i W-27/K3: Given „[data]”, „[nazwa usługi]”, „____”, „……” i „do uzupełnienia”, when działa silnik, then jest pięć miejsc; „art. 28 ust. 3 lit. a [RODO]”, „[1]”, „[…]” i linia na podpis nie są na liście (test jednostkowy); kopia silnika dla API jest odświeżona bez zmiany zachowania API"
+      - "„Sprawdź dokument” → wynik pokazuje pod wynikami „Niedokończone miejsca: N”, kliknięcie przechodzi do miejsca w Wordzie, zmieniony tekst daje komunikat z karty, a bez miejsc nie ma sekcji (e2e panel-miejsca.spec.ts wchodzi z ekranu startowego)"
+      - "W-27/K2: Given wzór z nawiasem wstawiony przez Redactę, when użytkownik go nie uzupełni, then miejsce jest na liście, a po uzupełnieniu i ponownym sprawdzeniu znika (e2e)"
+      - "W-27/K4: Given niedokończone miejsca, when użytkownik tworzy raport, then widzi przypomnienie z karty, a raport DOCX i PDF podaje ich liczbę (test jednostkowy i e2e)"
+      - "W-27/K5: Given całe sprawdzenie i raport, when nagrywamy ruch, then treść miejsc nie wychodzi (e2e)"
+      - "Job e2e ma trzy części na przeglądarkę, każdy test działa dokładnie w jednej, artefakty mają osobne nazwy, limity kroków zostają, a raport podaje czas każdej części (CI na PR)"
+    pliki:
+      - packages/silnik/
+      - supabase/functions/_shared/
+      - apps/panel/src/ekrany/wyniki/
+      - apps/panel/src/ekrany/raport/
+      - apps/panel/src/raport/
+      - apps/panel/src/sprawdzenie/
+      - apps/panel/src/odczyt/
+      - e2e/panel-miejsca.spec.ts
+      - e2e/panel-raport.spec.ts
+      - .github/workflows/ci.yml
+    testy: pnpm lint && pnpm typecheck && pnpm test packages/silnik apps/panel && pnpm build
+    zaleznosci: []
+    milestone: 10 Anonimizacja dokumentu
+    typ: feature
+    kategoria: frontend
+    stack: [react]
+    db_migracja: false
+
+  - id: T41
+    tytul: Dokumentacja anonimizacji i scenariusz pokazu
+    cel: >-
+      Użytkownik i właściciel mają opis nowych funkcji i kroki odbioru w Wordzie (W-09, W-26, W-27). Karty:
+      docs/00-intake/funkcje/. Scenariusze O-26–O-33 z docs/04-plan/plan.md. Poza zakresem: zmiany kodu i strony
+      informacyjnej, obietnice pełnej anonimizacji.
+    kryteria:
+      - "docs/wydanie/produktowa/uzytkownik.md opisuje listę danych, obie kopie, przywracanie, klucz na 30 dni, usuwanie kluczy i niedokończone miejsca, z ograniczeniami: lista może być niepełna, obrazy nie są sprawdzane, pola tekstowe w Wordzie w przeglądarce trzeba uzupełnić ręcznie (lista w raporcie zadania: punkt i sekcja)"
+      - "docs/wydanie/techniczna/pokaz.md ma kroki O-26–O-33 na zmyślonych danych; O-28 ma krok z polem tekstowym, a W-09/K12 i W-26/K10 mają miejsce na czas, pamięć i wynik próby w Wordzie na Macu i w przeglądarce (lista w raporcie zadania: każdy scenariusz i jego krok)"
+      - "README.md opisuje packages/anonimizacja i źródło reguł z licencją, a każda podana komenda i nazwa przycisku istnieje w kodzie (sprawdzenie w raporcie zadania)"
+    pliki:
+      - docs/wydanie/produktowa/
+      - docs/wydanie/techniczna/
+      - README.md
+    testy: bash scripts/check-dod.sh && pnpm lint
+    zaleznosci: [T36, T37, T38, T39, T40]
+    milestone: 10 Anonimizacja dokumentu
+    typ: docs
+    kategoria: frontend
+    stack: []
+    db_migracja: false
