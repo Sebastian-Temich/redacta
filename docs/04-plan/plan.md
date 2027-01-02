@@ -69,7 +69,7 @@ Szkielet projektu istnieje, więc kamień 10 zaczyna się od wykrywania i kopii 
 |---|---|---|
 | T36 | Pakiet wykrywania: przeniesione i poprawione reguły, łączenie form, pomiar na nowych umowach | od razu |
 | T37 | Kopia z pakietu .docx i kontrola zapisanego pliku | od razu |
-| T38 | Ekran listy danych, obie kopie, zapis klucza, licencje | T36, T37 |
+| T38 | Ekran listy danych, obie kopie, zapis klucza, licencje | T36, T37, T40 |
 | T39 | „Przywróć dane” i usuwanie kluczy | T38 |
 | T40 | Niedokończone miejsca w wyniku i raporcie; trzecia część testów E2E w CI | od razu |
 | T41 | Dokumentacja wydania i scenariusz pokazu | wszystkie |
@@ -80,7 +80,7 @@ T36, T37 i T40 idą równolegle, bo mają osobne pliki. Testy E2E w CI są blisk
 
 | Zadanie | Przed | Uwagi |
 |---|---|---|
-| Akceptacja planu | startem T36, T37 i T40 | |
+| Akceptacja planu | startem T36, T37 i T40 | Razem z nowym tekstem o etykietach, których Word nie zamienił (ADR-015) |
 | Decyzja o progu 10% | odbiorem | Tylko gdy poprawione reguły go nie spełnią (ADR-013) |
 | Próba obu kopii i przywracania w Wordzie na Macu i w przeglądarce | odbiorem | Scenariusze O-26–O-33, około godziny |
 | Próba w Wordzie na Windows | pierwszym klientem | Wymaga komputera z Windows |
@@ -95,7 +95,7 @@ Zadanie orkiestratora: co najmniej 20 nowych fikcyjnych umów, napisanych przez 
 | Same reguły nadal pomijają więcej niż 10% osób | Dane zostają w kopii, jeśli użytkownik ich nie doda | Poprawa i uczciwy pomiar na nowych umowach, stały komunikat o niepełnej liście, decyzja właściciela przed odbiorem; ADR-013 | worker T36 i właściciel |
 | Dane zostają w ukrytej części pliku | Ujawnienie danych po publikacji | Tabela części, niezależna kontrola, testy na rozpakowanym pliku; ADR-014 | worker T37 i reviewer |
 | Przywrócenie danych z innej kopii | Dane obcej osoby w dokumencie | Znacznik kopii, podgląd przed zamianą; ADR-015 | worker T39 |
-| Word nie zamieni części etykiet | Niepełne przywrócenie | Ponowny odczyt i prawdziwa liczba, próba w Wordzie; ADR-015 | worker T39 i właściciel |
+| Word nie zamieni części etykiet | Niepełne przywrócenie | Ponowny odczyt całego pliku i lista etykiet, które zostały, próba w Wordzie; ADR-015 | worker T39 i właściciel |
 | Klucz na wspólnym komputerze | Dostęp innej osoby do danych | Klucz tylko dla konta, 30 dni, usuwanie na żądanie; ADR-015 | worker T38, T39 |
 | Prawdziwy Word nie otworzy kopii | Funkcja bezużyteczna | Testy struktury pliku, druga droga przez pobranie, próba przed odbiorem | worker T37 i właściciel |
 | Cudzy kod z błędem albo bez oznaczenia licencji | Błędy, naruszenie licencji | Zwykłe review kodu, licencja i lista zmian; ADR-013 | worker T36 i reviewer |
