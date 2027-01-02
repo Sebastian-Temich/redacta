@@ -37,7 +37,7 @@ Stałe dla tego projektu, uzupełnia intake lub zadanie szkieletu:
 | Obszar | Wartość |
 |---|---|
 | Typ projektu | Wtyczka Office (Word) z serwisem i panelem ISKT; na razie wszystko lokalnie na iMacu |
-| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007): kolory, odstępy i czcionki w `src/zmienne.css` i `src/czcionki.css`, klasy w `src/klasy.css`, te same wartości dla Fluent UI w `src/index.ts`. PDF: pdfmake; odczyt .docx: fflate |
+| Framework | TypeScript, monorepo pnpm. Panel w Wordzie: Office.js, React, Fluent UI, Vite, klasyczny manifest XML. Serwis: Astro. Panel ISKT: React, Vite. API i baza: lokalny Supabase (Postgres, Auth, Edge Functions z Hono). Wspólny wygląd trzech aplikacji: `packages/wyglad` (ADR-007): kolory, odstępy i czcionki w `src/zmienne.css` i `src/czcionki.css`, klasy w `src/klasy.css`, te same wartości dla Fluent UI w `src/index.ts`. PDF: pdfmake; odczyt .docx: fflate. Wykrywanie danych: `packages/anonimizacja`, same reguły, bez modelu (ADR-013); kopia dokumentu i klucz tylko w panelu (ADR-014, ADR-015) |
 | Lokalna baza | **Ma dane właściciela.** `shctl db` uruchamia tu tylko właściciel albo orkiestrator, nigdy `reset`. Worker nie uruchamia żadnej komendy `shctl db`: migracje tylko poszerzają schemat, a sprawdza je job CI `baza` (ADR-008) |
 | Instalacja | `pnpm install --frozen-lockfile` |
 | Lint | `pnpm lint`, typy: `pnpm typecheck` |
