@@ -7,8 +7,8 @@ postep_etapy: "3/5"
 postep_zadania: "1/7"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Start #120, #121, #122"
-ostatnia_synchronizacja: 2027-01-02T15:23:31Z
+nastepny_krok: "Dokończenie #120, #121, #122"
+ostatnia_synchronizacja: 2027-01-02T15:24:48Z
 ---
 
 # redacta
@@ -20,8 +20,8 @@ ostatnia_synchronizacja: 2027-01-02T15:23:31Z
 - **Etap:** Realizacja, kamień 10 Anonimizacja dokumentu
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
 - **Postęp:** Etapy 3/5 · Zadania 1/7 w bieżącym zleceniu (łącznie 53)
-- **Co się dzieje:** nic w toku
-- **Następny krok:** Start #120, #121, #122
+- **Co się dzieje:** #120 Wykrywanie danych regułami z pomiarem na nowych umowach (worker, od 0 min); #121 Kopia dokumentu .docx bez danych i kontrola zapisanego pliku (worker, od 0 min); #122 Niedokończone miejsca w wyniku i raporcie (worker, od 0 min)
+- **Następny krok:** Dokończenie #120, #121, #122
 - **Szacowany czas:** ok. 1 h 42 min pracy agentów (6 zadań, średnio 51 min na zadanie, 3 równolegle; orientacyjnie)
 
 ## Czeka na Ciebie
@@ -30,13 +30,13 @@ Nic. Agenci pracują sami.
 
 ## Zadania
 
-### Gotowe do startu (3)
+### W realizacji (3)
 
-| Zadanie | Kamień | Zależności |
-|---|---|---|
-| #120 Wykrywanie danych regułami z pomiarem na nowych umowach | 10 Anonimizacja dokumentu | brak |
-| #121 Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | 10 Anonimizacja dokumentu | brak |
-| #122 Niedokończone miejsca w wyniku i raporcie | 10 Anonimizacja dokumentu | brak |
+| Zadanie | Kamień | Kto | Iteracja | PR | CI | Od |
+|---|---|---|---|---|---|---|
+| #120 Wykrywanie danych regułami z pomiarem na nowych umowach | 10 Anonimizacja dokumentu | worker | 1 | - | - | 0 min |
+| #121 Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | 10 Anonimizacja dokumentu | worker | 1 | - | - | 0 min |
+| #122 Niedokończone miejsca w wyniku i raporcie | 10 Anonimizacja dokumentu | worker | 0 | - | - | 0 min |
 
 ### Zaplanowane (3)
 

@@ -52,9 +52,9 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | done | 2 | - | #114 merged | pass |
 | #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | done | 1 | - | #113 merged | pass |
 | #115 | Porównanie wykrywania danych: reguły, model i oba razem | done | 2 | 9 Wykrywanie danych | #117 merged | pass |
-| #120 | Wykrywanie danych regułami z pomiarem na nowych umowach | todo | 0 | 10 Anonimizacja dokumentu | - | - |
-| #121 | Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | todo | 0 | 10 Anonimizacja dokumentu | - | - |
-| #122 | Niedokończone miejsca w wyniku i raporcie | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #120 | Wykrywanie danych regułami z pomiarem na nowych umowach | in-progress | 1 | 10 Anonimizacja dokumentu | - | - |
+| #121 | Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | in-progress | 1 | 10 Anonimizacja dokumentu | - | - |
+| #122 | Niedokończone miejsca w wyniku i raporcie | in-progress | 0 | 10 Anonimizacja dokumentu | - | - |
 | #123 | Ekran „Anonimizuj dokument” z listą danych i gotową kopią | todo | 0 | 10 Anonimizacja dokumentu | - | - |
 | #124 | Przywracanie danych w dokumencie i usuwanie kluczy | todo | 0 | 10 Anonimizacja dokumentu | - | - |
 | #125 | Dokumentacja anonimizacji i scenariusz pokazu | todo | 0 | 10 Anonimizacja dokumentu | - | - |
