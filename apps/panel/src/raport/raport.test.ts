@@ -16,6 +16,7 @@ import { utworzDocx } from './docx.ts';
 import { utworzPdf } from './pdf.ts';
 import { utworzRaport } from './raport.ts';
 import { tekstStron } from './tekstPdf.ts';
+import { przypomnienie } from './teksty.ts';
 
 const PUNKT = {
   id: 'dane', nazwa: 'Rodzaj danych', pytanie: 'Czy umowa podaje rodzaj danych?', podstawa: 'Art. 28 ust. 3 RODO',
@@ -96,6 +97,22 @@ it('przy wielu miejscach cytuje pięć i podaje, ile jest dalszych', () => {
   const { bloki } = raport(Array.from({ length: 8 }, (_, i) => `Akapit ${i}: kategorie danych.`));
   expect(bloki.filter((b) => b.styl === 'cytat')).toHaveLength(5);
   expect(bloki.at(-1)!.czesci[0]!.tekst).toBe('Dalsze miejsca z tym zapisem w dokumencie: 3.');
+});
+
+describe('niedokończone miejsca (W-27/K4)', () => {
+  it('raport podaje ich liczbę raz, także przy dwóch częściach, a bez nich nic nie pisze', () => {
+    const akapity = ['Umowa z dnia [data] podaje kategorie danych.', 'Cena: ____'];
+    const podane = (czesci: Biezace[]) => wiersze(utworzRaport(czesci, OPIS)).filter((w) => /niedokończon/i.test(w));
+    expect(podane([lista(akapity), przeglad(akapity)])).toEqual(['Niedokończone miejsca: 2']);
+    expect(podane([lista(['kategorie danych'])])).toEqual([]);
+  });
+
+  it.each([
+    [1, 'zostało 1 niedokończone miejsce'], [2, 'zostały 2 niedokończone miejsca'], [5, 'zostało 5 niedokończonych miejsc'],
+    [12, 'zostało 12 niedokończonych miejsc'], [21, 'zostało 21 niedokończonych miejsc'], [22, 'zostały 22 niedokończone miejsca'],
+  ])('przypomnienie odmienia liczbę %i', (ile, zdanie) => {
+    expect(przypomnienie(ile)).toBe(`W dokumencie ${zdanie}. Zapiszemy to w raporcie.`);
+  });
 });
 
 describe('części raportu (W-18/K9)', { timeout: 30_000 }, () => {

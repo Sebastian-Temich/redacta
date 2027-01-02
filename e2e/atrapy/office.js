@@ -119,6 +119,18 @@
 
   const kolekcja = (kontekst, elementy) => new Obiekt(kontekst, { items: elementy });
 
+  /** Jak w Wordzie: każde wystąpienie, a następne szukane jest dopiero za poprzednim. */
+  function wystapienia(akapit, od, koniec, szukany) {
+    const tekst = stan.akapity[akapit].slice(0, koniec);
+    const wynik = [];
+    for (let start = tekst.indexOf(szukany, od); start >= 0; start = tekst.indexOf(szukany, start + szukany.length)) {
+      const miejsce = { akapit, start, dlugosc: szukany.length };
+      znalezione.push(miejsce);
+      wynik.push(miejsce);
+    }
+    return wynik;
+  }
+
   /** Fragment akapitu; położenie jest znane dopiero po wykonaniu kolejki. */
   class Zakres extends Obiekt {
     constructor(kontekst, miejsce) {
@@ -128,6 +140,12 @@
     tekst() {
       const { akapit, start, dlugosc } = this.miejsce();
       return stan.akapity[akapit].slice(start, start + dlugosc);
+    }
+    search(szukany) {
+      return kolekcja(this.context, () => {
+        const { akapit, start, dlugosc } = this.miejsce();
+        return wystapienia(akapit, start, start + dlugosc, szukany).map((m) => new Zakres(this.context, () => m));
+      });
     }
     select() {
       this.context.zlec('select', () => {
@@ -253,13 +271,9 @@
     }
     search(szukany) {
       return kolekcja(this.context, () =>
-        stan.akapity.flatMap((a, akapit) => {
-          const start = a.indexOf(szukany);
-          const miejsce = { akapit, start, dlugosc: szukany.length };
-          if (start < 0) return [];
-          znalezione.push(miejsce);
-          return [new Zakres(this.context, () => miejsce)];
-        }),
+        stan.akapity.flatMap((a, akapit) =>
+          wystapienia(akapit, 0, a.length, szukany).map((m) => new Zakres(this.context, () => m)),
+        ),
       );
     }
     getComments() {

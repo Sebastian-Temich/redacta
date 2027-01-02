@@ -134,6 +134,25 @@ describe('W-07/K2: części, których nie sprawdzamy', () => {
     expect(czytajPakiet(pakiet).pominiete.ukryty).toBe(2);
   });
 
+  it('W-27/K2: tekst wstawiony w śledzonej zmianie jest osobno, bez usuniętego, przeniesionego i ukrytego, a ostrzeżenie się nie zmienia', () => {
+    const wZmianie = (znacznik: string, srodek: string) => `<w:${znacznik} w:id="1">${srodek}</w:${znacznik}>`;
+    const { fragmenty, zeWstawionymi, pominiete } = czytajPakiet(
+      plikDocx(
+        akapit(
+          bieg('Umowa z dnia ') + wZmianie('ins', bieg('[data]') + bieg('ukryte', '<w:vanish/>')) +
+            wZmianie('del', '<w:r><w:tab/><w:delText>jutra</w:delText></w:r>') + wZmianie('moveFrom', bieg('stąd')) + bieg('.'),
+        ) + wstawione('Nowy akapit') + usuniete('Dawny akapit'),
+        { 'word/comments.xml': komentarze('uwaga') },
+      ),
+    );
+    expect(fragmenty.map((f) => f.tekst)).toEqual(['Umowa z dnia .', 'uwaga']);
+    expect(zeWstawionymi!.map((f) => [f.tekst, f.czesc, f.akapit])).toEqual([
+      ['Umowa z dnia [data].', 'tresc', 0], ['Nowy akapit', 'tresc', 1], ['uwaga', 'komentarz', 0],
+    ]);
+    expect(pominiete).toMatchObject({ zmiany: 5, ukryty: 0 });
+    expect(czytajPakiet(plikDocx(zdanie('a') + usuniete('b')))).not.toHaveProperty('zeWstawionymi');
+  });
+
   it('zwykły dokument nie ma ostrzeżeń', () => {
     expect(czytajPakiet(plikDocx(zdanie('a'))).pominiete).toEqual({ zmiany: 0, pola: 0, ukryty: 0, zalaczniki: 0, nieodczytane: [] });
   });

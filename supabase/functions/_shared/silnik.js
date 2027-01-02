@@ -214,6 +214,106 @@ function rozpoznajRodzaj(akapity, listy) {
 		listy: mozliwe
 	};
 }
+// src/niedokonczone.ts
+/** Ograniczona długość: otwarty nawias bez zamknięcia nie może kazać czytać reszty dokumentu. */
+var NAWIAS = /\[([^[\]]{1,250})\]/g;
+/** Podkreślenia, także rozdzielone jak w dacie „__.__.____”. */
+var KRESKI = /_{2,}(?:[ \u00A0./-]{1,3}_{2,})*/g;
+var KROPKI = /[.…]{2,}|(?:[.…][ \u00A0]){4,}[.…]/g;
+/** „Wezwanie do uzupełnienia braków” to zwykłe zdanie, więc po tych słowach nie może stać to, co się uzupełnia. */
+var DO_UZUPELNIENIA = /(?<![\p{L}\p{N}])do\s+uzupełnienia(?![\p{L}\p{N}])(?!\s+(?!(?:przez|przed|po|później)(?!\p{L}))\p{L})/giu;
+/** Skróty aktów i instytucji, które w nawiasie są dopiskiem, a nie miejscem do wypełnienia. */
+var ZNANE_SKROTY = /^(?:RODO|GDPR|UODO|PUODO|EROD|TSUE|UE|EOG|AI Act|KC|KPC|KPA|KP|KK)$/;
+/** Inny skrót jest dopiskiem tylko zaraz po wskazaniu przepisu, np. „art. 5 ust. 1 [PZP]”, bo „[DATA]” też jest wielkimi literami. */
+var SKROT = /^\p{Lu}{2,6}$/u;
+var PO_PRZEPISIE = /(?:§|(?<!\p{L})(?:art|ust|pkt|lit)\.?)\s*[\p{L}\p{N}]{1,5}\)?\s*$/iu;
+var ODESLANIE = /^(?:§|(?:art|ust|pkt|lit|dz|zob|por|przyp|sic|dalej)(?!\p{L}))/iu;
+/** Etykieta z kopii do pracy z AI, np. OSOBA_1 (W-26). */
+var ETYKIETA = /^\p{Lu}+(?:_\p{Lu}+)*_\d+$/u;
+var RZYMSKA = /^(?:i{1,3}|iv|vi{0,3}|ix)$/i;
+/** „[…]” z kopii do publikacji i opuszczenie w cytacie. */
+var OPUSZCZENIE = /^(?:…|\.{3})$/;
+/** Sam podpis, a nie „podpisana” ani „podpisanie”. */
+var PODPIS = /(?<!\p{L})podpis(?:y|u|em|ów|om|ami|ach|owi)?(?!\p{L})/iu;
+var PODPIS_NA_POCZATKU = /^[\s(]*(?:(?:czytelny|data i|pieczęć i)\s+)?podpis(?:y|u|ów)?(?!\p{L})/iu;
+var LITERA = /\p{L}/u;
+/** Dłuższy akapit to zdanie umowy, a nie opis linii. */
+var NAJDLUZSZY_OPIS = 100;
+var dopasowania = (tekst, wzor) => [...tekst.matchAll(wzor)].map(({ 0: znaki, index }) => ({
+	start: index,
+	koniec: index + znaki.length
+}));
+function doWypelnienia(tresc, przed) {
+	const t = tresc.trim();
+	if (OPUSZCZENIE.test(t) || ODESLANIE.test(t) || ETYKIETA.test(t) || RZYMSKA.test(t) || PODPIS.test(t)) return false;
+	if (ZNANE_SKROTY.test(t) || SKROT.test(t) && PO_PRZEPISIE.test(przed)) return false;
+	return /\p{L}{2}/u.test(t) || /^[_.…·•●*\s]+$/.test(t) && t !== ".";
+}
+function nawiasy(tekst) {
+	return [...tekst.matchAll(NAWIAS)].filter(({ 1: tresc, index }) => doWypelnienia(tresc, tekst.slice(Math.max(0, index - 20), index))).map(({ 0: znaki, index }) => ({
+		start: index,
+		koniec: index + znaki.length
+	}));
+}
+/** Kropki i kreski dość długie, żeby w nich pisać. Wielokropek liczy się jak trzy kropki. */
+function linie(tekst) {
+	const kreski = dopasowania(tekst, KRESKI).filter((m) => tekst.slice(m.start, m.koniec).replace(/[^_]/g, "").length >= 3);
+	const kropki = dopasowania(tekst, KROPKI).filter((m) => {
+		const znaki = tekst.slice(m.start, m.koniec);
+		return znaki.replace(/[^.]/g, "").length + 3 * znaki.replace(/[^…]/g, "").length >= 5 && !/^\s*\d{1,3}\s*$/.test(tekst.slice(m.koniec, m.koniec + 20));
+	});
+	return [...kreski, ...kropki].sort((a, b) => a.start - b.start);
+}
+/** Najbliższe akapity ze słowami: w tabeli między linią a słowem „podpis” bywają linie z sąsiednich kolumn. */
+function sasiedzi(akapity) {
+	let ostatni;
+	return akapity.map((a) => {
+		const poprzedni = ostatni;
+		if (!a.bezSlow) ostatni = a;
+		return poprzedni;
+	});
+}
+var opisujePodpis = (a, wzor) => a !== void 0 && a.linie.length === 0 && a.tekst.length <= NAJDLUZSZY_OPIS && wzor.test(a.tekst);
+/** Czy linia jest miejscem na podpis, bo obok niej jest „podpis” (W-27 Z1). */
+function naPodpis({ tekst, linie, bezSlow }, i, obok) {
+	if (bezSlow) return opisujePodpis(obok.przedtem, PODPIS) || opisujePodpis(obok.potem, PODPIS);
+	if (opisujePodpis(obok.nizej, PODPIS_NA_POCZATKU)) return true;
+	const nastepna = linie[i + 1];
+	const przed = tekst.slice(linie[i - 1]?.koniec ?? 0, linie[i].start).slice(-100);
+	const po = tekst.slice(linie[i].koniec, nastepna?.start).slice(0, NAJDLUZSZY_OPIS);
+	if (PODPIS.test(przed.trim().split(/\s+/).slice(-4).join(" "))) return true;
+	return (!nastepna || !LITERA.test(przed) || /^\s*\(/.test(po)) && PODPIS_NA_POCZATKU.test(po);
+}
+/** Miejsca, których nikt nie uzupełnił, w kolejności dokumentu. Każdy element `akapity` to jeden akapit. */
+function znajdzNiedokonczone(akapity) {
+	const opisane = akapity.map((tekst) => ({
+		tekst,
+		linie: linie(tekst),
+		bezSlow: !LITERA.test(tekst)
+	}));
+	const przedtem = sasiedzi(opisane);
+	const potem = sasiedzi([...opisane].reverse()).reverse();
+	return opisane.flatMap((akapit, nr) => {
+		const wNawiasach = nawiasy(akapit.tekst);
+		const obok = {
+			przedtem: przedtem[nr],
+			potem: potem[nr],
+			nizej: opisane[nr + 1]
+		};
+		const reszta = [...akapit.linie.filter((_, i) => !naPodpis(akapit, i, obok)), ...dopasowania(akapit.tekst, DO_UZUPELNIENIA)];
+		const wszystkie = [...wNawiasach, ...reszta].sort((a, b) => a.start - b.start || b.koniec - a.koniec);
+		let koniec = 0;
+		return wszystkie.flatMap((m) => {
+			if (m.start < koniec) return [];
+			koniec = m.koniec;
+			return [{
+				akapit: nr,
+				start: m.start,
+				dlugosc: m.koniec - m.start
+			}];
+		});
+	});
+}
 // src/przeglad.ts
 /** Przegląd ogólny: sygnały i to, które punkty dotyczą dokumentu (W-18, W-19, ADR-011). */
 /** Spełnione sygnały, zawsze z `zawsze` na początku. Liczą się różne frazy, a nie ich wystąpienia. */
@@ -258,4 +358,4 @@ async function skrotDokumentu(akapity, klucz) {
 	const skrot = await crypto.subtle.sign("HMAC", kluczHmac, new TextEncoder().encode(tekst));
 	return Array.from(new Uint8Array(skrot), (b) => b.toString(16).padStart(2, "0")).join("");
 }
-export { akapityZTekstu, czyPokazany, rozpoznajRodzaj, skrotDokumentu, spelnioneSygnaly, sprawdzDokument, sprawdzOgolnie };
+export { akapityZTekstu, czyPokazany, rozpoznajRodzaj, skrotDokumentu, spelnioneSygnaly, sprawdzDokument, sprawdzOgolnie, znajdzNiedokonczone };

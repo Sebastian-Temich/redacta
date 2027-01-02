@@ -85,6 +85,13 @@ export function podsumowanie(punkty: readonly PunktWyniku[], zakres: Zakres): { 
 }
 export const pozostale = (zakres: Zakres) => `Są ${gdzie(zakres)}, sprawdź ich treść.`;
 
+/** Karta W-27. Nagłówek i zdanie pod nim to razem jej komunikat „Sukces”. */
+export const TEKSTY_NIEDOKONCZONYCH = {
+  tytul: (ile: number) => `Niedokończone miejsca: ${ile}`,
+  uzupelnij: 'Uzupełnij je przed podpisaniem.',
+  zmieniony: 'Tekst się zmienił. Sprawdź dokument ponownie.',
+} as const;
+
 /** Karta W-18, układ części ogólnej. */
 export const nieZnalezlismy = (ile: number) =>
   `Nie znaleźliśmy ${ile} informacji. Nie każdy dokument musi ${ile === 1 ? 'ją' : 'je'} mieć.`;

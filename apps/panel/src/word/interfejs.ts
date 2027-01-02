@@ -13,6 +13,24 @@ export interface Srodowisko {
   partycja: string;
 }
 
+/** Miejsce w głównej treści, którego tekst może się powtarzać, np. „[data]” w kilku akapitach. */
+export interface CelPrzejscia {
+  /** Szukany tekst: miejsce razem z kawałkiem otoczenia. */
+  tekst: string;
+  /** Które to wystąpienie, od 0, i ile ich było przy sprawdzeniu. Mniej oznacza, że tekst się zmienił. */
+  numer: number;
+  ile: number;
+  /** Co zaznaczyć w znalezionym tekście i które to w nim wystąpienie, od 0. */
+  zaznacz: { tekst: string; numer: number };
+}
+
+/** Początki wystąpień liczone jak w wyszukiwaniu Worda: następne jest szukane dopiero za poprzednim. */
+export function wystapienia(tekst: string, szukany: string): number[] {
+  const wynik: number[] = [];
+  for (let i = tekst.indexOf(szukany); i >= 0; i = tekst.indexOf(szukany, i + szukany.length)) wynik.push(i);
+  return wynik;
+}
+
 export interface DokumentWorda {
   srodowisko(): Promise<Srodowisko>;
   obsluguje(wordApi: string): boolean;
@@ -22,6 +40,8 @@ export interface DokumentWorda {
   /** Zaznaczony tekst bez fragmentów usuniętych w śledzonych zmianach; pusty, gdy nic nie zaznaczono. */
   czytajZaznaczenie(): Promise<string>;
   przejdzDo(tekst: string): Promise<void>;
+  /** Zaznacza dokładnie jedno z powtarzających się miejsc. Kod `nie_znaleziono_tekstu`: tekst się zmienił. */
+  przejdzDoMiejsca(cel: CelPrzejscia): Promise<void>;
   podkresl(tekst: string): Promise<void>;
   /** Dokument otwarty do odczytu albo chroniony hasłem przed zmianą treści. Samo pytanie niczego nie zmienia. */
   tylkoDoOdczytu(): Promise<boolean>;

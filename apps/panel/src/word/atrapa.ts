@@ -1,4 +1,4 @@
-import { BladWorda, type DokumentWorda, type Srodowisko } from './interfejs.ts';
+import { BladWorda, wystapienia, type CelPrzejscia, type DokumentWorda, type Srodowisko } from './interfejs.ts';
 import { akapityPakietu } from './pakiet.ts';
 
 type Czynnosc = Exclude<keyof DokumentWorda, 'srodowisko' | 'obsluguje'>;
@@ -52,6 +52,17 @@ export class AtrapaWorda implements DokumentWorda {
     return this.wykonaj('przejdzDo', () => {
       this.znajdz(tekst);
       this.zaznaczenie = tekst;
+    });
+  }
+
+  przejdzDoMiejsca({ tekst, numer, ile, zaznacz }: CelPrzejscia) {
+    return this.wykonaj('przejdzDoMiejsca', () => {
+      const miejsca = this.akapity.flatMap((a, akapit) => wystapienia(a, tekst).map((znak) => ({ akapit, znak })));
+      const miejsce = miejsca[numer];
+      const wTekscie = wystapienia(tekst, zaznacz.tekst)[zaznacz.numer];
+      if (!miejsce || miejsca.length < ile || wTekscie === undefined) throw new BladWorda('nie_znaleziono_tekstu', 'Nie ma tekstu.');
+      this.zaznaczenie = zaznacz.tekst;
+      this.kursor = { akapit: miejsce.akapit, znak: miejsce.znak + wTekscie };
     });
   }
 

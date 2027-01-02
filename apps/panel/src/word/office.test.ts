@@ -249,6 +249,18 @@ it('przejście zaznacza tekst, a podkreślenie obejmuje dokładnie szukane słow
   await expect(wordOffice.przejdzDo('nie ma takiego')).rejects.toMatchObject({ kod: 'nie_znaleziono_tekstu' });
 });
 
+it('W-27: przechodzi do wskazanego wystąpienia, a gdy jest ich mniej niż przy sprawdzeniu, zgłasza zmianę tekstu', async () => {
+  const akapity = ['Od [data] do [data].', 'Od [data] do [data].'];
+  stan = otworz({ akapity: [...akapity] });
+  const cel = { tekst: 'Od [data] do [data].', numer: 1, ile: 2, zaznacz: { tekst: '[data]', numer: 1 } };
+  await wordOffice.przejdzDoMiejsca(cel);
+  expect(stan).toMatchObject({ zaznaczenie: '[data]', kursor: { akapit: 1, start: 13, dlugosc: 6 }, akapity, zapisy: [] });
+  stan.akapity[0] = 'Od 1 maja do [data].';
+  await expect(wordOffice.przejdzDoMiejsca(cel)).rejects.toMatchObject({ kod: 'nie_znaleziono_tekstu' });
+  await expect(wordOffice.przejdzDoMiejsca({ ...cel, numer: 0, ile: 1, zaznacz: { tekst: '[data]', numer: 2 } })).rejects
+    .toMatchObject({ kod: 'nie_znaleziono_tekstu' });
+});
+
 it('W-07/K6: odczyt pliku i zaznaczenia nie wykonuje żadnego polecenia zapisu, a wstawienie jest rejestrowane', async () => {
   stan = otworz({ zaznaczenie: 'Zaznaczony\rfragment' });
   expect(await wordOffice.czytajZaznaczenie()).toBe('Zaznaczony\rfragment');

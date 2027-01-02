@@ -131,13 +131,11 @@ export const wKolejnosci = (punkty: readonly PunktWyniku[]) => {
   return [...braki, ...znalezione];
 };
 
-const OTOCZENIE = 120;
-
 /** Znaleziony zapis z kawałkiem akapitu dookoła. */
-export function cytat({ fragment: { tekst }, start, dlugosc }: Miejsce) {
+export function cytat({ fragment: { tekst }, start, dlugosc }: Miejsce, otoczenie = 120) {
   const koniec = start + dlugosc;
-  const od = Math.max(0, start - OTOCZENIE);
-  const doZnaku = Math.min(tekst.length, koniec + OTOCZENIE);
+  const od = Math.max(0, start - otoczenie);
+  const doZnaku = Math.min(tekst.length, koniec + otoczenie);
   return {
     przed: (od > 0 ? '…' : '') + tekst.slice(od, start),
     zapis: tekst.slice(start, koniec),
@@ -146,8 +144,8 @@ export function cytat({ fragment: { tekst }, start, dlugosc }: Miejsce) {
 }
 
 /** Najdłuższy tekst, którego Word szuka naraz (dokumentacja Range.search). */
-const LIMIT_SZUKANIA = 255;
-const wGlownejTresci = (f: Fragment) => f.czesc === 'tresc' || f.czesc === 'tabela';
+export const LIMIT_SZUKANIA = 255;
+export const wGlownejTresci = (f: Fragment) => f.czesc === 'tresc' || f.czesc === 'tabela';
 
 /**
  * Tekst, którego trzeba poszukać w Wordzie, żeby trafić w to miejsce (ADR-005). Word zaznacza pierwsze wystąpienie

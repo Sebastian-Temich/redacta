@@ -232,6 +232,22 @@ export const wordOffice: DokumentWorda = {
       await kontekst.sync();
     }),
 
+  przejdzDoMiejsca: ({ tekst, numer, ile, zaznacz }) =>
+    wDokumencie(async (kontekst) => {
+      const wyniki = kontekst.document.body.search(tekst, { matchCase: true });
+      wyniki.load('items');
+      await kontekst.sync();
+      const fragment = wyniki.items[numer];
+      if (!fragment || wyniki.items.length < ile) throw nieMaTekstu();
+      const wFragmencie = fragment.search(zaznacz.tekst, { matchCase: true });
+      wFragmencie.load('items');
+      await kontekst.sync();
+      const miejsce = wFragmencie.items[zaznacz.numer];
+      if (!miejsce) throw nieMaTekstu();
+      miejsce.select();
+      await kontekst.sync();
+    }),
+
   podkresl: (tekst) =>
     wDokumencie(async (kontekst) => {
       const akapit = (await pierwszyFragment(kontekst, tekst)).paragraphs.getFirst();

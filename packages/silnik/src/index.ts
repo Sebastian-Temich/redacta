@@ -4,5 +4,6 @@
  */
 export { akapityZTekstu, sprawdzDokument, type Polozenie, type Punkt, type WynikPunktu } from './szukanie.ts';
 export * from './rozpoznanie.ts';
+export * from './niedokonczone.ts';
 export * from './przeglad.ts';
 export * from './skrot.ts';
