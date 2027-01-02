@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M4-anonimizacja"
-etap_opis: "Specyfikacja"
-postep_etapy: "0/5"
+etap_opis: "Plan"
+postep_etapy: "1/5"
 postep_zadania: "1/1"
-czeka_na_ciebie: 1
+czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)"
-ostatnia_synchronizacja: 2026-12-31T18:36:22Z
+nastepny_krok: "Agent przygotowuje etap plan"
+ostatnia_synchronizacja: 2027-01-02T13:06:56Z
 ---
 
 # redacta
@@ -17,16 +17,15 @@ ostatnia_synchronizacja: 2026-12-31T18:36:22Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Specyfikacja
+- **Etap:** Plan
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
-- **Postęp:** Etapy 0/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 47)
-- **Co się dzieje:** etap specyfikacja w review
-- **Następny krok:** Twoja odpowiedź: Akceptacja: Specyfikacja (PR #116, review PASS)
+- **Postęp:** Etapy 1/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 47)
+- **Co się dzieje:** etap plan w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap plan
 
 ## Czeka na Ciebie
 
-1. Akceptacja: Specyfikacja (PR #116, review PASS) (czeka 57 min)  
-   Wpisz orkiestratorowi: `akceptuję specyfikacja PR #116`
+Nic. Agenci pracują sami.
 
 ## Zadania
 
@@ -48,6 +47,9 @@ Zamknięte (9): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 
 ## Dokumenty
 
+- [Specyfikacja](00-intake/specyfikacja.md)
+- [Lista startowa](00-intake/lista-startowa.md)
 - [Decyzje](decyzje.md)
+- Karty funkcji: [W-09](00-intake/funkcje/W-09.md), [W-26](00-intake/funkcje/W-26.md), [W-27](00-intake/funkcje/W-27.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
 - [Historia](historia.md): punkt przekazania, dziennik etapów, wszystkie zadania
