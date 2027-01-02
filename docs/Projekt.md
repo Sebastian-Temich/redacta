@@ -2,13 +2,13 @@
 projekt: redacta
 tryb: M
 cykl: "M4-anonimizacja"
-etap_opis: "Plan"
-postep_etapy: "1/5"
+etap_opis: "Rozpisanie zadań"
+postep_etapy: "2/5"
 postep_zadania: "1/1"
 czeka_na_ciebie: 0
 eskalacje: 0
-nastepny_krok: "Review etapu plan, potem Twoja akceptacja"
-ostatnia_synchronizacja: 2027-01-02T13:15:04Z
+nastepny_krok: "Agent przygotowuje etap rozpisanie zadań"
+ostatnia_synchronizacja: 2027-01-02T15:18:09Z
 ---
 
 # redacta
@@ -17,11 +17,11 @@ ostatnia_synchronizacja: 2027-01-02T13:15:04Z
 
 ## Gdzie jesteśmy
 
-- **Etap:** Plan
+- **Etap:** Rozpisanie zadań
 - **Cykl:** M4-anonimizacja (od 2026-12-31); wcześniejsze: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
-- **Postęp:** Etapy 1/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 47)
-- **Co się dzieje:** etap plan w review
-- **Następny krok:** Review etapu plan, potem Twoja akceptacja
+- **Postęp:** Etapy 2/5 · Zadania 1/1 w bieżącym zleceniu (łącznie 47)
+- **Co się dzieje:** etap rozpisanie zadań w przygotowaniu
+- **Następny krok:** Agent przygotowuje etap rozpisanie zadań
 
 ## Czeka na Ciebie
 
@@ -49,6 +49,7 @@ Zamknięte (9): [E-001](07-realizacja/escalations/E-001.md), [E-002](07-realizac
 
 - [Specyfikacja](00-intake/specyfikacja.md)
 - [Lista startowa](00-intake/lista-startowa.md)
+- [Plan](04-plan/plan.md)
 - [Decyzje](decyzje.md)
 - Karty funkcji: [W-09](00-intake/funkcje/W-09.md), [W-26](00-intake/funkcje/W-26.md), [W-27](00-intake/funkcje/W-27.md)
 - Poprzednie cykle: [M1](cykle/M1/cykl.md), [M2-nowy-wyglad](cykle/M2-nowy-wyglad/cykl.md), [M3-sprawdz-dokument](cykle/M3-sprawdz-dokument/cykl.md)
