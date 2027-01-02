@@ -5,10 +5,13 @@ zadań `scripts/sync-status.sh`.
 
 ## Punkt przekazania
 
-2026-12-31T17:30Z, cykl M4-anonimizacja założony na polecenie właściciela. M3 odebrane i zamknięte 2026-12-31 (PR #110).
+2027-01-02T15:23Z, cykl M4-anonimizacja, realizacja kamienia 10 „Anonimizacja dokumentu”. Plan zaakceptowany (PR #118), zadania założone (PR #119).
 
-- Zlecenie S w toku: #111 (PR #114, szybszy panel ISKT) i #112 (PR #113, nazwa przycisku w Wordzie). Oba scalamy dopiero po „odbieram #NR”.
-- M4: karty W-09, W-16 i W-17 z paczki `redacta-anonimizacja` są zatwierdzone. Pierwszy krok to porównanie sposobów wykrywania danych, potem zatrzymanie na decyzję właściciela, czy dodajemy model. Bez oceny AI.
+- Równolegle od razu: #120 (wykrywanie), #121 (kopia .docx), #122 (niedokończone miejsca, trzy części E2E). Potem #123, #124, #125.
+- #120 po zapisaniu reguł kończy turę. Dopiero wtedy orkiestrator wkłada nowe umowy do `build/materialy/umowy-2` w worktree. Po ich otwarciu reguł nie zmieniamy.
+- Wynik powyżej 10% pominiętych osób nie zatrzymuje prac, ale przed odbiorem decyduje właściciel.
+- Autoryzacja: wiersz „Akceptacja i autoryzacja planu M4” w `decyzje.md`. Bez modelu, chmury i zmian bazy.
+- `shctl doctor` 2027-01-02: 0 błędów, wolne 41 GB.
 - Skrzynki nie przyjmować przez `shctl skrzynka przyjmij`: leży w niej też paczka z treścią, która nie może trafić do publicznego repozytorium.
 - `shctl db` poprawione (sh-system PR #81); na prawdziwym Dockerze jeszcze niesprawdzone.
 - Niepotwierdzone w prawdziwym Wordzie: próby 5, 6, 10 i 11 oraz „Wstaw zapis”.
@@ -94,6 +97,7 @@ zadań `scripts/sync-status.sh`.
 - 2027-01-02 `04-plan`: done
 - 2027-01-02 `06-zadania`: in-progress
 - 2027-01-02 `06-zadania`: review
+- 2027-01-02 `06-zadania`: done
 
 <!-- historia:start -->
 <!-- Blok generuje scripts/sync-status.sh. Nie edytuj go ręcznie. -->

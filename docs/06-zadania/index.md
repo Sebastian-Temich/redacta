@@ -52,6 +52,12 @@ Plik wspólny. Tabelę generuje `scripts/sync-status.sh`, nie edytuj jej ręczni
 | #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | done | 2 | - | #114 merged | pass |
 | #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | done | 1 | - | #113 merged | pass |
 | #115 | Porównanie wykrywania danych: reguły, model i oba razem | done | 2 | 9 Wykrywanie danych | #117 merged | pass |
+| #120 | Wykrywanie danych regułami z pomiarem na nowych umowach | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #121 | Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #122 | Niedokończone miejsca w wyniku i raporcie | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #123 | Ekran „Anonimizuj dokument” z listą danych i gotową kopią | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #124 | Przywracanie danych w dokumencie i usuwanie kluczy | todo | 0 | 10 Anonimizacja dokumentu | - | - |
+| #125 | Dokumentacja anonimizacji i scenariusz pokazu | todo | 0 | 10 Anonimizacja dokumentu | - | - |
 <!-- sync-status:end -->
 
 ## Mapa zadań z planu
@@ -108,4 +114,10 @@ Sekcję uzupełnia `shctl task create`: ID z pliku YAML i numer issue.
 | S-20261231-szybszy-panel | #111 | Panel ISKT pokazuje dane od razu i wysyła mniej zapytań | - |
 | S-20261231-nazwa-przycisku | #112 | Przycisk na wstążce Worda nazywa się „Sprawdź dokument” | - |
 | T35 | #115 | Porównanie wykrywania danych: reguły, model i oba razem | - |
+| T36 | #120 | Wykrywanie danych regułami z pomiarem na nowych umowach | - |
+| T37 | #121 | Kopia dokumentu .docx bez danych i kontrola zapisanego pliku | - |
+| T40 | #122 | Niedokończone miejsca w wyniku i raporcie | - |
+| T38 | #123 | Ekran „Anonimizuj dokument” z listą danych i gotową kopią | #120, #121, #122 |
+| T39 | #124 | Przywracanie danych w dokumencie i usuwanie kluczy | #123 |
+| T41 | #125 | Dokumentacja anonimizacji i scenariusz pokazu | #120, #121, #123, #124, #122 |
 <!-- shctl:mapa:end -->
