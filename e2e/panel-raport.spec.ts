@@ -498,7 +498,7 @@ test('W-18/K9: z wyniku z dwiema listami powstaje jeden raport w dwóch części
   test.setTimeout(90_000);
   const wersjaPrzegladu = await wydajPrzeglad(sql);
   const { wersja } = await zaloguj(page, request, {
-    umowa: { zdanie: `${POLSKIE}. Prowadzimy księgę zawodników i spis drużyn, a numer koszulki jest na karcie.` },
+    umowa: { zdanie: `${POLSKIE}. Prowadzimy księgę zawodników i spis drużyn, a numer koszulki jest na karcie z dnia [data].` },
   });
   await sprawdzDokument(page);
   await expect(czesc(page, PRZEGLAD)).toBeVisible();
@@ -513,6 +513,8 @@ test('W-18/K9: z wyniku z dwiema listami powstaje jeden raport w dwóch części
   for (const stan of ['Nie znaleźliśmy informacji', 'Zwróć uwagę']) {
     await expect(page.getByRole('term').filter({ hasText: stan })).toBeVisible();
   }
+  // W-27/K4: to samo zdanie jest w treści i w stopce, więc miejsca są dwa.
+  await expect(page.getByText('W dokumencie zostały 2 niedokończone miejsca. Zapiszemy to w raporcie.')).toBeVisible();
   await sprawdzEkran(page);
   const pdf = (await zapiszPdf(page)).join(' ');
   await sprawdzEkran(page);
@@ -525,6 +527,7 @@ test('W-18/K9: z wyniku z dwiema listami powstaje jeden raport w dwóch części
     const od = tekst.indexOf(`${PRZEGLAD} Lista: „`);
     const [szczegolowa, ogolna] = [tekst.slice(0, od), tekst.slice(od)];
     expect(od, format).toBeGreaterThan(0);
+    expect(tekst.match(/Niedokończone miejsca: \d+/g), format).toEqual(['Niedokończone miejsca: 2']);
     expect(szczegolowa, format).toContain(`Lista: „Umowa powierzenia”, wersja ${wersja} Stan prawny: 1 stycznia 2026`);
     expect(szczegolowa, format).toContain(`${AUDYT} Status: Brakuje zapisu`);
     expect(ogolna, format).toMatch(new RegExp(`^${PRZEGLAD} Lista: „[^”]+”, wersja ${wersjaPrzegladu.replace('.', '\\.')} Stan prawny: 1 stycznia 2026`));

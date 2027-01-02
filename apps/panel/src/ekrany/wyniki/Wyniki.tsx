@@ -7,6 +7,7 @@ import { useSprawdzenie, ZWynikiem, type Biezace, type Wynik } from '../../spraw
 import { podzial, type PunktWyniku } from '../../sprawdzenie/wynik.ts';
 import { data } from '../../teksty.ts';
 import { ostrzezenie, TEKSTY_WYBORU } from '../start/teksty.ts';
+import { Niedokonczone } from './Niedokonczone.tsx';
 import {
   adresPunktu, nieZnalezlismy, opisBraku, opisStanu, podsumowanie, pozaLicencja, pozostale, TEKSTY_WYNIKU, zwrocUwage,
 } from './teksty.ts';
@@ -184,6 +185,8 @@ function Gotowy({ wynik }: { wynik: Wynik }) {
           ? <CzescOgolna key={c.sprawdzenie.lista.id} czesc={c} uwaga={poza} />
           : <CzescListy key={c.sprawdzenie.lista.id} czesc={c} />,
       )}
+      {/* Wszystkie części są z jednego odczytu dokumentu. */}
+      <Niedokonczone odczyt={czesci[0]!.sprawdzenie.odczyt} />
       <p className="stopka">
         {czesci.map(({ sprawdzenie: { lista } }) =>
           `Lista „${lista.nazwa}”, wersja ${lista.wersja}, stan prawny na ${data(lista.stan_prawny)}. `)}

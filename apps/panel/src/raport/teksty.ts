@@ -29,7 +29,18 @@ export const TRESC_RAPORTU = {
   /** W-18/K9. */
   nieDotyczy: 'Punkty, które nie dotyczą dokumentu',
   naLiscie: 'Sprawdzone dokładniej na liście szczegółowej',
+  /** W-27/K4. */
+  niedokonczone: 'Niedokończone miejsca',
 } as const;
+
+const ODMIANA = new Intl.PluralRules('pl-PL');
+/** Przypomnienie przed utworzeniem raportu (W-27, stany ekranu). */
+export function przypomnienie(ile: number): string {
+  const [zostaly, miejsca] = {
+    one: ['zostało', 'niedokończone miejsce'], few: ['zostały', 'niedokończone miejsca'],
+  }[ODMIANA.select(ile) as string] ?? ['zostało', 'niedokończonych miejsc'];
+  return `W dokumencie ${zostaly} ${ile} ${miejsca}. Zapiszemy to w raporcie.`;
+}
 
 const DECYZJE: Record<Decyzja, string> = {
   wstawiono: 'Wstawiono zapis jako śledzoną zmianę',

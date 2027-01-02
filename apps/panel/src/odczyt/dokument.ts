@@ -33,6 +33,11 @@ export interface Pominiete {
 export interface Odczyt {
   fragmenty: Fragment[];
   pominiete: Pominiete;
+  /**
+   * Ten sam tekst razem ze wstawionym w śledzonych zmianach, bez usuniętego; tylko gdy dokument ma wstawienia. Służy
+   * wyłącznie niedokończonym miejscom: zapis z nawiasem, który wstawiła Redacta, jest śledzoną zmianą (W-27/K2).
+   */
+  zeWstawionymi?: Fragment[];
 }
 
 const brakPominietych = (): Pominiete => ({ zmiany: 0, pola: 0, ukryty: 0, zalaczniki: 0, nieodczytane: [] });
@@ -102,13 +107,15 @@ function styleUkryte(xml: string): Set<string> {
 }
 
 const ZMIANY = new Set(['w:ins', 'w:del', 'w:moveFrom', 'w:moveTo', 'w:cellIns', 'w:cellDel', 'w:cellMerge']);
+/** Zmiany, po których przyjęciu tekstu nie ma. */
+const USUNIECIA = new Set(['w:del', 'w:moveFrom']);
 const ZNAKI: Record<string, string> = {
   'w:tab': '\t', 'w:br': '\n', 'w:cr': '\n', 'w:noBreakHyphen': '\u2011', 'w:softHyphen': '\u00AD',
 };
 
 /** Akapity jednej części. Pomijane miejsca dolicza do `pominiete`. */
 function czytajCzesc(xml: string, ukryteStyle: Set<string>, pominiete: Pominiete) {
-  const akapity: { tekst: string; wTabeli: boolean }[] = [];
+  const akapity: { tekst: string; zeWstawionymi: string; wTabeli: boolean }[] = [];
   const linki: string[] = [];
   /** Ile razy jesteśmy teraz wewnątrz danego elementu. */
   const w = { zapas: 0, pole: 0, zmiana: 0, dawne: 0, tabela: 0, wlasciwosci: 0, tekst: 0, polecenie: 0 };
@@ -124,6 +131,7 @@ function czytajCzesc(xml: string, ukryteStyle: Set<string>, pominiete: Pominiete
     if (nazwa === 'w:instrText') return 'polecenie';
     return undefined;
   };
+  let usuniecia = 0;
   let wBiegu = false;
   let ukrytyBieg: boolean | undefined;
   let ukrytyStyl = false;
@@ -132,23 +140,27 @@ function czytajCzesc(xml: string, ukryteStyle: Set<string>, pominiete: Pominiete
 
   const dopisz = (t: string) => {
     const biezacy = akapity.at(-1);
-    if (!biezacy || w.pole || w.zmiana) return;
+    if (!biezacy || w.pole || usuniecia) return;
     if (ukrytyBieg ?? (ukrytyStyl || ukrytyAkapit)) {
-      if (t.trim()) pominiete.ukryty += 1;
-    } else biezacy.tekst += t;
+      if (t.trim() && !w.zmiana) pominiete.ukryty += 1;
+      return;
+    }
+    biezacy.zeWstawionymi += t;
+    if (!w.zmiana) biezacy.tekst += t;
   };
 
   przejdz(xml, {
     otwarcie(nazwa, znacznik, pusty) {
       const l = licznik(nazwa);
       if (l && !pusty) w[l] += 1;
+      if (USUNIECIA.has(nazwa) && !pusty) usuniecia += 1;
       if (w.zapas || w.dawne) return;
       if (l === 'zmiana') pominiete.zmiany += 1;
       else if (l === 'pole' || nazwa === 'dgm:relIds') pominiete.pola += 1;
       if (w.pole) return;
       switch (nazwa) {
         case 'w:p':
-          akapity.push({ tekst: '', wTabeli: w.tabela > 0 });
+          akapity.push({ tekst: '', zeWstawionymi: '', wTabeli: w.tabela > 0 });
           ukrytyAkapit = false;
           break;
         case 'w:pStyle':
@@ -172,6 +184,7 @@ function czytajCzesc(xml: string, ukryteStyle: Set<string>, pominiete: Pominiete
     zamkniecie(nazwa) {
       const l = licznik(nazwa);
       if (l) w[l] -= 1;
+      if (USUNIECIA.has(nazwa)) usuniecia -= 1;
       if (w.zapas || w.dawne || w.pole) return;
       if (nazwa === 'w:r') wBiegu = false;
       if (nazwa === 'w:p') {
@@ -210,6 +223,8 @@ export function czytajPakiet(pakiet: Uint8Array, limity = LIMITY): Odczyt {
   if (!glowna) throw uszkodzony();
 
   const fragmenty: Fragment[] = [];
+  const zeWstawionymi: Fragment[] = [];
+  let saWstawione = false;
   const pominiete = brakPominietych();
   const dodaj = (tekst: string, czesc: Czesc, plik: string, akapit: number) => {
     if (tekst.trim()) fragmenty.push({ tekst, czesc, plik, akapit });
@@ -234,7 +249,12 @@ export function czytajPakiet(pakiet: Uint8Array, limity = LIMITY): Odczyt {
     const nowe = brakPominietych();
     const wynik = czytajCzesc(xml(plik), ukryteStyle, nowe);
     for (const k of ['zmiany', 'pola', 'ukryty'] as const) pominiete[k] += nowe[k];
-    wynik.akapity.forEach((a, i) => dodaj(a.tekst, czesc === 'tresc' && a.wTabeli ? 'tabela' : czesc, plik, i));
+    wynik.akapity.forEach((a, akapit) => {
+      const miejsce = { czesc: czesc === 'tresc' && a.wTabeli ? 'tabela' as const : czesc, plik, akapit };
+      dodaj(a.tekst, miejsce.czesc, plik, akapit);
+      if (a.zeWstawionymi.trim()) zeWstawionymi.push({ tekst: a.zeWstawionymi, ...miejsce });
+      saWstawione ||= a.zeWstawionymi !== a.tekst;
+    });
     linki.push(...wynik.linki.map((adres): [string, string] => [adres, plik]));
 
     const powiazania = plik.replace(/([^/]+)$/, '_rels/$1.rels');
@@ -264,7 +284,7 @@ export function czytajPakiet(pakiet: Uint8Array, limity = LIMITY): Odczyt {
     if (!istnieje.has(plik)) continue;
     ostroznie('wlasciwosci', () => [...xml(plik).matchAll(pola)].forEach((m, i) => dodaj(odkoduj(m[1]!), 'wlasciwosci', plik, i)));
   }
-  return { fragmenty, pominiete };
+  return { fragmenty, pominiete, ...(saWstawione ? { zeWstawionymi } : {}) };
 }
 
 /** Zaznaczony tekst; Word rozdziela akapity znakiem \r albo \n, a komórki tabeli znakiem 0x07. */

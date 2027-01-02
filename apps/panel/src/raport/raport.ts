@@ -3,6 +3,7 @@ import { MIEJSCA, opisStanu, SEKCJE, STANY_PRZEGLADU, TEKSTY_WYNIKU } from '../e
 import { ostrzezenie } from '../ekrany/start/teksty.ts';
 import type { Przeglad } from '../odczyt/sprawdzenie.ts';
 import type { Biezace } from '../sprawdzenie/kontekst.tsx';
+import { niedokonczoneMiejsca } from '../sprawdzenie/niedokonczone.ts';
 import { cytat, podzial, pominietePrzegladu, type PunktWyniku } from '../sprawdzenie/wynik.ts';
 import { data } from '../teksty.ts';
 import { decyzjaWRaporcie, TEKSTY_RAPORTU, TRESC_RAPORTU } from './teksty.ts';
@@ -149,6 +150,7 @@ export const nazwaCzesci = ({ sprawdzenie: { sygnaly, lista } }: Biezace) => (sy
 export function utworzRaport(czesci: Biezace[], { dokument, osoba }: { dokument: string; osoba: string }): Raport {
   const { sprawdzenie: { zakres, odczyt }, kiedy } = czesci[0]!;
   const niesprawdzone = ostrzezenie(odczyt.pominiete, true);
+  const niedokonczone = niedokonczoneMiejsca(odczyt).length;
   // Raport z samej listy szczegółowej nie dzieli się na części.
   const zCzesciami = czesci.some((c) => c.sprawdzenie.sygnaly);
   return {
@@ -162,6 +164,7 @@ export function utworzRaport(czesci: Biezace[], { dokument, osoba }: { dokument:
       pole('Sprawdzono', `${czasSprawdzenia(kiedy)}, ${osoba}`),
       ...(czesci.every((c) => c.id === undefined) ? [tekst(TRESC_RAPORTU.wygasla)] : []),
       ...(czesci.some((c) => c.zmienione) ? [tekst(TRESC_RAPORTU.zmieniony)] : []),
+      ...(niedokonczone ? [pole(TRESC_RAPORTU.niedokonczone, String(niedokonczone))] : []),
       ...(niesprawdzone ? [sekcja('Czego nie sprawdzono'), pole(niesprawdzone.tytul, niesprawdzone.tresc)] : []),
       ...czesci.flatMap((c): Blok[] => [
         ...(zCzesciami

@@ -1,13 +1,14 @@
 import { SCIEZKI_KONTA, type DaneKonta } from '@redacta/kontrakt';
 import { Button } from '@fluentui/react-components';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Akcje, Alert, Naglowek, Powrot, Przycisk, useCzynnosc } from '../../komponenty.tsx';
 import { utworzDocx } from '../../raport/docx.ts';
 import { pobierzPlik } from '../../raport/pobierz.ts';
 import { czasSprawdzenia, liczbyRazem, nazwaCzesci, nazwaPliku, utworzRaport } from '../../raport/raport.ts';
-import { TEKSTY_RAPORTU, TRESC_RAPORTU } from '../../raport/teksty.ts';
+import { przypomnienie, TEKSTY_RAPORTU, TRESC_RAPORTU } from '../../raport/teksty.ts';
 import { useSesja } from '../../sesja/kontekst.ts';
 import { useSprawdzenie, type Wynik } from '../../sprawdzenie/kontekst.tsx';
+import { niedokonczoneMiejsca } from '../../sprawdzenie/niedokonczone.ts';
 import { data } from '../../teksty.ts';
 import { kodBledu } from '../../word/interfejs.ts';
 import { useWord } from '../../word/kontekst.ts';
@@ -23,7 +24,8 @@ function Gotowy({ wynik }: { wynik: Wynik }) {
   const { trwa, blad, wykonaj } = useCzynnosc();
   const [sposob, ustawSposob] = useState<Sposob>();
   const { czesci } = wynik;
-  const { kiedy } = czesci[0]!;
+  const { kiedy, sprawdzenie: { odczyt } } = czesci[0]!;
+  const niedokonczone = useMemo(() => niedokonczoneMiejsca(odczyt).length, [odczyt]);
   const zDecyzjami = czesci.filter((c) => c.id !== undefined);
 
   async function raport() {
@@ -78,6 +80,7 @@ function Gotowy({ wynik }: { wynik: Wynik }) {
       {czesci.some((c) => c.sprawdzenie.sygnaly) && <p className="uwaga">{TEKSTY_RAPORTU.przeglad}</p>}
       {zDecyzjami.length === 0 && <p className="uwaga">{TRESC_RAPORTU.wygasla}</p>}
       {zDecyzjami.some((c) => c.punkty.some((p) => !c.decyzje[p.id])) && <p className="uwaga">{TEKSTY_RAPORTU.bezDecyzji}</p>}
+      {niedokonczone > 0 && <p className="uwaga">{przypomnienie(niedokonczone)}</p>}
       <p className="podpis">{TEKSTY_RAPORTU.chron}</p>
       <Akcje>
         <p role="status" className="sukces">

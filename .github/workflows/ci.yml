@@ -122,13 +122,13 @@ jobs:
   e2e:
     needs: check-dod
     if: needs.check-dod.outputs.e2e == 'true'
-    # 4 joby: każda przeglądarka w 2 częściach, każda część z własną maszyną, lokalną bazą i kluczem HMAC.
+    # 6 jobów: każda przeglądarka w 3 częściach, każda część z własną maszyną, lokalną bazą i kluczem HMAC.
     name: e2e (${{ matrix.przegladarka }}, część ${{ matrix.czesc }})
     strategy:
       fail-fast: false
       matrix:
         przegladarka: [chromium, webkit]
-        czesc: [1, 2]
+        czesc: [1, 2, 3]
     runs-on: ${{ fromJSON(vars.SH_RUNS_ON || '"ubuntu-24.04"') }}
     # Zapas nad limitami kroków niżej: job kończy krok z komunikatem, zanim GitHub go przerwie.
     timeout-minutes: 38
@@ -187,12 +187,12 @@ jobs:
           PRZEGLADARKA: ${{ matrix.przegladarka }}
           CZESC: ${{ matrix.czesc }}
           # Playwright dzieli po liczbie testów, a dłuższe są na początku listy. Wagi wyrównują czas części
-          # (T-68.md); po dodaniu testów zmienia się tylko równowaga, każdy test i tak jest w jednej części.
+          # (T-68.md, T-122.md); po dodaniu testów zmienia się tylko równowaga, każdy test i tak jest w jednej części.
           # Zmiennej nie ma w pomocy Playwrighta: po zmianie jego wersji sprawdź, czy nadal działa.
-          PWTEST_SHARD_WEIGHTS: "30:71"
+          PWTEST_SHARD_WEIGHTS: "13:60:47"
         run: |
           kod=0
-          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" --shard="$CZESC/2" || kod=$?
+          timeout 12m pnpm test:e2e --project="$PRZEGLADARKA" --shard="$CZESC/3" || kod=$?
           if [ "$kod" -eq 124 ]; then
             echo "::error title=Limit czasu E2E::testy E2E ($PRZEGLADARKA, część $CZESC) trwały ponad 12 min i zostały zatrzymane. Błędy czerwonych testów są wyżej w tym logu, w liniach „Błąd:”."
           fi

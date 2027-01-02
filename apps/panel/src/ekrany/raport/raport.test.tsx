@@ -181,6 +181,19 @@ describe('zawartość', { timeout: 30_000 }, () => {
     expect(tekst).toContain('Ten dokument ma śledzone zmiany, pola tekstowe, ukryty tekst i załączniki: Nie sprawdziliśmy ich treści.');
   });
 
+  it('W-27/K4: ekran przypomina o niedokończonych miejscach, a PDF i dokument Worda podają ich liczbę', async () => {
+    const { word } = await sprawdz(pakiet(zdanie('Umowa z dnia [data], cena: ____ zł.')));
+    await otworzRaport();
+    expect(screen.getByText('W dokumencie zostały 2 niedokończone miejsca. Zapiszemy to w raporcie.')).toBeTruthy();
+    const pdf = (await zapiszPdf()).join(' ');
+    await kliknijGotowy('Otwórz jako dokument Worda');
+    await status('Raport otwarty jako nowy dokument Worda.');
+    for (const tekst of [pdf, akapityPakietu(word.otwarteKopie[0]!).join(' ')]) {
+      expect(tekst).toContain('Niedokończone miejsca: 2');
+      expect(tekst).not.toMatch(/\[data\]|____/);
+    }
+  });
+
   it('bez ostrzeżeń nie ma tej sekcji, a zmiana dokumentu po sprawdzeniu jest opisana', async () => {
     const { word } = await sprawdz();
     await otworzRaport();
