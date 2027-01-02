@@ -40,7 +40,7 @@ zadania:
       dostaje listę danych z formami i etykietami przez własny typ wejścia, więc nie czeka na T36. Ekran próby dalej
       używa zamienWPakiecie. Poza zakresem: ekran i oddanie pliku użytkownikowi (T38), klucz (T38), wykrywanie (T36).
     kryteria:
-      - "apps/panel/src/kopia/index.ts eksportuje odczyt tekstu do wykrywania (po przyjęciu wstawień, bez usunięć), utworzenie obu rodzajów kopii i kontrolę; wykrywanie i zamiana widzą ten sam tekst, a wynik mówi o obrazach i załącznikach oraz podaje dane potrzebne do klucza z ADR-015 (test jednostkowy wchodzi przez index.ts)"
+      - "apps/panel/src/kopia/index.ts eksportuje odczyt tekstu do wykrywania (po przyjęciu wstawień, bez usunięć), utworzenie obu rodzajów kopii i kontrolę; wykrywanie i zamiana widzą ten sam tekst, a wynik mówi o obrazach i załącznikach oraz podaje dane potrzebne do klucza z ADR-015; kopia do pracy z AI ma ukryty losowy znacznik na początku i na końcu treści, a kopia do publikacji go nie ma (test jednostkowy wchodzi przez index.ts)"
       - "W-26/K1: Given dokument z daną w każdej części z tabeli ADR-014, when powstaje kopia, then żadna rozpakowana część nie ma ukrytej wartości, komentarzy, historii, autora ani właściwości, a struktura pliku i odwołania są poprawne (test na rozpakowanym pliku)"
       - "W-26/K2 i W-26/K9: Given nazwisko w trzech fragmentach formatowania, when powstaje kopia, then jest ukryte w całości, układ akapitu zostaje, a bajty oryginału są identyczne przed i po (test jednostkowy)"
       - "W-26/K5: Given podstawiony błąd zamiany, when działa kontrola, then wynik nie ma pliku, tylko rodzaj danych bez wartości; kontrola ma własny odczyt i nie woła funkcji zamiany (test jednostkowy)"
@@ -67,7 +67,7 @@ zadania:
       AI, model, przywracanie.
     kryteria:
       - "Z ekranu startowego „Anonimizuj dokument” prowadzi do #/anonimizacja i gotowej kopii, także po wygaśnięciu licencji i bez liczenia w demo; stany i teksty z kart, klawiatura, fokus, axe i szerokość panelu są sprawdzone (e2e panel-anonimizacja.spec.ts wchodzi z ekranu startowego)"
-      - "W-09/K2 i W-09/K10: Given nazwisko w 4 miejscach, when użytkownik doda je zaznaczeniem, then wszystkie mają jedną etykietę; pozycje można odznaczać i łączyć, komunikat o niepełnej liście z ADR-013 jest widoczny zawsze, a zmiana listy zeruje potwierdzenie, bez którego kopia nie powstaje (test komponentu i e2e)"
+      - "W-09/K2 i W-09/K10: Given nazwisko w 4 miejscach, when użytkownik doda je zaznaczeniem, then wszystkie mają jedną etykietę; pozycje można odznaczać i łączyć, komunikat o niepełnej liście z ADR-013 jest widoczny zawsze, a zmiana listy zeruje potwierdzenie, bez którego kopia nie powstaje; ekran ostrzega, że ukryta dana zostanie w nazwie odznaczonej pozycji („Jan Kowalski Usługi”), i pokazuje ostrzeżenie z T37 o nazwisku małymi literami (test komponentu i e2e)"
       - "W-09/K5 i W-26/K4: Given panel zamknięty przed utworzeniem kopii albo kopia do publikacji, when przeszukamy magazyn i plik, then nie ma mapy etykiet, klucza ani wspólnych numerów (e2e)"
       - "W-26/K8: Given klucz starszy niż 30 dni, when panel się otwiera, then klucz znika przed logowaniem; klucz powstaje po kontroli kopii i przed oddaniem pliku, widzi go tylko konto, które utworzyło kopię, a pełny magazyn oznacza brak kopii do pracy z AI (test jednostkowy i e2e)"
       - "Kopia do pracy z AI otwiera się jako nowy dokument, a w Wordzie w przeglądarce i przy błędzie jest pobierana; kopia do publikacji jest zawsze pobierana, a nazwy plików są stałe (test komponentu i e2e)"
@@ -154,8 +154,8 @@ zadania:
       docs/00-intake/funkcje/. Scenariusze O-26–O-33 z docs/04-plan/plan.md. Poza zakresem: zmiany kodu i strony
       informacyjnej, obietnice pełnej anonimizacji.
     kryteria:
-      - "docs/wydanie/produktowa/uzytkownik.md opisuje listę danych, obie kopie, przywracanie, klucz na 30 dni, usuwanie kluczy i niedokończone miejsca, z ograniczeniami: lista może być niepełna, obrazy nie są sprawdzane, pola tekstowe w Wordzie w przeglądarce trzeba uzupełnić ręcznie (review)"
-      - "docs/wydanie/techniczna/pokaz.md ma kroki O-26–O-33 na zmyślonych danych; O-28 ma krok z polem tekstowym, a W-09/K12 i W-26/K10 mają miejsce na czas, pamięć i wynik próby w Wordzie na Macu i w przeglądarce (review)"
+      - "docs/wydanie/produktowa/uzytkownik.md opisuje listę danych, obie kopie, przywracanie, klucz na 30 dni, usuwanie kluczy i niedokończone miejsca, z ograniczeniami: lista może być niepełna, obrazy nie są sprawdzane, pola tekstowe w Wordzie w przeglądarce trzeba uzupełnić ręcznie (lista w raporcie zadania: punkt i sekcja)"
+      - "docs/wydanie/techniczna/pokaz.md ma kroki O-26–O-33 na zmyślonych danych; O-28 ma krok z polem tekstowym, a W-09/K12 i W-26/K10 mają miejsce na czas, pamięć i wynik próby w Wordzie na Macu i w przeglądarce (lista w raporcie zadania: każdy scenariusz i jego krok)"
       - "README.md opisuje packages/anonimizacja i źródło reguł z licencją, a każda podana komenda i nazwa przycisku istnieje w kodzie (sprawdzenie w raporcie zadania)"
     pliki:
       - docs/wydanie/produktowa/
